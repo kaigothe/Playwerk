@@ -1,13 +1,17 @@
 import { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  CircleCheck,
+  CircleX,
   FolderPlus,
   Lock,
   Pencil,
+  Plug,
   Plus,
   RefreshCw,
   Search,
   Server,
+  Square,
   Trash2,
   TriangleAlert,
   Users,
@@ -69,12 +73,58 @@ function isEditable(source: string | undefined): boolean {
   return !last.includes('.') || /\.ya?ml$/i.test(last)
 }
 
+/** The last connection test of a host: the result, what it probably means, and Ansible's own words. */
+function TestResult({ host }: { host: string }) {
+  const { t } = useTranslation()
+  const result = useInventoryStore((state) => state.tests[host])
+  if (!result) return null
+  if (result.outcome === 'reachable') {
+    return (
+      <p
+        className="flex items-center gap-2 text-sm"
+        data-testid="test-result"
+        data-outcome="reachable"
+      >
+        <CircleCheck className="size-4 text-primary" aria-hidden />
+        {t('inventory.test.reachable')}
+      </p>
+    )
+  }
+  return (
+    <div
+      className="flex flex-col gap-1 text-sm"
+      data-testid="test-result"
+      data-outcome="failed"
+      data-reason={result.reason}
+    >
+      <p className="flex items-center gap-2 font-medium">
+        <CircleX className="size-4 text-destructive" aria-hidden />
+        {t(`inventory.test.reason.${result.reason}`)}
+      </p>
+      <p>{t(`inventory.test.hint.${result.reason}`)}</p>
+      <details>
+        <summary className="cursor-pointer text-xs text-muted-foreground">
+          {t('inventory.test.original')}
+        </summary>
+        <pre
+          className="mt-1 max-h-40 overflow-auto rounded-md bg-muted p-2 font-mono text-xs whitespace-pre-wrap"
+          data-testid="test-original"
+        >
+          {result.message}
+        </pre>
+      </details>
+    </div>
+  )
+}
+
 function Detail({ model }: { model: InventoryModel }) {
   const { t } = useTranslation()
   const selection = useInventoryStore((state) => state.selection)
   const source = useInventoryStore((state) => state.source)
   const openForm = useInventoryStore((state) => state.openForm)
   const propose = useInventoryStore((state) => state.propose)
+  const testing = useInventoryStore((state) => state.testing)
+  const testConnection = useInventoryStore((state) => state.testConnection)
   const editable = isEditable(source)
 
   if (!selection) {
@@ -98,6 +148,16 @@ function Detail({ model }: { model: InventoryModel }) {
       <div className="flex flex-col gap-4 p-4" data-testid="inventory-detail">
         <div className="flex items-center gap-2">
           <h2 className="mr-auto font-display text-lg">{host.name}</h2>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={testing !== undefined}
+            onClick={() => testConnection(host.name)}
+            data-testid="test-host"
+          >
+            <Plug aria-hidden />
+            {t('inventory.test.run')}
+          </Button>
           {editable && (
             <>
               <Button
@@ -121,6 +181,7 @@ function Detail({ model }: { model: InventoryModel }) {
             </>
           )}
         </div>
+        <TestResult host={host.name} />
         <section>
           <h3 className="mb-1 text-sm font-medium">{t('inventory.connection')}</h3>
           <div data-testid="inventory-connection">
@@ -144,6 +205,16 @@ function Detail({ model }: { model: InventoryModel }) {
     <div className="flex flex-col gap-4 p-4" data-testid="inventory-detail">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="mr-auto font-display text-lg">{group.name}</h2>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={testing !== undefined}
+          onClick={() => testConnection(group.name)}
+          data-testid="test-group"
+        >
+          <Plug aria-hidden />
+          {t('inventory.test.runGroup')}
+        </Button>
         {editable && group.name !== 'all' && (
           <>
             <Button
@@ -186,6 +257,22 @@ function Detail({ model }: { model: InventoryModel }) {
         <VarTable vars={group.vars} />
       </section>
     </div>
+  )
+}
+
+function TestDot({ host }: { host: string }) {
+  const { t } = useTranslation()
+  const result = useInventoryStore((state) => state.tests[host])
+  if (!result) return null
+  const ok = result.outcome === 'reachable'
+  const Icon = ok ? CircleCheck : CircleX
+  return (
+    <Icon
+      className={cn('ml-auto size-3.5', ok ? 'text-primary' : 'text-destructive')}
+      aria-label={t(ok ? 'inventory.test.reachable' : 'inventory.test.failedShort')}
+      data-testid={`test-dot-${host}`}
+      data-outcome={result.outcome}
+    />
   )
 }
 
@@ -251,6 +338,7 @@ function GroupNode({
               >
                 <Server className="size-3.5 text-muted-foreground" aria-hidden />
                 {host}
+                <TestDot host={host} />
               </button>
             </li>
           )
@@ -334,6 +422,42 @@ function Problem({ children }: { children: React.ReactNode }) {
       <TriangleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />
       <div className="flex flex-col gap-2">{children}</div>
     </div>
+  )
+}
+
+/** What a connection test says besides the results of the hosts. */
+function TestNote() {
+  const { t } = useTranslation()
+  const note = useInventoryStore((state) => state.testNote)
+  const testing = useInventoryStore((state) => state.testing)
+  if (testing) {
+    return (
+      <p
+        className="border-b px-3 py-1.5 text-xs text-muted-foreground"
+        role="status"
+        data-testid="test-running"
+      >
+        {t('inventory.test.running', { pattern: testing.pattern })}
+      </p>
+    )
+  }
+  if (!note) return null
+  const text =
+    note === 'no-match'
+      ? t('inventory.test.noMatch')
+      : note === 'no-ansible'
+        ? t('inventory.noAnsible')
+        : note === 'failed'
+          ? t('inventory.test.failed')
+          : note.message
+  return (
+    <p
+      className="border-b px-3 py-1.5 text-xs text-destructive"
+      role="alert"
+      data-testid="test-note"
+    >
+      {text}
+    </p>
   )
 }
 
@@ -478,18 +602,21 @@ export function InventoryView() {
   const source = useInventoryStore((state) => state.source)
   const search = useInventoryStore((state) => state.search)
   const loading = useInventoryStore((state) => state.loading)
-  const { init, choose, reload, setSearch, reset, openForm } = useInventoryStore.getState()
+  const testing = useInventoryStore((state) => state.testing)
+  const testConnection = useInventoryStore((state) => state.testConnection)
+  const cancelTest = useInventoryStore((state) => state.cancelTest)
+  const { init, choose, reload, setSearch, begin, openForm } = useInventoryStore.getState()
 
   // Look again for inventories whenever the project changes, and when the window gets the focus
   // back (files may have changed in another program).
   useEffect(() => {
-    reset()
     if (!path) return
+    begin(path)
     void init()
     const onFocus = () => void useInventoryStore.getState().reload()
     window.addEventListener('focus', onFocus)
     return () => window.removeEventListener('focus', onFocus)
-  }, [path, init, reset])
+  }, [path, init, begin])
 
   if (!project) {
     return (
@@ -555,6 +682,23 @@ export function InventoryView() {
             </Button>
           </>
         )}
+        {testing ? (
+          <Button variant="outline" size="sm" onClick={cancelTest} data-testid="test-cancel">
+            <Square aria-hidden />
+            {t('inventory.test.cancel')}
+          </Button>
+        ) : (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => testConnection('all')}
+            disabled={!source}
+            data-testid="test-all"
+          >
+            <Plug aria-hidden />
+            {t('inventory.test.all')}
+          </Button>
+        )}
         <Button
           variant="outline"
           size="sm"
@@ -566,6 +710,7 @@ export function InventoryView() {
           {t('inventory.reload')}
         </Button>
       </div>
+      <TestNote />
       <Body />
     </section>
   )

@@ -350,6 +350,42 @@
       "done": "Neue Datei: {{path}}. Wähle sie oben als Inventar aus, wenn du sie verwenden willst.",
       "failed": "Die Umwandlung hat nicht geklappt.",
       "ok": "OK"
+    },
+    "test": {
+      "run": "Verbindung testen",
+      "runGroup": "Gruppe testen",
+      "all": "Alle testen",
+      "cancel": "Test abbrechen",
+      "running": "„{{pattern}}“ wird getestet …",
+      "reachable": "Erreichbar: Ansible konnte sich anmelden und Python ausführen.",
+      "failedShort": "Nicht erreichbar",
+      "original": "Meldung von Ansible",
+      "noMatch": "Dazu gibt es keinen Host im Inventar.",
+      "failed": "Der Test konnte nicht ausgeführt werden. Details stehen im Log.",
+      "reason": {
+        "dns": "Der Name wird nicht gefunden",
+        "refused": "Die Verbindung wird abgelehnt",
+        "timeout": "Keine Antwort",
+        "auth": "Die Anmeldung ist fehlgeschlagen",
+        "host-key-unknown": "Der Host-Schlüssel ist unbekannt",
+        "host-key-changed": "Der Host-Schlüssel hat sich geändert",
+        "no-python": "Auf dem Server fehlt Python",
+        "become": "Root-Rechte (become) funktionieren nicht",
+        "unreachable": "Nicht erreichbar",
+        "unknown": "Fehlgeschlagen"
+      },
+      "hint": {
+        "dns": "Prüfe die Adresse (ansible_host) und die Schreibweise; bei einem Namen auch DNS und VPN.",
+        "refused": "Der Rechner antwortet, aber dort läuft kein SSH auf diesem Port. Prüfe den Port (ansible_port) und ob der SSH-Dienst läuft.",
+        "timeout": "Der Rechner antwortet nicht. Prüfe die Adresse, ob er läuft, Firewall und VPN.",
+        "auth": "Benutzer, Schlüssel oder Passwort stimmen nicht. Prüfe ansible_user und ob dein öffentlicher Schlüssel auf dem Server in authorized_keys steht.",
+        "host-key-unknown": "Dieser Server ist in known_hosts noch nicht bekannt. Verbinde dich einmal per ssh im Terminal und bestätige den Schlüssel, nachdem du den Fingerabdruck geprüft hast.",
+        "host-key-changed": "Der Schlüssel des Servers passt nicht zu dem in known_hosts. Das kann eine Neuinstallation sein, aber auch ein Angriff. Prüfe das, bevor du den alten Eintrag mit ssh-keygen -R entfernst.",
+        "no-python": "Ansible braucht Python auf dem Server. Installiere python3 oder setze ansible_python_interpreter auf den richtigen Pfad.",
+        "become": "Die Anmeldung klappt, aber sudo nicht. Prüfe, ob der Benutzer sudo darf (ohne Passwort oder mit hinterlegtem Passwort) und die Einstellungen für become.",
+        "unreachable": "Ansible erreicht den Server nicht und nennt keinen genaueren Grund. Die Meldung unten hilft weiter.",
+        "unknown": "Der Test ist fehlgeschlagen, ohne dass die Ursache klar ist. Die Meldung unten hilft weiter."
+      }
     }
   }
 }

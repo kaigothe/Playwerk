@@ -1,5 +1,10 @@
 import { create } from 'zustand'
-import type { InventoryChange, InventoryPreview, InventoryResult } from '@shared/inventory'
+import type {
+  HostTestResult,
+  InventoryChange,
+  InventoryPreview,
+  InventoryResult,
+} from '@shared/inventory'
 import { unwrap } from '@renderer/lib/ipc'
 import { useVaultStore } from './vault-store'
 
@@ -33,7 +38,17 @@ interface InventoryState {
   review: InventoryReview | undefined
   /** The result of converting an INI inventory: the new file. */
   converted: { path: string } | { failed: string } | undefined
+  /** The last connection test of each host, kept for this session only. */
+  tests: Record<string, HostTestResult>
+  /** A connection test is running (for which host or group). */
+  testing: { pattern: string } | undefined
+  /** What the last test said besides the results of hosts. */
+  testNote: 'no-match' | 'no-ansible' | 'failed' | { message: string } | undefined
 
+  /** The project the state belongs to; another project starts from nothing. */
+  forProject: string | undefined
+  /** Called when the view is shown for a project: keeps what was loaded for the same project. */
+  begin: (project: string) => void
   /** Looks for the project's inventories and shows the preferred one. */
   init: () => Promise<void>
   choose: (source: string) => Promise<void>
@@ -51,6 +66,9 @@ interface InventoryState {
   confirm: () => Promise<void>
   convert: () => Promise<void>
   dismissConverted: () => void
+  /** Tests a host, a group or `all` with ansible ping. */
+  testConnection: (pattern: string) => void
+  cancelTest: () => void
   reset: () => void
 }
 
@@ -66,6 +84,10 @@ const initial: Pick<
   | 'form'
   | 'review'
   | 'converted'
+  | 'tests'
+  | 'testing'
+  | 'testNote'
+  | 'forProject'
 > = {
   sources: [],
   source: undefined,
@@ -77,6 +99,10 @@ const initial: Pick<
   form: undefined,
   review: undefined,
   converted: undefined,
+  tests: {},
+  testing: undefined,
+  testNote: undefined,
+  forProject: undefined,
 }
 
 /** The folder an inventory's files live in: the inventory itself, or the folder of an inventory file. */
@@ -86,6 +112,7 @@ export function inventoryFolder(source: string): string {
 }
 
 let requestSerial = 0
+let cancelRunningTest: (() => void) | undefined
 
 export const useInventoryStore = create<InventoryState>()((set, get) => {
   const load = async (source: string): Promise<void> => {
@@ -112,6 +139,13 @@ export const useInventoryStore = create<InventoryState>()((set, get) => {
 
   return {
     ...initial,
+
+    begin(project) {
+      if (get().forProject !== project) {
+        get().reset()
+        set({ forProject: project })
+      }
+    },
 
     async init() {
       try {
@@ -204,9 +238,46 @@ export const useInventoryStore = create<InventoryState>()((set, get) => {
 
     dismissConverted: () => set({ converted: undefined }),
 
+    testConnection(pattern) {
+      const { source, testing } = get()
+      if (!source || testing) return
+      set({ testing: { pattern }, testNote: undefined })
+      cancelRunningTest = window.playwerk.inventory.testConnection(
+        { source, pattern },
+        {
+          onData: (event) => {
+            if (event.type === 'result') {
+              set((state) => ({ tests: { ...state.tests, [event.result.host]: event.result } }))
+            } else if (event.type === 'done') {
+              set({ testing: undefined, testNote: event.matched ? undefined : 'no-match' })
+            } else {
+              set({
+                testing: undefined,
+                testNote:
+                  event.message === 'ansible-not-found' ? 'no-ansible' : { message: event.message },
+              })
+            }
+          },
+          onEnd: () => set({ testing: undefined }),
+          onError: (error) => {
+            console.error('Connection test failed to run', error)
+            set({ testing: undefined, testNote: 'failed' })
+          },
+        },
+      )
+    },
+
+    cancelTest() {
+      cancelRunningTest?.()
+      cancelRunningTest = undefined
+      set({ testing: undefined })
+    },
+
     setSearch: (search) => set({ search }),
     select: (selection) => set({ selection }),
     reset: () => {
+      cancelRunningTest?.()
+      cancelRunningTest = undefined
       requestSerial++
       set({ ...initial })
     },

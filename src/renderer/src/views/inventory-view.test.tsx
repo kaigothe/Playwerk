@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { InventoryModel, InventoryResult } from '@shared/inventory'
+import type { ConnectionTestEvent, InventoryModel, InventoryResult } from '@shared/inventory'
+import type { StreamHandlers } from '@shared/ipc/contract'
 import { useInventoryStore } from '@renderer/stores/inventory-store'
 import { useProjectStore } from '@renderer/stores/project-store'
 import { useVaultStore } from '@renderer/stores/vault-store'
@@ -145,5 +146,92 @@ describe('InventoryView', () => {
     })
     render(<InventoryView />)
     expect(await screen.findByText(/kein Inventar gefunden/)).toBeTruthy()
+  })
+
+  describe('connection test', () => {
+    function stream() {
+      let handlers: StreamHandlers<ConnectionTestEvent> | undefined
+      const cancel = vi.fn()
+      const call = vi
+        .spyOn(window.playwerk.inventory, 'testConnection')
+        .mockImplementation((_input, given) => {
+          handlers = given
+          return cancel
+        })
+      return { call, cancel, emit: (event: ConnectionTestEvent) => handlers?.onData(event) }
+    }
+
+    it('tests all hosts, shows each answer as it comes, and keeps it', async () => {
+      serve({ status: 'ok', source: 'inventory/hosts.yml', model })
+      const { call, emit } = stream()
+      render(<InventoryView />)
+      await userEvent.click(await screen.findByTestId('test-all'))
+      expect(call).toHaveBeenCalledWith(
+        { source: 'inventory/hosts.yml', pattern: 'all' },
+        expect.anything(),
+      )
+      expect(screen.getByTestId('test-running')).toBeTruthy()
+
+      emit({ type: 'result', result: { host: 'dev-1', outcome: 'reachable' } })
+      emit({
+        type: 'result',
+        result: {
+          host: 'prod-1',
+          outcome: 'failed',
+          reason: 'refused',
+          message: 'Connection refused',
+        },
+      })
+      expect((await screen.findByTestId('test-dot-dev-1')).getAttribute('data-outcome')).toBe(
+        'reachable',
+      )
+      expect(screen.getByTestId('test-dot-prod-1').getAttribute('data-outcome')).toBe('failed')
+      emit({ type: 'done', matched: true })
+      await vi.waitFor(() => expect(screen.queryByTestId('test-running')).toBeNull())
+
+      // The details of a failed host: cause, hint and Ansible's own words.
+      await userEvent.click(screen.getByTestId('inv-host-prod-prod-1'))
+      const result = screen.getByTestId('test-result')
+      expect(result.getAttribute('data-reason')).toBe('refused')
+      expect(result.textContent).toContain('Die Verbindung wird abgelehnt')
+      expect(screen.getByTestId('test-original').textContent).toBe('Connection refused')
+    })
+
+    it('tests one host or one group, and can be cancelled', async () => {
+      serve({ status: 'ok', source: 'inventory/hosts.yml', model })
+      const { call, cancel } = stream()
+      render(<InventoryView />)
+      await userEvent.click(await screen.findByTestId('inv-host-dev-dev-1'))
+      await userEvent.click(screen.getByTestId('test-host'))
+      expect(call).toHaveBeenLastCalledWith(
+        { source: 'inventory/hosts.yml', pattern: 'dev-1' },
+        expect.anything(),
+      )
+      await userEvent.click(screen.getByTestId('test-cancel'))
+      expect(cancel).toHaveBeenCalledOnce()
+      expect(screen.queryByTestId('test-running')).toBeNull()
+
+      await userEvent.click(screen.getByTestId('inv-group-prod'))
+      await userEvent.click(screen.getByTestId('test-group'))
+      expect(call).toHaveBeenLastCalledWith(
+        { source: 'inventory/hosts.yml', pattern: 'prod' },
+        expect.anything(),
+      )
+    })
+
+    it('says when nothing matched, and when Ansible is missing', async () => {
+      serve({ status: 'ok', source: 'inventory/hosts.yml', model })
+      const { emit } = stream()
+      render(<InventoryView />)
+      await userEvent.click(await screen.findByTestId('test-all'))
+      emit({ type: 'done', matched: false })
+      expect((await screen.findByTestId('test-note')).textContent).toMatch(/keinen Host/)
+
+      await userEvent.click(screen.getByTestId('test-all'))
+      emit({ type: 'error', message: 'ansible-not-found' })
+      expect((await screen.findByTestId('test-note')).textContent).toMatch(
+        /Ansible wurde nicht gefunden/,
+      )
+    })
   })
 })

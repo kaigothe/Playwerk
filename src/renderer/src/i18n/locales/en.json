@@ -350,6 +350,42 @@
       "done": "New file: {{path}}. Pick it as the inventory above to use it.",
       "failed": "The conversion did not work.",
       "ok": "OK"
+    },
+    "test": {
+      "run": "Test connection",
+      "runGroup": "Test group",
+      "all": "Test all",
+      "cancel": "Cancel test",
+      "running": "Testing \"{{pattern}}\" …",
+      "reachable": "Reachable: Ansible could log in and run Python.",
+      "failedShort": "Not reachable",
+      "original": "Message from Ansible",
+      "noMatch": "There is no such host in the inventory.",
+      "failed": "The test could not be run. Details are in the log.",
+      "reason": {
+        "dns": "The name cannot be found",
+        "refused": "The connection is refused",
+        "timeout": "No answer",
+        "auth": "The login failed",
+        "host-key-unknown": "The host key is unknown",
+        "host-key-changed": "The host key has changed",
+        "no-python": "Python is missing on the server",
+        "become": "Root rights (become) do not work",
+        "unreachable": "Not reachable",
+        "unknown": "Failed"
+      },
+      "hint": {
+        "dns": "Check the address (ansible_host) and its spelling; for a name also DNS and VPN.",
+        "refused": "The machine answers, but no SSH runs on this port. Check the port (ansible_port) and that the SSH service is running.",
+        "timeout": "The machine does not answer. Check the address, that it is running, firewall and VPN.",
+        "auth": "User, key or password do not fit. Check ansible_user and that your public key is in authorized_keys on the server.",
+        "host-key-unknown": "This server is not in known_hosts yet. Connect once with ssh in a terminal and confirm the key after checking the fingerprint.",
+        "host-key-changed": "The server key does not match the one in known_hosts. It may be a reinstall, but also an attack. Check before you remove the old entry with ssh-keygen -R.",
+        "no-python": "Ansible needs Python on the server. Install python3 or set ansible_python_interpreter to the right path.",
+        "become": "Login works, but sudo does not. Check that the user may use sudo (without a password, or with one that is set) and the become settings.",
+        "unreachable": "Ansible does not reach the server and gives no closer reason. The message below may help.",
+        "unknown": "The test failed and the cause is not clear. The message below may help."
+      }
     }
   }
 }

@@ -6,7 +6,12 @@ import type { IpcImplementation } from '@shared/ipc/contract'
 import type { UserSettings } from '@shared/project'
 import { isInstallPromptSuppressed } from '../bridge/resources'
 import { detectToolEnvironment, installEnvironment, planInstallation } from '../bridge/service'
-import { keychain, languageServerEntry, vaultClientProgram } from '../bridge/resources'
+import {
+  callbackPluginsDir,
+  keychain,
+  languageServerEntry,
+  vaultClientProgram,
+} from '../bridge/resources'
 import { getController, getToolEnv, locateTool } from '../bridge/service'
 import { isDirectory } from '../project/detect'
 import { ProjectPathError } from '../project/service'
@@ -15,6 +20,7 @@ import { isAllowedExternalUrl } from '../security/urls'
 import { ModuleDocs } from '../lsp/docs'
 import { LspService } from '../lsp/service'
 import { createLanguageServerHost } from '../lsp/setup'
+import { testConnection } from '../inventory/connection-test'
 import { InventoryEditor } from '../inventory/editor'
 import { InventoryInputError, InventoryService } from '../inventory/service'
 import { SecretStore } from '../vault/secret-store'
@@ -217,6 +223,23 @@ export const ipcImplementation: IpcImplementation = {
     preview: ({ source, change }) => filesCall(() => inventoryEditor.preview(source, change)),
     apply: ({ source, change }) => filesCall(() => inventoryEditor.apply(source, change)),
     convert: ({ source }) => filesCall(() => inventoryEditor.convert(source)),
+    testConnection: ({ source, pattern }, sink, signal) =>
+      filesCall(() =>
+        testConnection(
+          {
+            getRoot: async () => (await (await getProjects()).current())?.path,
+            controller: getController,
+            locateTool,
+            toolEnv: getToolEnv,
+            vault: vaultService,
+            callbackPluginsDir: callbackPluginsDir(),
+          },
+          source,
+          pattern,
+          sink.next,
+          signal,
+        ),
+      ),
   },
 
   lsp: {

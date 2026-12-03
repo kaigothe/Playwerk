@@ -51,6 +51,7 @@ const playwerk: IpcClient & PlatformApi = {
     preview: () => Promise.resolve({ ok: true, value: { status: 'ok', files: [] } }),
     apply: () => Promise.resolve({ ok: true, value: { status: 'invalid', message: '' } }),
     convert: () => Promise.resolve({ ok: true, value: { status: 'failed', message: '' } }),
+    testConnection: () => () => undefined,
   },
   lsp: {
     openDocument: () => Promise.resolve({ ok: true, value: undefined }),
