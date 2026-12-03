@@ -1,0 +1,7 @@
+# Absichtlich kaputt: für den Syntax-Check.
+- hosts: all
+  tasks:
+    - name: unknown key next to the module
+      ansible.builtin.debug:
+        msg: hello
+      bogus_key: 1

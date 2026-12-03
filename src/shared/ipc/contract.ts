@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { CheckResult } from '../check'
 import type {
   ConnectionTestEvent,
   InventoryApplied,
@@ -251,6 +252,12 @@ export const ipcContract = {
     testConnection: stream(
       z.object({ source: z.string().min(1).max(4096), pattern: z.string().min(1).max(255) }),
     ).emits<ConnectionTestEvent>(),
+  },
+  check: {
+    /** ansible-lint for the whole project, or for a folder or file (`target`, relative to the project). */
+    lint: procedure(z.object({ target: z.string().max(4096).optional() })).returns<CheckResult>(),
+    /** `ansible-playbook --syntax-check` for one playbook. */
+    syntax: procedure(z.object({ playbook: z.string().min(1).max(4096) })).returns<CheckResult>(),
   },
   git: {
     /** Branch and state of each file; `isRepo: false` outside a repository, never an error. */

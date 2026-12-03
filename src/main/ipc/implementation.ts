@@ -20,6 +20,7 @@ import { isAllowedExternalUrl } from '../security/urls'
 import { ModuleDocs } from '../lsp/docs'
 import { LspService } from '../lsp/service'
 import { createLanguageServerHost } from '../lsp/setup'
+import { CheckInputError, CheckService } from '../check/service'
 import { testConnection } from '../inventory/connection-test'
 import { InventoryEditor } from '../inventory/editor'
 import { InventoryInputError, InventoryService } from '../inventory/service'
@@ -76,6 +77,15 @@ const inventoryService = new InventoryService({
   vaultSession: () => vaultService.session(),
 })
 
+const checkService = new CheckService({
+  getRoot: async () => (await (await getProjects()).current())?.path,
+  inventory: async () => (await inventoryService.sources().catch(() => undefined))?.preferred,
+  controller: getController,
+  locateTool,
+  toolEnv: getToolEnv,
+  vaultSession: () => vaultService.session(),
+})
+
 const inventoryEditor = new InventoryEditor({
   getRoot: async () => (await (await getProjects()).current())?.path,
   inventory: inventoryService,
@@ -112,6 +122,7 @@ async function filesCall<T>(call: () => Promise<T>): Promise<T> {
     if (error instanceof NoProjectError) throw new IpcFailure('not-found', 'No project is open.')
     if (error instanceof UnsafePathError)
       throw new IpcFailure('forbidden', `Path not allowed (${error.reason}).`)
+    if (error instanceof CheckInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof InventoryInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof VaultInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof VaultToolError) {
@@ -215,6 +226,11 @@ export const ipcImplementation: IpcImplementation = {
     decryptValue: ({ ciphertext }) => filesCall(() => vaultService.decryptValue(ciphertext)),
     encryptValue: ({ id, text, name }) =>
       filesCall(async () => ({ yaml: await vaultService.encryptValue(id, text, name) })),
+  },
+
+  check: {
+    lint: ({ target }) => filesCall(() => checkService.lint(target)),
+    syntax: ({ playbook }) => filesCall(() => checkService.syntax(playbook)),
   },
 
   inventory: {

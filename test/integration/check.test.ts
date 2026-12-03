@@ -1,0 +1,72 @@
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { LocalController } from '../../src/main/bridge/local-controller'
+import { CheckInputError, CheckService } from '../../src/main/check/service'
+import { hasCommand, isCI, repoRoot } from './helpers'
+
+const available = (await hasCommand('ansible-lint')) && (await hasCommand('ansible-playbook'))
+const env = process.env as Record<string, string>
+const controller = new LocalController(env)
+const root = resolve(repoRoot, 'test/fixtures/projekt-fehler')
+
+const service = (overrides: { locateTool?: (tool: string) => Promise<string | undefined> } = {}) =>
+  new CheckService({
+    getRoot: () => Promise.resolve(root),
+    inventory: () => Promise.resolve(undefined),
+    controller: () => Promise.resolve(controller),
+    locateTool: overrides.locateTool ?? ((tool) => controller.which(tool)),
+    toolEnv: () => Promise.resolve(env),
+    vaultSession: () => Promise.resolve(undefined),
+  })
+
+describe.skipIf(!available && !isCI)('checks with ansible-lint and the syntax check', () => {
+  it('finds the deliberate mistakes of the test project: rule, file and line', async () => {
+    const result = await service().lint()
+    if (result.status !== 'ok') throw new Error(JSON.stringify(result))
+    const found = result.findings.filter((finding) => finding.path === 'playbooks/lint-fehler.yml')
+    const at = (rule: string) => found.find((finding) => finding.rule?.startsWith(rule))
+    expect(at('name[play]')).toMatchObject({ line: 2, severity: 'error' })
+    expect(at('name[casing]')).toMatchObject({ line: 4 })
+    expect(at('fqcn[action-core]')).toMatchObject({ line: 5 })
+    expect(at('yaml[octal-values]')).toMatchObject({ line: 8 })
+    expect(found.every((finding) => finding.docUrl?.startsWith('https://docs.ansible.com/'))).toBe(
+      true,
+    )
+    // The clean playbook has nothing.
+    expect(result.findings.filter((finding) => finding.path === 'playbooks/sauber.yml')).toEqual([])
+    // Worst first.
+    expect(result.findings[0]!.severity).toBe('error')
+  }, 180_000)
+
+  it('checks one file', async () => {
+    const result = await service().lint('playbooks/sauber.yml')
+    expect(result).toEqual({ status: 'ok', findings: [] })
+  }, 120_000)
+
+  it('finds the syntax error of the broken playbook, at its line', async () => {
+    const result = await service().syntax('playbooks/syntax-fehler.yml')
+    if (result.status !== 'ok') throw new Error(JSON.stringify(result))
+    expect(result.findings).toHaveLength(1)
+    expect(result.findings[0]).toMatchObject({
+      source: 'syntax',
+      path: 'playbooks/syntax-fehler.yml',
+      line: 4,
+    })
+    expect(result.findings[0]!.message).toMatch(/conflicting action|bogus_key/)
+  }, 120_000)
+
+  it('has no syntax finding for a good playbook', async () => {
+    expect(await service().syntax('playbooks/sauber.yml')).toEqual({ status: 'ok', findings: [] })
+  }, 120_000)
+
+  it('says which tool is missing, and refuses paths outside the project', async () => {
+    const none = service({ locateTool: () => Promise.resolve(undefined) })
+    expect(await none.lint()).toEqual({ status: 'missing-tool', tool: 'ansible-lint' })
+    expect(await none.syntax('playbooks/sauber.yml')).toEqual({
+      status: 'missing-tool',
+      tool: 'ansible-playbook',
+    })
+    await expect(service().lint('../x')).rejects.toBeInstanceOf(CheckInputError)
+    await expect(service().syntax('/etc/passwd')).rejects.toBeInstanceOf(CheckInputError)
+  })
+})

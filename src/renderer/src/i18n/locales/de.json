@@ -104,9 +104,6 @@
     "run": "Testen & Ausführen",
     "settings": "Einstellungen"
   },
-  "placeholder": {
-    "run": "Hier prüfst du Playbooks (lint, Syntax, Probelauf) und führst sie mit Live-Log aus. Das kommt in einem der nächsten Schritte."
-  },
   "status": {
     "project": "Projekt: {{name}}",
     "noProject": "Kein Projekt geöffnet",
@@ -386,6 +383,34 @@
         "unreachable": "Ansible erreicht den Server nicht und nennt keinen genaueren Grund. Die Meldung unten hilft weiter.",
         "unknown": "Der Test ist fehlgeschlagen, ohne dass die Ursache klar ist. Die Meldung unten hilft weiter."
       }
+    }
+  },
+  "check": {
+    "noProject": "Öffne zuerst ein Projekt.",
+    "running": "Wird geprüft …",
+    "open": "{{path}}, Zeile {{line}} im Editor öffnen",
+    "rule": "Regel",
+    "clean": "Keine Befunde.",
+    "failedToRun": "Die Prüfung konnte nicht gestartet werden. Details stehen im Log.",
+    "missingLint": "ansible-lint ist nicht installiert. Installiere es im Bereich „Umgebung“ („Reparieren“), dann ist diese Prüfung verfügbar.",
+    "missingAnsible": "ansible-playbook wurde nicht gefunden. Ohne Ansible geht der Syntax-Check nicht.",
+    "vaultLocked": "Etwas im Projekt ist verschlüsselt. Entsperre den Vault und prüfe erneut.",
+    "count": {
+      "error": "{{count}} Fehler",
+      "warning": "{{count}} Warnungen",
+      "info": "{{count}} Hinweise"
+    },
+    "lint": {
+      "title": "Lint",
+      "text": "ansible-lint prüft Playbooks und Rollen auf Fehler und auf Stil, der später Probleme macht.",
+      "run": "Projekt prüfen"
+    },
+    "syntax": {
+      "title": "Syntax-Check",
+      "text": "Ansible liest das Playbook und meldet, ob es sich ausführen ließe, ohne etwas zu tun.",
+      "playbook": "Playbook",
+      "none": "Kein Playbook gefunden",
+      "run": "Syntax prüfen"
     }
   }
 }

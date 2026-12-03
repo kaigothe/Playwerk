@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { connectCheckMarkers } from '@renderer/editor/check-markers'
 import { connectMarkers } from '@renderer/editor/lsp-markers'
 import { useLspStore } from '@renderer/stores/lsp-store'
 import { useProjectStore } from '@renderer/stores/project-store'
@@ -16,6 +17,7 @@ export function useLsp(): void {
     reset()
     if (!projectPath) return
     const stopMarkers = connectMarkers()
+    const stopCheckMarkers = connectCheckMarkers()
     const cancel = window.playwerk.lsp.events(
       {},
       {
@@ -26,6 +28,7 @@ export function useLsp(): void {
     return () => {
       cancel()
       stopMarkers()
+      stopCheckMarkers()
     }
   }, [projectPath, apply, reset])
 }

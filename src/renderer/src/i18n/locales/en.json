@@ -104,9 +104,6 @@
     "run": "Test & Run",
     "settings": "Settings"
   },
-  "placeholder": {
-    "run": "Here you check playbooks (lint, syntax, dry run) and run them with a live log. That comes in one of the next steps."
-  },
   "status": {
     "project": "Project: {{name}}",
     "noProject": "No project open",
@@ -386,6 +383,34 @@
         "unreachable": "Ansible does not reach the server and gives no closer reason. The message below may help.",
         "unknown": "The test failed and the cause is not clear. The message below may help."
       }
+    }
+  },
+  "check": {
+    "noProject": "Open a project first.",
+    "running": "Checking …",
+    "open": "Open {{path}}, line {{line}} in the editor",
+    "rule": "Rule",
+    "clean": "No findings.",
+    "failedToRun": "The check could not be started. Details are in the log.",
+    "missingLint": "ansible-lint is not installed. Install it in the \"Environment\" area (\"Repair\") and this check is available.",
+    "missingAnsible": "ansible-playbook was not found. The syntax check needs Ansible.",
+    "vaultLocked": "Something in the project is encrypted. Unlock the vault and check again.",
+    "count": {
+      "error": "{{count}} errors",
+      "warning": "{{count}} warnings",
+      "info": "{{count}} notes"
+    },
+    "lint": {
+      "title": "Lint",
+      "text": "ansible-lint checks playbooks and roles for mistakes and for style that causes problems later.",
+      "run": "Check project"
+    },
+    "syntax": {
+      "title": "Syntax check",
+      "text": "Ansible reads the playbook and says whether it could run, without doing anything.",
+      "playbook": "Playbook",
+      "none": "No playbook found",
+      "run": "Check syntax"
     }
   }
 }
