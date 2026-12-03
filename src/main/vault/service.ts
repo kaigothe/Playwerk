@@ -49,6 +49,8 @@ export interface VaultServiceDeps {
   toolEnv: () => Promise<Readonly<Record<string, string>>>
   /** The program Ansible runs to get a password (`vault-client.py`). */
   clientProgram: string
+  /** Where the password channel's folder is made; the system's temporary folder when left out (tests give their own). */
+  tempDir?: string
 }
 
 const NO_PROJECT = 'No project is open.'
@@ -132,7 +134,10 @@ export class VaultService {
     const tool = await this.deps.locateTool('ansible-vault')
     if (!tool) throw new VaultToolError('tool-missing', 'ansible-vault was not found.')
 
-    const session = await startVaultSession(passwords, { clientProgram: this.deps.clientProgram })
+    const session = await startVaultSession(passwords, {
+      clientProgram: this.deps.clientProgram,
+      ...(this.deps.tempDir && { tempDir: this.deps.tempDir }),
+    })
     try {
       return await (
         await this.deps.controller()
@@ -327,6 +332,9 @@ export class VaultService {
     const root = await this.root()
     const passwords = await this.passwords(root)
     if (passwords.size === 0) return undefined
-    return startVaultSession(passwords, { clientProgram: this.deps.clientProgram })
+    return startVaultSession(passwords, {
+      clientProgram: this.deps.clientProgram,
+      ...(this.deps.tempDir && { tempDir: this.deps.tempDir }),
+    })
   }
 }

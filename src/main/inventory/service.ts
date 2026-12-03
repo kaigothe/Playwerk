@@ -59,7 +59,7 @@ export class InventoryService {
     const tool = await this.deps.locateTool('ansible-inventory')
     if (!tool) return undefined
 
-    const folder = await mkdtemp(join(tmpdir(), 'pw-inv-'))
+    const folder = await mkdtemp(join(tmpdir(), 'playwerk-export-'))
     try {
       const name = basename(rel)
       await writeFile(join(folder, name), await readFile(join(root, rel)), { mode: 0o600 })

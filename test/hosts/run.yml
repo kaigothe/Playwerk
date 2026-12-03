@@ -1,0 +1,10 @@
+# A small playbook for the run test against the Docker hosts (test/integration/testhosts.test.ts).
+- name: Write a file on the test hosts
+  hosts: with_python
+  gather_facts: false
+  tasks:
+    - name: Write the marker
+      ansible.builtin.copy:
+        content: "from playwerk\n"
+        dest: /tmp/playwerk-run-test.txt
+        mode: '0644'

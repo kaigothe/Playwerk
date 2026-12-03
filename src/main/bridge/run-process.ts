@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { StringDecoder } from 'node:string_decoder'
 import { SpawnError, type RunOptions, type RunResult } from './controller'
 
@@ -34,12 +34,53 @@ class Capture {
  * process group, so a negative pid reaches it and everything it started (ansible forks workers
  * and ssh processes).
  */
-function signalTree(pid: number, signal: NodeJS.Signals): void {
+function signalTree(pid: number, signal: NodeJS.Signals, extra: Iterable<number> = []): void {
   try {
     process.kill(-pid, signal)
   } catch {
     // The group is already gone.
   }
+  for (const other of extra) {
+    try {
+      process.kill(other, signal)
+    } catch {
+      // That process is gone.
+    }
+  }
+}
+
+/**
+ * Every process below `pid` (children, their children, ...), found through the parent links.
+ * Ansible starts its task workers in sessions of their own, so the process group does not reach
+ * them; and once their parent is gone they cannot be found this way any more, so this is asked
+ * while the tree is still whole.
+ */
+function descendantsOf(pid: number): Set<number> {
+  const found = new Set<number>()
+  try {
+    const table = execFileSync('ps', ['-A', '-o', 'pid=', '-o', 'ppid='], {
+      encoding: 'utf8',
+      timeout: 2000,
+    })
+    const children = new Map<number, number[]>()
+    for (const line of table.split('\n')) {
+      const [child, parent] = line.trim().split(/\s+/).map(Number)
+      if (child === undefined || parent === undefined || Number.isNaN(child)) continue
+      children.set(parent, [...(children.get(parent) ?? []), child])
+    }
+    const queue = [pid]
+    while (queue.length > 0) {
+      for (const child of children.get(queue.pop()!) ?? []) {
+        if (!found.has(child)) {
+          found.add(child)
+          queue.push(child)
+        }
+      }
+    }
+  } catch {
+    // No `ps`: the group signal has to do.
+  }
+  return found
 }
 
 /** Starts a process and resolves when it has ended; see `Controller.run` for the options. */
@@ -87,6 +128,8 @@ export function runProcess(
     let settled = false
     let timeoutTimer: NodeJS.Timeout | undefined
     let killTimer: NodeJS.Timeout | undefined
+    /** Processes below the child that were seen when it was stopped. */
+    const known = new Set<number>()
 
     const stop = () => {
       if (child.pid === undefined || killTimer) return
@@ -94,11 +137,12 @@ export function runProcess(
         child.kill()
         return
       }
-      signalTree(child.pid, 'SIGTERM')
-      killTimer = setTimeout(
-        () => signalTree(child.pid!, 'SIGKILL'),
-        options.killGraceMs ?? DEFAULT_KILL_GRACE_MS,
-      )
+      for (const pid of descendantsOf(child.pid)) known.add(pid)
+      signalTree(child.pid, 'SIGTERM', known)
+      killTimer = setTimeout(() => {
+        for (const pid of descendantsOf(child.pid!)) known.add(pid)
+        signalTree(child.pid!, 'SIGKILL', known)
+      }, options.killGraceMs ?? DEFAULT_KILL_GRACE_MS)
     }
 
     const onAbort = () => {
@@ -150,7 +194,9 @@ export function runProcess(
       settled = true
       cleanUp()
       // Anything the tool left behind in its group (a worker that outlived it) must not linger.
-      if (child.pid !== undefined && process.platform !== 'win32') signalTree(child.pid, 'SIGKILL')
+      if (child.pid !== undefined && process.platform !== 'win32') {
+        signalTree(child.pid, 'SIGKILL', known)
+      }
 
       const restOut = stdoutDecoder.end()
       if (restOut !== '') {

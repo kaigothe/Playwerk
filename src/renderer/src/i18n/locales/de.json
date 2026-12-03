@@ -412,5 +412,60 @@
       "none": "Kein Playbook gefunden",
       "run": "Syntax prüfen"
     }
+  },
+  "run": {
+    "tab": {
+      "run": "Ausführen",
+      "check": "Prüfen"
+    },
+    "running": "läuft",
+    "cancel": "Abbrechen",
+    "cancelConfirm": "Den Lauf abbrechen? Ansible und alles, was es gestartet hat, wird beendet. Was schon geändert wurde, bleibt geändert.",
+    "forReal": "Jetzt echt ausführen",
+    "new": "Neuer Lauf",
+    "showLog": "Rohes Log",
+    "showTasks": "Aufgaben",
+    "copy": "Log kopieren",
+    "copied": "Kopiert",
+    "logCut": "Das Log ist gekürzt (die ersten 5000 Zeilen).",
+    "handler": "Handler:",
+    "busy": "Es läuft schon ein Lauf.",
+    "status": {
+      "ok": "ok",
+      "changed": "geändert",
+      "failed": "fehlgeschlagen",
+      "unreachable": "nicht erreichbar",
+      "skipped": "übersprungen",
+      "error": "nicht gestartet"
+    },
+    "outcome": {
+      "success": "erfolgreich",
+      "failed": "mit Fehlern beendet",
+      "unreachable": "Host nicht erreichbar",
+      "aborted": "abgebrochen",
+      "timeout": "Zeit überschritten"
+    },
+    "summary": {
+      "host": "Host"
+    },
+    "form": {
+      "playbook": "Playbook",
+      "inventory": "Inventar",
+      "default": "(Vorgabe des Projekts)",
+      "limit": "Nur auf",
+      "all": "allen Hosts",
+      "tags": "Tags (nur diese Aufgaben)",
+      "mode": "Modus",
+      "check": "Check (nichts wird geändert)",
+      "run": "Ausführen (ändert Server)",
+      "diff": "Änderungen an Dateien zeigen (Diff)",
+      "become": "Mit Root-Rechten (become)",
+      "verbosity": "Ausführlichkeit",
+      "extra": "Weitere Variablen",
+      "extraHint": "Eine pro Zeile als name=wert. Sie stehen in der Prozessliste: keine Passwörter oder Schlüssel (dafür den Vault verwenden).",
+      "startCheck": "Check starten",
+      "startRun": "Ausführen",
+      "confirmRun": "„{{playbook}}“ wirklich ausführen? Das ändert die Server. Ein Check davor zeigt, was passieren würde."
+    }
   }
 }

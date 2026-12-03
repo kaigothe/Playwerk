@@ -1,0 +1,10 @@
+# Ein langer Task, zum Abbrechen. Läuft nur auf localhost. Geprüft in test/integration/run.test.ts.
+# `sleep 61`: die ungewöhnliche Dauer erlaubt es dem Test, nach übrig gebliebenen Prozessen zu suchen.
+- name: Slow
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Wait a long time
+      ansible.builtin.command: sleep 61
+      changed_when: false

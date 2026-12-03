@@ -33,6 +33,8 @@ let password: string // the test password of the fixture, from its .vault-pass-t
 describe.skipIf(!toolsAvailable && !isCI)('vault with ansible-vault', () => {
   let root: string
   let secrets: string
+  /** Where the password channels of this test are made, so that other test files running at the same time do not show up in it. */
+  let sessionTemp: string
 
   const makeService = (
     overrides: { locateTool?: (tool: string) => Promise<string | undefined> } = {},
@@ -45,6 +47,7 @@ describe.skipIf(!toolsAvailable && !isCI)('vault with ansible-vault', () => {
       locateTool: overrides.locateTool ?? ((tool) => controller.which(tool)),
       toolEnv: () => Promise.resolve(env),
       clientProgram,
+      tempDir: sessionTemp,
     })
 
   beforeAll(async () => {
@@ -57,6 +60,7 @@ describe.skipIf(!toolsAvailable && !isCI)('vault with ansible-vault', () => {
     root = join(await mkdtemp(join(tmpdir(), 'playwerk-vault-')), 'project')
     await cp(fixtureProject, root, { recursive: true })
     secrets = join(await mkdtemp(join(tmpdir(), 'playwerk-secrets-')), 'vault-secrets.json')
+    sessionTemp = await mkdtemp(join(tmpdir(), 'playwerk-sessions-'))
   })
 
   const vaultFile = 'inventory/group_vars/prod/vault.yml'
@@ -406,7 +410,6 @@ describe.skipIf(!toolsAvailable && !isCI)('vault with ansible-vault', () => {
       }
 
       const service = makeService()
-      const before = new Set(await readdir(tmpdir()))
       const sampled: string[] = []
       let sampling = true
       const sampler = (async () => {
@@ -444,10 +447,7 @@ describe.skipIf(!toolsAvailable && !isCI)('vault with ansible-vault', () => {
       expect(logged.filter((line) => line.includes(password))).toEqual([])
 
       // Files: what the app wrote into the system's temporary folder, and its own settings file.
-      const created = (await readdir(tmpdir())).filter(
-        (name) => !before.has(name) && name.startsWith('pw-'),
-      )
-      expect(created).toEqual([]) // the socket folders are gone
+      expect(await readdir(sessionTemp)).toEqual([]) // the socket folders are gone
       expect(await readFile(secrets, 'utf8')).not.toContain(password)
       // The project holds the password only where the fixture puts it on purpose (see its README).
       const leftovers = execSync(

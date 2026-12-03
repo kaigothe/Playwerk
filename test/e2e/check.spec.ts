@@ -23,6 +23,7 @@ test('a lint finding opens the file at its line, with a marker in the text', asy
   test.setTimeout(180_000)
   await openProject(page, fixture)
   await page.getByRole('button', { name: 'Ausführen' }).click()
+  await page.getByTestId('run-tab-check').click()
   await page.getByTestId('lint-run').click()
 
   const finding = page
@@ -48,6 +49,7 @@ test('a syntax error is listed with its file and line and opens there', async ({
   test.setTimeout(120_000)
   await openProject(page, fixture)
   await page.getByRole('button', { name: 'Ausführen' }).click()
+  await page.getByTestId('run-tab-check').click()
   await page.getByTestId('syntax-playbook').selectOption('playbooks/syntax-fehler.yml')
   await page.getByTestId('syntax-run').click()
 
@@ -59,6 +61,7 @@ test('a syntax error is listed with its file and line and opens there', async ({
 
   // A good playbook passes.
   await page.getByRole('button', { name: 'Ausführen' }).click()
+  await page.getByTestId('run-tab-check').click()
   await page.getByTestId('syntax-playbook').selectOption('playbooks/sauber.yml')
   await page.getByTestId('syntax-run').click()
   await expect(page.getByTestId('syntax-clean')).toBeVisible({ timeout: 90_000 })

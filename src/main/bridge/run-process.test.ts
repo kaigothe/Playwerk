@@ -157,6 +157,32 @@ describe('runProcess', () => {
       expect(result).toMatchObject({ aborted: true, timedOut: false })
     })
 
+    it.skipIf(process.platform === 'win32')(
+      'also stops a process that started in a session of its own (as Ansible does for its workers)',
+      async () => {
+        // The parent starts a grandchild in a new session, writes its pid, and waits.
+        const code = `
+          const { spawn } = require('node:child_process')
+          const grandchild = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { detached: true, stdio: 'ignore' })
+          console.log(grandchild.pid)
+          setInterval(() => {}, 1000)
+        `
+        const abort = new AbortController()
+        let pid = 0
+        const finished = runProcess(node, script(code), {
+          signal: abort.signal,
+          killGraceMs: 200,
+          onStdout: (text) => {
+            pid = Number(text.trim())
+            abort.abort()
+          },
+        })
+        await finished
+        expect(pid).toBeGreaterThan(0)
+        expect(await waitUntilDead(pid, 5000)).toBe(true)
+      },
+    )
+
     it('does not start anything when already aborted', async () => {
       const controller = new AbortController()
       controller.abort()
