@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import type { Page } from '@playwright/test'
 import { expect, openProject, test } from './fixtures'
 import { git, repoWith } from './git'
 
@@ -34,7 +35,7 @@ function commit(cwd: string, message: string): { ok: boolean; output: string } {
   }
 }
 
-async function openChecks(page: import('@playwright/test').Page, root: string) {
+async function openChecks(page: Page, root: string) {
   await openProject(page, root)
   await page.getByRole('button', { name: 'Ausführen' }).click()
   await page.getByTestId('run-tab-check').click()
