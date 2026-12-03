@@ -1,0 +1,9 @@
+# {{ ansible_managed }}
+server {
+    listen {{ http_port }};
+    server_name {{ webserver_server_name }};
+    # environment: {{ app_env }}
+{% if webserver_enable_tls %}
+    ssl on;
+{% endif %}
+}

@@ -1,26 +1,15 @@
 import { join } from 'node:path'
 import { app, BrowserWindow } from 'electron'
+import { mainWindowOptions } from './window-options'
 
-/** Background colour shown before the renderer paints; matches the "Nacht" brand colour. */
-const NIGHT = '#0f1115'
+// E2E tests run each app instance with its own userData folder. Never honoured in packaged builds.
+const testUserDataDir = process.env['PLAYWERK_USER_DATA_DIR']
+if (testUserDataDir && !app.isPackaged) {
+  app.setPath('userData', testUserDataDir)
+}
 
 function createMainWindow(): BrowserWindow {
-  const window = new BrowserWindow({
-    width: 1280,
-    height: 800,
-    minWidth: 900,
-    minHeight: 600,
-    show: false,
-    title: 'Playwerk',
-    backgroundColor: NIGHT,
-    webPreferences: {
-      preload: join(__dirname, '../preload/index.cjs'),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
-      webSecurity: true,
-    },
-  })
+  const window = new BrowserWindow(mainWindowOptions(join(__dirname, '../preload/index.cjs')))
 
   window.once('ready-to-show', () => window.show())
 

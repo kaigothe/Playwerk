@@ -1,0 +1,19 @@
+# Inventory for the Docker test hosts (compose.yml).
+all:
+  vars:
+    ansible_host: 127.0.0.1
+    ansible_user: playwerk
+    ansible_ssh_private_key_file: '{{ inventory_dir }}/.keys/id_ed25519'
+    # Test containers get new host keys on every start.
+    ansible_ssh_common_args: -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null
+  children:
+    with_python:
+      hosts:
+        th-debian:
+          ansible_port: 2221
+        th-rocky:
+          ansible_port: 2222
+    without_python:
+      hosts:
+        th-nopython:
+          ansible_port: 2223

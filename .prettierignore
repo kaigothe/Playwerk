@@ -6,3 +6,7 @@ package-lock.json
 assets/logo
 docs
 LICENSE
+test-results
+playwright-report
+coverage
+test/fixtures

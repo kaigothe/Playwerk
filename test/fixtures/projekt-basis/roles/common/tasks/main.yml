@@ -1,0 +1,11 @@
+- name: Create output directory
+  ansible.builtin.file:
+    path: "{{ playwerk_output_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Write message of the day
+  ansible.builtin.copy:
+    content: "{{ common_motd }}\n"
+    dest: "{{ playwerk_output_dir }}/motd"
+    mode: "0644"
