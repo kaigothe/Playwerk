@@ -14,6 +14,7 @@ function fakeModels() {
   const models: EditorModels & {
     type: (id: string, text: string) => void
     texts: Map<string, string>
+    getModel: (id: string) => undefined
   } = {
     texts,
     create: (id, content) => {
