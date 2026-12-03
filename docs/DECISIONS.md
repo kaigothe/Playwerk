@@ -1,0 +1,24 @@
+# Entscheidungen
+
+| Thema | Entscheidung |
+| --- | --- |
+| Name | Playwerk. „Ansible“ nicht im Produktnamen, da Marke von Red Hat |
+| Logo | „Herkunftspfad“: Quelle → ein Server mit roter Status-LED. Schriftzug „playwerk.“ in Space Grotesk. Dateien in `assets/logo/` |
+| Farben | Türkis #3FB8AF · Türkis dunkel #2A8A83 · Signalrot #EF4B4B · Nacht #0F1115 |
+| Lizenz & Geschäftsmodell | Apache-2.0 für den Kern, Open Core: Firmen-Features (Team, SSO, zentrale Audit-Logs, Support) später als bezahltes Modul; Beiträge mit DCO; Ansible wird nicht mitgeliefert |
+| Plattformen | Linux, macOS, Windows (WSL2). Keine iPad-/Mobil-Version |
+| UI-Stack | electron-vite + React + TypeScript; shadcn/ui (Radix + Tailwind); Zustand für den App-Zustand |
+| Sicherheit Electron | `contextIsolation` an, `nodeIntegration` aus; Renderer greift nur über Preload-Funktionen zu |
+| Variablen-Auflösung | Beides: statische Analyse (Zeilen, Herkunft) und live über Ansible (exakte Werte) |
+| Baukasten | Bidirektional; YAML bleibt die Quelle, Kommentare und Reihenfolge bleiben erhalten (`yaml` von eemeli) |
+| Beschreibungen | Eine pro Variable; Role-Variablen in `meta/argument_specs.yml`, Inventar-Variablen in `docs/variables.yml` |
+| Markdown im YAML | `#\|`-Kommentare, gerendert wie Xcode-Doku, Ansible ignoriert sie |
+| Projektumfang | Lokale Ordner, Collections, Git; AWX/Semaphore später |
+| Auslastung | Momentwert plus 24-h-Verlauf; Messung alle 5 Min. (288 Werte pro Server), lokal in SQLite |
+| Hintergrund (Tray) | App läuft nach dem Schließen als Tray-Symbol weiter: Messung, Drift-Check, Benachrichtigungen. Fenster wird ganz geschlossen; Autostart und Tray-Modus abschaltbar |
+| Molecule | Optional: nur aktiv, wenn Docker gefunden wird |
+| KI-Suche | bekko-embedding a8m über Transformers.js, Standard an, Download beim ersten Start (ca. 125 MB) |
+| KI-Assistent | Optional, aus: Qwen3.5 0.8B (Q4) oder eigener Ollama-/API-Endpunkt |
+| RAM-Budget | Höchstens 1 GB; KI in eigenem Prozess, nie zwei Modelle gleichzeitig, Entladen bei Leerlauf |
+| Terminal | zsh pro Server per SSH; Trennen pro Server und global; Aufzeichnung lokal, nie im Repo (bei Produktion an) |
+| Sicherheit | Farbige Umgebungen, Bestätigung durch Eintippen, Secret-Scanner mit Git-Hook |
