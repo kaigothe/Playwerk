@@ -30,7 +30,11 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Install Ansible
-        run: pipx install ansible-core && pipx install ansible-lint
+        # --force: runners ship a preinstalled ansible-core that pipx would otherwise keep.
+        run: |
+          pipx install --force ansible-core
+          pipx install --force ansible-lint
+          ansible --version
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
@@ -85,7 +89,9 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Install Ansible
-        run: pipx install ansible-core
+        run: |
+          pipx install --force ansible-core
+          ansible --version
       - run: npm ci
       - run: npm run test:hosts:up
       - run: ansible -i test/hosts/inventory.yml with_python -m ping

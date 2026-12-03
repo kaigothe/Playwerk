@@ -32,8 +32,23 @@ describe.skipIf(!ansibleAvailable && !isCI)('fixture project projekt-basis', () 
   })
 
   it('decrypts the vault file with the test password', async () => {
+    const { stdout } = await execFileAsync(
+      'ansible-vault',
+      [
+        'view',
+        '--vault-password-file',
+        fixtureVaultPassFile,
+        'inventory/group_vars/prod/vault.yml',
+      ],
+      { cwd: fixtureProject },
+    )
+    expect(stdout).toContain('vault_api_token: test-api-token')
+  })
+
+  it('loads vault file values into the inventory', async () => {
     const vars = await hostVars('prod-db-01')
-    expect(vars['vault_api_token']).toBe('test-api-token')
+    // ansible-core 2.22 masks decrypted vault values in its output ("secret masking").
+    expect(['test-api-token', '$REDACTED$']).toContain(vars['vault_api_token'])
   })
 
   it('passes the syntax check', async () => {
