@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { GitBranch } from 'lucide-react'
+import { VaultStatus } from '@renderer/components/vault/vault-status'
 import { useAppInfo } from '@renderer/hooks/use-app-info'
 import { useEnvironmentContext } from '@renderer/hooks/use-environment-context'
 import { useExplorerStore } from '@renderer/stores/explorer-store'
@@ -60,6 +61,7 @@ export function StatusBar() {
           : null}
       </span>
       <span data-testid="status-ansible">{ansibleText}</span>
+      <VaultStatus />
       <span className="ml-auto truncate" data-testid="about-line">
         {appInfo && (
           <>

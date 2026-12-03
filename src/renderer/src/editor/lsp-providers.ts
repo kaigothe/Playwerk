@@ -14,7 +14,9 @@ import type { MonacoApi } from './monaco'
 /** The project path of the file a Monaco model shows; models are named after their tab. */
 function pathOfModel(model: editor.ITextModel): string | undefined {
   const id = model.uri.path.replace(/^\//, '')
-  return useEditorStore.getState().tabs.find((tab) => tab.id === id)?.path
+  const tab = useEditorStore.getState().tabs.find((tab) => tab.id === id)
+  // Decrypted text is not for the language server.
+  return tab?.vaultId === undefined ? tab?.path : undefined
 }
 
 /**

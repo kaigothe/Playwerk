@@ -21,6 +21,7 @@ const tab = (overrides: Partial<EditorTab> & { id: string; path: string }): Edit
   dirty: false,
   external: 'none',
   saving: false,
+  vaultId: undefined,
   error: undefined,
   ...overrides,
 })

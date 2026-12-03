@@ -36,6 +36,15 @@ const playwerk: IpcClient & PlatformApi = {
   git: {
     status: () => Promise.resolve({ ok: true, value: { isRepo: false, files: {}, dirtyDirs: [] } }),
   },
+  vault: {
+    status: () => Promise.resolve({ ok: true, value: { ids: [], storage: 'keychain' } }),
+    unlock: () => Promise.resolve({ ok: true, value: { status: 'verified' } }),
+    lock: () => Promise.resolve({ ok: true, value: { ids: [], storage: 'keychain' } }),
+    readFile: () => Promise.resolve({ ok: true, value: { status: 'locked', id: 'default' } }),
+    writeFile: () => Promise.resolve({ ok: true, value: { mtimeMs: 2, size: 0 } }),
+    decryptValue: () => Promise.resolve({ ok: true, value: { status: 'locked', id: 'default' } }),
+    encryptValue: () => Promise.resolve({ ok: true, value: { yaml: 'name: !vault |\n' } }),
+  },
   lsp: {
     openDocument: () => Promise.resolve({ ok: true, value: undefined }),
     changeDocument: () => Promise.resolve({ ok: true, value: undefined }),

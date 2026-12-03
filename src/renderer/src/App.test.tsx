@@ -219,6 +219,7 @@ describe('App', () => {
       dirty: true,
       external: 'none' as const,
       saving: false,
+      vaultId: undefined,
       error: undefined,
     }
 

@@ -6,6 +6,9 @@ import { Busy } from '@renderer/components/ui/spinner'
 import { errorMessageKey } from '@renderer/lib/ipc'
 import { cn } from '@renderer/lib/utils'
 import { useEditorStore, type EditorTab } from '@renderer/stores/editor-store'
+import { useVaultStore } from '@renderer/stores/vault-store'
+import { UnlockDialog } from '@renderer/components/vault/unlock-dialog'
+import { EncryptValueDialog, ShowValueDialog } from '@renderer/components/vault/value-dialogs'
 import { CloseDialog } from './close-dialog'
 import { MonacoHost } from './monaco-host'
 
@@ -40,6 +43,13 @@ function TabBar() {
               onAuxClick={(event) => event.button === 1 && requestClose(tab.id)}
               className="flex items-center gap-2 py-1.5 pr-1 pl-3 outline-none focus-visible:ring-[2px] focus-visible:ring-ring/60"
             >
+              {tab.vaultId !== undefined && (
+                <Lock
+                  className="size-3"
+                  aria-label={t('editor.vaultBadge')}
+                  data-testid="vault-badge"
+                />
+              )}
               <span>{tab.name}</span>
               {tab.dirty && (
                 <span
@@ -107,6 +117,7 @@ function ExternalBanner({ tab }: { tab: EditorTab }) {
 function Notice({ tab }: { tab: EditorTab }) {
   const { t } = useTranslation()
   const closeTab = useEditorStore((state) => state.closeTab)
+  const ask = useVaultStore((state) => state.ask)
 
   if (tab.status === 'loading') {
     return (
@@ -117,11 +128,12 @@ function Notice({ tab }: { tab: EditorTab }) {
       />
     )
   }
-  const Icon = tab.status === 'vault' ? Lock : FileCode2
+  const isVault = tab.status === 'vault' || tab.status === 'vault-wrong'
+  const Icon = isVault ? Lock : FileCode2
   const text =
     tab.status === 'error' && tab.error
       ? t(errorMessageKey(tab.error))
-      : t(`editor.notice.${tab.status as 'vault' | 'binary' | 'too-large'}`)
+      : t(`editor.notice.${tab.status as 'vault' | 'vault-wrong' | 'binary' | 'too-large'}`)
 
   return (
     <div
@@ -130,6 +142,11 @@ function Notice({ tab }: { tab: EditorTab }) {
     >
       <Icon className="size-8 text-muted-foreground" aria-hidden />
       <p className="max-w-md text-sm">{text}</p>
+      {isVault && tab.vaultId !== undefined && (
+        <Button size="sm" onClick={() => ask(tab.vaultId!)} data-testid="unlock-vault">
+          {t('editor.unlockButton')}
+        </Button>
+      )}
       <Button variant="outline" size="sm" onClick={() => closeTab(tab.id)}>
         {t('editor.closeTab')}
       </Button>
@@ -190,6 +207,9 @@ export function EditorView() {
         </p>
       )}
       <CloseDialog />
+      <UnlockDialog />
+      <ShowValueDialog />
+      <EncryptValueDialog />
     </section>
   )
 }

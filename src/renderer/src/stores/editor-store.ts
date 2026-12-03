@@ -5,8 +5,11 @@ import { applyMarkers } from '@renderer/editor/lsp-markers'
 import { documentChanged, documentClosed, documentOpened } from '@renderer/editor/lsp-sync'
 import { getRuntime } from '@renderer/editor/runtime'
 import { IpcCallError, unwrap } from '@renderer/lib/ipc'
+import { useVaultStore } from './vault-store'
 
-export type TabStatus = 'loading' | 'text' | 'vault' | 'binary' | 'too-large' | 'error'
+/** `vault`: encrypted, its vault is locked. `vault-wrong`: the password we have does not fit. */
+export type TabStatus =
+  'loading' | 'text' | 'vault' | 'vault-wrong' | 'binary' | 'too-large' | 'error'
 
 export interface EditorTab {
   id: string
@@ -22,6 +25,8 @@ export interface EditorTab {
   /** The file changed on disk behind the editor's back, or is gone. */
   external: 'none' | 'changed' | 'deleted'
   saving: boolean
+  /** The vault ID, for an encrypted file: its text is decrypted in memory and saved encrypted. */
+  vaultId: string | undefined
   error: IpcErrorCode | undefined
 }
 
@@ -72,6 +77,43 @@ function codeOf(error: unknown): IpcErrorCode {
 
 const nameOf = (path: string): string => path.split('/').pop() ?? path
 
+type Loaded =
+  | { kind: 'text'; content: string; mtimeMs: number; bom: boolean; vaultId: string | undefined }
+  | { kind: 'vault' | 'vault-wrong'; mtimeMs: number; vaultId: string }
+  | { kind: 'binary' | 'too-large'; mtimeMs: number }
+
+/** Reads a file for a tab; an encrypted file is decrypted when its vault is unlocked. */
+async function readForTab(path: string): Promise<Loaded> {
+  const file = await unwrap(window.playwerk.workspace.readFile({ path }))
+  if (file.kind === 'text') {
+    return {
+      kind: 'text',
+      content: file.content,
+      mtimeMs: file.mtimeMs,
+      bom: file.bom,
+      vaultId: undefined,
+    }
+  }
+  if (file.kind !== 'vault') return { kind: file.kind, mtimeMs: file.mtimeMs }
+  const vault = await unwrap(window.playwerk.vault.readFile({ path }))
+  switch (vault.status) {
+    case 'ok':
+      return {
+        kind: 'text',
+        content: vault.content,
+        mtimeMs: vault.mtimeMs,
+        bom: false,
+        vaultId: vault.id,
+      }
+    case 'locked':
+      return { kind: 'vault', mtimeMs: file.mtimeMs, vaultId: vault.id }
+    case 'wrong-password':
+      return { kind: 'vault-wrong', mtimeMs: file.mtimeMs, vaultId: vault.id }
+    default:
+      return { kind: 'binary', mtimeMs: file.mtimeMs }
+  }
+}
+
 export const useEditorStore = create<EditorState>()((set, get) => {
   const patch = (id: string, changes: Partial<EditorTab>) =>
     set((state) => ({
@@ -89,7 +131,7 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     // The language server follows what is typed.
     models.onContentChange((id) => {
       const tab = find(id)
-      if (!tab || tab.status !== 'text') return
+      if (!tab || tab.status !== 'text' || tab.vaultId !== undefined) return
       documentChanged(tab.path, () => {
         const current = find(id)
         return current && models.has(id)
@@ -101,18 +143,26 @@ export const useEditorStore = create<EditorState>()((set, get) => {
 
   const loadInto = async (id: string, path: string): Promise<void> => {
     try {
-      const file = await unwrap(window.playwerk.workspace.readFile({ path }))
+      const file = await readForTab(path)
       const common = { mtimeMs: file.mtimeMs, error: undefined, external: 'none' as const }
       if (file.kind !== 'text') {
-        patch(id, { ...common, status: file.kind })
+        patch(id, {
+          ...common,
+          status: file.kind,
+          vaultId: 'vaultId' in file ? file.vaultId : undefined,
+        })
+        if (file.kind === 'vault') useVaultStore.getState().ask(file.vaultId)
         return
       }
       const { models } = await getRuntime()
       await subscribe()
       models.create(id, file.content, languageFor(path))
-      patch(id, { ...common, status: 'text', bom: file.bom, dirty: false })
-      documentOpened(path, file.content, models.getVersion(id))
-      void applyMarkers(path)
+      patch(id, { ...common, status: 'text', bom: file.bom, dirty: false, vaultId: file.vaultId })
+      // The language server never sees decrypted text.
+      if (file.vaultId === undefined) {
+        documentOpened(path, file.content, models.getVersion(id))
+        void applyMarkers(path)
+      }
       // Loading Monaco can take a while, and a tab that is still loading is skipped when files
       // are checked: look once more for what changed on disk in the meantime.
       void get().checkExternal()
@@ -127,13 +177,20 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     const { models } = await getRuntime()
     patch(id, { saving: true })
     try {
+      const expected = withExpectedTime ? { expectedMtimeMs: tab.mtimeMs } : {}
       const result = await unwrap(
-        window.playwerk.workspace.writeFile({
-          path: tab.path,
-          content: models.getValue(id),
-          ...(withExpectedTime && { expectedMtimeMs: tab.mtimeMs }),
-          bom: tab.bom,
-        }),
+        tab.vaultId !== undefined
+          ? window.playwerk.vault.writeFile({
+              path: tab.path,
+              content: models.getValue(id),
+              ...expected,
+            })
+          : window.playwerk.workspace.writeFile({
+              path: tab.path,
+              content: models.getValue(id),
+              ...expected,
+              bom: tab.bom,
+            }),
       )
       models.markSaved(id)
       patch(id, {
@@ -182,6 +239,7 @@ export const useEditorStore = create<EditorState>()((set, get) => {
         dirty: false,
         external: 'none',
         saving: false,
+        vaultId: undefined,
         error: undefined,
       }
       set((state) => ({ tabs: [...state.tabs, tab], activeId: id, jump: jump(id) }))
@@ -201,7 +259,7 @@ export const useEditorStore = create<EditorState>()((set, get) => {
 
     closeTab(id) {
       const closing = find(id)
-      if (closing?.status === 'text') documentClosed(closing.path)
+      if (closing?.status === 'text' && closing.vaultId === undefined) documentClosed(closing.path)
       void getRuntime().then(({ models }) => models.dispose(id))
       set((state) => {
         const index = state.tabs.findIndex((tab) => tab.id === id)
@@ -223,10 +281,19 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       const tab = find(id)
       if (!tab) return
       try {
-        const file = await unwrap(window.playwerk.workspace.readFile({ path: tab.path }))
+        const file = await readForTab(tab.path)
         if (file.kind !== 'text') {
           // It became something that cannot be shown as text; the tab follows.
-          patch(id, { status: file.kind, mtimeMs: file.mtimeMs, external: 'none' })
+          const { models } = await getRuntime()
+          if (tab.status === 'text' && models.has(id)) models.dispose(id)
+          if (tab.status === 'text' && tab.vaultId === undefined) documentClosed(tab.path)
+          patch(id, {
+            status: file.kind,
+            mtimeMs: file.mtimeMs,
+            external: 'none',
+            dirty: false,
+            vaultId: 'vaultId' in file ? file.vaultId : undefined,
+          })
           return
         }
         const { models } = await getRuntime()
@@ -239,6 +306,7 @@ export const useEditorStore = create<EditorState>()((set, get) => {
         }
         patch(id, {
           status: 'text',
+          vaultId: file.vaultId,
           mtimeMs: file.mtimeMs,
           bom: file.bom,
           external: 'none',
@@ -288,7 +356,10 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     renamePath(from, to) {
       // The server knows files by path: the renamed ones are closed under the old name and opened under the new.
       const renamed = get().tabs.filter(
-        (tab) => tab.status === 'text' && (tab.path === from || tab.path.startsWith(`${from}/`)),
+        (tab) =>
+          tab.status === 'text' &&
+          tab.vaultId === undefined &&
+          (tab.path === from || tab.path.startsWith(`${from}/`)),
       )
       const moved = (path: string): string | undefined => {
         if (path === from) return to
@@ -320,10 +391,38 @@ export const useEditorStore = create<EditorState>()((set, get) => {
 
     resetAll() {
       const ids = get().tabs.map((tab) => tab.id)
-      for (const tab of get().tabs) if (tab.status === 'text') documentClosed(tab.path)
+      for (const tab of get().tabs) {
+        if (tab.status === 'text' && tab.vaultId === undefined) documentClosed(tab.path)
+      }
       if (ids.length > 0)
         void getRuntime().then(({ models }) => ids.forEach((id) => models.dispose(id)))
       set({ tabs: [], activeId: undefined, closing: undefined, jump: undefined })
     },
+  }
+})
+
+/*
+ * Locking a vault hides the text of its files again; unlocking shows the files that waited.
+ * A tab with unsaved changes keeps its text (the user's work is not thrown away by a lock).
+ */
+useVaultStore.subscribe((state, previous) => {
+  if (!state.status) return
+  const unlocked = new Set(state.status.ids.filter((id) => id.unlocked).map((id) => id.id))
+  const wasUnlocked = new Set(
+    previous.status?.ids.filter((id) => id.unlocked).map((id) => id.id) ?? [],
+  )
+  const { tabs, reload } = useEditorStore.getState()
+  for (const tab of tabs) {
+    if (tab.vaultId === undefined) continue
+    if ((tab.status === 'vault' || tab.status === 'vault-wrong') && unlocked.has(tab.vaultId)) {
+      void reload(tab.id)
+    } else if (
+      tab.status === 'text' &&
+      !tab.dirty &&
+      wasUnlocked.has(tab.vaultId) &&
+      !unlocked.has(tab.vaultId)
+    ) {
+      void reload(tab.id)
+    }
   }
 })

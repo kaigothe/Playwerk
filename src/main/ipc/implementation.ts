@@ -1,12 +1,12 @@
 import { setTimeout as sleep } from 'node:timers/promises'
 import { stat } from 'node:fs/promises'
-import { isAbsolute } from 'node:path'
+import { isAbsolute, join } from 'node:path'
 import { app, BrowserWindow, dialog, shell } from 'electron'
 import type { IpcImplementation } from '@shared/ipc/contract'
 import type { UserSettings } from '@shared/project'
 import { isInstallPromptSuppressed } from '../bridge/resources'
 import { detectToolEnvironment, installEnvironment, planInstallation } from '../bridge/service'
-import { languageServerEntry } from '../bridge/resources'
+import { keychain, languageServerEntry, vaultClientProgram } from '../bridge/resources'
 import { getController, getToolEnv, locateTool } from '../bridge/service'
 import { isDirectory } from '../project/detect'
 import { ProjectPathError } from '../project/service'
@@ -15,6 +15,8 @@ import { isAllowedExternalUrl } from '../security/urls'
 import { ModuleDocs } from '../lsp/docs'
 import { LspService } from '../lsp/service'
 import { createLanguageServerHost } from '../lsp/setup'
+import { SecretStore } from '../vault/secret-store'
+import { VaultInputError, VaultService, VaultToolError } from '../vault/service'
 import { WorkspaceError } from '../workspace/actions'
 import { ConflictError, NotAFileError } from '../workspace/files'
 import { resolveInside, UnsafePathError } from '../workspace/safe-path'
@@ -38,6 +40,19 @@ const workspace = new WorkspaceService({
   getController,
   trash: (absolute) => shell.trashItem(absolute),
   show: (absolute) => shell.showItemInFolder(absolute),
+})
+
+export const vaultService = new VaultService({
+  getRoot: async () => (await (await getProjects()).current())?.path,
+  projectVaultIds: async () => {
+    const config = (await (await getProjects()).current())?.config
+    return config?.status === 'ok' ? config.config.vaultIds : []
+  },
+  store: new SecretStore(() => join(app.getPath('userData'), 'vault-secrets.json'), keychain()),
+  controller: getController,
+  locateTool,
+  toolEnv: getToolEnv,
+  clientProgram: vaultClientProgram(),
 })
 
 export const lspService = new LspService({
@@ -71,6 +86,13 @@ async function filesCall<T>(call: () => Promise<T>): Promise<T> {
     if (error instanceof NoProjectError) throw new IpcFailure('not-found', 'No project is open.')
     if (error instanceof UnsafePathError)
       throw new IpcFailure('forbidden', `Path not allowed (${error.reason}).`)
+    if (error instanceof VaultInputError) throw new IpcFailure('invalid-input', error.message)
+    if (error instanceof VaultToolError) {
+      throw new IpcFailure(
+        error.reason === 'tool-missing' ? 'unavailable' : 'internal',
+        error.message,
+      )
+    }
     if (error instanceof ConflictError) throw new IpcFailure('conflict', 'The file was changed.')
     if (error instanceof NotAFileError) throw new IpcFailure('invalid-input', 'That is a folder.')
     if (error instanceof WorkspaceError) {
@@ -153,6 +175,19 @@ export const ipcImplementation: IpcImplementation = {
 
   git: {
     status: () => filesCall(() => workspace.gitStatus()),
+  },
+
+  vault: {
+    status: () => filesCall(() => vaultService.status()),
+    unlock: ({ id, password, remember }) =>
+      filesCall(() => vaultService.unlock(id, password, remember)),
+    lock: ({ id }) => filesCall(() => vaultService.lock(id)),
+    readFile: ({ path }) => filesCall(() => vaultService.readFile(path)),
+    writeFile: ({ path, content, expectedMtimeMs }) =>
+      filesCall(() => vaultService.writeFile(path, content, expectedMtimeMs)),
+    decryptValue: ({ ciphertext }) => filesCall(() => vaultService.decryptValue(ciphertext)),
+    encryptValue: ({ id, text, name }) =>
+      filesCall(async () => ({ yaml: await vaultService.encryptValue(id, text, name) })),
   },
 
   lsp: {

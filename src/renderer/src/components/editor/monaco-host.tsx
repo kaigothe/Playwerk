@@ -6,6 +6,7 @@ import { themeName } from '@renderer/editor/monaco'
 import { getRuntime, type EditorRuntime } from '@renderer/editor/runtime'
 import { useEditorStore } from '@renderer/stores/editor-store'
 import { useThemeStore } from '@renderer/stores/theme-store'
+import { useVaultStore } from '@renderer/stores/vault-store'
 import { LspStatusLine } from './lsp-status-line'
 
 interface MonacoHostProps {
@@ -63,6 +64,23 @@ export function MonacoHost({ tabId, path, onSave }: MonacoHostProps) {
     })
     editorRef.current = instance
     instance.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => saveRef.current())
+    instance.addAction({
+      id: 'playwerk.vault.encryptSelection',
+      label: i18n.t('vault.encrypt.action'),
+      contextMenuGroupId: 'modification',
+      precondition: 'editorHasSelection && !editorReadonly',
+      run: (ed) => {
+        const selection = ed.getSelection()
+        const model = ed.getModel()
+        if (!selection || !model || selection.isEmpty()) return
+        const text = model.getValueInRange(selection)
+        useVaultStore.getState().startEncrypt(text, (yaml) => {
+          // The selected text is replaced by the encrypted variable; it was typed for this.
+          ed.executeEdits('playwerk-vault', [{ range: selection, text: yaml }])
+          ed.focus()
+        })
+      },
+    })
     const subscription = instance.onDidChangeCursorPosition((event) =>
       setCursor({
         tabId: shownTab.current ?? '',

@@ -1,0 +1,19 @@
+# Uses the two encrypted values of group_vars/prod, without printing them. Runs on this computer
+# only. Used by test/integration/vault.test.ts (password: see ../.vault-pass-test).
+- name: Use values from the vault
+  hosts: prod-db-01
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: The vault file arrived decrypted
+      ansible.builtin.assert:
+        that:
+          - vault_api_token | length == 14
+        quiet: true
+
+    - name: The inline value arrived decrypted
+      ansible.builtin.assert:
+        that:
+          - db_password | length > 0
+          - "'ANSIBLE_VAULT' not in db_password"
+        quiet: true
