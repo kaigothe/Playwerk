@@ -216,9 +216,10 @@
     "close": "Close {{name}}",
     "closeTab": "Close tab",
     "notice": {
-      "vault": "This file is encrypted with Ansible Vault and is not edited as text. Unlocking and editing it comes with the vault in one of the next steps.",
+      "vault": "This file is encrypted with Ansible Vault. Unlock the vault to view and edit it.",
       "binary": "This is not a text file (or not UTF-8) and cannot be edited here.",
-      "too-large": "This file is too large for the editor (over 5 MB)."
+      "too-large": "This file is too large for the editor (over 5 MB).",
+      "vault-wrong": "The stored password does not fit this file. Unlock the vault again."
     },
     "external": {
       "changed": "The file was changed outside Playwerk, but you have unsaved changes.",
@@ -244,6 +245,43 @@
       "failed": "Language server: unavailable",
       "reason": "Last reason: {{reason}}"
     },
-    "problems": "{{errors}} errors, {{warnings}} warnings"
+    "problems": "{{errors}} errors, {{warnings}} warnings",
+    "unlockButton": "Unlock vault",
+    "vaultBadge": "encrypted"
+  },
+  "vault": {
+    "dialog": {
+      "title": "Unlock vault \"{{id}}\"",
+      "text": "The password for vault \"{{id}}\". It is kept in the main process only and is never shown or logged.",
+      "password": "Password",
+      "wrong": "The password does not fit.",
+      "remember": "Remember in the keychain",
+      "sessionOnly": "This system has no safe storage: the password is kept only until Playwerk quits.",
+      "cancel": "Cancel",
+      "unlock": "Unlock"
+    },
+    "status": {
+      "locked": "Vault {{id}}: locked",
+      "unlocked": "Vault {{id}}: unlocked",
+      "clickUnlock": "Unlock vault \"{{id}}\"",
+      "clickLock": "Lock vault \"{{id}}\" again"
+    },
+    "value": {
+      "show": "Show value",
+      "title": "Encrypted value",
+      "text": "The decrypted text. It is only shown, never written into the file.",
+      "loading": "Decrypting …",
+      "invalid": "This value cannot be decrypted.",
+      "close": "Close"
+    },
+    "encrypt": {
+      "action": "Encrypt selection as vault value",
+      "title": "Encrypt as vault value",
+      "text": "The selection is replaced by a variable with an encrypted value.",
+      "id": "Vault",
+      "name": "Variable name",
+      "submit": "Encrypt",
+      "noneUnlocked": "Unlock a vault first so the value can be encrypted."
+    }
   }
 }

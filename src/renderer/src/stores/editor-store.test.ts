@@ -164,7 +164,7 @@ describe('a file that changes while its tab is still loading', () => {
   it('is noticed once the tab has loaded, because the check skips tabs that are loading', async () => {
     mockRead({ 'a.yml': text('v1', 100) })
     // Loading Monaco is slow; meanwhile the file is deleted and the check finds nothing to look at.
-    let ready: () => void = () => undefined
+    let ready: (() => void) | undefined
     setRuntimeProvider(
       () =>
         new Promise((resolve) => {
@@ -181,7 +181,9 @@ describe('a file that changes while its tab is still loading', () => {
     expect(stat).not.toHaveBeenCalled()
     expect(tabOf('a.yml').external).toBe('none')
 
-    ready()
+    // The file is read, and Monaco asked for, a moment after the tab appears.
+    await vi.waitFor(() => expect(ready).toBeDefined())
+    ready!()
     await opening
     await vi.waitFor(() => expect(tabOf('a.yml').external).toBe('deleted'))
   })

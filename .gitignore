@@ -20,3 +20,7 @@ dist/
 test-results/
 playwright-report/
 coverage/
+
+# Python bytecode (Ansible writes it next to the callback plugin)
+__pycache__/
+*.pyc

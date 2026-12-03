@@ -18,6 +18,7 @@ Beispielprojekt für die automatischen Tests von Playwerk. **Nur für Tests.**
 | `roles/common` | Einfache Role ohne Argument-Spec |
 | `playbooks/site.yml` | Wendet beide Roles an |
 | `playbooks/ping.yml` | Minimales Playbook für Verbindungstests |
+| `playbooks/vault-demo.yml` | Benutzt den Vault-Wert und den `!vault`-Wert aus `group_vars/prod`, ohne sie auszugeben. Läuft nur auf dieser Maschine. Geprüft in `test/integration/vault.test.ts` |
 | `playbooks/events.yml` | Läuft nur auf `localhost`; liefert ok, changed (mit Diff), skipped, failed (mit `ignore_errors`), Schleife und `no_log`. Zielpfad per `-e playwerk_target=…`. Geprüft in `test/integration/bridge.test.ts` |
 
 ## Erwartete Werte

@@ -1,5 +1,5 @@
 import { join, sep } from 'node:path'
-import { app } from 'electron'
+import { app, safeStorage } from 'electron'
 
 /**
  * Folder with the Ansible files that ship with the app (callback plugin). Packaged builds copy
@@ -49,4 +49,28 @@ export function languageServerEntry(): string {
   if (!app.isPackaged && override) return override
   const entry = join(app.getAppPath(), 'node_modules/@ansible/ansible-language-server/dist/cli.cjs')
   return app.isPackaged ? entry.replace(`app.asar${sep}`, `app.asar.unpacked${sep}`) : entry
+}
+
+/** The program Ansible runs to get a vault password (see main/vault/session.ts). */
+export function vaultClientProgram(): string {
+  return join(ansibleResourcesDir(), 'vault-client.py')
+}
+
+/**
+ * Test hook (never in packaged builds): a stand-in for the system's keychain, so that tests on any
+ * system can check what is kept between runs. It is no protection at all.
+ */
+export function keychainForTests(): typeof safeStorage | undefined {
+  if (app.isPackaged || process.env['PLAYWERK_TEST_FAKE_KEYCHAIN'] !== '1') return undefined
+  return {
+    isEncryptionAvailable: () => true,
+    encryptString: (plain: string) => Buffer.from(`FAKE:${Buffer.from(plain).toString('hex')}`),
+    decryptString: (data: Buffer) =>
+      Buffer.from(data.toString().replace('FAKE:', ''), 'hex').toString(),
+  } as unknown as typeof safeStorage
+}
+
+/** The real keychain, or the test stand-in. */
+export function keychain(): typeof safeStorage {
+  return keychainForTests() ?? safeStorage
 }

@@ -216,9 +216,10 @@
     "close": "{{name}} schließen",
     "closeTab": "Tab schließen",
     "notice": {
-      "vault": "Diese Datei ist mit Ansible Vault verschlüsselt und wird nicht als Text bearbeitet. Das Entsperren und Bearbeiten kommt mit dem Vault in einem der nächsten Schritte.",
+      "vault": "Diese Datei ist mit Ansible Vault verschlüsselt. Entsperre den Vault, um sie zu sehen und zu bearbeiten.",
       "binary": "Das ist keine Textdatei (oder nicht in UTF-8) und lässt sich hier nicht bearbeiten.",
-      "too-large": "Diese Datei ist zu groß für den Editor (über 5 MB)."
+      "too-large": "Diese Datei ist zu groß für den Editor (über 5 MB).",
+      "vault-wrong": "Das gespeicherte Passwort passt nicht zu dieser Datei. Entsperre den Vault erneut."
     },
     "external": {
       "changed": "Die Datei wurde außerhalb von Playwerk geändert. Du hast aber ungespeicherte Änderungen.",
@@ -244,6 +245,43 @@
       "failed": "Sprachserver: nicht verfügbar",
       "reason": "Letzter Grund: {{reason}}"
     },
-    "problems": "{{errors}} Fehler, {{warnings}} Warnungen"
+    "problems": "{{errors}} Fehler, {{warnings}} Warnungen",
+    "unlockButton": "Vault entsperren",
+    "vaultBadge": "verschlüsselt"
+  },
+  "vault": {
+    "dialog": {
+      "title": "Vault „{{id}}“ entsperren",
+      "text": "Das Passwort für den Vault „{{id}}“. Es wird nur im Hauptprozess gehalten und nie angezeigt oder protokolliert.",
+      "password": "Passwort",
+      "wrong": "Das Passwort passt nicht.",
+      "remember": "Im Schlüsselbund merken",
+      "sessionOnly": "Auf diesem System gibt es keinen sicheren Speicher: das Passwort gilt nur, bis Playwerk beendet wird.",
+      "cancel": "Abbrechen",
+      "unlock": "Entsperren"
+    },
+    "status": {
+      "locked": "Vault {{id}}: gesperrt",
+      "unlocked": "Vault {{id}}: entsperrt",
+      "clickUnlock": "Vault „{{id}}“ entsperren",
+      "clickLock": "Vault „{{id}}“ wieder sperren"
+    },
+    "value": {
+      "show": "Wert anzeigen",
+      "title": "Verschlüsselter Wert",
+      "text": "Der entschlüsselte Text. Er wird nur angezeigt und nicht in die Datei geschrieben.",
+      "loading": "Wird entschlüsselt …",
+      "invalid": "Dieser Wert lässt sich nicht entschlüsseln.",
+      "close": "Schließen"
+    },
+    "encrypt": {
+      "action": "Auswahl als Vault-Wert verschlüsseln",
+      "title": "Als Vault-Wert verschlüsseln",
+      "text": "Die Auswahl wird durch eine Variable mit verschlüsseltem Wert ersetzt.",
+      "id": "Vault",
+      "name": "Name der Variable",
+      "submit": "Verschlüsseln",
+      "noneUnlocked": "Entsperre zuerst einen Vault, damit der Wert verschlüsselt werden kann."
+    }
   }
 }

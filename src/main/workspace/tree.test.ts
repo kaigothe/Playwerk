@@ -35,6 +35,7 @@ describe('listDirectory', () => {
       'playbooks/events.yml': 'playbook',
       'playbooks/ping.yml': 'playbook',
       'playbooks/site.yml': 'playbook',
+      'playbooks/vault-demo.yml': 'playbook',
     })
     expect(await kinds('inventory')).toMatchObject({
       'inventory/hosts.yml': 'inventory',

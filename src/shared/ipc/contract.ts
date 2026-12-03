@@ -1,4 +1,11 @@
 import { z } from 'zod'
+import {
+  MAX_VAULT_TEXT_BYTES,
+  type DecryptValueResult,
+  type UnlockResult,
+  type VaultReadResult,
+  type VaultStatus,
+} from '../vault'
 import type { CompletionResult, DefinitionLocation, HoverResult, LspEvent } from '../lsp'
 import type { AppInfo } from '../app-info'
 import type { EnvironmentReport } from '../bridge/environment'
@@ -146,6 +153,53 @@ export const ipcContract = {
     definition: procedure(lspPosition).returns<DefinitionLocation[]>(),
     /** The status of the language server and the diagnostics of open files. Ends when cancelled. */
     events: stream(z.object({})).emits<LspEvent>(),
+  },
+  vault: {
+    /** Which vault IDs the project knows and whether each is unlocked. Passwords kept in the keychain are taken up here. */
+    status: procedure(z.undefined()).returns<VaultStatus>(),
+    /**
+     * Tries the password on a file of that vault and, if it is right, keeps it for the session and
+     * with `remember` in the system's keychain. The password goes to the main process and never back.
+     */
+    unlock: procedure(
+      z.object({
+        id: z.string().min(1).max(64),
+        password: z.string().min(1).max(1024),
+        remember: z.boolean(),
+      }),
+    ).returns<UnlockResult>(),
+    /** Forgets the password of one ID, or of all, also in the keychain. */
+    lock: procedure(z.object({ id: z.string().min(1).max(64).optional() })).returns<VaultStatus>(),
+    /** The decrypted text of an encrypted file, for editing. Only while the vault is unlocked. */
+    readFile: procedure(z.object({ path: z.string().min(1).max(4096) })).returns<VaultReadResult>(),
+    /** Encrypts the text and writes the file; the text never reaches the disk as it is. Fails with `conflict` if the file changed. */
+    writeFile: procedure(
+      z.object({
+        path: z.string().min(1).max(4096),
+        content: z.string().max(MAX_VAULT_TEXT_BYTES * 2),
+        expectedMtimeMs: z.number().optional(),
+      }),
+    ).returns<FileStat>(),
+    /** The text of an inline `!vault` value. */
+    decryptValue: procedure(
+      z.object({
+        ciphertext: z
+          .string()
+          .min(1)
+          .max(MAX_VAULT_TEXT_BYTES * 2),
+      }),
+    ).returns<DecryptValueResult>(),
+    /** YAML for a variable with an encrypted value, to paste into a file. */
+    encryptValue: procedure(
+      z.object({
+        id: z.string().min(1).max(64),
+        text: z
+          .string()
+          .min(1)
+          .max(MAX_VAULT_TEXT_BYTES * 2),
+        name: z.string().min(1).max(128),
+      }),
+    ).returns<{ yaml: string }>(),
   },
   git: {
     /** Branch and state of each file; `isRepo: false` outside a repository, never an error. */
