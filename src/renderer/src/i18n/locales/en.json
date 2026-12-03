@@ -412,5 +412,60 @@
       "none": "No playbook found",
       "run": "Check syntax"
     }
+  },
+  "run": {
+    "tab": {
+      "run": "Run",
+      "check": "Check"
+    },
+    "running": "running",
+    "cancel": "Cancel",
+    "cancelConfirm": "Cancel the run? Ansible and everything it started are stopped. What was already changed stays changed.",
+    "forReal": "Run for real now",
+    "new": "New run",
+    "showLog": "Raw log",
+    "showTasks": "Tasks",
+    "copy": "Copy log",
+    "copied": "Copied",
+    "logCut": "The log is cut (the first 5000 lines).",
+    "handler": "Handler:",
+    "busy": "A run is already in progress.",
+    "status": {
+      "ok": "ok",
+      "changed": "changed",
+      "failed": "failed",
+      "unreachable": "unreachable",
+      "skipped": "skipped",
+      "error": "not started"
+    },
+    "outcome": {
+      "success": "succeeded",
+      "failed": "ended with errors",
+      "unreachable": "host unreachable",
+      "aborted": "cancelled",
+      "timeout": "timed out"
+    },
+    "summary": {
+      "host": "Host"
+    },
+    "form": {
+      "playbook": "Playbook",
+      "inventory": "Inventory",
+      "default": "(the project's default)",
+      "limit": "Only on",
+      "all": "all hosts",
+      "tags": "Tags (only these tasks)",
+      "mode": "Mode",
+      "check": "Check (nothing is changed)",
+      "run": "Run (changes servers)",
+      "diff": "Show changes to files (diff)",
+      "become": "With root rights (become)",
+      "verbosity": "Verbosity",
+      "extra": "More variables",
+      "extraHint": "One per line as name=value. They show in the process list: no passwords or keys (use the vault for those).",
+      "startCheck": "Start check",
+      "startRun": "Run",
+      "confirmRun": "Really run \"{{playbook}}\"? This changes the servers. A check first shows what would happen."
+    }
   }
 }
