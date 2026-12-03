@@ -252,6 +252,8 @@ export const ipcImplementation: IpcImplementation = {
 
   run: {
     start: (options, sink, signal) => filesCall(() => runService.start(options, sink.next, signal)),
+    listHosts: (options) => filesCall(() => runService.listHosts(options)),
+    fingerprint: () => filesCall(() => runService.fingerprint()),
     listTags: ({ playbook, source }) => filesCall(() => runService.listTags(playbook, source)),
   },
 

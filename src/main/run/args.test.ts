@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RunOptions } from '@shared/run'
-import { buildRunArgs, isValidLimit, parseTags, RunInputError } from './args'
+import { buildRunArgs, isValidLimit, parseListHosts, parseTags, RunInputError } from './args'
 
 const base: RunOptions = {
   playbook: 'playbooks/site.yml',
@@ -116,5 +116,45 @@ playbook: playbooks/site.yml
 
   it('leaves out names that are no tags', () => {
     expect(parseTags('TASK TAGS: [ok, a b, --x]')).toEqual(['ok'])
+  })
+})
+
+describe('parseListHosts', () => {
+  const output = `
+playbook: playbooks/site.yml
+
+  play #1 (all): Base setup\tTAGS: []
+    pattern: ['all']
+    hosts (3):
+      prod-web-01
+      dev-db-01
+      stage-web-01
+
+  play #2 (webservers): Web servers\tTAGS: []
+    pattern: ['webservers']
+    hosts (2):
+      stage-web-01
+      dev-web-01
+`
+
+  it('lists the hosts of every play, each once, in the order they come', () => {
+    expect(parseListHosts(output)).toEqual([
+      'prod-web-01',
+      'dev-db-01',
+      'stage-web-01',
+      'dev-web-01',
+    ])
+  })
+
+  it('has none for a play that matches no host, and for text that is no listing', () => {
+    expect(
+      parseListHosts("  play #1 (x): y\tTAGS: []\n    pattern: ['x']\n    hosts (0):\n"),
+    ).toEqual([])
+    expect(parseListHosts('')).toEqual([])
+    expect(parseListHosts('[WARNING]: no hosts matched')).toEqual([])
+  })
+
+  it('leaves out lines that are not host names', () => {
+    expect(parseListHosts('    hosts (2):\n      good-1\n      bad name; rm\n')).toEqual(['good-1'])
   })
 })

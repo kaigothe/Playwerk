@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { cp, mkdtemp, readFile, stat } from 'node:fs/promises'
+import { cp, mkdtemp, readFile, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -203,4 +203,25 @@ describe.skipIf(!available && !isCI)('running a playbook', () => {
     )
     expect(events.at(-1)).toMatchObject({ type: 'finished', exitCode: 0 })
   }, 120_000)
+
+  it('says which hosts a run would touch, with the limit applied, and runs nothing', async () => {
+    const all = await make().listHosts(options({ playbook: 'playbooks/site.yml', limit: 'dev' }))
+    if (all.status !== 'ok') throw new Error(JSON.stringify(all))
+    expect(all.hosts.sort()).toEqual(['dev-db-01', 'dev-web-01'])
+    const one = await make().listHosts(
+      options({ playbook: 'playbooks/site.yml', limit: 'dev-web-01' }),
+    )
+    expect(one).toEqual({ status: 'ok', hosts: ['dev-web-01'] })
+  }, 120_000)
+
+  it('has a fingerprint of the files that changes when a file does', async () => {
+    const before = await make().fingerprint()
+    expect(before.value).toMatch(/^[0-9a-f]{32}$/)
+    expect(await make().fingerprint()).toEqual(before)
+    await writeFile(
+      join(root, 'README.md'),
+      `${await readFile(join(root, 'README.md'), 'utf8')}\nmore\n`,
+    )
+    expect((await make().fingerprint()).value).not.toBe(before.value)
+  })
 })

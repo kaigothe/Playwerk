@@ -51,6 +51,30 @@ export function buildRunArgs(
   return args
 }
 
+/**
+ * The hosts of `ansible-playbook --list-hosts`: under each `play #1 (pattern): name` a line
+ * `hosts (3):` and the names, one per line. A host that is in several plays is listed once.
+ */
+export function parseListHosts(output: string): string[] {
+  const hosts = new Set<string>()
+  let inList = false
+  for (const raw of output.split('\n')) {
+    if (/^\s*hosts \(\d+\):\s*$/.test(raw)) {
+      inList = true
+      continue
+    }
+    if (!inList) continue
+    const name = raw.trim()
+    // The list ends at the next play, the next heading or an empty line.
+    if (name === '' || /^(play #|pattern:|hosts \()/.test(name) || /^\w[\w ]*:/.test(name)) {
+      inList = name !== '' && /^hosts \(/.test(name)
+      continue
+    }
+    if (HOST_NAME.test(name)) hosts.add(name)
+  }
+  return [...hosts]
+}
+
 /** `TASK TAGS: [a, b]` of `ansible-playbook --list-tags`, without `always` and `never` (they are not for choosing). */
 export function parseTags(output: string): string[] {
   const tags = new Set<string>()

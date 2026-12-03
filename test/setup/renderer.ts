@@ -49,6 +49,8 @@ const playwerk: IpcClient & PlatformApi = {
   },
   run: {
     start: () => () => undefined,
+    listHosts: () => Promise.resolve({ ok: true, value: { status: 'ok', hosts: [] } }),
+    fingerprint: () => Promise.resolve({ ok: true, value: { value: 'x', incomplete: false } }),
     listTags: () => Promise.resolve({ ok: true, value: { status: 'ok', tags: [] } }),
   },
   check: {

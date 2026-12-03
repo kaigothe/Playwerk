@@ -258,6 +258,35 @@ export function applyRunEvent(state: RunState, event: RunEvent): RunState {
   }
 }
 
+/** Which tasks changed something on which host: the summary of a check, before a real run. */
+export function summarizeChanges(plays: PlayView[]): Record<string, string[]> {
+  const changed: Record<string, string[]> = {}
+  for (const play of plays) {
+    for (const task of play.tasks) {
+      for (const result of task.results) {
+        if (result.status !== 'changed') continue
+        const list = (changed[result.host] ??= [])
+        if (!list.includes(task.name)) list.push(task.name)
+      }
+    }
+  }
+  return changed
+}
+
+/** The options that make two runs "the same run" for deciding whether a check applies to a real run. */
+export function runKey(options: RunOptions): string {
+  const { playbook, source, limit, tags, skipTags, extraVars, become } = options
+  return JSON.stringify({
+    playbook,
+    source,
+    limit,
+    tags: [...tags].sort(),
+    skipTags: [...skipTags].sort(),
+    extraVars,
+    become,
+  })
+}
+
 /** How a finished run went, in one word. */
 export function outcomeOf(
   state: RunState,

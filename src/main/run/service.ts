@@ -4,9 +4,13 @@ import type { RunEvent, RunOptions, TagsResult } from '@shared/run'
 import type { Controller } from '../bridge/controller'
 import { runAnsible } from '../bridge/ansible-runner'
 import { insideProject } from '../inventory/sources'
+import { runAnsibleWithVaultArgs } from '../inventory/run'
 import { runAnsibleWithVault } from '../vault/run'
 import type { VaultService } from '../vault/service'
-import { buildRunArgs, parseTags, RunInputError } from './args'
+import { createHash } from 'node:crypto'
+import { readdir, stat } from 'node:fs/promises'
+import type { HostsResult, ProjectFingerprint } from '@shared/run'
+import { buildRunArgs, parseListHosts, parseTags, RunInputError } from './args'
 
 export { RunInputError }
 
@@ -114,6 +118,83 @@ export class RunService {
     } finally {
       this.running = false
     }
+  }
+
+  /** The hosts a run with these options would touch, without running anything. */
+  async listHosts(options: RunOptions): Promise<HostsResult> {
+    const root = await this.root()
+    const playbook = insideProject(root, options.playbook)
+    if (playbook === undefined) throw new RunInputError('The playbook must be inside the project.')
+    const source = options.source
+      ? insideProject(root, options.source)
+      : await this.deps.defaultInventory()
+    if (options.source && source === undefined)
+      throw new RunInputError('The inventory must be inside the project.')
+    // The same arguments as the run, so that limit and tags count; `--list-hosts` runs nothing.
+    const args = buildRunArgs(
+      { ...options, mode: 'run', diff: false, become: false, extraVars: options.extraVars },
+      playbook,
+      source,
+    )
+    const tool = await this.deps.locateTool('ansible-playbook')
+    if (!tool) return { status: 'missing-tool' }
+
+    const controller = await this.deps.controller()
+    const cut = args.indexOf('--')
+    // The listing is plain text, not events: it is read from the output, not through the callback plugin.
+    const result = await runAnsibleWithVaultArgs(
+      () => this.deps.vault.session(),
+      async (extra) =>
+        controller.run(
+          tool,
+          [...extra.args, ...args.slice(0, cut), '--list-hosts', ...args.slice(cut)],
+          {
+            cwd: root,
+            env: { ...(await this.deps.toolEnv()), ...extra.env, ANSIBLE_NOCOLOR: '1' },
+            timeoutMs: 60_000,
+          },
+        ),
+    )
+    if (result.exitCode !== 0) {
+      return {
+        status: 'failed',
+        message: (result.stderr || result.stdout)
+          .trim()
+          .split('\n')
+          .slice(-3)
+          .join('\n')
+          .slice(0, 500),
+      }
+    }
+    return { status: 'ok', hosts: parseListHosts(result.stdout) }
+  }
+
+  /** A fingerprint of the project's files, to see whether anything changed since a check. */
+  async fingerprint(): Promise<ProjectFingerprint> {
+    const root = await this.root()
+    const hash = createHash('sha256')
+    let count = 0
+    let incomplete = false
+    const skip = new Set(['.git', 'node_modules', '.venv', '__pycache__'])
+    const walk = async (dir: string, depth: number): Promise<void> => {
+      if (depth > 8 || incomplete) return
+      const entries = await readdir(join(root, dir), { withFileTypes: true }).catch(() => [])
+      for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+        if (skip.has(entry.name)) continue
+        const rel = dir === '' ? entry.name : `${dir}/${entry.name}`
+        if (entry.isDirectory()) await walk(rel, depth + 1)
+        else if (entry.isFile()) {
+          if (++count > 5000) {
+            incomplete = true
+            return
+          }
+          const info = await stat(join(root, rel)).catch(() => undefined)
+          if (info) hash.update(`${rel}\0${info.mtimeMs}\0${info.size}\n`)
+        }
+      }
+    }
+    await walk('', 0)
+    return { value: hash.digest('hex').slice(0, 32), incomplete }
   }
 
   /** The tags a playbook uses, from `ansible-playbook --list-tags`. */
