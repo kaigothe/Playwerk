@@ -18,7 +18,7 @@ Playwerk ist eine Desktop-App für Ansible, die zeigt, **was bei jedem Server an
 - **Baukasten**: Playbooks aus Blöcken zusammenklicken – bidirektional mit dem YAML
 - **Sicherheit**: farbige Umgebungen, Secret-Scanner, Vault-Integration
 
-Details: [docs/ROADMAP.md](docs/ROADMAP.md) · Entscheidungen: [docs/DECISIONS.md](docs/DECISIONS.md)
+Details: [docs/ROADMAP.md](docs/ROADMAP.md) · Entscheidungen: [docs/DECISIONS.md](docs/DECISIONS.md) · Umsetzungsplan: [docs/plan/](docs/plan/README.md)
 
 ## Tech-Stack
 

@@ -89,3 +89,5 @@ Aufwand: S = Tage, M = 1–3 Wochen, L = mehr als 3 Wochen (Schätzung für eine
 - **WSL2 unter Windows:** Pfade, SSH-Keys und Geschwindigkeit früh testen.
 - **Abhängigkeit vom ansible-language-server:** Wartungsstand prüfen; notfalls Hover-Daten aus ansible-doc erzeugen.
 - **Umfang für eine Person:** 27 Features. Bis v0.2 strikt bleiben.
+
+Umsetzung: Meilensteine und Aufgaben stehen in [plan/README.md](plan/README.md).
