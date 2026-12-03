@@ -181,6 +181,7 @@ test('completion offers the parameters of a module', async ({ window: page }) =>
 test('no CSP violation, with the server, its hover, markers and completion', async ({
   window: page,
 }) => {
+  test.setTimeout(150_000)
   const violations = await watchViolations(page)
   const problems: string[] = []
   page.on('console', (message) => message.type() === 'error' && problems.push(message.text()))
@@ -189,8 +190,11 @@ test('no CSP violation, with the server, its hover, markers and completion', asy
   const root = await projectWithPlaybook()
   await openPlaybook(page, root)
   await ready(page)
-  await hoverOver(page, 'ansible.builtin.copy')
-  await expect(hoverWidget(page)).toContainText('Copy files', { timeout: 20_000 })
+  // The first hover waits for a cold `ansible-doc`; hover anew until the documentation is there.
+  await expect(async () => {
+    await hoverOver(page, 'ansible.builtin.copy')
+    await expect(hoverWidget(page)).toContainText('Copy files', { timeout: 8_000 })
+  }).toPass({ timeout: 90_000 })
   await hoverOver(page, 'mod:')
   await expect(hoverWidget(page)).toContainText('Unknown parameter', { timeout: 15_000 })
   await page.locator('.monaco-editor .view-line', { hasText: 'src: a' }).click()
@@ -208,11 +212,15 @@ test('the app and the language server together stay within the RAM budget', asyn
   app,
   window: page,
 }, testInfo) => {
+  test.setTimeout(150_000)
   const root = await projectWithPlaybook()
   await openPlaybook(page, root)
   await ready(page)
-  await hoverOver(page, 'ansible.builtin.copy')
-  await expect(hoverWidget(page)).toContainText('Copy files', { timeout: 20_000 })
+  // The first hover waits for a cold `ansible-doc`; hover anew until the documentation is there.
+  await expect(async () => {
+    await hoverOver(page, 'ansible.builtin.copy')
+    await expect(hoverWidget(page)).toContainText('Copy files', { timeout: 8_000 })
+  }).toPass({ timeout: 90_000 })
   await page.waitForTimeout(2000) // let the start settle
 
   const pid = app.process().pid!
