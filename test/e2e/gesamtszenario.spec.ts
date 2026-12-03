@@ -137,6 +137,8 @@ test('v0.1 end to end: edit, vault, new host, connection test, lint, check and r
   // 8. And for real.
   page.once('dialog', (dialog) => void dialog.accept())
   await page.getByTestId('run-for-real').click()
+  // The finished check stays on screen until the real run has started (the hosts are looked up first).
+  await expect(page.getByTestId('run-for-real')).toHaveCount(0, { timeout: 60_000 })
   await expect(page.getByTestId('run-status')).toHaveAttribute('data-outcome', 'success', {
     timeout: 120_000,
   })
