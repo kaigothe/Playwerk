@@ -108,14 +108,19 @@ test('the language server starts by itself and says when it is ready', async ({ 
 })
 
 test('hover over a module shows its documentation', async ({ window: page }) => {
+  test.setTimeout(150_000)
   const root = await projectWithPlaybook()
   await openPlaybook(page, root)
   await ready(page)
 
-  await hoverOver(page, 'ansible.builtin.copy')
-  await expect(hoverWidget(page)).toContainText('Copy files to remote locations', {
-    timeout: 20_000,
-  })
+  // The first hover has to wait for `ansible-doc`, which is slow on a cold CI machine, and a hover
+  // that found nothing is not asked again: hover anew until the documentation is there.
+  await expect(async () => {
+    await hoverOver(page, 'ansible.builtin.copy')
+    await expect(hoverWidget(page)).toContainText('Copy files to remote locations', {
+      timeout: 8_000,
+    })
+  }).toPass({ timeout: 90_000 })
   // The text is shown as Markdown, not as raw markup.
   await expect(hoverWidget(page)).not.toContainText('M(ansible.builtin.copy)')
 })
