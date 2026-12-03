@@ -30,11 +30,11 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Install Ansible
-        # --force: runners ship a preinstalled ansible-core that pipx would otherwise keep.
+        # Installed into the setup-python environment, which comes first on PATH and so
+        # shadows the runner's preinstalled (read-only) pipx copy.
         run: |
-          pipx install --force ansible-core
-          pipx install --force ansible-lint
-          ansible --version
+          python -m pip install --upgrade ansible-core ansible-lint
+          which ansible && ansible --version
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
@@ -90,8 +90,8 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Install Ansible
         run: |
-          pipx install --force ansible-core
-          ansible --version
+          python -m pip install --upgrade ansible-core
+          which ansible && ansible --version
       - run: npm ci
       - run: npm run test:hosts:up
       - run: ansible -i test/hosts/inventory.yml with_python -m ping

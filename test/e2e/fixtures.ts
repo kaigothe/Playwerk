@@ -50,10 +50,10 @@ export const test = base.extend<AppFixtures>({
     await window.waitForLoadState('domcontentloaded')
     await use(window)
     if (testInfo.status !== testInfo.expectedStatus) {
-      await testInfo.attach('window', {
-        body: await window.screenshot(),
-        contentType: 'image/png',
-      })
+      // A hidden or crashed window cannot be captured; keep the original error visible.
+      const screenshot = await window.screenshot().catch(() => null)
+      if (screenshot)
+        await testInfo.attach('window', { body: screenshot, contentType: 'image/png' })
     }
   },
 })
