@@ -310,6 +310,20 @@ describe('ExplorerPanel', () => {
       await waitFor(() => expect(useExplorerStore.getState().selected).toBeUndefined())
     })
 
+    it('keeps a dialog open when the focus moves elsewhere by itself (the editor finishing its start)', async () => {
+      const user = userEvent.setup()
+      show()
+      const outside = document.createElement('button')
+      document.body.appendChild(outside)
+      await user.click(screen.getByRole('button', { name: 'Neue Datei' }))
+      expect(screen.getByTestId('name-dialog')).toBeVisible()
+
+      outside.focus()
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      expect(screen.getByTestId('name-dialog')).toBeVisible()
+      outside.remove()
+    })
+
     it('does nothing when the trash question is cancelled', async () => {
       const trash = vi.spyOn(window.playwerk.workspace, 'trash')
       const user = userEvent.setup()

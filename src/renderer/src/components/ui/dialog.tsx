@@ -26,6 +26,10 @@ function DialogContent({
     <DialogPrimitive.Portal>
       <div className="fixed inset-0 z-50 bg-black/60" aria-hidden />
       <DialogPrimitive.Content
+        // The dialog is not modal (see above), so nothing keeps the focus inside. When the focus
+        // moves elsewhere by itself (the editor finishing its start), the dialog must stay: it
+        // is closed by its buttons and by Escape, not by a change of focus.
+        onFocusOutside={(event) => event.preventDefault()}
         className={cn(
           'fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] w-full max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-lg border bg-background p-6 shadow-lg outline-none',
           className,

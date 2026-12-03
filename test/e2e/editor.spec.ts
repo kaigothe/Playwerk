@@ -91,11 +91,11 @@ test.describe('tabs', () => {
     await typeIntoEditor(page, '# only in a\n')
     await page.getByTestId('row-b.yml').click()
     await expect(tabOf(page, 'b.yml')).toHaveAttribute('aria-selected', 'true')
-    expect(await editorText(page)).toContain('beta: 2')
+    await expect.poll(() => editorText(page)).toContain('beta: 2')
     expect(await editorText(page)).not.toContain('only in a')
 
     await tabOf(page, 'a.yml').click()
-    expect(await editorText(page)).toContain('only in a')
+    await expect.poll(() => editorText(page)).toContain('only in a')
     await expect(dirtyMarkerOf(page, 'a.yml')).toBeVisible()
     await expect(dirtyMarkerOf(page, 'b.yml')).toHaveCount(0)
   })

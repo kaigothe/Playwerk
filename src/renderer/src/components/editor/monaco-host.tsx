@@ -95,7 +95,9 @@ export function MonacoHost({ tabId, path, onSave }: MonacoHostProps) {
     shownTab.current = tabId
     const state = viewStates.current.get(tabId)
     if (state) instance.restoreViewState(state)
-    instance.focus()
+    // The editor is ready only after a while; the user may have opened a dialog in the meantime
+    // (rename, new file) and must not lose it.
+    if (!document.querySelector('[role="dialog"]')) instance.focus()
   }, [runtime, tabId])
 
   // A jump to a line (from the error list, the host explorer, ...).
@@ -106,7 +108,7 @@ export function MonacoHost({ tabId, path, onSave }: MonacoHostProps) {
     const column = Math.max(1, jump.target.column ?? 1)
     instance.revealLineInCenter(line)
     instance.setPosition({ lineNumber: line, column })
-    instance.focus()
+    if (!document.querySelector('[role="dialog"]')) instance.focus()
     consumeJump()
   }, [jump, tabId, consumeJump, runtime])
 

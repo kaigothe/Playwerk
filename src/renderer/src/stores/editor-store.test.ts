@@ -149,6 +149,33 @@ describe('opening files', () => {
   })
 })
 
+describe('a file that changes while its tab is still loading', () => {
+  it('is noticed once the tab has loaded, because the check skips tabs that are loading', async () => {
+    mockRead({ 'a.yml': text('v1', 100) })
+    // Loading Monaco is slow; meanwhile the file is deleted and the check finds nothing to look at.
+    let ready: () => void = () => undefined
+    setRuntimeProvider(
+      () =>
+        new Promise((resolve) => {
+          ready = () => resolve({ monaco: {}, models } as unknown as EditorRuntime)
+        }),
+    )
+    const stat = vi
+      .spyOn(window.playwerk.workspace, 'stat')
+      .mockResolvedValue({ ok: true, value: { 'a.yml': null } })
+
+    const opening = state().openFile('a.yml')
+    await vi.waitFor(() => expect(tabOf('a.yml').status).toBe('loading'))
+    await state().checkExternal()
+    expect(stat).not.toHaveBeenCalled()
+    expect(tabOf('a.yml').external).toBe('none')
+
+    ready()
+    await opening
+    await vi.waitFor(() => expect(tabOf('a.yml').external).toBe('deleted'))
+  })
+})
+
 describe('jumping to a line', () => {
   it('records where to put the cursor, for a new tab and for one that is already open', async () => {
     mockRead({ 'a.yml': text('a'), 'b.yml': text('b') })

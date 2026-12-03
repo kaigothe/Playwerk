@@ -98,6 +98,9 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       await subscribe()
       models.create(id, file.content, languageFor(path))
       patch(id, { ...common, status: 'text', bom: file.bom, dirty: false })
+      // Loading Monaco can take a while, and a tab that is still loading is skipped when files
+      // are checked: look once more for what changed on disk in the meantime.
+      void get().checkExternal()
     } catch (error) {
       patch(id, { status: 'error', error: codeOf(error) })
     }
