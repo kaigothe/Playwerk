@@ -18,7 +18,11 @@ export default defineConfig({
         test: {
           name: 'node',
           environment: 'node',
-          include: ['src/{main,preload,shared}/**/*.test.ts', 'test/integration/**/*.test.ts'],
+          include: [
+            'src/{main,preload,shared}/**/*.test.ts',
+            'config/**/*.test.ts',
+            'test/integration/**/*.test.ts',
+          ],
           // Integration tests start real processes (ansible, git).
           testTimeout: 60_000,
         },

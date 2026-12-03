@@ -1,8 +1,8 @@
-import type { PlaywerkApi } from '../shared/app-info'
+import type { IpcClient } from '../shared/ipc/contract'
 
 declare global {
   interface Window {
-    playwerk: PlaywerkApi
+    playwerk: IpcClient
   }
 }
 

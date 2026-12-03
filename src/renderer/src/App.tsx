@@ -4,13 +4,14 @@ import { Moon, Sun } from 'lucide-react'
 import lockupOnDark from '@assets/logo/playwerk-lockup-dark-bg.svg'
 import lockupOnLight from '@assets/logo/playwerk-lockup-light-bg.svg'
 import { Button } from '@renderer/components/ui/button'
+import { useAppInfo } from '@renderer/hooks/use-app-info'
 import { useThemeStore } from '@renderer/stores/theme-store'
 
 export function App() {
   const { t } = useTranslation()
   const theme = useThemeStore((state) => state.theme)
   const toggleTheme = useThemeStore((state) => state.toggleTheme)
-  const { versions } = window.playwerk.appInfo
+  const appInfo = useAppInfo()
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
@@ -42,8 +43,13 @@ export function App() {
         <p className="font-display text-lg text-muted-foreground">{t('app.tagline')}</p>
       </main>
 
-      <footer className="p-3 text-center text-xs text-muted-foreground">
-        {t('about.versions', versions)}
+      <footer className="p-3 text-center text-xs text-muted-foreground" data-testid="about-line">
+        {appInfo && (
+          <>
+            {t('about.version', { version: appInfo.version })} ·{' '}
+            {t('about.versions', appInfo.versions)}
+          </>
+        )}
       </footer>
     </div>
   )

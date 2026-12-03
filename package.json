@@ -3,7 +3,7 @@
   "productName": "Playwerk",
   "version": "0.0.0",
   "private": true,
-  "description": "Desktop-App für Ansible, die zeigt, was bei jedem Server ankommt und woher es kommt.",
+  "description": "Desktop-App f\u00fcr Ansible, die zeigt, was bei jedem Server ankommt und woher es kommt.",
   "license": "Apache-2.0",
   "author": "Kai Gothe",
   "homepage": "https://github.com/kaigothe/Playwerk",
@@ -16,9 +16,11 @@
     "dev": "electron-vite dev",
     "build": "npm run typecheck && electron-vite build",
     "preview": "electron-vite preview",
-    "typecheck": "npm run typecheck:node && npm run typecheck:web",
+    "typecheck": "npm run typecheck:node && npm run typecheck:preload && npm run typecheck:web && npm run typecheck:e2e",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json",
+    "typecheck:preload": "tsc --noEmit -p tsconfig.preload.json",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json",
+    "typecheck:e2e": "tsc --noEmit -p tsconfig.e2e.json",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -74,5 +76,8 @@
     "vite": "^8.4.1",
     "vitest": "^5.1.2",
     "zustand": "^5.1.0"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }
