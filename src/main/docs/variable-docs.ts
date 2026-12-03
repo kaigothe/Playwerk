@@ -36,7 +36,8 @@ export async function buildVariableDocs(root: string): Promise<Record<string, Va
   }
   await walk('', 0)
 
-  const docs: Record<string, VariableDoc> = {}
+  // A map: a variable may be called `constructor` or `__proto__`, which an object would take for its own.
+  const docs = new Map<string, VariableDoc>()
   let total = 0
   for (const path of files) {
     const info = await stat(join(root, path)).catch(() => undefined)
@@ -45,11 +46,11 @@ export async function buildVariableDocs(root: string): Promise<Record<string, Va
     // An encrypted file has no documentation to read.
     if (text.startsWith('$ANSIBLE_VAULT;')) continue
     for (const block of parseDocComments(text)) {
-      if (block.key in docs) continue
+      if (docs.has(block.key)) continue
       total += block.markdown.length
-      if (total > MAX_TOTAL_CHARS) return docs
-      docs[block.key] = { markdown: block.markdown, path, line: block.keyLine }
+      if (total > MAX_TOTAL_CHARS) return Object.fromEntries(docs)
+      docs.set(block.key, { markdown: block.markdown, path, line: block.keyLine })
     }
   }
-  return docs
+  return Object.fromEntries(docs)
 }
