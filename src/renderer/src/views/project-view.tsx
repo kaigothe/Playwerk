@@ -5,6 +5,7 @@ import lockupOnLight from '@assets/logo/playwerk-lockup-light-bg.svg'
 import type { ProjectConfigState, ProjectInfo } from '@shared/project'
 import { Button } from '@renderer/components/ui/button'
 import { errorMessageKey } from '@renderer/lib/ipc'
+import { EnvironmentsEditor } from '@renderer/components/environments/environments-editor'
 import { useProjectStore } from '@renderer/stores/project-store'
 import { useThemeStore } from '@renderer/stores/theme-store'
 
@@ -110,6 +111,15 @@ function OpenProject({ project }: { project: ProjectInfo }) {
         </h2>
         <ConfigSummary config={project.config} />
       </section>
+
+      {project.config.status !== 'invalid' && (
+        <section aria-labelledby="environments-heading">
+          <h2 id="environments-heading" className="mb-1 font-display text-base">
+            {t('environments.title')}
+          </h2>
+          <EnvironmentsEditor key={project.path} />
+        </section>
+      )}
     </div>
   )
 }

@@ -20,7 +20,9 @@ import type { CompletionResult, DefinitionLocation, HoverResult, LspEvent } from
 import type { AppInfo } from '../app-info'
 import type { EnvironmentReport } from '../bridge/environment'
 import {
+  environmentColors,
   languages,
+  MAX_ENVIRONMENTS,
   themes,
   type ProjectInfo,
   type RecentProject,
@@ -132,6 +134,21 @@ export const ipcContract = {
     openPath: procedure(z.object({ path: z.string().min(1).max(4096) })).returns<ProjectInfo>(),
     close: procedure(z.undefined()).returns<void>(),
     recent: procedure(z.undefined()).returns<RecentProject[]>(),
+    /** Saves the environments (colour and protection of groups of servers) in `.playwerk/project.json`. */
+    saveEnvironments: procedure(
+      z.object({
+        environments: z
+          .array(
+            z.object({
+              name: z.string().min(1).max(40),
+              groups: z.array(z.string().max(128)).max(100),
+              color: z.enum(environmentColors),
+              protection: z.enum(['none', 'high']),
+            }),
+          )
+          .max(MAX_ENVIRONMENTS),
+      }),
+    ).returns<ProjectInfo>(),
   },
   workspace: {
     /** The entries of one folder of the open project (`dir` is relative; empty is the project). */

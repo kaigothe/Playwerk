@@ -7,6 +7,9 @@ interface RunStoreState {
   run: RunState | undefined
   /** The project the run belongs to. */
   forProject: string | undefined
+  /** The limit chosen in the form, before a run starts (for the colour frame). */
+  draftLimit: string | undefined
+  setDraftLimit: (limit: string | undefined) => void
 
   begin: (project: string) => void
   start: (options: RunOptions) => void
@@ -21,12 +24,14 @@ let cancelStream: (() => void) | undefined
 export const useRunStore = create<RunStoreState>()((set, get) => ({
   run: undefined,
   forProject: undefined,
+  draftLimit: undefined,
+  setDraftLimit: (draftLimit) => set({ draftLimit }),
 
   begin(project) {
     if (get().forProject === project) return
     cancelStream?.()
     cancelStream = undefined
-    set({ run: undefined, forProject: project })
+    set({ run: undefined, forProject: project, draftLimit: undefined })
   },
 
   start(options) {

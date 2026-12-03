@@ -13,13 +13,40 @@ export interface ProjectFacts {
   hasCollectionsRequirements: boolean
 }
 
-/** `.playwerk/project.json` in the project's root folder. Version 1 knows only these two settings. */
+/** The colours an environment can have: names, not CSS (the file is committed and untrusted). */
+export const environmentColors = [
+  'red',
+  'orange',
+  'yellow',
+  'green',
+  'blue',
+  'purple',
+  'gray',
+] as const
+export type EnvironmentColor = (typeof environmentColors)[number]
+
+/**
+ * A kind of servers (dev, staging, prod): which inventory groups belong to it, what colour it
+ * is shown in, and whether work on it is protected (a real run asks for a confirmation).
+ */
+export interface ProjectEnvironment {
+  name: string
+  /** Inventory groups; every host in one of them (or in a group below it) belongs to the environment. */
+  groups: string[]
+  color: EnvironmentColor
+  protection: 'none' | 'high'
+}
+
+export const MAX_ENVIRONMENTS = 20
+
+/** `.playwerk/project.json` in the project's root folder. */
 export interface ProjectConfig {
   version: 1
   /** Default inventory, relative to the project folder. */
   inventory?: string
   /** Vault IDs the project uses; the app offers to unlock each. */
   vaultIds: string[]
+  environments: ProjectEnvironment[]
 }
 
 export type ProjectConfigError =

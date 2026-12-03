@@ -11,6 +11,7 @@ import {
   WifiOff,
 } from 'lucide-react'
 import type { HostStatus } from '@shared/bridge/events'
+import { environmentOfHost, hostsOfPattern } from '@shared/environments'
 import type { InventoryModel } from '@shared/inventory'
 import type { RunOptions } from '@shared/run'
 import { Button } from '@renderer/components/ui/button'
@@ -23,6 +24,8 @@ import {
   type RunState,
   type TaskView,
 } from '@renderer/stores/run-model'
+import { EnvironmentBadge } from '@renderer/components/environments/environment-badge'
+import { useProjectEnvironments } from '@renderer/hooks/use-environments'
 import { useProjectStore } from '@renderer/stores/project-store'
 import { useRunStore } from '@renderer/stores/run-store'
 
@@ -85,6 +88,23 @@ function StartForm({ previous }: { previous: RunOptions | undefined }) {
       : '',
   )
   const chosen = playbook !== '' ? playbook : (playbooks[0] ?? '')
+  const environments = useProjectEnvironments()
+  const setDraftLimit = useRunStore((state) => state.setDraftLimit)
+  useEffect(() => {
+    setDraftLimit(limit || undefined)
+    return () => setDraftLimit(undefined)
+  }, [limit, setDraftLimit])
+  // The environments of the servers the run is aimed at.
+  const targets = useMemo(() => {
+    if (!model || environments.length === 0) return []
+    const seen = new Map<string, ReturnType<typeof environmentOfHost>>()
+    for (const host of hostsOfPattern(model, limit || 'all')) {
+      const found = environmentOfHost(model, host, environments)
+      const key = found.environment?.name ?? (found.conflicts.length > 0 ? '!conflict' : '')
+      if (!seen.has(key)) seen.set(key, found)
+    }
+    return [...seen.values()]
+  }, [model, environments, limit])
 
   // The project's inventories, and the first one's hosts and groups to choose a limit from.
   useEffect(() => {
@@ -232,6 +252,14 @@ function StartForm({ previous }: { previous: RunOptions | undefined }) {
             ))}
           </div>
         </fieldset>
+      )}
+      {targets.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3 text-sm" data-testid="run-environments">
+          <span className="text-muted-foreground">{t('run.form.targets')}</span>
+          {targets.map((target, index) => (
+            <EnvironmentBadge key={index} value={target} />
+          ))}
+        </div>
       )}
       <fieldset className="flex flex-col gap-1 text-sm">
         <legend className="mb-1">{t('run.form.mode')}</legend>

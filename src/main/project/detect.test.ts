@@ -82,7 +82,12 @@ describe('detectProject', () => {
     )
     expect((await detectProject(folder)).config).toEqual({
       status: 'ok',
-      config: { version: 1, inventory: 'inventory/hosts.yml', vaultIds: ['dev', 'prod'] },
+      config: {
+        version: 1,
+        inventory: 'inventory/hosts.yml',
+        vaultIds: ['dev', 'prod'],
+        environments: [],
+      },
     })
   })
 })

@@ -92,7 +92,12 @@ describe('ProjectView', () => {
       ...base,
       config: {
         status: 'ok',
-        config: { version: 1, inventory: 'inventory/hosts.yml', vaultIds: ['dev', 'prod'] },
+        config: {
+          version: 1,
+          inventory: 'inventory/hosts.yml',
+          vaultIds: ['dev', 'prod'],
+          environments: [],
+        },
       },
     })
     const config = screen.getByTestId('config-ok')
