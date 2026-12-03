@@ -7,6 +7,7 @@ import { getRuntime, type EditorRuntime } from '@renderer/editor/runtime'
 import { useEditorStore } from '@renderer/stores/editor-store'
 import { useThemeStore } from '@renderer/stores/theme-store'
 import { useVaultStore } from '@renderer/stores/vault-store'
+import { docCommentLines } from '@shared/doc-comments'
 import { LspStatusLine } from './lsp-status-line'
 
 interface MonacoHostProps {
@@ -81,6 +82,24 @@ export function MonacoHost({ tabId, path, onSave }: MonacoHostProps) {
         })
       },
     })
+    // Lines of `#|` documentation are shown quieter than code and ordinary comments.
+    const docLines = instance.createDecorationsCollection()
+    const markDocLines = () => {
+      const model = instance.getModel()
+      const lines =
+        model && model.getLanguageId() === 'yaml' ? docCommentLines(model.getValue()) : []
+      docLines.set(
+        lines.map((line) => ({
+          range: { startLineNumber: line, startColumn: 1, endLineNumber: line, endColumn: 1 },
+          options: { isWholeLine: true, className: 'playwerk-doc-line' },
+        })),
+      )
+    }
+    const docWatchers = [
+      instance.onDidChangeModel(markDocLines),
+      instance.onDidChangeModelContent(markDocLines),
+    ]
+    markDocLines()
     const subscription = instance.onDidChangeCursorPosition((event) =>
       setCursor({
         tabId: shownTab.current ?? '',
@@ -89,6 +108,7 @@ export function MonacoHost({ tabId, path, onSave }: MonacoHostProps) {
       }),
     )
     return () => {
+      docWatchers.forEach((watcher) => watcher.dispose())
       subscription.dispose()
       instance.dispose()
       editorRef.current = undefined

@@ -338,6 +338,15 @@ export const ipcContract = {
       }),
     ).returns<TagsResult>(),
   },
+  docs: {
+    /**
+     * The variables of the project that have documentation (`#|` lines above them), by name. The
+     * text is Markdown, to be shown by a renderer that does not run what it contains.
+     */
+    variables: procedure(z.undefined()).returns<
+      Record<string, { markdown: string; path: string; line: number }>
+    >(),
+  },
   git: {
     /** Branch and state of each file; `isRepo: false` outside a repository, never an error. */
     status: procedure(z.undefined()).returns<GitStatus>(),
