@@ -19,7 +19,8 @@
     "not-found": "Not found.",
     "cancelled": "Cancelled.",
     "unavailable": "Currently unavailable.",
-    "internal": "An internal error occurred. See the log for details."
+    "internal": "An internal error occurred. See the log for details.",
+    "exists": "A file or folder with this name already exists."
   },
   "environment": {
     "title": "Environment",
@@ -147,5 +148,59 @@
     "ansiblePathHint": "Optional. The bin folder of a venv or pipx; Playwerk looks there first. Leave empty to use the normal search path only.",
     "save": "Save",
     "reset": "Reset"
+  },
+  "explorer": {
+    "title": "Files",
+    "newFile": "New file",
+    "newFolder": "New folder",
+    "rename": "Rename",
+    "trash": "Move to trash",
+    "reveal": "Show in file manager",
+    "refresh": "Refresh",
+    "empty": "This folder is empty.",
+    "loading": "Loading files …",
+    "symlink": "Link",
+    "truncated": "Only the first {{count}} entries are shown.",
+    "tree": "File tree",
+    "kind": {
+      "playbook": "Playbook",
+      "inventory": "Inventory",
+      "role": "Role",
+      "vault": "Vault file",
+      "template": "Template",
+      "config": "Configuration",
+      "directory": "Folder",
+      "file": "File"
+    },
+    "dialog": {
+      "newFileTitle": "New file",
+      "newFolderTitle": "New folder",
+      "renameTitle": "Rename",
+      "nameLabel": "Name",
+      "createIn": "In “{{dir}}”",
+      "createInProject": "In the project folder",
+      "create": "Create",
+      "renameAction": "Rename",
+      "cancel": "Cancel",
+      "trashTitle": "Move to trash?",
+      "trashText": "“{{name}}” will be moved to the trash. You can restore it from there.",
+      "trashAction": "Move to trash"
+    }
+  },
+  "git": {
+    "state": {
+      "modified": "Modified",
+      "added": "New, staged",
+      "deleted": "Deleted",
+      "renamed": "Renamed",
+      "untracked": "New, not in Git yet",
+      "ignored": "Ignored by Git",
+      "conflicted": "Conflict"
+    },
+    "dirtyFolder": "Contains changes",
+    "branch": "Branch {{branch}}",
+    "detached": "Detached at {{commit}}",
+    "ahead": "{{count}} commits ahead of the remote",
+    "behind": "{{count}} commits behind the remote"
   }
 }

@@ -1,0 +1,81 @@
+import type { DirectoryListing, GitStatus, WorkspaceChange } from '@shared/workspace'
+import type { Controller } from '../bridge/controller'
+import { readGitStatus } from '../git/status'
+import { createEntry, renameEntry, revealPath, trashEntry } from './actions'
+import { listDirectory } from './tree'
+import { watchProject } from './watcher'
+
+/** Raised when a call needs a project and none is open. */
+export class NoProjectError extends Error {
+  constructor() {
+    super('No project is open.')
+    this.name = 'NoProjectError'
+  }
+}
+
+export interface WorkspaceDeps {
+  /** The folder of the open project, or undefined. */
+  getRoot: () => Promise<string | undefined>
+  getController: () => Promise<Controller>
+  /** Moves an absolute path to the system's trash. */
+  trash: (absolute: string) => Promise<void>
+  /** Shows an absolute path in the system's file manager. */
+  show: (absolute: string) => void
+  debounceMs?: number
+}
+
+/**
+ * What the file tree and the Git information need, for the project that is open: listing,
+ * file actions, Git status, and a watch on the folder. Every path it gets is relative to the
+ * project and checked against it; the window never passes absolute paths.
+ */
+export class WorkspaceService {
+  constructor(private readonly deps: WorkspaceDeps) {}
+
+  private async root(): Promise<string> {
+    const root = await this.deps.getRoot()
+    if (!root) throw new NoProjectError()
+    return root
+  }
+
+  async list(dir: string): Promise<DirectoryListing> {
+    return listDirectory(await this.root(), dir)
+  }
+
+  async create(path: string, kind: 'file' | 'directory'): Promise<void> {
+    await createEntry(await this.root(), path, kind)
+  }
+
+  async rename(from: string, to: string): Promise<void> {
+    await renameEntry(await this.root(), from, to)
+  }
+
+  async trash(path: string): Promise<void> {
+    await trashEntry(await this.root(), path, this.deps.trash)
+  }
+
+  async reveal(path: string): Promise<void> {
+    this.deps.show(await revealPath(await this.root(), path))
+  }
+
+  async gitStatus(): Promise<GitStatus> {
+    return readGitStatus(await this.deps.getController(), await this.root())
+  }
+
+  /**
+   * Reports changes in the project until `signal` aborts. Resolves when the watch has ended.
+   * With no project open it ends at once.
+   */
+  async watch(onChange: (change: WorkspaceChange) => void, signal: AbortSignal): Promise<void> {
+    const root = await this.deps.getRoot()
+    if (!root || signal.aborted) return
+
+    const watcher = watchProject(root, () => onChange({ type: 'changed' }), {
+      ...(this.deps.debounceMs !== undefined && { debounceMs: this.deps.debounceMs }),
+    })
+    await new Promise<void>((resolve) =>
+      signal.addEventListener('abort', () => resolve(), { once: true }),
+    )
+    await watcher.close()
+  }
+}

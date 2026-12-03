@@ -18,6 +18,17 @@ const playwerk: IpcClient & PlatformApi = {
     close: () => Promise.resolve({ ok: true, value: undefined }),
     recent: () => Promise.resolve({ ok: true, value: [] }),
   },
+  workspace: {
+    list: () => Promise.resolve({ ok: true, value: { dir: '', entries: [], truncated: false } }),
+    create: () => Promise.resolve({ ok: true, value: undefined }),
+    rename: () => Promise.resolve({ ok: true, value: undefined }),
+    trash: () => Promise.resolve({ ok: true, value: undefined }),
+    reveal: () => Promise.resolve({ ok: true, value: undefined }),
+    watch: () => () => undefined,
+  },
+  git: {
+    status: () => Promise.resolve({ ok: true, value: { isRepo: false, files: {}, dirtyDirs: [] } }),
+  },
   settings: {
     get: () => Promise.resolve({ ok: true, value: { theme: 'dark', language: 'de' } }),
     update: () => Promise.resolve({ ok: true, value: { theme: 'dark', language: 'de' } }),
