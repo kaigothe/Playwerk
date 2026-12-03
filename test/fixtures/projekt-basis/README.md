@@ -18,6 +18,7 @@ Beispielprojekt für die automatischen Tests von Playwerk. **Nur für Tests.**
 | `roles/common` | Einfache Role ohne Argument-Spec |
 | `playbooks/site.yml` | Wendet beide Roles an |
 | `playbooks/ping.yml` | Minimales Playbook für Verbindungstests |
+| `playbooks/events.yml` | Läuft nur auf `localhost`; liefert ok, changed (mit Diff), skipped, failed (mit `ignore_errors`), Schleife und `no_log`. Zielpfad per `-e playwerk_target=…`. Geprüft in `test/integration/bridge.test.ts` |
 
 ## Erwartete Werte
 

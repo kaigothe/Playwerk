@@ -1,6 +1,8 @@
 import { setTimeout as sleep } from 'node:timers/promises'
 import { app, shell } from 'electron'
 import type { IpcImplementation } from '@shared/ipc/contract'
+import { isInstallPromptSuppressed } from '../bridge/resources'
+import { detectToolEnvironment, installEnvironment, planInstallation } from '../bridge/service'
 import { isAllowedExternalUrl } from '../security/urls'
 import { IpcFailure } from './failure'
 
@@ -10,12 +12,19 @@ export const ipcImplementation: IpcImplementation = {
     getInfo: () => ({
       version: app.getVersion(),
       platform: process.platform,
+      promptToInstall: !isInstallPromptSuppressed(),
       versions: {
         electron: process.versions.electron ?? '',
         chrome: process.versions.chrome ?? '',
         node: process.versions.node,
       },
     }),
+  },
+
+  environment: {
+    detect: () => detectToolEnvironment(),
+    planInstall: (input) => planInstallation(input?.repair ?? false),
+    install: ({ method }, sink, signal) => installEnvironment(method, sink.next, signal),
   },
 
   shell: {

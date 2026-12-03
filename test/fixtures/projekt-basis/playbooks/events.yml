@@ -1,0 +1,39 @@
+# Produces every kind of result the bridge reports: ok, changed (with diff), failed,
+# skipped, and a loop. Runs on this computer only. Used by test/integration/bridge.test.ts.
+# Pass the target file with -e playwerk_target=/tmp/some/file.
+- name: Event sample
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Say hello
+      ansible.builtin.debug:
+        msg: hello
+
+    - name: Write a file
+      ansible.builtin.copy:
+        content: "hello from playwerk\n"
+        dest: "{{ playwerk_target }}"
+        mode: "0644"
+
+    - name: Skipped on purpose
+      ansible.builtin.debug:
+        msg: never shown
+      when: false
+
+    - name: Fails but the run goes on
+      ansible.builtin.fail:
+        msg: failed on purpose
+      ignore_errors: true
+
+    - name: Loop over names
+      ansible.builtin.debug:
+        msg: "{{ item }}"
+      loop:
+        - alpha
+        - beta
+
+    - name: Hidden secret
+      ansible.builtin.debug:
+        msg: top-secret-value
+      no_log: true

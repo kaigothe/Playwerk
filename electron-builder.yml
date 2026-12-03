@@ -9,6 +9,10 @@ files:
   - out/**
   - package.json
   - '!**/*.map'
+# The callback plugin is read by Python, not by Electron: it must lie outside the asar archive.
+extraResources:
+  - from: resources/ansible
+    to: ansible
 asarUnpack: []
 mac:
   category: public.app-category.developer-tools
