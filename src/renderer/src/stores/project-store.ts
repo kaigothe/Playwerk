@@ -1,7 +1,9 @@
 import { create } from 'zustand'
 import type { IpcErrorCode } from '@shared/ipc/contract'
 import type { ProjectInfo, RecentProject } from '@shared/project'
+import i18n from '@renderer/i18n'
 import { IpcCallError, unwrap } from '@renderer/lib/ipc'
+import { useEditorStore } from './editor-store'
 
 interface ProjectState {
   /** The open project; the main process is the source of truth. */
@@ -16,6 +18,14 @@ interface ProjectState {
   openPath: (path: string) => Promise<void>
   close: () => Promise<void>
   clearError: () => void
+}
+
+/**
+ * Opening another project, or closing this one, drops the open files. With unsaved changes that
+ * needs a yes first; returns whether to go on.
+ */
+function mayLeaveProject(): boolean {
+  return !useEditorStore.getState().hasUnsaved() || window.confirm(i18n.t('editor.discardConfirm'))
 }
 
 function codeOf(error: unknown): IpcErrorCode {
@@ -50,6 +60,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     },
 
     async openWithDialog() {
+      if (!mayLeaveProject()) return
       try {
         const project = await unwrap(window.playwerk.project.open())
         // Cancelling the dialog is not an error and changes nothing.
@@ -61,6 +72,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     },
 
     async openPath(path) {
+      if (!mayLeaveProject()) return
       try {
         set({ project: await unwrap(window.playwerk.project.openPath({ path })), error: undefined })
       } catch (error) {
@@ -70,6 +82,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     },
 
     async close() {
+      if (!mayLeaveProject()) return
       try {
         await unwrap(window.playwerk.project.close())
         set({ project: null, error: undefined })

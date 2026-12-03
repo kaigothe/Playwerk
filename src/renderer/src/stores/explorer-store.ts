@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type { IpcErrorCode } from '@shared/ipc/contract'
 import type { DirectoryListing, GitStatus } from '@shared/workspace'
 import { IpcCallError, unwrap } from '@renderer/lib/ipc'
+import { useEditorStore } from './editor-store'
 
 interface ExplorerState {
   /** Folder → its entries, for the folders that were opened. The key of the project is ''. */
@@ -114,6 +115,8 @@ export const useExplorerStore = create<ExplorerState>()((set, get) => {
     rename: (from, to) =>
       act(async () => {
         await unwrap(window.playwerk.workspace.rename({ from, to }))
+        // Open tabs of the file (or of files in a renamed folder) follow it.
+        useEditorStore.getState().renamePath(from, to)
         if (get().selected === from) set({ selected: to })
       }),
     trash: (path) =>

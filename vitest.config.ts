@@ -8,6 +8,7 @@ const alias = {
   '@main': resolve(root, 'src/main'),
   '@renderer': resolve(root, 'src/renderer/src'),
   '@assets': resolve(root, 'assets'),
+  'monaco-esm': resolve(root, 'node_modules/monaco-editor/esm/vs'),
 }
 
 export default defineConfig({

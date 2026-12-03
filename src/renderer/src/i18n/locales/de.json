@@ -20,7 +20,8 @@
     "cancelled": "Abgebrochen.",
     "unavailable": "Gerade nicht verfügbar.",
     "internal": "Ein interner Fehler ist aufgetreten. Details stehen im Log.",
-    "exists": "Dort gibt es schon eine Datei oder einen Ordner mit diesem Namen."
+    "exists": "Dort gibt es schon eine Datei oder einen Ordner mit diesem Namen.",
+    "conflict": "Die Datei wurde inzwischen außerhalb geändert."
   },
   "environment": {
     "title": "Umgebung",
@@ -104,7 +105,6 @@
     "settings": "Einstellungen"
   },
   "placeholder": {
-    "editor": "Hier bearbeitest du Playbooks, Roles und Variablen mit Hover-Hilfe. Das kommt als Nächstes.",
     "inventory": "Hier pflegst du Server und Gruppen und testest die Verbindung. Das kommt in einem der nächsten Schritte.",
     "run": "Hier prüfst du Playbooks (lint, Syntax, Probelauf) und führst sie mit Live-Log aus. Das kommt in einem der nächsten Schritte."
   },
@@ -202,5 +202,34 @@
     "detached": "Losgelöst bei {{commit}}",
     "ahead": "{{count}} Commits vor dem Remote",
     "behind": "{{count}} Commits hinter dem Remote"
+  },
+  "editor": {
+    "tabs": "Geöffnete Dateien",
+    "empty": "Öffne eine Datei im Dateibaum, um sie hier zu bearbeiten. Mit Cmd/Strg+S speicherst du.",
+    "loading": "Datei wird geöffnet …",
+    "unsaved": "Ungespeicherte Änderungen",
+    "close": "{{name}} schließen",
+    "closeTab": "Tab schließen",
+    "notice": {
+      "vault": "Diese Datei ist mit Ansible Vault verschlüsselt und wird nicht als Text bearbeitet. Das Entsperren und Bearbeiten kommt mit dem Vault in einem der nächsten Schritte.",
+      "binary": "Das ist keine Textdatei (oder nicht in UTF-8) und lässt sich hier nicht bearbeiten.",
+      "too-large": "Diese Datei ist zu groß für den Editor (über 5 MB)."
+    },
+    "external": {
+      "changed": "Die Datei wurde außerhalb von Playwerk geändert. Du hast aber ungespeicherte Änderungen.",
+      "deleted": "Die Datei wurde außerhalb von Playwerk gelöscht oder verschoben.",
+      "reload": "Neu laden (meine Änderungen verwerfen)",
+      "keepMine": "Meine Version speichern",
+      "saveAgain": "Erneut speichern",
+      "closeTab": "Tab schließen"
+    },
+    "closeDialog": {
+      "title": "Änderungen speichern?",
+      "text": "„{{name}}“ hat ungespeicherte Änderungen.",
+      "save": "Speichern",
+      "discard": "Nicht speichern",
+      "cancel": "Abbrechen"
+    },
+    "discardConfirm": "Es gibt ungespeicherte Änderungen. Wirklich fortfahren und sie verwerfen?"
   }
 }

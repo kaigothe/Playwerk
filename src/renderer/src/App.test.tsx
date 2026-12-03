@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ProjectInfo } from '@shared/project'
 import { App } from './App'
+import { useEditorStore } from './stores/editor-store'
 import { useNavigationStore } from './stores/navigation-store'
 import { useProjectStore } from './stores/project-store'
 import { useSettingsStore } from './stores/settings-store'
@@ -28,6 +29,7 @@ describe('App', () => {
     useNavigationStore.setState({ section: 'project' })
     useProjectStore.setState({ project: null, recent: [], loaded: false, error: undefined })
     useSettingsStore.setState({ settings: undefined, error: undefined })
+    useEditorStore.setState({ tabs: [], activeId: undefined, closing: undefined, jump: undefined })
   })
 
   it('shows the German tagline when no project is open', async () => {
@@ -184,6 +186,95 @@ describe('App', () => {
       const { container } = render(<App />)
       drop(container)
       expect(openPath).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('editor', () => {
+    const dirtyTab = {
+      id: 't1',
+      path: 'a.yml',
+      name: 'a.yml',
+      status: 'text' as const,
+      mtimeMs: 1,
+      bom: false,
+      dirty: true,
+      external: 'none' as const,
+      saving: false,
+      error: undefined,
+    }
+
+    it('looks for changed open files when the project changes on disk', async () => {
+      vi.spyOn(window.playwerk.project, 'current').mockResolvedValue({ ok: true, value: project })
+      let notify: (() => void) | undefined
+      vi.spyOn(window.playwerk.workspace, 'watch').mockImplementation((_input, handlers) => {
+        notify = () => handlers.onData({ type: 'changed' })
+        return () => undefined
+      })
+      const checkExternal = vi.fn().mockResolvedValue(undefined)
+      useEditorStore.setState({ checkExternal })
+      render(<App />)
+      await screen.findByTestId('explorer')
+      await vi.waitFor(() => expect(notify).toBeDefined())
+
+      notify?.()
+      await vi.waitFor(() => expect(checkExternal).toHaveBeenCalled())
+    })
+
+    it('closes the open files when another project is opened', async () => {
+      vi.spyOn(window.playwerk.project, 'current').mockResolvedValue({ ok: true, value: project })
+      const resetAll = vi.fn()
+      useEditorStore.setState({ resetAll })
+      render(<App />)
+      await screen.findByTestId('explorer')
+      expect(resetAll).toHaveBeenCalled()
+    })
+
+    it('asks before another project replaces files with unsaved changes, and stays if the answer is no', async () => {
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+      const openPath = vi.spyOn(window.playwerk.project, 'openPath')
+      useEditorStore.setState({ tabs: [dirtyTab] })
+      const { useProjectStore } = await import('./stores/project-store')
+      await useProjectStore.getState().openPath('/other')
+      expect(confirm).toHaveBeenCalledWith(expect.stringContaining('ungespeicherte Änderungen'))
+      expect(openPath).not.toHaveBeenCalled()
+    })
+
+    it('goes ahead when the answer is yes, and does not ask when nothing is unsaved', async () => {
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+      const openPath = vi
+        .spyOn(window.playwerk.project, 'openPath')
+        .mockResolvedValue({ ok: true, value: project })
+      const { useProjectStore } = await import('./stores/project-store')
+
+      useEditorStore.setState({ tabs: [{ ...dirtyTab, dirty: false }] })
+      await useProjectStore.getState().openPath('/work/demo')
+      expect(confirm).not.toHaveBeenCalled()
+
+      useEditorStore.setState({ tabs: [dirtyTab] })
+      await useProjectStore.getState().openPath('/work/demo')
+      expect(confirm).toHaveBeenCalledOnce()
+      expect(openPath).toHaveBeenCalledTimes(2)
+    })
+
+    it('stops the browser from closing the window quietly while a file has unsaved changes', async () => {
+      render(<App />)
+      const clean = new Event('beforeunload', { cancelable: true })
+      window.dispatchEvent(clean)
+      expect(clean.defaultPrevented).toBe(false)
+
+      useEditorStore.setState({ tabs: [dirtyTab] })
+      await vi.waitFor(() => {
+        const event = new Event('beforeunload', { cancelable: true })
+        window.dispatchEvent(event)
+        expect(event.defaultPrevented).toBe(true)
+      })
+    })
+
+    it('shows the editor area from the navigation', async () => {
+      const user = userEvent.setup()
+      render(<App />)
+      await user.click(screen.getByRole('button', { name: 'Editor' }))
+      expect(await screen.findByText(/Öffne eine Datei im Dateibaum/)).toBeVisible()
     })
   })
 

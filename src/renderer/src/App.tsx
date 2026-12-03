@@ -4,10 +4,12 @@ import { ExplorerPanel } from '@renderer/components/explorer/explorer-panel'
 import { Sidebar } from '@renderer/components/layout/sidebar'
 import { StatusBar } from '@renderer/components/layout/status-bar'
 import { useBootstrap } from '@renderer/hooks/use-bootstrap'
+import { useUnsavedGuard } from '@renderer/hooks/use-unsaved-guard'
 import { useWorkspace } from '@renderer/hooks/use-workspace'
 import { useNavigationStore } from '@renderer/stores/navigation-store'
 import { useProjectStore } from '@renderer/stores/project-store'
 import { useThemeStore } from '@renderer/stores/theme-store'
+import { EditorView } from '@renderer/components/editor/editor-view'
 import { PlaceholderView } from '@renderer/views/placeholder-view'
 import { ProjectView } from '@renderer/views/project-view'
 import { SettingsView } from '@renderer/views/settings-view'
@@ -17,6 +19,8 @@ function CurrentView() {
   switch (section) {
     case 'project':
       return <ProjectView />
+    case 'editor':
+      return <EditorView />
     case 'settings':
       return <SettingsView />
     default:
@@ -34,6 +38,7 @@ function Shell() {
 
   useBootstrap()
   useWorkspace()
+  useUnsavedGuard()
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')

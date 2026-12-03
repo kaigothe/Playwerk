@@ -60,6 +60,7 @@
     "i18next": "^27.2.10",
     "jsdom": "^31.0.1",
     "lucide-react": "^1.86.0",
+    "monaco-editor": "0.58.0",
     "png2icons": "^2.0.1",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",

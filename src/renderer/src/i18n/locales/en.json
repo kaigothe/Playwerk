@@ -20,7 +20,8 @@
     "cancelled": "Cancelled.",
     "unavailable": "Currently unavailable.",
     "internal": "An internal error occurred. See the log for details.",
-    "exists": "A file or folder with this name already exists."
+    "exists": "A file or folder with this name already exists.",
+    "conflict": "The file was changed elsewhere in the meantime."
   },
   "environment": {
     "title": "Environment",
@@ -104,7 +105,6 @@
     "settings": "Settings"
   },
   "placeholder": {
-    "editor": "Here you edit playbooks, roles and variables with hover help. That comes next.",
     "inventory": "Here you manage servers and groups and test the connection. That comes in one of the next steps.",
     "run": "Here you check playbooks (lint, syntax, dry run) and run them with a live log. That comes in one of the next steps."
   },
@@ -202,5 +202,34 @@
     "detached": "Detached at {{commit}}",
     "ahead": "{{count}} commits ahead of the remote",
     "behind": "{{count}} commits behind the remote"
+  },
+  "editor": {
+    "tabs": "Open files",
+    "empty": "Open a file in the file tree to edit it here. Save with Cmd/Ctrl+S.",
+    "loading": "Opening file …",
+    "unsaved": "Unsaved changes",
+    "close": "Close {{name}}",
+    "closeTab": "Close tab",
+    "notice": {
+      "vault": "This file is encrypted with Ansible Vault and is not edited as text. Unlocking and editing it comes with the vault in one of the next steps.",
+      "binary": "This is not a text file (or not UTF-8) and cannot be edited here.",
+      "too-large": "This file is too large for the editor (over 5 MB)."
+    },
+    "external": {
+      "changed": "The file was changed outside Playwerk, but you have unsaved changes.",
+      "deleted": "The file was deleted or moved outside Playwerk.",
+      "reload": "Reload (discard my changes)",
+      "keepMine": "Save my version",
+      "saveAgain": "Save again",
+      "closeTab": "Close tab"
+    },
+    "closeDialog": {
+      "title": "Save changes?",
+      "text": "“{{name}}” has unsaved changes.",
+      "save": "Save",
+      "discard": "Don't save",
+      "cancel": "Cancel"
+    },
+    "discardConfirm": "There are unsaved changes. Continue and discard them?"
   }
 }

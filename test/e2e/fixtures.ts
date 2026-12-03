@@ -57,6 +57,13 @@ export const test = base.extend<AppFixtures>({
   app: async ({ userDataDir }, use, testInfo) => {
     const app = await launchApp(userDataDir)
     await use(app)
+    // A test may end with unsaved changes; the real "discard changes?" dialog would then wait
+    // for a click that never comes. Answer it with "discard".
+    await app
+      .evaluate(({ dialog }) => {
+        dialog.showMessageBoxSync = () => 1
+      })
+      .catch(() => undefined)
     const output = appOutput.get(app)
     if (testInfo.status !== testInfo.expectedStatus && output) {
       await testInfo.attach('app-output', { body: output, contentType: 'text/plain' })

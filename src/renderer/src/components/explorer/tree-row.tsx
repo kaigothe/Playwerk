@@ -40,6 +40,8 @@ interface TreeRowProps {
   dirty: boolean
   onToggle: () => void
   onSelect: () => void
+  /** A file was chosen: open it in the editor. */
+  onOpen: () => void
   onRename: () => void
   onTrash: () => void
 }
@@ -53,6 +55,7 @@ export function TreeRow({
   dirty,
   onToggle,
   onSelect,
+  onOpen,
   onRename,
   onTrash,
 }: TreeRowProps) {
@@ -73,6 +76,9 @@ export function TreeRow({
     } else if (event.key === 'Delete' || (event.key === 'Backspace' && event.metaKey)) {
       event.preventDefault()
       onTrash()
+    } else if (event.key === 'Enter' && !entry.isDirectory) {
+      event.preventDefault()
+      onOpen()
     } else if (event.key === 'ArrowRight' && entry.isDirectory && !expanded) {
       event.preventDefault()
       onToggle()
@@ -95,6 +101,7 @@ export function TreeRow({
         onClick={() => {
           onSelect()
           if (entry.isDirectory) onToggle()
+          else onOpen()
         }}
         onKeyDown={onKeyDown}
         className={cn(
