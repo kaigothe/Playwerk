@@ -235,6 +235,15 @@
       "discard": "Nicht speichern",
       "cancel": "Abbrechen"
     },
-    "discardConfirm": "Es gibt ungespeicherte Änderungen. Wirklich fortfahren und sie verwerfen?"
+    "discardConfirm": "Es gibt ungespeicherte Änderungen. Wirklich fortfahren und sie verwerfen?",
+    "lsp": {
+      "stopped": "Sprachserver: aus",
+      "starting": "Sprachserver startet …",
+      "ready": "Sprachserver: bereit",
+      "restarting": "Sprachserver startet neu …",
+      "failed": "Sprachserver: nicht verfügbar",
+      "reason": "Letzter Grund: {{reason}}"
+    },
+    "problems": "{{errors}} Fehler, {{warnings}} Warnungen"
   }
 }

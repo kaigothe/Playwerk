@@ -4,6 +4,7 @@ import { ExplorerPanel } from '@renderer/components/explorer/explorer-panel'
 import { Sidebar } from '@renderer/components/layout/sidebar'
 import { StatusBar } from '@renderer/components/layout/status-bar'
 import { useBootstrap } from '@renderer/hooks/use-bootstrap'
+import { useLsp } from '@renderer/hooks/use-lsp'
 import { useUnsavedGuard } from '@renderer/hooks/use-unsaved-guard'
 import { useWorkspace } from '@renderer/hooks/use-workspace'
 import { useNavigationStore } from '@renderer/stores/navigation-store'
@@ -38,6 +39,7 @@ function Shell() {
 
   useBootstrap()
   useWorkspace()
+  useLsp()
   useUnsavedGuard()
 
   useEffect(() => {

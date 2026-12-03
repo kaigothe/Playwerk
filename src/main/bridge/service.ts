@@ -3,7 +3,7 @@ import type { EnvironmentReport } from '@shared/bridge/environment'
 import type { InstallEvent, InstallMethod, InstallPlan } from '@shared/bridge/install'
 import { IpcFailure } from '../ipc/failure'
 import type { Controller } from './controller'
-import { detectEnvironment } from './detect'
+import { detectEnvironment, findTool } from './detect'
 import {
   chooseRepairPlan,
   choosePlan,
@@ -52,7 +52,7 @@ export async function detectToolEnvironment(): Promise<EnvironmentReport> {
 }
 
 /** The folders to search: the user's own (settings) first, then Playwerk's venv. */
-async function detectOptions(): Promise<{ binDir: string; searchDirs: string[] }> {
+export async function detectOptions(): Promise<{ binDir: string; searchDirs: string[] }> {
   const custom = (await getSettings()).get().ansibleBinDir
   return { binDir: managedBinDir(), searchDirs: custom ? [custom] : [] }
 }
@@ -100,4 +100,9 @@ export async function installEnvironment(
     installRunning = false
     resetController()
   }
+}
+
+/** Where a tool is, by the same rules as the environment view. */
+export async function locateTool(tool: string): Promise<string | undefined> {
+  return findTool(await getController(), tool, await detectOptions())
 }

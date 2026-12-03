@@ -1,5 +1,6 @@
 import type * as Monaco from 'monaco-editor'
 import { jinja2Configuration, jinja2Language } from './jinja2'
+import { registerLspProviders } from './lsp-providers'
 import { installStyleShim } from './style-shim'
 import { darkTheme, DARK_THEME, lightTheme, LIGHT_THEME } from './themes'
 
@@ -45,6 +46,8 @@ export function loadMonaco(): Promise<MonacoApi> {
     })
     monaco.languages.setMonarchTokensProvider('jinja2', jinja2Language)
     monaco.languages.setLanguageConfiguration('jinja2', jinja2Configuration)
+
+    registerLspProviders(monaco as unknown as MonacoApi)
 
     monaco.editor.defineTheme(DARK_THEME, darkTheme)
     monaco.editor.defineTheme(LIGHT_THEME, lightTheme)

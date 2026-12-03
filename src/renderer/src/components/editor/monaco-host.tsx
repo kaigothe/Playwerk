@@ -6,6 +6,7 @@ import { themeName } from '@renderer/editor/monaco'
 import { getRuntime, type EditorRuntime } from '@renderer/editor/runtime'
 import { useEditorStore } from '@renderer/stores/editor-store'
 import { useThemeStore } from '@renderer/stores/theme-store'
+import { LspStatusLine } from './lsp-status-line'
 
 interface MonacoHostProps {
   tabId: string
@@ -120,6 +121,7 @@ export function MonacoHost({ tabId, path, onSave }: MonacoHostProps) {
         data-testid="editor-status"
       >
         <span data-testid="editor-language">{languageLabels[languageFor(path)]}</span>
+        <LspStatusLine path={path} />
         {cursor?.tabId === tabId && (
           <span data-testid="editor-position">
             {cursor.line}:{cursor.column}

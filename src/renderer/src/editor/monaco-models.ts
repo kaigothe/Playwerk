@@ -14,6 +14,7 @@ interface Entry {
 export function createMonacoModels(monaco: MonacoApi): EditorRuntime['models'] {
   const entries = new Map<string, Entry>()
   const listeners = new Set<(id: string, dirty: boolean) => void>()
+  const contentListeners = new Set<(id: string) => void>()
 
   const update = (id: string, entry: Entry) => {
     const dirty = entry.model.getAlternativeVersionId() !== entry.savedVersion
@@ -38,7 +39,10 @@ export function createMonacoModels(monaco: MonacoApi): EditorRuntime['models'] {
       )
       const entry: Entry = { model, savedVersion: model.getAlternativeVersionId(), dirty: false }
       entries.set(id, entry)
-      model.onDidChangeContent(() => update(id, entry))
+      model.onDidChangeContent(() => {
+        update(id, entry)
+        for (const listener of contentListeners) listener(id)
+      })
     },
     has: (id) => entries.has(id),
     getValue: (id) => get(id).model.getValue(),
@@ -59,6 +63,11 @@ export function createMonacoModels(monaco: MonacoApi): EditorRuntime['models'] {
       update(id, entry)
     },
     isDirty: (id) => get(id).dirty,
+    getVersion: (id) => get(id).model.getVersionId(),
+    onContentChange(listener) {
+      contentListeners.add(listener)
+      return () => contentListeners.delete(listener)
+    },
     onDirtyChange(listener) {
       listeners.add(listener)
       return () => listeners.delete(listener)

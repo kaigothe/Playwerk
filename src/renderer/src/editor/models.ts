@@ -14,6 +14,10 @@ export interface EditorModels {
   /** The text now is what is on disk. */
   markSaved: (id: string) => void
   isDirty: (id: string) => boolean
+  /** The text's version; it goes up with every change, also by undo. */
+  getVersion: (id: string) => number
+  /** Called after each change of the text. */
+  onContentChange: (listener: (id: string) => void) => () => void
   /** Called when a model starts or stops differing from what is on disk. */
   onDirtyChange: (listener: (id: string, dirty: boolean) => void) => () => void
   dispose: (id: string) => void

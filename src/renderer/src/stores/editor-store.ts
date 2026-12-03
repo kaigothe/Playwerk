@@ -1,6 +1,8 @@
 import { create } from 'zustand'
 import type { IpcErrorCode } from '@shared/ipc/contract'
 import { languageFor } from '@renderer/editor/languages'
+import { applyMarkers } from '@renderer/editor/lsp-markers'
+import { documentChanged, documentClosed, documentOpened } from '@renderer/editor/lsp-sync'
 import { getRuntime } from '@renderer/editor/runtime'
 import { IpcCallError, unwrap } from '@renderer/lib/ipc'
 
@@ -84,6 +86,17 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     if (subscribedTo.has(models)) return
     subscribedTo.add(models)
     models.onDirtyChange((id, dirty) => patch(id, { dirty }))
+    // The language server follows what is typed.
+    models.onContentChange((id) => {
+      const tab = find(id)
+      if (!tab || tab.status !== 'text') return
+      documentChanged(tab.path, () => {
+        const current = find(id)
+        return current && models.has(id)
+          ? { text: models.getValue(id), version: models.getVersion(id) }
+          : undefined
+      })
+    })
   }
 
   const loadInto = async (id: string, path: string): Promise<void> => {
@@ -98,6 +111,8 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       await subscribe()
       models.create(id, file.content, languageFor(path))
       patch(id, { ...common, status: 'text', bom: file.bom, dirty: false })
+      documentOpened(path, file.content, models.getVersion(id))
+      void applyMarkers(path)
       // Loading Monaco can take a while, and a tab that is still loading is skipped when files
       // are checked: look once more for what changed on disk in the meantime.
       void get().checkExternal()
@@ -185,6 +200,8 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     cancelClose: () => set({ closing: undefined }),
 
     closeTab(id) {
+      const closing = find(id)
+      if (closing?.status === 'text') documentClosed(closing.path)
       void getRuntime().then(({ models }) => models.dispose(id))
       set((state) => {
         const index = state.tabs.findIndex((tab) => tab.id === id)
@@ -269,16 +286,32 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     },
 
     renamePath(from, to) {
+      // The server knows files by path: the renamed ones are closed under the old name and opened under the new.
+      const renamed = get().tabs.filter(
+        (tab) => tab.status === 'text' && (tab.path === from || tab.path.startsWith(`${from}/`)),
+      )
       const moved = (path: string): string | undefined => {
         if (path === from) return to
         return path.startsWith(`${from}/`) ? `${to}${path.slice(from.length)}` : undefined
       }
+      for (const tab of renamed) documentClosed(tab.path)
       set((state) => ({
         tabs: state.tabs.map((tab) => {
           const path = moved(tab.path)
           return path === undefined ? tab : { ...tab, path, name: nameOf(path) }
         }),
       }))
+      if (renamed.length > 0) {
+        void getRuntime().then(({ models }) => {
+          for (const tab of renamed) {
+            const now = find(tab.id)
+            if (now && models.has(now.id)) {
+              documentOpened(now.path, models.getValue(now.id), models.getVersion(now.id))
+              void applyMarkers(now.path)
+            }
+          }
+        })
+      }
     },
 
     consumeJump: () => set({ jump: undefined }),
@@ -287,6 +320,7 @@ export const useEditorStore = create<EditorState>()((set, get) => {
 
     resetAll() {
       const ids = get().tabs.map((tab) => tab.id)
+      for (const tab of get().tabs) if (tab.status === 'text') documentClosed(tab.path)
       if (ids.length > 0)
         void getRuntime().then(({ models }) => ids.forEach((id) => models.dispose(id)))
       set({ tabs: [], activeId: undefined, closing: undefined, jump: undefined })

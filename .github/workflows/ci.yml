@@ -54,6 +54,15 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install Ansible
+        # The editor tests start the real language server, which needs ansible-doc, and ansible-lint
+        # for its own findings. Installed into the setup-python environment, first on PATH.
+        run: |
+          python -m pip install --upgrade ansible-core ansible-lint
+          which ansible-doc && ansible --version
       - run: npm ci
       - name: Download Electron
         # Electron fetches its binary on first use; do it in its own step for clearer logs.

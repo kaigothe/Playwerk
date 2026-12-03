@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, dialog, screen } from 'electron'
 import { ipcImplementation } from './ipc/implementation'
 import { log } from './log'
+import { lspService } from './ipc/implementation'
 import { registerIpc } from './ipc/register'
 import { getSettings } from './settings/service'
 import type { WindowBounds } from './settings/store'
@@ -122,6 +123,9 @@ void app.whenReady().then(() => {
     }
   })
 })
+
+// The language server is a separate process: end it with the app.
+app.on('will-quit', () => void lspService.stop())
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()

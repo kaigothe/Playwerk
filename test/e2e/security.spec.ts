@@ -23,6 +23,7 @@ test('renderer has no access to Node.js or Electron internals', async ({ window:
       'environment',
       'files',
       'git',
+      'lsp',
       'project',
       'settings',
       'shell',
