@@ -1,0 +1,111 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design tokens. Brand colours come from docs/DECISIONS.md:
+ * Türkis #3FB8AF · Türkis dunkel #2A8A83 · Signalrot #EF4B4B · Nacht #0F1115
+ */
+:root {
+  --brand-teal: #3fb8af;
+  --brand-teal-dark: #2a8a83;
+  --brand-signal-red: #ef4b4b;
+  --brand-night: #0f1115;
+
+  --radius: 0.5rem;
+
+  --background: #ffffff;
+  --foreground: var(--brand-night);
+  --card: #f6f7f8;
+  --card-foreground: var(--brand-night);
+  --popover: #ffffff;
+  --popover-foreground: var(--brand-night);
+  --primary: var(--brand-teal-dark);
+  --primary-foreground: #ffffff;
+  --secondary: #eef0f2;
+  --secondary-foreground: var(--brand-night);
+  --muted: #eef0f2;
+  --muted-foreground: #5b636e;
+  --accent: #e3f4f2;
+  --accent-foreground: var(--brand-night);
+  --destructive: var(--brand-signal-red);
+  --destructive-foreground: #ffffff;
+  --border: #dde1e5;
+  --input: #dde1e5;
+  --ring: var(--brand-teal-dark);
+}
+
+.dark {
+  --background: var(--brand-night);
+  --foreground: #e6e8eb;
+  --card: #171a20;
+  --card-foreground: #e6e8eb;
+  --popover: #171a20;
+  --popover-foreground: #e6e8eb;
+  --primary: var(--brand-teal);
+  --primary-foreground: var(--brand-night);
+  --secondary: #1d2129;
+  --secondary-foreground: #e6e8eb;
+  --muted: #1d2129;
+  --muted-foreground: #9aa1ab;
+  --accent: #1c2a2b;
+  --accent-foreground: #e6e8eb;
+  --destructive: var(--brand-signal-red);
+  --destructive-foreground: #ffffff;
+  --border: #262b33;
+  --input: #262b33;
+  --ring: var(--brand-teal);
+}
+
+@theme inline {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Space Grotesk', var(--font-sans);
+
+  --color-brand-teal: var(--brand-teal);
+  --color-brand-teal-dark: var(--brand-teal-dark);
+  --color-brand-signal-red: var(--brand-signal-red);
+  --color-brand-night: var(--brand-night);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html,
+  body,
+  #root {
+    @apply h-full;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+}

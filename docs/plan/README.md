@@ -162,7 +162,7 @@ Diese Fragen klärt Kai, bevor die genannte Aufgabe beginnt. Die Empfehlung ist 
 
 | # | Frage | Vor Aufgabe | Empfehlung |
 | --- | --- | --- | --- |
-| 1 | Sprache der Oberfläche: nur Deutsch, oder von Anfang an übersetzbar (Deutsch + Englisch)? | M1-01 | Übersetzbar mit i18next, Deutsch zuerst. Nachrüsten ist teuer, und v1.0 ist Open Source. |
+| 1 | ~~Sprache der Oberfläche~~ | M1-01 | **Entschieden:** übersetzbar mit i18next, Deutsch zuerst |
 | 2 | Name und Format der Projekt-Konfiguration im Repo | M1-05 | `playwerk.yml` im Projekt-Wurzelordner |
 | 3 | Anbindung des Language Servers an Monaco | M1-08 | Spike entscheidet; Favorit: eigener schlanker LSP-Client |
 | 4 | Übergabe des Vault-Passworts an Ansible | M1-09 | Kleines Vault-Client-Skript, Passwort über Pipe statt Datei |
