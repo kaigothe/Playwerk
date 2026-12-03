@@ -166,7 +166,7 @@ Diese Fragen klärt Kai, bevor die genannte Aufgabe beginnt. Die Empfehlung ist 
 | 2 | Name und Format der Projekt-Konfiguration im Repo | M1-05 | `.playwerk/project.json` im Projekt-Wurzelordner (entschieden) |
 | 3 | Anbindung des Language Servers an Monaco | M1-08 | Spike entscheidet; Favorit: eigener schlanker LSP-Client |
 | 4 | ~~Übergabe des Vault-Passworts an Ansible~~ | M1-09 | **Entschieden:** Vault-Client-Skript (`--vault-id <id>@<skript>`), das das Passwort über einen Unix-Socket im 0700-Ordner vom Hauptprozess holt. Keine Datei, kein Argument, keine Umgebungsvariable mit dem Passwort |
-| 5 | INI-Inventare in v0.1 nur lesen oder auch bearbeiten? | M1-11 | Nur lesen; Bearbeiten nur für YAML-Inventare |
+| 5 | ~~INI-Inventare in v0.1 nur lesen oder auch bearbeiten?~~ | M1-11 | **Entschieden:** Nur lesen; Bearbeiten nur für YAML-Inventare; Umwandlung nach YAML als eigene bestätigte Aktion |
 | 6 | Windows-Testumgebung | M1-15 | Windows-VM oder GitHub-Actions-Runner mit WSL |
 | 7 | Wie der Git-Hook die App findet | M2-10 | CLI-Einstiegspunkt `playwerk scan` |
 | 8 | SQLite-Bibliothek | M3-04 | `node:sqlite` (in Electron eingebaut), sonst `better-sqlite3` |
