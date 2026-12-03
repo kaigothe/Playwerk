@@ -51,6 +51,18 @@ test('the test project shows dev, staging and prod with the right hosts', async 
   await expect(page.getByTestId('var-encrypted')).toBeVisible()
   await expect(page.getByTestId('inventory-detail')).not.toContainText('ANSIBLE_VAULT')
 
+  // Connection test: the test hosts connect locally, so all of them answer.
+  await page.getByTestId('test-all').click()
+  for (const [group, host] of [
+    ['dev', 'dev-web-01'],
+    ['prod', 'prod-db-01'],
+  ]) {
+    await expect(
+      page.getByTestId(`inv-host-${group}-${host}`).getByTestId(`test-dot-${host}`),
+    ).toHaveAttribute('data-outcome', 'reachable', { timeout: 60_000 })
+  }
+  await expect(page.getByTestId('test-all')).toBeVisible({ timeout: 60_000 })
+
   // Search.
   await page.getByTestId('inventory-search').fill('stage')
   await expect(page.getByTestId('inv-host-staging-stage-web-01')).toBeVisible()

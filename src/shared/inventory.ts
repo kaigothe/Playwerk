@@ -114,3 +114,44 @@ export type InventoryApplied =
 
 export type InventoryConverted =
   { status: 'ok'; path: string } | EditRejection | { status: 'failed'; message: string }
+
+/** Why a host could not be reached, as far as Ansible's message tells. */
+export const connectionFailures = [
+  /** The name does not resolve. */
+  'dns',
+  /** Nobody listens on that port (SSH is not running, wrong port). */
+  'refused',
+  /** No answer: wrong address, firewall, host is down. */
+  'timeout',
+  /** The login was refused: wrong user, key or password. */
+  'auth',
+  /** The host's key is not in known_hosts. */
+  'host-key-unknown',
+  /** The host's key differs from the one in known_hosts. */
+  'host-key-changed',
+  /** Reached, but there is no (usable) Python for Ansible's modules. */
+  'no-python',
+  /** Logged in, but `become` (sudo) did not work. */
+  'become',
+  /** Not reachable, and the message does not say more. */
+  'unreachable',
+  /** Failed in another way. */
+  'unknown',
+] as const
+export type ConnectionFailure = (typeof connectionFailures)[number]
+
+export type HostTestResult =
+  | { host: string; outcome: 'reachable' }
+  | {
+      host: string
+      outcome: 'failed'
+      reason: ConnectionFailure
+      /** Ansible's own message, shortened. */
+      message: string
+    }
+
+export type ConnectionTestEvent =
+  | { type: 'result'; result: HostTestResult }
+  /** The run is over. `matched` is false when the name matches no host. */
+  | { type: 'done'; matched: boolean }
+  | { type: 'error'; message: string }

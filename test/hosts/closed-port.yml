@@ -1,0 +1,8 @@
+# A host whose SSH port has nothing behind it, for the connection test (testhosts.test.ts).
+all:
+  hosts:
+    th-closed:
+      ansible_host: 127.0.0.1
+      ansible_port: 2299
+      ansible_user: playwerk
+      ansible_ssh_common_args: -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null

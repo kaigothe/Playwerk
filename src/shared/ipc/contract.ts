@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type {
+  ConnectionTestEvent,
   InventoryApplied,
   InventoryConverted,
   InventoryPreview,
@@ -243,6 +244,13 @@ export const ipcContract = {
     convert: procedure(
       z.object({ source: z.string().min(1).max(4096) }),
     ).returns<InventoryConverted>(),
+    /**
+     * Asks `ansible.builtin.ping` whether a host, a group (`pattern`) or all hosts (`all`) can be
+     * reached, and emits each host's answer as it comes. Cancellable.
+     */
+    testConnection: stream(
+      z.object({ source: z.string().min(1).max(4096), pattern: z.string().min(1).max(255) }),
+    ).emits<ConnectionTestEvent>(),
   },
   git: {
     /** Branch and state of each file; `isRepo: false` outside a repository, never an error. */
