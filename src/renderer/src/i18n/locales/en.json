@@ -304,6 +304,52 @@
     "hostIn": "{{host}} in {{group}}",
     "tree": "Groups and hosts",
     "empty": "The inventory has no hosts.",
-    "noMatch": "No host matches the search."
+    "noMatch": "No host matches the search.",
+    "edit": {
+      "addHost": "Add host",
+      "addGroup": "Add group",
+      "edit": "Edit",
+      "remove": "Remove",
+      "cancel": "Cancel",
+      "back": "Back",
+      "review": "Review change",
+      "newHostTitle": "New host",
+      "hostTitle": "Edit host",
+      "hostText": "The change is written into the YAML as a small change. You see it first.",
+      "name": "Name",
+      "host": "Address (ansible_host)",
+      "user": "User (ansible_user)",
+      "port": "Port (ansible_port)",
+      "extra": "More variables",
+      "extraHint": "One per line as name=value. Numbers and true/false are saved as such, anything else as text. An empty value removes the variable.",
+      "varsIn": "Save variables in",
+      "inInventory": "the inventory file",
+      "parent": "In group",
+      "topLevel": "(top level)",
+      "group": {
+        "add": "New group",
+        "addText": "An empty group; add hosts by editing a host.",
+        "rename": "Rename group",
+        "renameText": "New name for \"{{name}}\". Files like group_vars/{{name}}.yml you have to rename yourself.",
+        "move": "Move group",
+        "moveText": "Put \"{{name}}\" below another group."
+      }
+    },
+    "review": {
+      "title": "Review change",
+      "text": "This is how the files change. Then Ansible checks the inventory; if it is not valid, everything stays as before.",
+      "save": "Save",
+      "nothing": "This change changes nothing.",
+      "new": "new file",
+      "failed": "The change could not be saved. Details are in the log."
+    },
+    "convert": {
+      "readOnly": "This inventory is not YAML and is only read.",
+      "button": "Convert to YAML",
+      "confirm": "A new YAML file is made next to \"{{source}}\". The original file stays as it is. Continue?",
+      "done": "New file: {{path}}. Pick it as the inventory above to use it.",
+      "failed": "The conversion did not work.",
+      "ok": "OK"
+    }
   }
 }

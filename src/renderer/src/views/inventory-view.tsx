@@ -1,9 +1,21 @@
 import { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Lock, RefreshCw, Search, Server, TriangleAlert, Users } from 'lucide-react'
+import {
+  FolderPlus,
+  Lock,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Search,
+  Server,
+  Trash2,
+  TriangleAlert,
+  Users,
+} from 'lucide-react'
 import { isEncryptedValue, type InventoryModel } from '@shared/inventory'
 import { Button } from '@renderer/components/ui/button'
 import { Busy } from '@renderer/components/ui/spinner'
+import { InventoryFormDialog, ReviewDialog } from '@renderer/components/inventory/edit-dialogs'
 import { cn } from '@renderer/lib/utils'
 import { useEditorStore } from '@renderer/stores/editor-store'
 import { useInventoryStore } from '@renderer/stores/inventory-store'
@@ -50,9 +62,20 @@ function VarTable({ vars }: { vars: Record<string, unknown> }) {
   )
 }
 
+/** Only YAML inventories (a file, or a folder with a hosts.yml) can be changed through the forms. */
+function isEditable(source: string | undefined): boolean {
+  if (!source) return false
+  const last = source.split('/').pop() ?? ''
+  return !last.includes('.') || /\.ya?ml$/i.test(last)
+}
+
 function Detail({ model }: { model: InventoryModel }) {
   const { t } = useTranslation()
   const selection = useInventoryStore((state) => state.selection)
+  const source = useInventoryStore((state) => state.source)
+  const openForm = useInventoryStore((state) => state.openForm)
+  const propose = useInventoryStore((state) => state.propose)
+  const editable = isEditable(source)
 
   if (!selection) {
     return <p className="p-4 text-sm text-muted-foreground">{t('inventory.pick')}</p>
@@ -73,7 +96,31 @@ function Detail({ model }: { model: InventoryModel }) {
     )
     return (
       <div className="flex flex-col gap-4 p-4" data-testid="inventory-detail">
-        <h2 className="font-display text-lg">{host.name}</h2>
+        <div className="flex items-center gap-2">
+          <h2 className="mr-auto font-display text-lg">{host.name}</h2>
+          {editable && (
+            <>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => openForm({ kind: 'host', host: host.name })}
+                data-testid="host-edit"
+              >
+                <Pencil aria-hidden />
+                {t('inventory.edit.edit')}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void propose({ type: 'removeHost', name: host.name })}
+                data-testid="host-remove"
+              >
+                <Trash2 aria-hidden />
+                {t('inventory.edit.remove')}
+              </Button>
+            </>
+          )}
+        </div>
         <section>
           <h3 className="mb-1 text-sm font-medium">{t('inventory.connection')}</h3>
           <div data-testid="inventory-connection">
@@ -95,7 +142,38 @@ function Detail({ model }: { model: InventoryModel }) {
   if (!group) return null
   return (
     <div className="flex flex-col gap-4 p-4" data-testid="inventory-detail">
-      <h2 className="font-display text-lg">{group.name}</h2>
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className="mr-auto font-display text-lg">{group.name}</h2>
+        {editable && group.name !== 'all' && (
+          <>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => openForm({ kind: 'group', op: 'rename', name: group.name })}
+              data-testid="group-rename"
+            >
+              {t('inventory.edit.group.rename')}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => openForm({ kind: 'group', op: 'move', name: group.name })}
+              data-testid="group-move"
+            >
+              {t('inventory.edit.group.move')}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void propose({ type: 'removeGroup', name: group.name })}
+              data-testid="group-remove"
+            >
+              <Trash2 aria-hidden />
+              {t('inventory.edit.remove')}
+            </Button>
+          </>
+        )}
+      </div>
       <p className="text-sm">
         {t('inventory.groupSummary', {
           hosts: group.hosts.length,
@@ -259,6 +337,53 @@ function Problem({ children }: { children: React.ReactNode }) {
   )
 }
 
+/** An inventory that is not YAML is only read; the way to change it is to convert it, as a separate, confirmed step. */
+function ReadOnlyNotice() {
+  const { t } = useTranslation()
+  const source = useInventoryStore((state) => state.source)
+  const converted = useInventoryStore((state) => state.converted)
+  const convert = useInventoryStore((state) => state.convert)
+  const dismiss = useInventoryStore((state) => state.dismissConverted)
+
+  if (converted) {
+    return (
+      <div
+        className="flex items-center gap-3 border-b bg-accent px-3 py-2 text-sm"
+        role="status"
+        data-testid="inventory-converted"
+      >
+        <span className="mr-auto">
+          {'path' in converted
+            ? t('inventory.convert.done', { path: converted.path })
+            : t('inventory.convert.failed')}
+        </span>
+        <Button size="sm" variant="ghost" onClick={dismiss}>
+          {t('inventory.convert.ok')}
+        </Button>
+      </div>
+    )
+  }
+  if (!source || isEditable(source)) return null
+  return (
+    <div
+      className="flex flex-wrap items-center gap-3 border-b bg-accent px-3 py-2 text-sm"
+      data-testid="inventory-readonly"
+    >
+      <span className="mr-auto">{t('inventory.convert.readOnly')}</span>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => {
+          if (window.confirm(t('inventory.convert.confirm', { source }))) void convert()
+        }}
+        data-testid="inventory-convert"
+      >
+        {t('inventory.convert.button')}
+      </Button>
+    </div>
+  )
+}
+
 function Body() {
   const { t } = useTranslation()
   const result = useInventoryStore((state) => state.result)
@@ -327,14 +452,19 @@ function Body() {
       )
     case 'ok':
       return (
-        <div className="grid min-h-0 flex-1 grid-cols-[minmax(14rem,20rem)_1fr]">
-          <div className="min-h-0 overflow-auto border-r" data-testid="inventory-tree">
-            <Tree model={result.model} />
+        <>
+          <ReadOnlyNotice />
+          <InventoryFormDialog model={result.model} />
+          <ReviewDialog />
+          <div className="grid min-h-0 flex-1 grid-cols-[minmax(14rem,20rem)_1fr]">
+            <div className="min-h-0 overflow-auto border-r" data-testid="inventory-tree">
+              <Tree model={result.model} />
+            </div>
+            <div className="min-h-0 overflow-auto">
+              <Detail model={result.model} />
+            </div>
           </div>
-          <div className="min-h-0 overflow-auto">
-            <Detail model={result.model} />
-          </div>
-        </div>
+        </>
       )
   }
 }
@@ -348,7 +478,7 @@ export function InventoryView() {
   const source = useInventoryStore((state) => state.source)
   const search = useInventoryStore((state) => state.search)
   const loading = useInventoryStore((state) => state.loading)
-  const { init, choose, reload, setSearch, reset } = useInventoryStore.getState()
+  const { init, choose, reload, setSearch, reset, openForm } = useInventoryStore.getState()
 
   // Look again for inventories whenever the project changes, and when the window gets the focus
   // back (files may have changed in another program).
@@ -403,6 +533,28 @@ export function InventoryView() {
             data-testid="inventory-search"
           />
         </label>
+        {isEditable(source) && sources.length > 0 && (
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => openForm({ kind: 'host' })}
+              data-testid="host-add"
+            >
+              <Plus aria-hidden />
+              {t('inventory.edit.addHost')}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => openForm({ kind: 'group', op: 'add' })}
+              data-testid="group-add"
+            >
+              <FolderPlus aria-hidden />
+              {t('inventory.edit.addGroup')}
+            </Button>
+          </>
+        )}
         <Button
           variant="outline"
           size="sm"

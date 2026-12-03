@@ -1,4 +1,6 @@
-import { realpath } from 'node:fs/promises'
+import { mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { basename, join } from 'node:path'
 import type { InventoryResult, InventorySources } from '@shared/inventory'
 import type { Controller } from '../bridge/controller'
 import { runAnsibleWithVaultArgs } from './run'
@@ -42,6 +44,39 @@ export class InventoryService {
       await this.deps.configuredInventory(),
       await this.deps.usualInventories(),
     )
+  }
+
+  /**
+   * The inventory file as YAML, as `ansible-inventory --list --yaml --export` writes it; undefined
+   * if Ansible fails. The file is listed alone, in a folder of its own: what `group_vars/` and
+   * `host_vars/` next to it set stays where it is, and is not copied into the new file.
+   */
+  async exportYaml(source: string): Promise<string | undefined> {
+    const root = await this.root()
+    const rel = insideProject(root, source)
+    if (rel === undefined)
+      throw new InventoryInputError('The inventory must be inside the project.')
+    const tool = await this.deps.locateTool('ansible-inventory')
+    if (!tool) return undefined
+
+    const folder = await mkdtemp(join(tmpdir(), 'pw-inv-'))
+    try {
+      const name = basename(rel)
+      await writeFile(join(folder, name), await readFile(join(root, rel)), { mode: 0o600 })
+      const result = await (
+        await this.deps.controller()
+      ).run(tool, ['-i', name, '--list', '--yaml', '--export'], {
+        cwd: folder,
+        env: await this.deps.toolEnv(),
+        timeoutMs: 60_000,
+        maxCapturedBytes: 20 * 1024 * 1024,
+      })
+      if (result.exitCode !== 0) return undefined
+      const start = result.stdout.indexOf('all:')
+      return start < 0 ? undefined : result.stdout.slice(start)
+    } finally {
+      await rm(folder, { recursive: true, force: true })
+    }
   }
 
   /** Lists the hosts and groups of one inventory with `ansible-inventory --list`. */

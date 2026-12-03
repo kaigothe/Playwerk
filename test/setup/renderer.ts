@@ -48,6 +48,9 @@ const playwerk: IpcClient & PlatformApi = {
   inventory: {
     sources: () => Promise.resolve({ ok: true, value: { sources: [], preferred: undefined } }),
     load: () => Promise.resolve({ ok: true, value: { status: 'no-ansible' } }),
+    preview: () => Promise.resolve({ ok: true, value: { status: 'ok', files: [] } }),
+    apply: () => Promise.resolve({ ok: true, value: { status: 'invalid', message: '' } }),
+    convert: () => Promise.resolve({ ok: true, value: { status: 'failed', message: '' } }),
   },
   lsp: {
     openDocument: () => Promise.resolve({ ok: true, value: undefined }),
