@@ -28,7 +28,7 @@ describe('insideProject', () => {
 
 describe('discoverInventorySources', () => {
   it('puts the configured and ansible.cfg ones first, adds the usual ones, drops doubles and missing', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'pw-inv-'))
+    const root = await mkdtemp(join(tmpdir(), 'playwerk-inv-'))
     await mkdir(join(root, 'inventory'))
     await writeFile(join(root, 'inventory/hosts.yml'), '')
     await writeFile(join(root, 'inventory/hosts.ini'), '')
@@ -47,7 +47,7 @@ describe('discoverInventorySources', () => {
   })
 
   it('has no preferred one when only the usual places are there', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'pw-inv-'))
+    const root = await mkdtemp(join(tmpdir(), 'playwerk-inv-'))
     await mkdir(join(root, 'inventory'))
     expect(await discoverInventorySources(root, undefined, ['inventory'])).toEqual({
       sources: ['inventory'],
