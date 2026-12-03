@@ -59,7 +59,7 @@ Diese Regeln folgen aus Roadmap und Entscheidungen und gelten in jeder Aufgabe:
 - **Alle externen Prozesse laufen über die Ansible-Brücke (M1-04).** Kein verstreutes `child_process.spawn`.
 - **Keine Secrets in Logs,** Fehlermeldungen, Verläufen oder Crash-Reports. Vault-Passwörter verlassen den Hauptprozess nie im Klartext.
 - **Offline-fähig:** keine CDN-Ladungen (auch nicht für Monaco). Netzwerk nur für SSH zu Servern und den einmaligen KI-Modell-Download.
-- **RAM-Budget 1 GB** inklusive KI. Wird ab M1-02 automatisch gemessen.
+- **RAM-Budget 1,5 GB (von Kai am 2026-12-03 von 1 GB angehoben)** inklusive KI. Wird ab M1-02 automatisch gemessen.
 
 ## Entwicklungsumgebung
 

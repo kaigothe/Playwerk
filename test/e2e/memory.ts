@@ -1,7 +1,7 @@
 import type { ElectronApplication } from '@playwright/test'
 
 /** RAM budget from docs/ROADMAP.md: at most 1 GB for all app processes, AI included. */
-export const MEMORY_LIMIT_MB = 1024
+export const MEMORY_LIMIT_MB = 1536
 /** Above this the tests still pass, but report a warning. */
 export const MEMORY_WARN_MB = 600
 
