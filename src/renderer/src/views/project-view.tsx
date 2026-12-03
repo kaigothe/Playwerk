@@ -106,7 +106,7 @@ function OpenProject({ project }: { project: ProjectInfo }) {
 
       <section aria-labelledby="config-heading">
         <h2 id="config-heading" className="mb-1 font-display text-base">
-          playwerk.yml
+          .playwerk/project.json
         </h2>
         <ConfigSummary config={project.config} />
       </section>

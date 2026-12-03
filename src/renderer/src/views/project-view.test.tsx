@@ -87,7 +87,7 @@ describe('ProjectView', () => {
     expect(screen.getByTestId('project-details')).toBeVisible()
   })
 
-  it('shows the values of a valid playwerk.yml', () => {
+  it('shows the values of a valid project file', () => {
     show({
       ...base,
       config: {
@@ -101,11 +101,11 @@ describe('ProjectView', () => {
   })
 
   it.each([
-    ['yaml-syntax', 'kein gültiges YAML', 'line 2: unexpected end'],
+    ['json-syntax', 'kein gültiges JSON', 'line 2: Unexpected end'],
     ['schema', 'stimmt etwas nicht', 'inventory: must be a relative path'],
     ['unsupported-version', 'neuere Playwerk-Version', '2'],
   ] as const)(
-    'explains an invalid playwerk.yml (%s) in plain words and shows the detail',
+    'explains an invalid project file (%s) in plain words and shows the detail',
     (error, text, detail) => {
       show({ ...base, config: { status: 'invalid', error, detail } })
       const box = screen.getByTestId('config-error')

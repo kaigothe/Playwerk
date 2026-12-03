@@ -57,7 +57,7 @@ export function isDirectory(path: string): Promise<boolean> {
 
 /**
  * Looks at a folder and reports what it is: whether it looks like an Ansible project, and what
- * `playwerk.yml` says. Reads only; never changes anything and never fails because the folder
+ * `.playwerk/project.json` says. Reads only; never changes anything and never fails because the folder
  * is "wrong": a folder without Ansible content just gets `looksLikeAnsible: false`.
  */
 export async function detectProject(folder: string): Promise<ProjectInfo> {

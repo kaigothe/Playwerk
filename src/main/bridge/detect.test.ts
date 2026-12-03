@@ -76,6 +76,13 @@ const allAnsible = (version: string) =>
   )
 
 describe('detectEnvironment', () => {
+  it('says where the tools run, from the controller', async () => {
+    const report = await detectEnvironment(fakeController(allAnsible('2.18.1')))
+    expect(report.controller).toBe('local')
+    const wsl = { ...fakeController(allAnsible('2.18.1')), kind: 'wsl' as const }
+    expect((await detectEnvironment(wsl)).controller).toBe('wsl')
+  })
+
   it('is ready when all required tools are found and recent enough', async () => {
     const report = await detectEnvironment(
       fakeController({

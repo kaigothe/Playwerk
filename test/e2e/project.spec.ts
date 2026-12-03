@@ -52,18 +52,39 @@ test('closing the project means none opens at the next start', async ({
   }
 })
 
+test('the status bar says that the tools run locally', async ({ window }) => {
+  await expect(window.getByTestId('status-controller')).toHaveText('Controller: lokal')
+})
+
 test('a folder without Ansible content is opened with a hint', async ({ window }) => {
   await openProject(window, await tempFolder('leer'))
   await expect(window.getByTestId('project-details')).toContainText('leer')
   await expect(window.getByTestId('not-ansible-hint')).toBeVisible()
 })
 
-test('an invalid playwerk.yml is explained', async ({ window }) => {
+test('an invalid .playwerk/project.json is explained', async ({ window }) => {
   const folder = await tempFolder('kaputt')
-  await writeFile(join(folder, 'playwerk.yml'), 'version: 1\ninventory: [unclosed\n')
+  await mkdir(join(folder, '.playwerk'))
+  await writeFile(
+    join(folder, '.playwerk/project.json'),
+    '{\n  "version": 1,\n  "inventory": ,\n}\n',
+  )
   await openProject(window, folder)
-  await expect(window.getByTestId('config-error')).toContainText('kein gültiges YAML')
-  await expect(window.getByTestId('config-error')).toContainText('line')
+  await expect(window.getByTestId('config-error')).toContainText('kein gültiges JSON')
+  await expect(window.getByTestId('config-error')).toContainText('line 3')
+})
+
+test('a valid .playwerk/project.json shows its values', async ({ window }) => {
+  const folder = await tempFolder('mit-config')
+  await mkdir(join(folder, '.playwerk'))
+  await writeFile(
+    join(folder, '.playwerk/project.json'),
+    JSON.stringify({ version: 1, inventory: 'inventory/hosts.yml', vaultIds: ['dev', 'prod'] }),
+  )
+  await openProject(window, folder)
+  await expect(window.getByTestId('config-ok')).toContainText('inventory/hosts.yml')
+  await expect(window.getByTestId('config-ok')).toContainText('dev, prod')
+  await expect(window.getByTestId('not-ansible-hint')).toHaveCount(0)
 })
 
 test('recent projects are listed, newest first, and can be opened again', async ({ window }) => {

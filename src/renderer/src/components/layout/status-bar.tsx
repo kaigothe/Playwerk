@@ -54,6 +54,11 @@ export function StatusBar() {
           )}
         </span>
       )}
+      <span data-testid="status-controller">
+        {state.status === 'ready'
+          ? t('status.controller', { kind: t(`status.controllerKind.${state.report.controller}`) })
+          : null}
+      </span>
       <span data-testid="status-ansible">{ansibleText}</span>
       <span className="ml-auto truncate" data-testid="about-line">
         {appInfo && (

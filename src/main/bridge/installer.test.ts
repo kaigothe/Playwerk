@@ -321,6 +321,7 @@ describe('chooseRepairPlan', () => {
     origin: NonNullable<ToolReport['origin']>,
   ): ToolReport => ({ name, state, origin, path: `/x/${name}` })
   const report = (...tools: ToolReport[]): EnvironmentReport => ({
+    controller: 'local',
     tools,
     minAnsibleCore: '2.17',
     ready: false,

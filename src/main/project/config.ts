@@ -1,10 +1,12 @@
 import { readFile, stat } from 'node:fs/promises'
 import { isAbsolute, join, normalize } from 'node:path'
-import { parse, YAMLParseError } from 'yaml'
 import { z } from 'zod'
 import type { ProjectConfigState } from '@shared/project'
+import { findJsonError } from './json-error'
 
-export const CONFIG_FILE = 'playwerk.yml'
+/** The project's own settings, in the repository. Optional; its folder also holds later settings. */
+export const CONFIG_FOLDER = '.playwerk'
+export const CONFIG_FILE = `${CONFIG_FOLDER}/project.json`
 
 /** A config file is a few lines; anything bigger is not one. */
 const MAX_CONFIG_BYTES = 256 * 1024
@@ -25,29 +27,31 @@ const vaultId = z.string().regex(/^[A-Za-z0-9_.-]+$/, 'may only contain letters,
 const configSchema = z.object({
   version: z.literal(1),
   inventory: relativeInsideProject.optional(),
-  vault_ids: z.array(vaultId).default([]),
+  vaultIds: z.array(vaultId).default([]),
 })
 
-/** `playwerk.yml` text → state. Pure; the file reading is in `readProjectConfig`. */
+/**
+ * What is wrong with JSON text, as "line N: message". The place comes from our own reading of
+ * the text (json-error.ts), because the engine's message does not always say where; when that
+ * finds nothing, the engine's own message is all there is.
+ */
+export function describeSyntaxError(text: string, error: unknown): string {
+  const found = findJsonError(text)
+  if (found) return `line ${found.line}: ${found.message}`
+  return error instanceof Error ? error.message : 'unreadable JSON'
+}
+
+/** `.playwerk/project.json` text → state. Pure; the file reading is in `readProjectConfig`. */
 export function parseProjectConfig(text: string): ProjectConfigState {
   let raw: unknown
   try {
-    raw = parse(text)
+    raw = JSON.parse(text)
   } catch (error) {
-    if (error instanceof YAMLParseError) {
-      const line = error.linePos?.[0]?.line
-      return {
-        status: 'invalid',
-        error: 'yaml-syntax',
-        detail:
-          line === undefined ? error.message : `line ${line}: ${error.message.split('\n')[0]}`,
-      }
-    }
-    return { status: 'invalid', error: 'yaml-syntax', detail: 'unreadable YAML' }
+    return { status: 'invalid', error: 'json-syntax', detail: describeSyntaxError(text, error) }
   }
 
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
-    return { status: 'invalid', error: 'schema', detail: 'the file must contain key: value pairs' }
+    return { status: 'invalid', error: 'schema', detail: 'the file must contain a JSON object' }
   }
 
   const version = (raw as { version?: unknown }).version
@@ -71,14 +75,14 @@ export function parseProjectConfig(text: string): ProjectConfigState {
     config: {
       version: 1,
       ...(parsed.data.inventory !== undefined && { inventory: parsed.data.inventory }),
-      vaultIds: parsed.data.vault_ids,
+      vaultIds: parsed.data.vaultIds,
     },
   }
 }
 
-/** Reads `playwerk.yml` from a project folder; a missing file is fine, a broken one is reported. */
+/** Reads the project file from a project folder; a missing file is fine, a broken one is reported. */
 export async function readProjectConfig(folder: string): Promise<ProjectConfigState> {
-  const path = join(folder, CONFIG_FILE)
+  const path = join(folder, CONFIG_FOLDER, 'project.json')
   try {
     const info = await stat(path)
     if (!info.isFile()) return { status: 'none' }
@@ -86,7 +90,9 @@ export async function readProjectConfig(folder: string): Promise<ProjectConfigSt
       return { status: 'invalid', error: 'schema', detail: 'the file is too large' }
     }
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { status: 'none' }
+    const code = (error as NodeJS.ErrnoException).code
+    // No such file, or `.playwerk` is not a folder: there is no project file.
+    if (code === 'ENOENT' || code === 'ENOTDIR') return { status: 'none' }
     return { status: 'invalid', error: 'unreadable', detail: (error as Error).message }
   }
 

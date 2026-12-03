@@ -1,14 +1,16 @@
-import { mkdtemp, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { parseProjectConfig, readProjectConfig } from './config'
+import { describeSyntaxError, parseProjectConfig, readProjectConfig } from './config'
+
+const json = (value: unknown) => JSON.stringify(value, null, 2)
 
 describe('parseProjectConfig', () => {
   it('reads a complete file', () => {
     expect(
       parseProjectConfig(
-        'version: 1\ninventory: inventory/hosts.yml\nvault_ids:\n  - dev\n  - prod-eu\n',
+        json({ version: 1, inventory: 'inventory/hosts.yml', vaultIds: ['dev', 'prod-eu'] }),
       ),
     ).toEqual({
       status: 'ok',
@@ -17,30 +19,43 @@ describe('parseProjectConfig', () => {
   })
 
   it('needs only the version; the rest has defaults', () => {
-    expect(parseProjectConfig('version: 1')).toEqual({
+    expect(parseProjectConfig('{ "version": 1 }')).toEqual({
       status: 'ok',
       config: { version: 1, vaultIds: [] },
     })
   })
 
   it('ignores keys a newer app may have written', () => {
-    expect(parseProjectConfig('version: 1\nfuture_feature: true\n')).toMatchObject({ status: 'ok' })
+    expect(parseProjectConfig(json({ version: 1, environments: { prod: 'red' } }))).toMatchObject({
+      status: 'ok',
+    })
   })
 
-  it('names the line of a YAML syntax error', () => {
-    const result = parseProjectConfig('version: 1\ninventory: [unclosed\n')
-    expect(result).toMatchObject({ status: 'invalid', error: 'yaml-syntax' })
-    expect((result as { detail: string }).detail).toMatch(/^line \d+: /)
+  it('names the line of a JSON syntax error', () => {
+    expect(parseProjectConfig('{\n  "version": 1,\n  "inventory": ,\n}\n')).toEqual({
+      status: 'invalid',
+      error: 'json-syntax',
+      detail: "line 3: unexpected ','",
+    })
   })
 
   it.each([
-    ['not a mapping', '- a\n- b\n', 'the file must contain key: value pairs'],
-    ['empty file', '', 'the file must contain key: value pairs'],
-    ['missing version', 'inventory: x', 'version:'],
-    ['version of the wrong type', 'version: "one"', 'version:'],
-    ['inventory of the wrong type', 'version: 1\ninventory: 5', 'inventory:'],
-    ['vault_ids not a list', 'version: 1\nvault_ids: dev', 'vault_ids:'],
-    ['vault id with odd characters', 'version: 1\nvault_ids: ["a b"]', 'vault_ids.0:'],
+    ['an empty file', ''],
+    ['text that is not JSON', 'version: 1'],
+    ['a half-written file', '{ "version": 1, '],
+  ])('reports %s as a syntax error', (_name, text) => {
+    expect(parseProjectConfig(text)).toMatchObject({ status: 'invalid', error: 'json-syntax' })
+  })
+
+  it.each([
+    ['an array', '[1, 2]', 'the file must contain a JSON object'],
+    ['a number', '5', 'the file must contain a JSON object'],
+    ['null', 'null', 'the file must contain a JSON object'],
+    ['a missing version', json({ inventory: 'x' }), 'version:'],
+    ['a version of the wrong type', json({ version: '1' }), 'version:'],
+    ['an inventory of the wrong type', json({ version: 1, inventory: 5 }), 'inventory:'],
+    ['vault ids that are not a list', json({ version: 1, vaultIds: 'dev' }), 'vaultIds:'],
+    ['a vault id with odd characters', json({ version: 1, vaultIds: ['a b'] }), 'vaultIds.0:'],
   ])('rejects %s with a message that names the key', (_name, text, start) => {
     const result = parseProjectConfig(text)
     expect(result).toMatchObject({ status: 'invalid', error: 'schema' })
@@ -50,7 +65,7 @@ describe('parseProjectConfig', () => {
   it.each(['/etc/hosts', '../outside/hosts.yml', 'a/../../b'])(
     'rejects an inventory outside the project: %s',
     (inventory) => {
-      expect(parseProjectConfig(`version: 1\ninventory: ${inventory}`)).toMatchObject({
+      expect(parseProjectConfig(json({ version: 1, inventory }))).toMatchObject({
         status: 'invalid',
         error: 'schema',
         detail: expect.stringContaining('inventory:'),
@@ -59,7 +74,7 @@ describe('parseProjectConfig', () => {
   )
 
   it('says when the file is from a newer version', () => {
-    expect(parseProjectConfig('version: 2')).toEqual({
+    expect(parseProjectConfig('{ "version": 2 }')).toEqual({
       status: 'invalid',
       error: 'unsupported-version',
       detail: '2',
@@ -67,17 +82,61 @@ describe('parseProjectConfig', () => {
   })
 })
 
+describe('describeSyntaxError', () => {
+  const text = '{\n  "version": 1,\n  "inventory": ,\n}\n'
+
+  it('names the line and the problem, whatever the engine says', () => {
+    expect(describeSyntaxError(text, new SyntaxError('whatever the engine says'))).toBe(
+      "line 3: unexpected ','",
+    )
+  })
+
+  it("falls back to the engine's message for text it finds nothing wrong with", () => {
+    expect(describeSyntaxError('{"a":1}', new SyntaxError('engine says no'))).toBe('engine says no')
+    expect(describeSyntaxError('{"a":1}', 'boom')).toBe('unreadable JSON')
+  })
+})
+
 describe('readProjectConfig', () => {
-  it('is none when there is no file', async () => {
-    expect(await readProjectConfig(await mkdtemp(join(tmpdir(), 'playwerk-cfg-')))).toEqual({
-      status: 'none',
+  const folder = () => mkdtemp(join(tmpdir(), 'playwerk-cfg-'))
+
+  it('is none when there is no file, and when only the folder is there', async () => {
+    const empty = await folder()
+    expect(await readProjectConfig(empty)).toEqual({ status: 'none' })
+    await mkdir(join(empty, '.playwerk'))
+    expect(await readProjectConfig(empty)).toEqual({ status: 'none' })
+  })
+
+  it('reads .playwerk/project.json', async () => {
+    const root = await folder()
+    await mkdir(join(root, '.playwerk'))
+    await writeFile(join(root, '.playwerk/project.json'), json({ version: 1, vaultIds: ['dev'] }))
+    expect(await readProjectConfig(root)).toEqual({
+      status: 'ok',
+      config: { version: 1, vaultIds: ['dev'] },
     })
   })
 
+  it('does not read the old playwerk.yml', async () => {
+    const root = await folder()
+    await writeFile(join(root, 'playwerk.yml'), 'version: 1\n')
+    expect(await readProjectConfig(root)).toEqual({ status: 'none' })
+  })
+
+  it('treats .playwerk that is a file, not a folder, as no project file', async () => {
+    const root = await folder()
+    await writeFile(join(root, '.playwerk'), 'x')
+    expect(await readProjectConfig(root)).toEqual({ status: 'none' })
+  })
+
   it('refuses a file that is far too large', async () => {
-    const folder = await mkdtemp(join(tmpdir(), 'playwerk-cfg-'))
-    await writeFile(join(folder, 'playwerk.yml'), `version: 1\n# ${'x'.repeat(300 * 1024)}\n`)
-    expect(await readProjectConfig(folder)).toMatchObject({
+    const root = await folder()
+    await mkdir(join(root, '.playwerk'))
+    await writeFile(
+      join(root, '.playwerk/project.json'),
+      `{ "version": 1, "note": "${'x'.repeat(300 * 1024)}" }`,
+    )
+    expect(await readProjectConfig(root)).toMatchObject({
       status: 'invalid',
       detail: 'the file is too large',
     })

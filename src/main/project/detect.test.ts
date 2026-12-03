@@ -64,19 +64,21 @@ describe('detectProject', () => {
     expect((await detectProject(folder)).looksLikeAnsible).toBe(true)
   })
 
-  it('counts a playwerk.yml as a sign too, even a broken one', async () => {
+  it('counts a .playwerk/project.json as a sign too, even a broken one', async () => {
     const folder = await emptyFolder()
-    await writeFile(join(folder, 'playwerk.yml'), 'version: [')
+    await mkdir(join(folder, '.playwerk'))
+    await writeFile(join(folder, '.playwerk/project.json'), '{ "version": [')
     const info = await detectProject(folder)
     expect(info.looksLikeAnsible).toBe(true)
-    expect(info.config).toMatchObject({ status: 'invalid', error: 'yaml-syntax' })
+    expect(info.config).toMatchObject({ status: 'invalid', error: 'json-syntax' })
   })
 
   it('reads the config of the project', async () => {
     const folder = await emptyFolder()
+    await mkdir(join(folder, '.playwerk'))
     await writeFile(
-      join(folder, 'playwerk.yml'),
-      'version: 1\ninventory: inventory/hosts.yml\nvault_ids: [dev, prod]\n',
+      join(folder, '.playwerk/project.json'),
+      JSON.stringify({ version: 1, inventory: 'inventory/hosts.yml', vaultIds: ['dev', 'prod'] }),
     )
     expect((await detectProject(folder)).config).toEqual({
       status: 'ok',
