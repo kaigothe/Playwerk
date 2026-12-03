@@ -304,6 +304,52 @@
     "hostIn": "{{host}} in {{group}}",
     "tree": "Gruppen und Hosts",
     "empty": "Das Inventar enthält keine Hosts.",
-    "noMatch": "Kein Host passt zur Suche."
+    "noMatch": "Kein Host passt zur Suche.",
+    "edit": {
+      "addHost": "Host hinzufügen",
+      "addGroup": "Gruppe hinzufügen",
+      "edit": "Bearbeiten",
+      "remove": "Entfernen",
+      "cancel": "Abbrechen",
+      "back": "Zurück",
+      "review": "Änderung prüfen",
+      "newHostTitle": "Neuer Host",
+      "hostTitle": "Host bearbeiten",
+      "hostText": "Die Änderung wird als kleine Änderung ins YAML geschrieben. Du siehst sie vorher.",
+      "name": "Name",
+      "host": "Adresse (ansible_host)",
+      "user": "Benutzer (ansible_user)",
+      "port": "Port (ansible_port)",
+      "extra": "Weitere Variablen",
+      "extraHint": "Eine pro Zeile als name=wert. Zahlen und true/false werden als solche gespeichert, sonst als Text. Ein leerer Wert entfernt die Variable.",
+      "varsIn": "Variablen speichern in",
+      "inInventory": "der Inventardatei",
+      "parent": "In Gruppe",
+      "topLevel": "(oberste Ebene)",
+      "group": {
+        "add": "Neue Gruppe",
+        "addText": "Eine leere Gruppe; Hosts fügst du beim Bearbeiten eines Hosts hinzu.",
+        "rename": "Gruppe umbenennen",
+        "renameText": "Neuer Name für „{{name}}“. Dateien wie group_vars/{{name}}.yml musst du selbst umbenennen.",
+        "move": "Gruppe verschieben",
+        "moveText": "„{{name}}“ unter eine andere Gruppe legen."
+      }
+    },
+    "review": {
+      "title": "Änderung prüfen",
+      "text": "So ändern sich die Dateien. Danach prüft Ansible, ob das Inventar noch stimmt; wenn nicht, bleibt alles wie vorher.",
+      "save": "Speichern",
+      "nothing": "Diese Änderung ändert nichts.",
+      "new": "neue Datei",
+      "failed": "Die Änderung konnte nicht gespeichert werden. Details stehen im Log."
+    },
+    "convert": {
+      "readOnly": "Dieses Inventar ist nicht in YAML und wird nur gelesen.",
+      "button": "Nach YAML umwandeln",
+      "confirm": "Aus „{{source}}“ wird eine neue YAML-Datei daneben erzeugt. Die ursprüngliche Datei bleibt unverändert. Fortfahren?",
+      "done": "Neue Datei: {{path}}. Wähle sie oben als Inventar aus, wenn du sie verwenden willst.",
+      "failed": "Die Umwandlung hat nicht geklappt.",
+      "ok": "OK"
+    }
   }
 }

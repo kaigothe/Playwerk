@@ -15,6 +15,7 @@ import { isAllowedExternalUrl } from '../security/urls'
 import { ModuleDocs } from '../lsp/docs'
 import { LspService } from '../lsp/service'
 import { createLanguageServerHost } from '../lsp/setup'
+import { InventoryEditor } from '../inventory/editor'
 import { InventoryInputError, InventoryService } from '../inventory/service'
 import { SecretStore } from '../vault/secret-store'
 import { VaultInputError, VaultService, VaultToolError } from '../vault/service'
@@ -67,6 +68,11 @@ const inventoryService = new InventoryService({
   locateTool,
   toolEnv: getToolEnv,
   vaultSession: () => vaultService.session(),
+})
+
+const inventoryEditor = new InventoryEditor({
+  getRoot: async () => (await (await getProjects()).current())?.path,
+  inventory: inventoryService,
 })
 
 export const lspService = new LspService({
@@ -208,6 +214,9 @@ export const ipcImplementation: IpcImplementation = {
   inventory: {
     sources: () => filesCall(() => inventoryService.sources()),
     load: ({ source }) => filesCall(() => inventoryService.load(source)),
+    preview: ({ source, change }) => filesCall(() => inventoryEditor.preview(source, change)),
+    apply: ({ source, change }) => filesCall(() => inventoryEditor.apply(source, change)),
+    convert: ({ source }) => filesCall(() => inventoryEditor.convert(source)),
   },
 
   lsp: {
