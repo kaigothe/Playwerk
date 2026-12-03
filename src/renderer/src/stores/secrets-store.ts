@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { EncryptSecretResult } from '@shared/check'
+import type { EncryptSecretResult, HookStatus } from '@shared/check'
 import type { SecretFinding } from '@shared/secrets/scan'
 import { unwrap } from '@renderer/lib/ipc'
 import { useVaultStore } from './vault-store'
@@ -16,7 +16,14 @@ interface SecretsState {
   /** What the last quick action said. */
   lastAction: { path: string; line: number; result: EncryptSecretResult } | undefined
   forProject: string | undefined
+  /** The Git hook for secrets: whether it is installed. */
+  hook: HookStatus | undefined
+  hookBusy: boolean
+  hookFailed: boolean
 
+  loadHook: () => Promise<void>
+  installHook: () => Promise<void>
+  removeHook: () => Promise<void>
   begin: (project: string) => void
   scanProject: () => Promise<void>
   /** A file was saved: its findings are looked at again. */
@@ -36,10 +43,47 @@ const initial = {
   failed: false,
   lastAction: undefined,
   forProject: undefined,
+  hook: undefined,
+  hookBusy: false,
+  hookFailed: false,
 }
 
 export const useSecretsStore = create<SecretsState>()((set, get) => ({
   ...initial,
+
+  async loadHook() {
+    try {
+      set({ hook: await unwrap(window.playwerk.check.hookStatus()) })
+    } catch (error) {
+      console.error('Could not read the state of the Git hook', error)
+    }
+  },
+
+  async installHook() {
+    set({ hookBusy: true, hookFailed: false })
+    try {
+      const result = await unwrap(window.playwerk.check.installHook())
+      set({ hookFailed: result.status === 'failed' })
+    } catch (error) {
+      console.error('Could not install the Git hook', error)
+      set({ hookFailed: true })
+    }
+    set({ hookBusy: false })
+    await get().loadHook()
+  },
+
+  async removeHook() {
+    set({ hookBusy: true, hookFailed: false })
+    try {
+      const result = await unwrap(window.playwerk.check.removeHook())
+      set({ hookFailed: result.status === 'failed' })
+    } catch (error) {
+      console.error('Could not remove the Git hook', error)
+      set({ hookFailed: true })
+    }
+    set({ hookBusy: false })
+    await get().loadHook()
+  },
 
   begin(project) {
     if (get().forProject !== project) set({ ...initial, forProject: project })

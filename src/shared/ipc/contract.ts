@@ -1,5 +1,11 @@
 import { z } from 'zod'
-import type { CheckResult, EncryptSecretResult, SecretsResult } from '../check'
+import type {
+  CheckResult,
+  EncryptSecretResult,
+  HookActionResult,
+  HookStatus,
+  SecretsResult,
+} from '../check'
 import type { HostsResult, ProjectFingerprint, RunEvent, TagsResult } from '../run'
 import type {
   ConnectionTestEvent,
@@ -304,6 +310,12 @@ export const ipcContract = {
         reason: z.string().min(3).max(500),
       }),
     ).returns<void>(),
+    /** Whether the Git hook that scans staged files for secrets is installed. */
+    hookStatus: procedure(z.undefined()).returns<HookStatus>(),
+    /** Installs the hook; an existing hook of another kind is never changed (the answer says what to add to it). */
+    installHook: procedure(z.undefined()).returns<HookActionResult>(),
+    /** Removes the hook, when Playwerk installed it. */
+    removeHook: procedure(z.undefined()).returns<HookActionResult>(),
     /** `ansible-playbook --syntax-check` for one playbook. */
     syntax: procedure(z.object({ playbook: z.string().min(1).max(4096) })).returns<CheckResult>(),
   },

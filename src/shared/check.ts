@@ -52,3 +52,18 @@ export type EncryptSecretResult =
   | { status: 'changed' }
   | { status: 'conflict' }
   | { status: 'failed'; message: string }
+
+/** The Git hook that scans staged files for secrets before a commit. */
+export type HookStatus =
+  | { status: 'not-git' }
+  /** This system has no shell hooks (Windows). */
+  | { status: 'unsupported' }
+  | { status: 'none' }
+  | { status: 'installed' }
+  /**
+   * Another hook is there and stays: Playwerk does not overwrite it. `snippet` is what to add to
+   * it (or to the hook framework's own configuration) by hand.
+   */
+  | { status: 'other'; framework: 'pre-commit' | 'husky' | 'unknown'; snippet: string }
+
+export type HookActionResult = { status: 'ok' } | { status: 'failed'; message: string } | HookStatus
