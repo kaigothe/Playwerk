@@ -21,6 +21,7 @@ import { isAllowedExternalUrl } from '../security/urls'
 import { ModuleDocs } from '../lsp/docs'
 import { LspService } from '../lsp/service'
 import { createLanguageServerHost } from '../lsp/setup'
+import { SecretsInputError, SecretsService } from '../secrets/service'
 import { RunInputError, RunService } from '../run/service'
 import { CheckInputError, CheckService } from '../check/service'
 import { testConnection } from '../inventory/connection-test'
@@ -88,6 +89,11 @@ const checkService = new CheckService({
   vaultSession: () => vaultService.session(),
 })
 
+const secretsService = new SecretsService({
+  getRoot: async () => (await (await getProjects()).current())?.path,
+  vault: vaultService,
+})
+
 const runService = new RunService({
   getRoot: async () => (await (await getProjects()).current())?.path,
   defaultInventory: async () =>
@@ -140,6 +146,7 @@ async function filesCall<T>(call: () => Promise<T>): Promise<T> {
     if (error instanceof NoProjectError) throw new IpcFailure('not-found', 'No project is open.')
     if (error instanceof UnsafePathError)
       throw new IpcFailure('forbidden', `Path not allowed (${error.reason}).`)
+    if (error instanceof SecretsInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof ConfigWriteError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof RunInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof CheckInputError) throw new IpcFailure('invalid-input', error.message)
@@ -259,6 +266,10 @@ export const ipcImplementation: IpcImplementation = {
 
   check: {
     lint: ({ target }) => filesCall(() => checkService.lint(target)),
+    secrets: ({ path }) => filesCall(() => secretsService.scan(path)),
+    encryptSecret: ({ path, line }) => filesCall(() => secretsService.encrypt(path, line)),
+    ignoreSecret: ({ path, rule, reason }) =>
+      filesCall(() => secretsService.ignore(path, rule, reason)),
     syntax: ({ playbook }) => filesCall(() => checkService.syntax(playbook)),
   },
 

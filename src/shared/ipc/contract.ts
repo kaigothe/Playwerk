@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { CheckResult } from '../check'
+import type { CheckResult, EncryptSecretResult, SecretsResult } from '../check'
 import type { HostsResult, ProjectFingerprint, RunEvent, TagsResult } from '../run'
 import type {
   ConnectionTestEvent,
@@ -288,6 +288,22 @@ export const ipcContract = {
   check: {
     /** ansible-lint for the whole project, or for a folder or file (`target`, relative to the project). */
     lint: procedure(z.object({ target: z.string().max(4096).optional() })).returns<CheckResult>(),
+    /** Looks for secrets in the clear: in one file (when it is saved) or in the whole project. */
+    secrets: procedure(
+      z.object({ path: z.string().max(4096).optional() }),
+    ).returns<SecretsResult>(),
+    /** Replaces the value of the variable found at that line by its encrypted form. */
+    encryptSecret: procedure(
+      z.object({ path: z.string().min(1).max(4096), line: z.number().int().min(1) }),
+    ).returns<EncryptSecretResult>(),
+    /** Adds an exception with a reason to `.playwerk/secrets-ignore`. */
+    ignoreSecret: procedure(
+      z.object({
+        path: z.string().min(1).max(4096),
+        rule: z.string().min(1).max(64),
+        reason: z.string().min(3).max(500),
+      }),
+    ).returns<void>(),
     /** `ansible-playbook --syntax-check` for one playbook. */
     syntax: procedure(z.object({ playbook: z.string().min(1).max(4096) })).returns<CheckResult>(),
   },

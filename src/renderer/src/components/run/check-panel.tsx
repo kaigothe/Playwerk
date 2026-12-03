@@ -11,6 +11,7 @@ import { useEditorStore } from '@renderer/stores/editor-store'
 import { useNavigationStore } from '@renderer/stores/navigation-store'
 import { useProjectStore } from '@renderer/stores/project-store'
 import { useVaultStore } from '@renderer/stores/vault-store'
+import { SecretsSection } from './secrets-section'
 
 const SEVERITY_ICON = { error: CircleAlert, warning: TriangleAlert, info: Info } as const
 const SEVERITY_COLOR: Record<FindingSeverity, string> = {
@@ -239,6 +240,8 @@ export function CheckPanel() {
           <Results kind="syntax" />
         </div>
       </section>
+
+      <SecretsSection />
     </div>
   )
 }

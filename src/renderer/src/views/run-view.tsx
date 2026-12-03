@@ -4,6 +4,7 @@ import { CheckPanel } from '@renderer/components/run/check-panel'
 import { RunPanel } from '@renderer/components/run/run-panel'
 import { cn } from '@renderer/lib/utils'
 import { useRunStore } from '@renderer/stores/run-store'
+import { useSecretsStore } from '@renderer/stores/secrets-store'
 import { useCheckStore } from '@renderer/stores/check-store'
 import { useProjectStore } from '@renderer/stores/project-store'
 
@@ -13,6 +14,7 @@ export function RunView() {
   const path = useProjectStore((state) => state.project?.path)
   const begin = useCheckStore((state) => state.begin)
   const beginRun = useRunStore((state) => state.begin)
+  const beginSecrets = useSecretsStore((state) => state.begin)
   const running = useRunStore((state) => state.run?.phase === 'running')
   const [tab, setTab] = useState<'run' | 'check'>('run')
 
@@ -20,8 +22,9 @@ export function RunView() {
     if (path) {
       begin(path)
       beginRun(path)
+      beginSecrets(path)
     }
-  }, [path, begin, beginRun])
+  }, [path, begin, beginRun, beginSecrets])
 
   if (!path) {
     return (

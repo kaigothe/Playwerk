@@ -511,5 +511,41 @@
       "duplicate": "Zwei Umgebungen haben denselben Namen.",
       "groups": "Gruppennamen bestehen aus Buchstaben, Ziffern und _, ohne Bindestrich."
     }
+  },
+  "secrets": {
+    "title": "Secrets",
+    "text": "Sucht Passwörter, Schlüssel und Tokens, die unverschlüsselt in Dateien des Projekts stehen. Beim Speichern einer Datei wird sie neu geprüft. Gefundene Werte werden nie im Klartext angezeigt.",
+    "run": "Projekt auf Secrets prüfen",
+    "clean": "Keine Secrets gefunden.",
+    "count": "{{count}} Befunde",
+    "encrypt": "Verschlüsseln",
+    "ignore": "Ausnahme",
+    "ignoreSave": "Ausnahme speichern",
+    "reason": "Begründung (Pflicht)",
+    "excepted": "{{count}} Befunde sind durch Ausnahmen abgedeckt (.playwerk/secrets-ignore).",
+    "incomplete": "Der Scan wurde bei 5000 Dateien abgebrochen.",
+    "problem": ".playwerk/secrets-ignore, Zeile {{line}}: {{message}}",
+    "locked": "Entsperre zuerst einen Vault, damit der Wert verschlüsselt werden kann.",
+    "conflict": "Die Datei wurde inzwischen geändert. Prüfe erneut.",
+    "changed": "Die Stelle hat sich geändert. Prüfe erneut.",
+    "actionFailed": "Das Verschlüsseln hat nicht geklappt. Details stehen im Log.",
+    "rule": {
+      "private-key": "Ein privater Schlüssel steht in der Datei",
+      "aws-access-key": "Ein AWS-Zugangsschlüssel steht in der Datei",
+      "github-token": "Ein GitHub-Token steht in der Datei",
+      "slack-token": "Ein Slack-Token steht in der Datei",
+      "jwt": "Ein JSON Web Token steht in der Datei",
+      "ansible-secret-variable": "Eine Variable, die nach Geheimnis aussieht, hat ihren Wert im Klartext",
+      "high-entropy": "Ein zufällig aussehender Wert steht in der Datei"
+    },
+    "advice": {
+      "private-key": "Aus dem Repository entfernen und den Schlüssel erneuern (er gilt als bekannt); im Vault aufbewahren.",
+      "aws-access-key": "Den Schlüssel in AWS deaktivieren, einen neuen anlegen und verschlüsselt aufbewahren.",
+      "github-token": "Das Token auf GitHub widerrufen, ein neues anlegen und verschlüsselt aufbewahren.",
+      "slack-token": "Das Token in Slack widerrufen, ein neues anlegen und verschlüsselt aufbewahren.",
+      "jwt": "Ein noch gültiges Token ist so gut wie ein Passwort: entfernen oder verschlüsseln.",
+      "ansible-secret-variable": "Den Wert mit Ansible Vault verschlüsseln (Knopf rechts) oder die Variable in eine Vault-Datei legen.",
+      "high-entropy": "Wenn es ein Secret ist, verschlüsseln; wenn nicht, eine Ausnahme mit Begründung anlegen."
+    }
   }
 }

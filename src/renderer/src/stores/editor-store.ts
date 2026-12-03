@@ -6,6 +6,7 @@ import { documentChanged, documentClosed, documentOpened } from '@renderer/edito
 import { getRuntime } from '@renderer/editor/runtime'
 import { IpcCallError, unwrap } from '@renderer/lib/ipc'
 import { useInventoryStore } from './inventory-store'
+import { useSecretsStore } from './secrets-store'
 import { useVaultStore } from './vault-store'
 
 /** `vault`: encrypted, its vault is locked. `vault-wrong`: the password we have does not fit. */
@@ -195,6 +196,8 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       )
       models.markSaved(id)
       useInventoryStore.getState().fileSaved(tab.path)
+      // Secrets are looked for in what was just saved; an encrypted file has none in the clear.
+      if (tab.vaultId === undefined) void useSecretsStore.getState().scanFile(tab.path)
       patch(id, {
         mtimeMs: result.mtimeMs,
         saving: false,
