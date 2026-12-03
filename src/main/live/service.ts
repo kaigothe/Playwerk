@@ -4,6 +4,9 @@ import { dirname, join } from 'node:path'
 import { parse, stringify } from 'yaml'
 import {
   isMagicVariable,
+  isSecretValue,
+  type HiddenValue,
+  type LiveRevealResult,
   type LiveFactsResult,
   type LiveHostResult,
   type FactsData,
@@ -28,6 +31,11 @@ export interface LiveDeps {
   /** Where cached facts are kept (the app's data folder). */
   cacheDir: () => string
   now?: () => Date
+  /**
+   * What the files say: the variable names the project's files explain, and whether files are
+   * encrypted as a whole (their variables are then unknown, and older Ansible prints their values in the clear).
+   */
+  knownNames?: () => Promise<{ names: Set<string>; encryptedFiles: number }>
   /** Arguments of the `setup` module (tests narrow the subset: a full run takes half a minute on macOS). */
   setupArgs?: string
 }
@@ -71,7 +79,34 @@ export function parsePlayDump(stdout: string, host: string): Record<string, unkn
  * has only the play's `vars` and `vars_files` and one `debug`.
  */
 export class LiveService {
+  /** Values held back from the window, by host and name, until the user asks for one. */
+  private readonly hidden = new Map<string, unknown>()
+
   constructor(private readonly deps: LiveDeps) {}
+
+  /** The value of a held-back variable, as text; the window asks for it by name. */
+  reveal(host: string, name: string): LiveRevealResult {
+    const key = `${host}\n${name}`
+    if (!this.hidden.has(key)) return { status: 'gone' }
+    const value = this.hidden.get(key)
+    return { status: 'ok', text: typeof value === 'string' ? value : JSON.stringify(value) }
+  }
+
+  /**
+   * Holds back what no file explains when a file is encrypted: that value may come from it, and
+   * Ansible before 2.22 prints such values in the clear.
+   */
+  private async holdBack(host: string, vars: Record<string, unknown>): Promise<void> {
+    for (const key of [...this.hidden.keys()])
+      if (key.startsWith(`${host}\n`)) this.hidden.delete(key)
+    const known = await this.deps.knownNames?.()
+    if (!known || known.encryptedFiles === 0) return
+    for (const [name, value] of Object.entries(vars)) {
+      if (known.names.has(name) || isMagicVariable(name) || isSecretValue(value)) continue
+      this.hidden.set(`${host}\n${name}`, value)
+      vars[name] = { __playwerk_hidden: true } satisfies HiddenValue
+    }
+  }
 
   private async root(): Promise<string> {
     const root = await this.deps.getRoot()
@@ -119,6 +154,7 @@ export class LiveService {
       result.exitCode === 0 ? (jsonFrom(result.stdout) as Record<string, unknown>) : undefined
     if (!vars) return { status: 'failed', message: firstLines(result.stderr || result.stdout) }
 
+    await this.holdBack(host, vars)
     let playVars: Record<string, unknown> = {}
     if (play) {
       const playResult = await this.playVars(root, source, host, play, env)

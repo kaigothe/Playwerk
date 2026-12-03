@@ -277,6 +277,26 @@ describe('VariablesView', () => {
       expect(within(row).queryByTestId('live-value')).toBeNull()
     })
 
+    it('shows a held-back value only after it is asked for, and an Ansible-redacted one never', async () => {
+      serve({ ok: true, value: { status: 'ok', resolution } })
+      ok({ extra: { __playwerk_hidden: true }, locked: '$REDACTED$' })
+      const reveal = vi
+        .spyOn(window.playwerk.live, 'reveal')
+        .mockResolvedValue({ ok: true, value: { status: 'ok', text: 'clear-text' } })
+      render(<VariablesView />)
+      await screen.findByTestId('variable-port')
+      await userEvent.click(screen.getByTestId('variables-live'))
+      const row = await screen.findByTestId('live-only-extra')
+      expect(row.textContent).not.toContain('clear-text')
+      expect(reveal).not.toHaveBeenCalled()
+      await userEvent.click(within(row).getByTestId('live-reveal'))
+      expect((await within(row).findByTestId('live-value')).textContent).toBe('clear-text')
+      expect(reveal).toHaveBeenCalledWith({ host: 'web-1', name: 'extra' })
+      const redacted = screen.getByTestId('live-only-locked')
+      expect(within(redacted).getByTestId('live-redacted')).toBeTruthy()
+      expect(within(redacted).queryByTestId('live-reveal')).toBeNull()
+    })
+
     it('says when the vault is locked and shows an error message', async () => {
       serve({ ok: true, value: { status: 'ok', resolution } })
       vi.spyOn(window.playwerk.live, 'host').mockResolvedValue({

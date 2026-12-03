@@ -101,6 +101,13 @@ const liveService = new LiveService({
   toolEnv: getToolEnv,
   vaultSession: () => vaultService.session(),
   cacheDir: () => join(app.getPath('userData'), 'live-cache'),
+  knownNames: async () => {
+    const model = await modelService.model()
+    return {
+      names: new Set(model.definitions.map((definition) => definition.name)),
+      encryptedFiles: model.encryptedFiles.length,
+    }
+  },
 })
 
 const libraryService = new LibraryService({
@@ -358,6 +365,7 @@ export const ipcImplementation: IpcImplementation = {
 
   live: {
     host: ({ host, source, play }) => filesCall(() => liveService.host(host, source, play)),
+    reveal: ({ host, name }) => filesCall(() => Promise.resolve(liveService.reveal(host, name))),
     facts: ({ host, source, refresh }) => filesCall(() => liveService.facts(host, source, refresh)),
   },
 

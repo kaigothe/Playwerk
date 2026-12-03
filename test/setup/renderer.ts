@@ -64,6 +64,7 @@ const playwerk: IpcClient & PlatformApi = {
   live: {
     host: () => Promise.resolve({ ok: true, value: { status: 'no-inventory' } }),
     facts: () => Promise.resolve({ ok: true, value: { status: 'no-inventory' } }),
+    reveal: () => Promise.resolve({ ok: true, value: { status: 'gone' } }),
   },
   model: {
     summary: () =>

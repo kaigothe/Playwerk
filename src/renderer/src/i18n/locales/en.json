@@ -637,7 +637,8 @@
       "live-onlyHint": "Ansible knows the variable, but no file of the project explains it",
       "static-only": "files only",
       "static-onlyHint": "The variable is in a file, but Ansible does not list it for this server"
-    }
+    },
+    "redactedHint": "Ansible hides this value itself (it comes from a vault file)."
   },
   "library": {
     "description": "Description",

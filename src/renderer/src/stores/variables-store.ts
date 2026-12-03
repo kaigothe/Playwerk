@@ -30,6 +30,7 @@ interface VariablesState {
   loadLive: () => Promise<void>
   loadFacts: (refresh: boolean) => Promise<void>
   reveal: (name: string, ciphertext: string) => Promise<'ok' | 'locked' | 'failed'>
+  revealHidden: (name: string) => Promise<'ok' | 'failed'>
   setTab: (tab: 'variables' | 'facts' | 'library') => void
   setFactsSearch: (search: string) => void
   begin: (project: string) => void
@@ -143,6 +144,20 @@ export const useVariablesStore = create<VariablesState>()((set, get) => ({
       return result.status === 'locked' ? 'locked' : 'failed'
     } catch (error) {
       console.error('Could not show the vault value', error)
+      return 'failed'
+    }
+  },
+
+  async revealHidden(name) {
+    const { host } = get()
+    if (!host) return 'failed'
+    try {
+      const result = await unwrap(window.playwerk.live.reveal({ host, name }))
+      if (result.status !== 'ok') return 'failed'
+      set((state) => ({ revealed: { ...state.revealed, [name]: result.text } }))
+      return 'ok'
+    } catch (error) {
+      console.error('Could not show the held-back value', error)
       return 'failed'
     }
   },

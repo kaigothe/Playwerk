@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Eye, EyeOff, Lock, RefreshCw, Search } from 'lucide-react'
-import { isVaulted, liveText, type Comparison } from '@shared/live'
+import { isHidden, isVaulted, liveText, REDACTED, type Comparison } from '@shared/live'
 import { Button } from '@renderer/components/ui/button'
 import { Busy } from '@renderer/components/ui/spinner'
 import { cn } from '@renderer/lib/utils'
@@ -14,7 +14,20 @@ export function LiveValue({ name, value }: { name: string; value: unknown }) {
   const clear = useVariablesStore((state) => state.revealed[name])
   const askVault = useVaultStore((state) => state.ask)
 
-  if (!isVaulted(value)) {
+  if (value === REDACTED) {
+    // Ansible itself hides this one (a value from a vault file); there is nothing to show.
+    return (
+      <span
+        className="inline-flex items-center gap-1 text-xs text-muted-foreground"
+        title={t('variables.redactedHint')}
+        data-testid="live-redacted"
+      >
+        <Lock className="size-3" aria-hidden />
+        {t('variables.encrypted')}
+      </span>
+    )
+  }
+  if (!isVaulted(value) && !isHidden(value)) {
     return (
       <span className="font-mono text-xs break-all" data-testid="live-value">
         {liveText(value)}
@@ -49,12 +62,14 @@ export function LiveValue({ name, value }: { name: string; value: unknown }) {
             })
             return
           }
-          void useVariablesStore
-            .getState()
-            .reveal(name, value.__ansible_vault)
-            .then((result) => {
+          const store = useVariablesStore.getState()
+          if (isVaulted(value)) {
+            void store.reveal(name, value.__ansible_vault).then((result) => {
               if (result === 'locked') askVault('default')
             })
+          } else {
+            void store.revealHidden(name)
+          }
         }}
       >
         {shown ? (

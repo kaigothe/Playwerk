@@ -154,3 +154,49 @@ describe.skipIf(!available && !isCI)('live values with ansible', () => {
     await expect(make().facts('a b')).rejects.toThrow()
   })
 })
+
+describe('values that may come from an encrypted file', () => {
+  // Ansible before 2.22 prints values from vault files in the clear; Playwerk must not pass them on.
+  const stub = (vars: Record<string, unknown>, encryptedFiles: number) =>
+    new LiveService({
+      getRoot: () => Promise.resolve('/p'),
+      inventory: { sources: () => Promise.resolve({ sources: ['inv'], preferred: 'inv' }) },
+      controller: () =>
+        Promise.resolve({
+          run: () =>
+            Promise.resolve({
+              exitCode: 0,
+              stdout: JSON.stringify(vars),
+              stderr: '',
+            }),
+        } as never),
+      locateTool: () => Promise.resolve('/bin/ansible-inventory'),
+      toolEnv: () => Promise.resolve({}),
+      vaultSession: () => Promise.resolve(undefined),
+      cacheDir: () => '/nowhere',
+      knownNames: () => Promise.resolve({ names: new Set(['port']), encryptedFiles }),
+    } as never)
+
+  const vars = { port: 80, api_token: 'in-the-clear', ansible_host: 'x', locked: '$REDACTED$' }
+
+  it('holds back what no file explains, until it is asked for', async () => {
+    const service = stub({ ...vars }, 1)
+    const result = await service.host('web-1')
+    expect(result.status).toBe('ok')
+    if (result.status !== 'ok') return
+    expect(JSON.stringify(result)).not.toContain('in-the-clear')
+    expect(result.live.vars['api_token']).toEqual({ __playwerk_hidden: true })
+    // What a file explains, Ansible's own variables and what Ansible hides itself stay as they are.
+    expect(result.live.vars['port']).toBe(80)
+    expect(result.live.vars['ansible_host']).toBe('x')
+    expect(result.live.vars['locked']).toBe('$REDACTED$')
+    expect(service.reveal('web-1', 'api_token')).toEqual({ status: 'ok', text: 'in-the-clear' })
+    expect(service.reveal('web-1', 'port')).toEqual({ status: 'gone' })
+    expect(service.reveal('other', 'api_token')).toEqual({ status: 'gone' })
+  })
+
+  it('shows everything as it is when no file is encrypted', async () => {
+    const result = await stub({ ...vars }, 0).host('web-1')
+    expect(result.status === 'ok' && result.live.vars['api_token']).toBe('in-the-clear')
+  })
+})
