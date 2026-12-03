@@ -13,6 +13,7 @@ import {
 } from './installer'
 import { buildToolEnv } from './login-env'
 import { LocalController } from './local-controller'
+import { getSettings } from '../settings/service'
 import { managedVenvDir, testToolPath } from './resources'
 
 /**
@@ -47,14 +48,20 @@ function managedBinDir(): string {
 /** The "Umgebung" view re-checks every time it opens, so a fresh install is noticed. */
 export async function detectToolEnvironment(): Promise<EnvironmentReport> {
   resetController()
-  return detectEnvironment(await getController(), { binDir: managedBinDir() })
+  return detectEnvironment(await getController(), await detectOptions())
+}
+
+/** The folders to search: the user's own (settings) first, then Playwerk's venv. */
+async function detectOptions(): Promise<{ binDir: string; searchDirs: string[] }> {
+  const custom = (await getSettings()).get().ansibleBinDir
+  return { binDir: managedBinDir(), searchDirs: custom ? [custom] : [] }
 }
 
 /** What to do for a fresh installation, or (`repair`) for tools that are broken or too old. */
 async function plan(controller: Controller, repair: boolean): Promise<PlannedInstall> {
   const facts = await gatherFacts(controller)
   if (!repair) return choosePlan(facts, managedVenvDir())
-  const report = await detectEnvironment(controller, { binDir: managedBinDir() })
+  const report = await detectEnvironment(controller, await detectOptions())
   return chooseRepairPlan(report, facts, managedVenvDir())
 }
 

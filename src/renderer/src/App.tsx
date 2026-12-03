@@ -1,93 +1,80 @@
-import { useEffect, useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import { Moon, Sun } from 'lucide-react'
-import lockupOnDark from '@assets/logo/playwerk-lockup-dark-bg.svg'
-import lockupOnLight from '@assets/logo/playwerk-lockup-light-bg.svg'
-import { EnvironmentView } from '@renderer/components/environment-view'
-import { InstallDialog } from '@renderer/components/install-dialog'
-import { Button } from '@renderer/components/ui/button'
-import { useAppInfo } from '@renderer/hooks/use-app-info'
-import { needsInstall } from '@shared/bridge/environment'
-import { useEnvironment } from '@renderer/hooks/use-environment'
+import { useEffect, useState, type DragEvent } from 'react'
+import { EnvironmentProvider } from '@renderer/components/environment-context'
+import { Sidebar } from '@renderer/components/layout/sidebar'
+import { StatusBar } from '@renderer/components/layout/status-bar'
+import { useBootstrap } from '@renderer/hooks/use-bootstrap'
+import { useNavigationStore } from '@renderer/stores/navigation-store'
+import { useProjectStore } from '@renderer/stores/project-store'
 import { useThemeStore } from '@renderer/stores/theme-store'
+import { PlaceholderView } from '@renderer/views/placeholder-view'
+import { ProjectView } from '@renderer/views/project-view'
+import { SettingsView } from '@renderer/views/settings-view'
 
-export function App() {
-  const { t } = useTranslation()
-  const theme = useThemeStore((state) => state.theme)
-  const toggleTheme = useThemeStore((state) => state.toggleTheme)
-  const appInfo = useAppInfo()
-  const environment = useEnvironment()
-  const [requested, setRequested] = useState<'install' | 'repair'>()
-  const [promptDismissed, setPromptDismissed] = useState(false)
-
-  // The dialog opens by itself when required tools are missing or broken, until the user closes
-  // it once. Missing tools are installed; tools that are there but broken are repaired.
-  const report = environment.state.status === 'ready' ? environment.state.report : undefined
-  const toolsNeedHelp = report !== undefined && !report.ready
-  const autoMode = report && needsInstall(report) ? 'install' : 'repair'
-  const dialogMode = requested ?? autoMode
-  const installOpen =
-    requested !== undefined ||
-    (toolsNeedHelp && !promptDismissed && appInfo?.promptToInstall === true)
-
-  const onInstallOpenChange = (open: boolean) => {
-    if (!open) setRequested(undefined)
-    if (!open) {
-      setPromptDismissed(true)
-      // Whatever happened in the dialog, look again.
-      environment.recheck()
-    }
+function CurrentView() {
+  const section = useNavigationStore((state) => state.section)
+  switch (section) {
+    case 'project':
+      return <ProjectView />
+    case 'settings':
+      return <SettingsView />
+    default:
+      return <PlaceholderView section={section} />
   }
+}
+
+function Shell() {
+  const theme = useThemeStore((state) => state.theme)
+  const setSection = useNavigationStore((state) => state.setSection)
+  const openPath = useProjectStore((state) => state.openPath)
+  const [dragging, setDragging] = useState(false)
+
+  useBootstrap()
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
   }, [theme])
 
-  const themeLabel = theme === 'dark' ? t('theme.switchToLight') : t('theme.switchToDark')
+  // A folder dropped anywhere on the window opens as the project.
+  const onDrop = (event: DragEvent) => {
+    event.preventDefault()
+    setDragging(false)
+    const file = event.dataTransfer.files[0]
+    if (!file) return
+    const path = window.playwerk.files.pathForFile(file)
+    setSection('project')
+    if (path) void openPath(path)
+  }
 
   return (
-    <>
-      {/* `inert` keeps focus and clicks out of the page while the dialog is open. */}
-      <div className="flex h-full flex-col" inert={installOpen}>
-        <header className="flex justify-end p-3">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleTheme}
-            aria-label={themeLabel}
-            title={themeLabel}
-          >
-            {theme === 'dark' ? <Sun /> : <Moon />}
-          </Button>
-        </header>
-
-        <main className="flex flex-1 flex-col items-center justify-center gap-6 px-6">
-          <img
-            src={theme === 'dark' ? lockupOnDark : lockupOnLight}
-            alt={t('app.name')}
-            width={360}
-            draggable={false}
-          />
-          <p className="font-display text-lg text-muted-foreground">{t('app.tagline')}</p>
-          {/* Moves into the settings once the app shell exists (M1-05). */}
-          <EnvironmentView
-            state={environment.state}
-            recheck={environment.recheck}
-            onInstall={() => setRequested('install')}
-            onRepair={() => setRequested('repair')}
-          />
+    <div
+      className="flex h-full"
+      onDragOver={(event) => {
+        if (event.dataTransfer.types.includes('Files')) {
+          event.preventDefault()
+          setDragging(true)
+        }
+      }}
+      onDragLeave={(event) => {
+        if (event.currentTarget === event.target) setDragging(false)
+      }}
+      onDrop={onDrop}
+      data-dragging={dragging || undefined}
+    >
+      <Sidebar />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <main className="min-h-0 flex-1">
+          <CurrentView />
         </main>
-
-        <footer className="p-3 text-center text-xs text-muted-foreground" data-testid="about-line">
-          {appInfo && (
-            <>
-              {t('about.version', { version: appInfo.version })} ·{' '}
-              {t('about.versions', appInfo.versions)}
-            </>
-          )}
-        </footer>
+        <StatusBar />
       </div>
-      <InstallDialog open={installOpen} mode={dialogMode} onOpenChange={onInstallOpenChange} />
-    </>
+    </div>
+  )
+}
+
+export function App() {
+  return (
+    <EnvironmentProvider>
+      <Shell />
+    </EnvironmentProvider>
   )
 }

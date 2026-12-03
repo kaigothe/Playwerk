@@ -5,7 +5,9 @@
   },
   "theme": {
     "switchToLight": "Helles Design verwenden",
-    "switchToDark": "Dunkles Design verwenden"
+    "switchToDark": "Dunkles Design verwenden",
+    "dark": "Dunkel",
+    "light": "Hell"
   },
   "about": {
     "versions": "Electron {{electron}} · Chrome {{chrome}} · Node {{node}}",
@@ -91,5 +93,59 @@
     "description": "Die Oberfläche ist abgestürzt. Deine Dateien sind nicht betroffen. Mit „Neu laden“ startet sie neu; kommt der Fehler wieder, melde ihn bitte mit den Details unten.",
     "reload": "Neu laden",
     "details": "Details"
+  },
+  "nav": {
+    "label": "Hauptnavigation",
+    "project": "Projekt",
+    "editor": "Editor",
+    "inventory": "Inventar",
+    "run": "Testen & Ausführen",
+    "settings": "Einstellungen"
+  },
+  "placeholder": {
+    "editor": "Hier bearbeitest du Playbooks, Roles und Variablen mit Hover-Hilfe. Das kommt als Nächstes.",
+    "inventory": "Hier pflegst du Server und Gruppen und testest die Verbindung. Das kommt in einem der nächsten Schritte.",
+    "run": "Hier prüfst du Playbooks (lint, Syntax, Probelauf) und führst sie mit Live-Log aus. Das kommt in einem der nächsten Schritte."
+  },
+  "status": {
+    "project": "Projekt: {{name}}",
+    "noProject": "Kein Projekt geöffnet",
+    "ansible": "ansible-core {{version}}",
+    "ansibleMissing": "Ansible nicht gefunden",
+    "ansibleChecking": "Ansible wird geprüft …"
+  },
+  "project": {
+    "open": "Projekt öffnen …",
+    "close": "Projekt schließen",
+    "dropHint": "oder einen Ordner hierher ziehen",
+    "recent": "Zuletzt geöffnet",
+    "missing": "{{path}} (Ordner nicht mehr vorhanden)",
+    "found": "Gefunden",
+    "inventories": "Inventar",
+    "notAnsible": "Dieser Ordner sieht nicht nach einem Ansible-Projekt aus: Es gibt weder ansible.cfg noch ein Inventar, playbooks/, roles/ oder collections/requirements.yml. Du kannst ihn trotzdem öffnen und später Dateien anlegen.",
+    "config": {
+      "none": "Keine playwerk.yml vorhanden. Sie ist optional und legt Standard-Inventar und Vault-IDs für das Projekt fest.",
+      "inventory": "Standard-Inventar",
+      "vaultIds": "Vault-IDs",
+      "notSet": "nicht gesetzt",
+      "error": {
+        "yaml-syntax": "Die playwerk.yml ist kein gültiges YAML.",
+        "schema": "In der playwerk.yml stimmt etwas nicht.",
+        "unsupported-version": "Die playwerk.yml ist für eine neuere Playwerk-Version geschrieben. Aktualisiere Playwerk.",
+        "unreadable": "Die playwerk.yml konnte nicht gelesen werden."
+      }
+    }
+  },
+  "settings": {
+    "appearance": "Darstellung",
+    "language": "Sprache",
+    "languages": {
+      "de": "Deutsch",
+      "en": "English"
+    },
+    "ansiblePath": "Ordner mit Ansible",
+    "ansiblePathHint": "Optional. Der bin-Ordner eines venv oder von pipx; Playwerk sucht dort zuerst. Leer lassen, um nur den normalen Suchpfad zu nutzen.",
+    "save": "Speichern",
+    "reset": "Zurücksetzen"
   }
 }

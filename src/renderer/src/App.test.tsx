@@ -1,35 +1,132 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-import { vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ProjectInfo } from '@shared/project'
 import { App } from './App'
+import { useNavigationStore } from './stores/navigation-store'
+import { useProjectStore } from './stores/project-store'
+import { useSettingsStore } from './stores/settings-store'
 import { useThemeStore } from './stores/theme-store'
+
+const project: ProjectInfo = {
+  path: '/work/demo',
+  name: 'demo',
+  looksLikeAnsible: true,
+  facts: {
+    hasAnsibleCfg: true,
+    inventories: ['inventory'],
+    hasPlaybooksDir: true,
+    hasRolesDir: false,
+    hasCollectionsRequirements: false,
+  },
+  config: { status: 'none' },
+}
 
 describe('App', () => {
   beforeEach(() => {
     useThemeStore.setState({ theme: 'dark' })
+    useNavigationStore.setState({ section: 'project' })
+    useProjectStore.setState({ project: null, recent: [], loaded: false, error: undefined })
+    useSettingsStore.setState({ settings: undefined, error: undefined })
   })
 
-  it('shows the German tagline by default', () => {
+  it('shows the German tagline when no project is open', async () => {
     render(<App />)
-    expect(screen.getByText('Was bei jedem Server ankommt – und woher es kommt.')).toBeVisible()
+    expect(
+      await screen.findByText('Was bei jedem Server ankommt – und woher es kommt.'),
+    ).toBeVisible()
   })
 
-  it('shows the version loaded from the main process', async () => {
+  it('shows version, project and Ansible version in the status bar', async () => {
+    vi.spyOn(window.playwerk.project, 'current').mockResolvedValue({ ok: true, value: project })
     render(<App />)
     expect(await screen.findByText(/Version 0\.0\.0-test · Electron 0\.0\.0-test/)).toBeVisible()
+    expect(await screen.findByText('Projekt: demo')).toBeVisible()
+    expect(await screen.findByText('ansible-core 2.18.1')).toBeVisible()
   })
 
-  it('switches between dark and light theme', async () => {
+  it('says so in the status bar when there is no project', async () => {
+    render(<App />)
+    expect(await screen.findByText('Kein Projekt geöffnet')).toBeVisible()
+  })
+
+  it('switches between dark and light theme and saves the choice', async () => {
+    const update = vi.spyOn(window.playwerk.settings, 'update')
     const user = userEvent.setup()
     render(<App />)
     expect(document.documentElement).toHaveClass('dark')
 
     await user.click(screen.getByRole('button', { name: 'Helles Design verwenden' }))
     expect(document.documentElement).not.toHaveClass('dark')
+    expect(update).toHaveBeenCalledWith({ theme: 'light' })
 
     await user.click(screen.getByRole('button', { name: 'Dunkles Design verwenden' }))
     expect(document.documentElement).toHaveClass('dark')
+    expect(update).toHaveBeenLastCalledWith({ theme: 'dark' })
+  })
+
+  it('applies the theme and language saved in the settings', async () => {
+    vi.spyOn(window.playwerk.settings, 'get').mockResolvedValue({
+      ok: true,
+      value: { theme: 'light', language: 'de' },
+    })
+    render(<App />)
+    await screen.findByText('Was bei jedem Server ankommt – und woher es kommt.')
+    expect(document.documentElement).not.toHaveClass('dark')
+  })
+
+  describe('navigation', () => {
+    it('lists the v0.1 areas', () => {
+      render(<App />)
+      const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' })
+      for (const name of ['Projekt', 'Editor', 'Inventar', 'Testen & Ausführen', 'Einstellungen']) {
+        expect(nav).toHaveTextContent(name)
+      }
+      expect(screen.getByRole('button', { name: 'Projekt' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      )
+    })
+
+    it('shows the area that is chosen', async () => {
+      const user = userEvent.setup()
+      render(<App />)
+      await user.click(screen.getByRole('button', { name: 'Editor' }))
+      expect(screen.getByRole('heading', { name: 'Editor' })).toBeVisible()
+      expect(screen.getByRole('button', { name: 'Editor' })).toHaveAttribute('aria-current', 'page')
+
+      await user.click(screen.getByRole('button', { name: 'Einstellungen' }))
+      expect(await screen.findByRole('heading', { name: 'Umgebung' })).toBeVisible()
+    })
+  })
+
+  describe('dropping a folder', () => {
+    const drop = (container: HTMLElement) =>
+      fireEvent.drop(container.firstElementChild!.firstElementChild!, {
+        dataTransfer: { files: [new File([''], 'demo')], types: ['Files'] },
+      })
+
+    it('opens it as the project, from any area', async () => {
+      vi.spyOn(window.playwerk.files, 'pathForFile').mockReturnValue('/work/demo')
+      const openPath = vi
+        .spyOn(window.playwerk.project, 'openPath')
+        .mockResolvedValue({ ok: true, value: project })
+      const user = userEvent.setup()
+      const { container } = render(<App />)
+      await user.click(screen.getByRole('button', { name: 'Editor' }))
+
+      drop(container)
+      expect(openPath).toHaveBeenCalledWith({ path: '/work/demo' })
+      expect(await screen.findByTestId('project-details')).toBeVisible()
+    })
+
+    it('does nothing for something without a path (a dragged-in image or text)', async () => {
+      vi.spyOn(window.playwerk.files, 'pathForFile').mockReturnValue('')
+      const openPath = vi.spyOn(window.playwerk.project, 'openPath')
+      const { container } = render(<App />)
+      drop(container)
+      expect(openPath).not.toHaveBeenCalled()
+    })
   })
 
   describe('install dialog', () => {
@@ -53,6 +150,7 @@ describe('App', () => {
       vi.spyOn(window.playwerk.app, 'getInfo').mockResolvedValue(info(false))
       const user = userEvent.setup()
       render(<App />)
+      await user.click(screen.getByRole('button', { name: 'Einstellungen' }))
       await user.click(await screen.findByTestId('open-install'))
       expect(await screen.findByTestId('install-dialog')).toBeVisible()
     })
@@ -63,7 +161,7 @@ describe('App', () => {
       render(<App />)
       await screen.findByTestId('install-dialog')
       await user.keyboard('{Escape}')
-      await screen.findByTestId('environment-summary')
+      await screen.findByTestId('status-ansible')
       expect(screen.queryByTestId('install-dialog')).not.toBeInTheDocument()
     })
   })

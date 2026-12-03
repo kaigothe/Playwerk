@@ -1,0 +1,156 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import i18n from '@renderer/i18n'
+import { languages, themes, type Language, type Theme } from '@shared/project'
+import { useEnvironmentContext } from '@renderer/hooks/use-environment-context'
+import { EnvironmentView } from '@renderer/components/environment-view'
+import { Button } from '@renderer/components/ui/button'
+import { errorMessageKey } from '@renderer/lib/ipc'
+import { cn } from '@renderer/lib/utils'
+import { useSettingsStore } from '@renderer/stores/settings-store'
+import { useThemeStore } from '@renderer/stores/theme-store'
+
+function Choice<T extends string>({
+  label,
+  value,
+  options,
+  optionLabel,
+  onChange,
+}: {
+  label: string
+  value: T
+  options: readonly T[]
+  optionLabel: (option: T) => string
+  onChange: (option: T) => void
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="flex gap-2">
+      {options.map((option) => (
+        <button
+          key={option}
+          type="button"
+          role="radio"
+          aria-checked={option === value}
+          onClick={() => onChange(option)}
+          className={cn(
+            'rounded-md border px-3 py-1.5 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+            option === value
+              ? 'border-primary bg-accent'
+              : 'text-muted-foreground hover:bg-accent/50',
+          )}
+        >
+          {optionLabel(option)}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function AnsiblePath() {
+  const { t } = useTranslation()
+  const saved = useSettingsStore((state) => state.settings?.ansibleBinDir)
+  const error = useSettingsStore((state) => state.error)
+  const update = useSettingsStore((state) => state.update)
+  const clearError = useSettingsStore((state) => state.clearError)
+  const { recheck } = useEnvironmentContext()
+  // The text field starts from the saved value; edits stay local until saved.
+  const [draft, setDraft] = useState<string>()
+  const value = draft ?? saved ?? ''
+
+  const save = async (next: string | null) => {
+    if (await update({ ansibleBinDir: next })) {
+      setDraft(undefined)
+      recheck()
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <label htmlFor="ansible-path" className="text-sm">
+        {t('settings.ansiblePath')}
+      </label>
+      <p className="text-xs text-muted-foreground">{t('settings.ansiblePathHint')}</p>
+      <div className="flex gap-2">
+        <input
+          id="ansible-path"
+          value={value}
+          onChange={(event) => {
+            setDraft(event.target.value)
+            clearError()
+          }}
+          placeholder="/Users/…/venv/bin"
+          spellCheck={false}
+          className="h-9 min-w-0 flex-1 rounded-md border bg-background px-3 font-mono text-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        />
+        <Button onClick={() => void save(value.trim() === '' ? null : value.trim())}>
+          {t('settings.save')}
+        </Button>
+        {saved && (
+          <Button variant="outline" onClick={() => void save(null)}>
+            {t('settings.reset')}
+          </Button>
+        )}
+      </div>
+      {error && (
+        <p className="text-sm text-destructive" role="alert" data-testid="settings-error">
+          {t(errorMessageKey(error))}
+        </p>
+      )}
+    </div>
+  )
+}
+
+export function SettingsView() {
+  const { t } = useTranslation()
+  const theme = useThemeStore((state) => state.theme)
+  const setTheme = useThemeStore((state) => state.setTheme)
+  const language = useSettingsStore((state) => state.settings?.language ?? 'de')
+  const update = useSettingsStore((state) => state.update)
+  const { state, recheck, openInstall, openRepair } = useEnvironmentContext()
+
+  const changeTheme = (next: Theme) => {
+    setTheme(next)
+    void update({ theme: next })
+  }
+  const changeLanguage = (next: Language) => {
+    void i18n.changeLanguage(next)
+    void update({ language: next })
+  }
+
+  return (
+    <section className="mx-auto flex h-full max-w-2xl flex-col gap-8 overflow-auto p-8">
+      <h1 className="font-display text-2xl">{t('nav.settings')}</h1>
+
+      <div className="flex flex-col gap-2">
+        <h2 className="font-display text-base">{t('settings.appearance')}</h2>
+        <Choice
+          label={t('settings.appearance')}
+          value={theme}
+          options={themes}
+          optionLabel={(option) => t(`theme.${option}`)}
+          onChange={changeTheme}
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <h2 className="font-display text-base">{t('settings.language')}</h2>
+        <Choice
+          label={t('settings.language')}
+          value={language}
+          options={languages}
+          optionLabel={(option) => t(`settings.languages.${option}`)}
+          onChange={changeLanguage}
+        />
+      </div>
+
+      <AnsiblePath />
+
+      <EnvironmentView
+        state={state}
+        recheck={recheck}
+        onInstall={openInstall}
+        onRepair={openRepair}
+      />
+    </section>
+  )
+}

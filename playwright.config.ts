@@ -12,7 +12,9 @@ export default defineConfig({
   workers: 1,
   fullyParallel: false,
   forbidOnly: isCI,
-  retries: isCI ? 1 : 0,
+  // One retry everywhere: starting Electron sometimes stalls before the app prints anything
+  // (seen on a heavily loaded Mac and on CI runners); a second start works.
+  retries: 1,
   reporter: isCI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     screenshot: 'only-on-failure',

@@ -1,6 +1,13 @@
 import { z } from 'zod'
 import type { AppInfo } from '../app-info'
 import type { EnvironmentReport } from '../bridge/environment'
+import {
+  languages,
+  themes,
+  type ProjectInfo,
+  type RecentProject,
+  type UserSettings,
+} from '../project'
 import { installMethods, type InstallEvent, type InstallPlan } from '../bridge/install'
 
 /*
@@ -59,6 +66,27 @@ export const ipcContract = {
      * user confirms what they saw). The commands are fixed in the main process. Cancellable.
      */
     install: stream(z.object({ method: z.enum(installMethods) })).emits<InstallEvent>(),
+  },
+  project: {
+    /** The open project; right after the start, the one that was open last time (or null). */
+    current: procedure(z.undefined()).returns<ProjectInfo | null>(),
+    /** Shows the system's folder dialog and opens the chosen folder; null when cancelled. */
+    open: procedure(z.undefined()).returns<ProjectInfo | null>(),
+    /** Opens a folder by path (drag and drop, recent list). It must be an existing folder. */
+    openPath: procedure(z.object({ path: z.string().min(1).max(4096) })).returns<ProjectInfo>(),
+    close: procedure(z.undefined()).returns<void>(),
+    recent: procedure(z.undefined()).returns<RecentProject[]>(),
+  },
+  settings: {
+    get: procedure(z.undefined()).returns<UserSettings>(),
+    /** Changes the given settings; `ansibleBinDir: null` removes the custom folder. */
+    update: procedure(
+      z.object({
+        theme: z.enum(themes).optional(),
+        language: z.enum(languages).optional(),
+        ansibleBinDir: z.string().min(1).max(4096).nullable().optional(),
+      }),
+    ).returns<UserSettings>(),
   },
   shell: {
     /** Opens a link in the system browser. Only https is allowed. */
@@ -164,6 +192,14 @@ export type ClientFunction<E> =
 
 export type IpcClient = {
   [A in IpcArea]: { [N in keyof IpcContract[A]]: ClientFunction<IpcContract[A][N]> }
+}
+
+/** What the preload adds to `window.playwerk` besides the IPC functions. */
+export interface PlatformApi {
+  files: {
+    /** The path of a file or folder dropped onto the window (empty for a dragged-in blob). */
+    pathForFile: (file: File) => string
+  }
 }
 
 /** Passed to stream implementations: send events with `next`. */

@@ -1,9 +1,10 @@
 import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, launchApp, test } from './fixtures'
+import { expect, goToSettings, launchApp, test } from './fixtures'
 
 test('the environment view lists every tool the bridge looks for', async ({ window }) => {
+  await goToSettings(window)
   await expect(window.getByRole('heading', { name: 'Umgebung' })).toBeVisible()
   await expect(window.getByTestId('environment-summary')).toBeVisible()
 
@@ -47,6 +48,7 @@ test.describe('without Ansible', () => {
       await expect(dialog).toBeHidden()
 
       // It stays reachable from the environment view.
+      await goToSettings(window)
       await expect(window.getByTestId('open-install')).toBeVisible()
       await window.getByTestId('open-install').click()
       await expect(dialog).toBeVisible()
@@ -98,7 +100,7 @@ esac
       await expect(dialog.getByTestId('install-busy')).toBeVisible()
       await expect(dialog.getByRole('log')).toContainText('Collecting ansible-core')
       // The page behind the dialog cannot be reached while it is open.
-      await expect(window.locator('[inert] [data-testid="open-install"]')).toHaveCount(1)
+      await expect(window.locator('[inert]')).toHaveCount(1)
 
       // The fake Python installs no Ansible, so the final check fails: the dialog says so.
       await expect(dialog.getByTestId('install-outcome')).toContainText('noch nicht nutzbar', {
@@ -115,10 +117,10 @@ esac
 })
 
 test('reloading the page works, which the crash screen relies on', async ({ window: page }) => {
-  await expect(page.getByTestId('environment-summary')).toBeVisible()
+  await expect(page.getByTestId('status-ansible')).toBeVisible()
   await page.evaluate(() => window.location.reload())
   await expect(page.getByRole('img', { name: 'Playwerk' })).toBeVisible()
-  await expect(page.getByTestId('environment-summary')).toBeVisible()
+  await expect(page.getByTestId('status-ansible')).toBeVisible()
   // The reload was not mistaken for a navigation away from the app.
   expect(page.url()).toMatch(/index\.html$/)
 })
@@ -135,6 +137,7 @@ test('a tool that colours its version output is still recognised', async ({ user
   const app = await launchApp(userDataDir, { PLAYWERK_TEST_TOOL_PATH: dir })
   try {
     const page = await app.firstWindow()
+    await goToSettings(page)
     const row = page.getByTestId('tool-ansible-lint')
     await expect(row).toContainText('26.11.1')
     await expect(row).not.toContainText('nicht lauffähig')
