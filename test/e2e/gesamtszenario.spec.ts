@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { cp, readFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { expect, openProject, test } from './fixtures'
+import { MEMORY_LIMIT_MB, MEMORY_WARN_MB, measureAppMemory } from './memory'
 import { tempDir } from './git'
 
 const fixture = resolve(import.meta.dirname, '../fixtures/projekt-basis')
@@ -19,13 +20,37 @@ test.skip(
   'ansible and ansible-lint are not installed',
 )
 
+/** Resident memory in MB of everything below a process (the language server, tools still running). */
+function childrenRssMb(pid: number | undefined): number {
+  if (pid === undefined || process.platform === 'win32') return 0
+  const table = execFileSync('ps', ['-A', '-o', 'pid=,ppid=,rss='], { encoding: 'utf8' })
+  const rows = table
+    .split('\n')
+    .map((line) => line.trim().split(/\s+/).map(Number))
+    .filter((row) => row.length === 3 && row.every((n) => !Number.isNaN(n)))
+  const below = new Set<number>([pid])
+  for (let grew = true; grew;) {
+    grew = false
+    for (const [child, parent] of rows) {
+      if (below.has(parent!) && !below.has(child!)) {
+        below.add(child!)
+        grew = true
+      }
+    }
+  }
+  below.delete(pid)
+  const kb = rows.filter(([child]) => below.has(child!)).reduce((sum, [, , rss]) => sum + rss!, 0)
+  return Math.round(kb / 1024)
+}
+
 /**
  * The whole of v0.1 in one go (plan M1-16.1): open a project, edit a file, unlock the vault,
  * add a host, test the connection, lint, check, run.
  */
 test('v0.1 end to end: edit, vault, new host, connection test, lint, check and run', async ({
+  app,
   window: page,
-}) => {
+}, testInfo) => {
   test.setTimeout(360_000)
   const password = (await readFile(join(fixture, '.vault-pass-test'), 'utf8')).trim()
   const root = await tempDir('gesamt')
@@ -118,4 +143,19 @@ test('v0.1 end to end: edit, vault, new host, connection test, lint, check and r
   await expect(page.getByTestId('summary-scenario-01').locator('[data-col="ok"]')).not.toHaveText(
     '0',
   )
+
+  // 9. Memory after all of it (plan M1-16.2): the app's own processes, and what it started
+  // (the language server), which is not part of Electron's metrics.
+  const report = await measureAppMemory(app)
+  const started = childrenRssMb(app.process().pid)
+  const totalMb = Math.round(report.totalMb + started)
+  await testInfo.attach('memory', {
+    body: JSON.stringify({ appMb: report.totalMb, childProcessesMb: started, totalMb }, null, 2),
+    contentType: 'application/json',
+  })
+  console.log(
+    `MEMORY after the whole scenario: app ${report.totalMb} MB + child processes ${started} MB = ${totalMb} MB`,
+  )
+  if (totalMb > MEMORY_WARN_MB) console.warn(`MEMORY above ${MEMORY_WARN_MB} MB: ${totalMb} MB`)
+  expect(totalMb).toBeLessThan(MEMORY_LIMIT_MB)
 })
