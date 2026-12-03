@@ -3,7 +3,9 @@ import type { EntryKind } from '@shared/workspace'
 const VAULT_HEADER = '$ANSIBLE_VAULT;'
 
 /** Files at the top of a project that are configuration, not playbooks. */
-const CONFIG_FILES = new Set(['ansible.cfg', 'playwerk.yml', 'playwerk.yaml'])
+const CONFIG_FILES = new Set(['ansible.cfg'])
+/** Playwerk's own project settings. */
+const PROJECT_FILE = '.playwerk/project.json'
 
 function isYaml(name: string): boolean {
   return /\.ya?ml$/i.test(name)
@@ -38,6 +40,7 @@ export function classifyEntry(path: string, isDirectory: boolean, head?: string)
   if (head?.startsWith(VAULT_HEADER)) return 'vault'
   if (name.endsWith('.j2')) return 'template'
   if (CONFIG_FILES.has(name) && parts.length === 1) return 'config'
+  if (path === PROJECT_FILE) return 'config'
 
   const topFolder = parts.length > 1 ? parts[0] : undefined
   const inInventory =

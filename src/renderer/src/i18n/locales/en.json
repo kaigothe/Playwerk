@@ -113,7 +113,12 @@
     "noProject": "No project open",
     "ansible": "ansible-core {{version}}",
     "ansibleMissing": "Ansible not found",
-    "ansibleChecking": "Checking Ansible …"
+    "ansibleChecking": "Checking Ansible …",
+    "controller": "Controller: {{kind}}",
+    "controllerKind": {
+      "local": "local",
+      "wsl": "WSL"
+    }
   },
   "project": {
     "open": "Open project …",
@@ -125,15 +130,15 @@
     "inventories": "Inventory",
     "notAnsible": "This folder does not look like an Ansible project: there is no ansible.cfg, inventory, playbooks/, roles/ or collections/requirements.yml. You can still open it and create files later.",
     "config": {
-      "none": "No playwerk.yml. It is optional and sets the default inventory and vault IDs for the project.",
+      "none": "No .playwerk/project.json. It is optional and sets the default inventory and vault IDs for the project.",
       "inventory": "Default inventory",
       "vaultIds": "Vault IDs",
       "notSet": "not set",
       "error": {
-        "yaml-syntax": "The playwerk.yml is not valid YAML.",
-        "schema": "Something in the playwerk.yml is not right.",
-        "unsupported-version": "The playwerk.yml is written for a newer version of Playwerk. Update Playwerk.",
-        "unreadable": "The playwerk.yml could not be read."
+        "json-syntax": "The .playwerk/project.json is not valid JSON.",
+        "schema": "Something in the .playwerk/project.json is not right.",
+        "unsupported-version": "The .playwerk/project.json is written for a newer version of Playwerk. Update Playwerk.",
+        "unreadable": "The .playwerk/project.json could not be read."
       }
     }
   },

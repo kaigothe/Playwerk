@@ -51,6 +51,8 @@ export interface ToolReport {
 }
 
 export interface EnvironmentReport {
+  /** Where the tools run: on this computer, or in a WSL2 distribution (M1-15). */
+  controller: 'local' | 'wsl'
   tools: ToolReport[]
   /** The minimum the `ansible*` tools were checked against. */
   minAnsibleCore: string

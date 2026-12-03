@@ -56,9 +56,10 @@ describe('classifyEntry', () => {
   it('recognises templates and configuration', () => {
     expect(classifyEntry('roles/web/templates/nginx.conf.j2', false)).toBe('template')
     expect(classifyEntry('ansible.cfg', false)).toBe('config')
-    expect(classifyEntry('playwerk.yml', false, 'version: 1\n')).toBe('config')
+    expect(classifyEntry('.playwerk/project.json', false)).toBe('config')
     // Only at the top: a file of that name elsewhere is just a file.
     expect(classifyEntry('docs/ansible.cfg', false)).toBe('file')
+    expect(classifyEntry('docs/.playwerk/project.json', false)).toBe('file')
   })
 
   it('treats plain files as files', () => {

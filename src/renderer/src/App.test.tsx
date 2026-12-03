@@ -105,6 +105,25 @@ describe('App', () => {
     expect(cancel).toHaveBeenCalled()
   })
 
+  it('shows in the status bar where Ansible runs', async () => {
+    render(<App />)
+    expect(await screen.findByTestId('status-controller')).toHaveTextContent('Controller: lokal')
+
+    vi.spyOn(window.playwerk.environment, 'detect').mockResolvedValue({
+      ok: true,
+      value: { controller: 'wsl', minAnsibleCore: '2.17', ready: true, tools: [] },
+    })
+    const { unmount } = render(<App />)
+    await vi.waitFor(() =>
+      expect(
+        screen
+          .getAllByTestId('status-controller')
+          .some((el) => el.textContent === 'Controller: WSL'),
+      ).toBe(true),
+    )
+    unmount()
+  })
+
   it('says so in the status bar when there is no project', async () => {
     render(<App />)
     expect(await screen.findByText('Kein Projekt geöffnet')).toBeVisible()

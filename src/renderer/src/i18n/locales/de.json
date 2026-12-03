@@ -113,7 +113,12 @@
     "noProject": "Kein Projekt geöffnet",
     "ansible": "ansible-core {{version}}",
     "ansibleMissing": "Ansible nicht gefunden",
-    "ansibleChecking": "Ansible wird geprüft …"
+    "ansibleChecking": "Ansible wird geprüft …",
+    "controller": "Controller: {{kind}}",
+    "controllerKind": {
+      "local": "lokal",
+      "wsl": "WSL"
+    }
   },
   "project": {
     "open": "Projekt öffnen …",
@@ -125,15 +130,15 @@
     "inventories": "Inventar",
     "notAnsible": "Dieser Ordner sieht nicht nach einem Ansible-Projekt aus: Es gibt weder ansible.cfg noch ein Inventar, playbooks/, roles/ oder collections/requirements.yml. Du kannst ihn trotzdem öffnen und später Dateien anlegen.",
     "config": {
-      "none": "Keine playwerk.yml vorhanden. Sie ist optional und legt Standard-Inventar und Vault-IDs für das Projekt fest.",
+      "none": "Keine .playwerk/project.json vorhanden. Sie ist optional und legt Standard-Inventar und Vault-IDs für das Projekt fest.",
       "inventory": "Standard-Inventar",
       "vaultIds": "Vault-IDs",
       "notSet": "nicht gesetzt",
       "error": {
-        "yaml-syntax": "Die playwerk.yml ist kein gültiges YAML.",
-        "schema": "In der playwerk.yml stimmt etwas nicht.",
-        "unsupported-version": "Die playwerk.yml ist für eine neuere Playwerk-Version geschrieben. Aktualisiere Playwerk.",
-        "unreadable": "Die playwerk.yml konnte nicht gelesen werden."
+        "json-syntax": "Die .playwerk/project.json ist kein gültiges JSON.",
+        "schema": "In der .playwerk/project.json stimmt etwas nicht.",
+        "unsupported-version": "Die .playwerk/project.json ist für eine neuere Playwerk-Version geschrieben. Aktualisiere Playwerk.",
+        "unreadable": "Die .playwerk/project.json konnte nicht gelesen werden."
       }
     }
   },

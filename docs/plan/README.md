@@ -54,7 +54,7 @@ Eine Aufgabe ist erst fertig, wenn ihre Umsetzung getestet ist:
 Diese Regeln folgen aus Roadmap und Entscheidungen und gelten in jeder Aufgabe:
 
 - **Ansible rechnet, Playwerk zeigt an.** Variablen-Werte, Checks und Runs kommen von ansible-core. Eigene Berechnungen (statische Analyse) werden gegen Ansible getestet.
-- **Das Repo ist die einzige Wahrheit.** Projektbezogenes landet im Repo (YAML, `playwerk.yml`). In den App-Daten liegen nur Caches, Verläufe, Aufzeichnungen und persönliche Einstellungen.
+- **Das Repo ist die einzige Wahrheit.** Projektbezogenes landet im Repo (YAML und `.playwerk/project.json`). In den App-Daten liegen nur Caches, Verläufe, Aufzeichnungen und persönliche Einstellungen.
 - **Electron-Sicherheit:** `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`. Der Renderer erreicht den Hauptprozess nur über typisierte Preload-Funktionen, und jede IPC-Eingabe wird im Hauptprozess geprüft.
 - **Alle externen Prozesse laufen über die Ansible-Brücke (M1-04).** Kein verstreutes `child_process.spawn`.
 - **Keine Secrets in Logs,** Fehlermeldungen, Verläufen oder Crash-Reports. Vault-Passwörter verlassen den Hauptprozess nie im Klartext.
@@ -163,7 +163,7 @@ Diese Fragen klärt Kai, bevor die genannte Aufgabe beginnt. Die Empfehlung ist 
 | # | Frage | Vor Aufgabe | Empfehlung |
 | --- | --- | --- | --- |
 | 1 | ~~Sprache der Oberfläche~~ | M1-01 | **Entschieden:** übersetzbar mit i18next, Deutsch zuerst |
-| 2 | Name und Format der Projekt-Konfiguration im Repo | M1-05 | `playwerk.yml` im Projekt-Wurzelordner |
+| 2 | Name und Format der Projekt-Konfiguration im Repo | M1-05 | `.playwerk/project.json` im Projekt-Wurzelordner (entschieden) |
 | 3 | Anbindung des Language Servers an Monaco | M1-08 | Spike entscheidet; Favorit: eigener schlanker LSP-Client |
 | 4 | Übergabe des Vault-Passworts an Ansible | M1-09 | Kleines Vault-Client-Skript, Passwort über Pipe statt Datei |
 | 5 | INI-Inventare in v0.1 nur lesen oder auch bearbeiten? | M1-11 | Nur lesen; Bearbeiten nur für YAML-Inventare |

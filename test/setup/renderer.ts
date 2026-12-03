@@ -57,6 +57,7 @@ const playwerk: IpcClient & PlatformApi = {
       Promise.resolve({
         ok: true,
         value: {
+          controller: 'local',
           minAnsibleCore: '2.17',
           ready: false,
           tools: [

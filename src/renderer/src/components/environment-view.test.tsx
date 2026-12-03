@@ -27,6 +27,7 @@ function mockReport(report: EnvironmentReport) {
 describe('EnvironmentView', () => {
   it('lists found tools with version and path, and names what is missing', async () => {
     mockReport({
+      controller: 'local',
       minAnsibleCore: '2.17',
       ready: false,
       tools: [
@@ -52,6 +53,7 @@ describe('EnvironmentView', () => {
 
   it('offers the installation while required tools are missing, and only then', async () => {
     mockReport({
+      controller: 'local',
       minAnsibleCore: '2.17',
       ready: false,
       tools: [{ name: 'ansible-playbook', state: 'missing' }],
@@ -63,14 +65,14 @@ describe('EnvironmentView', () => {
     expect(onInstall).toHaveBeenCalledOnce()
     unmount()
 
-    mockReport({ minAnsibleCore: '2.17', ready: true, tools: [] })
+    mockReport({ controller: 'local', minAnsibleCore: '2.17', ready: true, tools: [] })
     render(<Harness />)
     await screen.findByTestId('environment-summary')
     expect(screen.queryByTestId('open-install')).not.toBeInTheDocument()
   })
 
   it('shows a loading animation while it looks for the tools', async () => {
-    mockReport({ minAnsibleCore: '2.17', ready: true, tools: [] })
+    mockReport({ controller: 'local', minAnsibleCore: '2.17', ready: true, tools: [] })
     render(<Harness />)
     expect(screen.getByTestId('environment-busy')).toHaveTextContent('Werkzeuge werden gesucht')
     await screen.findByTestId('environment-summary')
@@ -79,6 +81,7 @@ describe('EnvironmentView', () => {
 
   it('says so when everything is found', async () => {
     mockReport({
+      controller: 'local',
       minAnsibleCore: '2.17',
       ready: true,
       tools: [{ name: 'ansible', state: 'ok', path: '/usr/bin/ansible', version: '2.18.1' }],
@@ -98,7 +101,12 @@ describe('EnvironmentView', () => {
   })
 
   it('checks again on request', async () => {
-    const detect = mockReport({ minAnsibleCore: '2.17', ready: false, tools: [] })
+    const detect = mockReport({
+      controller: 'local',
+      minAnsibleCore: '2.17',
+      ready: false,
+      tools: [],
+    })
     const user = userEvent.setup()
     render(<Harness />)
     await screen.findByTestId('environment-summary')
@@ -111,6 +119,7 @@ describe('EnvironmentView', () => {
 
   it('offers a repair, with the reason, for a tool that is there but broken', async () => {
     mockReport({
+      controller: 'local',
       minAnsibleCore: '2.17',
       ready: true,
       tools: [
@@ -139,6 +148,7 @@ describe('EnvironmentView', () => {
 
   it('offers no repair when nothing is broken', async () => {
     mockReport({
+      controller: 'local',
       minAnsibleCore: '2.17',
       ready: false,
       tools: [{ name: 'ansible', state: 'missing' }],

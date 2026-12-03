@@ -132,5 +132,5 @@ export async function detectEnvironment(
   const ready = requiredTools.every(
     (required) => tools.find((tool) => tool.name === required)?.state === 'ok',
   )
-  return { tools, minAnsibleCore: MIN_ANSIBLE_CORE, ready }
+  return { controller: controller.kind, tools, minAnsibleCore: MIN_ANSIBLE_CORE, ready }
 }

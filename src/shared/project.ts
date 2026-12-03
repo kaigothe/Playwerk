@@ -13,7 +13,7 @@ export interface ProjectFacts {
   hasCollectionsRequirements: boolean
 }
 
-/** `playwerk.yml` in the project's root folder. Version 1 knows only these two settings. */
+/** `.playwerk/project.json` in the project's root folder. Version 1 knows only these two settings. */
 export interface ProjectConfig {
   version: 1
   /** Default inventory, relative to the project folder. */
@@ -23,8 +23,8 @@ export interface ProjectConfig {
 }
 
 export type ProjectConfigError =
-  /** The file is not valid YAML; `detail` names the line. */
-  | 'yaml-syntax'
+  /** The file is not valid JSON; `detail` names the line. */
+  | 'json-syntax'
   /** A value has the wrong type or form; `detail` names the key. */
   | 'schema'
   /** `version` is newer than this app understands. */
@@ -32,7 +32,7 @@ export type ProjectConfigError =
   | 'unreadable'
 
 export type ProjectConfigState =
-  /** No `playwerk.yml`: fine, it is optional. */
+  /** No `.playwerk/project.json`: fine, it is optional. */
   | { status: 'none' }
   | { status: 'ok'; config: ProjectConfig }
   | { status: 'invalid'; error: ProjectConfigError; detail: string }
