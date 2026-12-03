@@ -615,7 +615,8 @@
     "hideValue": "Wert wieder verdecken",
     "tab": {
       "variables": "Variablen",
-      "facts": "Facts"
+      "facts": "Facts",
+      "library": "Bibliothek"
     },
     "factsLoad": "Facts erfassen",
     "factsRefresh": "Facts neu erfassen",
@@ -637,5 +638,36 @@
       "static-only": "nur in Dateien",
       "static-onlyHint": "Die Variable steht in einer Datei, Ansible nennt sie für diesen Server aber nicht"
     }
+  },
+  "library": {
+    "description": "Beschreibung",
+    "type": "Typ",
+    "example": "Beispiel",
+    "save": "Speichern",
+    "saved": "Geschrieben nach {{path}}",
+    "target": "Wird geschrieben nach {{path}}",
+    "docComment": "Doku-Kommentar (#|) in der Datei",
+    "default": "Standardwert",
+    "definitions": "Definitionen",
+    "usages": "Verwendungen",
+    "hosts": "Betroffene Server",
+    "noHosts": "Kein Server gefunden.",
+    "hostsMore": "dazu kommen Server, für die ein Play oder eine Rolle entscheidet",
+    "filter": "Filter",
+    "filters": {
+      "all": "alle",
+      "role": "Rollen",
+      "inventory": "Inventar",
+      "undocumented": "undokumentiert",
+      "uncertain": "unsicher"
+    },
+    "kinds": {
+      "role": "Rolle",
+      "inventory": "Inventar",
+      "other": "sonstige"
+    },
+    "count": "{{count}} Variablen, {{undocumented}} ohne Beschreibung",
+    "undocumented": "undokumentiert",
+    "pick": "Wähle links eine Variable, um sie zu beschreiben."
   }
 }

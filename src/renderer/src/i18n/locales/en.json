@@ -615,7 +615,8 @@
     "hideValue": "Hide value again",
     "tab": {
       "variables": "Variables",
-      "facts": "Facts"
+      "facts": "Facts",
+      "library": "Library"
     },
     "factsLoad": "Collect facts",
     "factsRefresh": "Collect facts again",
@@ -637,5 +638,36 @@
       "static-only": "files only",
       "static-onlyHint": "The variable is in a file, but Ansible does not list it for this server"
     }
+  },
+  "library": {
+    "description": "Description",
+    "type": "Type",
+    "example": "Example",
+    "save": "Save",
+    "saved": "Written to {{path}}",
+    "target": "Will be written to {{path}}",
+    "docComment": "Doc comment (#|) in the file",
+    "default": "Default",
+    "definitions": "Definitions",
+    "usages": "Uses",
+    "hosts": "Affected servers",
+    "noHosts": "No server found.",
+    "hostsMore": "plus servers that a play or a role decides",
+    "filter": "Filter",
+    "filters": {
+      "all": "all",
+      "role": "roles",
+      "inventory": "inventory",
+      "undocumented": "undocumented",
+      "uncertain": "uncertain"
+    },
+    "kinds": {
+      "role": "role",
+      "inventory": "inventory",
+      "other": "other"
+    },
+    "count": "{{count}} variables, {{undocumented}} without a description",
+    "undocumented": "undocumented",
+    "pick": "Pick a variable on the left to describe it."
   }
 }

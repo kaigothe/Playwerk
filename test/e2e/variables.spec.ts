@@ -93,3 +93,38 @@ test('facts are collected on request, shown with the time, and cached', async ({
     timeout: 20_000,
   })
 })
+
+test('the library lists variables, and a description is written to the file', async ({
+  window: page,
+}) => {
+  const { cp, mkdtemp, readFile } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const base = resolve(import.meta.dirname, '../fixtures/projekt-basis')
+  const copy = join(await mkdtemp(join(tmpdir(), 'playwerk-lib-')), 'project')
+  await cp(base, copy, { recursive: true })
+
+  await openProject(page, copy)
+  await page.getByRole('button', { name: 'Variablen' }).click()
+  await page.getByTestId('variables-tab-library').click()
+
+  // A variable nobody describes is flagged.
+  const undocumented = page.getByTestId('library-app_env')
+  await expect(undocumented.getByTestId('library-undocumented')).toBeVisible()
+  await page.getByTestId('library-filter').selectOption('undocumented')
+  await expect(page.getByTestId('library-http_port')).toHaveCount(0)
+  await page.getByTestId('library-filter').selectOption('all')
+
+  await undocumented.click()
+  await expect(page.getByTestId('library-target')).toContainText('docs/variables.yml')
+  await expect(page.getByTestId('library-definition').first()).toBeVisible()
+  await page.getByTestId('library-description').fill('dev, staging or prod.')
+  await page.getByTestId('library-save').click()
+  await expect(page.getByTestId('library-saved')).toContainText('docs/variables.yml')
+
+  const written = await readFile(join(copy, 'docs/variables.yml'), 'utf8')
+  expect(written).toContain('description: dev, staging or prod.')
+  await expect(page.getByTestId('library-app_env').getByTestId('library-undocumented')).toHaveCount(
+    0,
+  )
+})
