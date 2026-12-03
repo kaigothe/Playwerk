@@ -25,6 +25,8 @@ import { LspService } from '../lsp/service'
 import { createLanguageServerHost } from '../lsp/setup'
 import { mkdir, writeFile, chmod } from 'node:fs/promises'
 import { dirname } from 'node:path'
+import { lookup, summarize } from '@shared/project-model/query'
+import { ModelService } from '../model/service'
 import { buildVariableDocs } from '../docs/variable-docs'
 import { HookService, launcherScript } from '../secrets/hook'
 import { SecretsInputError, SecretsService } from '../secrets/service'
@@ -98,6 +100,12 @@ const checkService = new CheckService({
 const secretsService = new SecretsService({
   getRoot: async () => (await (await getProjects()).current())?.path,
   vault: vaultService,
+})
+
+const modelService = new ModelService({
+  getRoot: async () => (await (await getProjects()).current())?.path,
+  inventorySources: async () =>
+    (await inventoryService.sources().catch(() => undefined))?.sources ?? [],
 })
 
 const hookService = new HookService({
@@ -279,6 +287,11 @@ export const ipcImplementation: IpcImplementation = {
     listHosts: (options) => filesCall(() => runService.listHosts(options)),
     fingerprint: () => filesCall(() => runService.fingerprint()),
     listTags: ({ playbook, source }) => filesCall(() => runService.listTags(playbook, source)),
+  },
+
+  model: {
+    summary: () => filesCall(async () => summarize(await modelService.model())),
+    lookup: ({ name }) => filesCall(async () => lookup(await modelService.model(), name)),
   },
 
   docs: {

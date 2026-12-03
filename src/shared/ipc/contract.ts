@@ -6,6 +6,7 @@ import type {
   HookStatus,
   SecretsResult,
 } from '../check'
+import type { ModelSummary, VariableInfo } from '../project-model/query'
 import type { HostsResult, ProjectFingerprint, RunEvent, TagsResult } from '../run'
 import type {
   ConnectionTestEvent,
@@ -346,6 +347,12 @@ export const ipcContract = {
     variables: procedure(z.undefined()).returns<
       Record<string, { markdown: string; path: string; line: number }>
     >(),
+  },
+  model: {
+    /** How many variables the project defines and uses, and which files could not be read. */
+    summary: procedure(z.undefined()).returns<ModelSummary>(),
+    /** Every definition (file, line, level, scope, certainty) and use of one variable. */
+    lookup: procedure(z.object({ name: z.string().min(1).max(256) })).returns<VariableInfo>(),
   },
   git: {
     /** Branch and state of each file; `isRepo: false` outside a repository, never an error. */
