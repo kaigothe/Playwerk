@@ -53,6 +53,22 @@ const playwerk: IpcClient & PlatformApi = {
     fingerprint: () => Promise.resolve({ ok: true, value: { value: 'x', incomplete: false } }),
     listTags: () => Promise.resolve({ ok: true, value: { status: 'ok', tags: [] } }),
   },
+  model: {
+    summary: () =>
+      Promise.resolve({
+        ok: true,
+        value: {
+          definitions: 0,
+          usages: 0,
+          variables: 0,
+          dynamic: 0,
+          encrypted: 0,
+          problems: [],
+          encryptedFiles: [],
+        },
+      }),
+    lookup: () => Promise.resolve({ ok: true, value: { name: '', definitions: [], usages: [] } }),
+  },
   docs: {
     variables: () => Promise.resolve({ ok: true, value: {} }),
   },
