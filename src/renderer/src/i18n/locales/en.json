@@ -511,5 +511,41 @@
       "duplicate": "Two environments have the same name.",
       "groups": "Group names consist of letters, digits and _, without a dash."
     }
+  },
+  "secrets": {
+    "title": "Secrets",
+    "text": "Looks for passwords, keys and tokens that stand unencrypted in the project’s files. A file is checked again when it is saved. Values that are found are never shown in the clear.",
+    "run": "Scan project for secrets",
+    "clean": "No secrets found.",
+    "count": "{{count}} findings",
+    "encrypt": "Encrypt",
+    "ignore": "Exception",
+    "ignoreSave": "Save exception",
+    "reason": "Reason (required)",
+    "excepted": "{{count}} findings are covered by exceptions (.playwerk/secrets-ignore).",
+    "incomplete": "The scan stopped at 5000 files.",
+    "problem": ".playwerk/secrets-ignore, line {{line}}: {{message}}",
+    "locked": "Unlock a vault first so the value can be encrypted.",
+    "conflict": "The file has changed in the meantime. Scan again.",
+    "changed": "The place has changed. Scan again.",
+    "actionFailed": "Encrypting did not work. Details are in the log.",
+    "rule": {
+      "private-key": "A private key stands in the file",
+      "aws-access-key": "An AWS access key stands in the file",
+      "github-token": "A GitHub token stands in the file",
+      "slack-token": "A Slack token stands in the file",
+      "jwt": "A JSON Web Token stands in the file",
+      "ansible-secret-variable": "A variable that looks like a secret has its value in the clear",
+      "high-entropy": "A random-looking value stands in the file"
+    },
+    "advice": {
+      "private-key": "Remove it from the repository and replace the key (it counts as known); keep it in the vault.",
+      "aws-access-key": "Deactivate the key in AWS, create a new one and keep it encrypted.",
+      "github-token": "Revoke the token on GitHub, create a new one and keep it encrypted.",
+      "slack-token": "Revoke the token in Slack, create a new one and keep it encrypted.",
+      "jwt": "A token that is still valid is as good as a password: remove or encrypt it.",
+      "ansible-secret-variable": "Encrypt the value with Ansible Vault (button on the right) or move the variable into a vault file.",
+      "high-entropy": "If it is a secret, encrypt it; if not, add an exception with a reason."
+    }
   }
 }

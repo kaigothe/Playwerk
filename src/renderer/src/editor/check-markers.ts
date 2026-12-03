@@ -1,6 +1,8 @@
 import type { Finding } from '@shared/check'
 import { useCheckStore, allFindings } from '@renderer/stores/check-store'
+import i18n from '@renderer/i18n'
 import { useEditorStore } from '@renderer/stores/editor-store'
+import { useSecretsStore } from '@renderer/stores/secrets-store'
 import { getRuntime } from './runtime'
 
 const OWNER = 'playwerk-check'
@@ -16,10 +18,38 @@ export async function applyCheckMarkers(path: string): Promise<void> {
     const own: Finding[] = allFindings(useCheckStore.getState()).filter(
       (finding) => finding.path === path,
     )
-    monaco.editor.setModelMarkers(
-      model,
-      OWNER,
-      own.map((finding) => {
+    const secrets = useSecretsStore.getState().findings.filter((finding) => finding.path === path)
+    const toMarker = (
+      finding: { line: number; column?: number | undefined },
+      severity: number,
+      message: string,
+      source: string,
+      code?: string,
+    ) => {
+      const line = Math.min(finding.line, model.getLineCount())
+      return {
+        severity,
+        message,
+        source,
+        ...(code && { code }),
+        startLineNumber: line,
+        startColumn: finding.column ?? 1,
+        endLineNumber: line,
+        endColumn: Math.max(model.getLineMaxColumn(line), (finding.column ?? 1) + 1),
+      }
+    }
+    const secretMarkers = secrets.map((finding) =>
+      toMarker(
+        finding,
+        finding.severity === 'error' ? monaco.MarkerSeverity.Error : monaco.MarkerSeverity.Warning,
+        `${i18n.t(`secrets.rule.${finding.rule}`)}. ${i18n.t(`secrets.advice.${finding.rule}`)}`,
+        'secrets',
+        finding.rule,
+      ),
+    )
+    monaco.editor.setModelMarkers(model, OWNER, [
+      ...secretMarkers,
+      ...own.map((finding) => {
         const lineLength = model.getLineMaxColumn(Math.min(finding.line, model.getLineCount()))
         return {
           severity:
@@ -37,7 +67,7 @@ export async function applyCheckMarkers(path: string): Promise<void> {
           endColumn: Math.max(lineLength, (finding.column ?? 1) + 1),
         }
       }),
-    )
+    ])
   } catch (error) {
     console.warn('Could not show the findings of', path, error)
   }
@@ -55,6 +85,15 @@ export function connectCheckMarkers(): () => void {
   const stopChecks = useCheckStore.subscribe((state, previous) => {
     if (state.findings !== previous.findings) refresh()
   })
+  const stopSecrets = useSecretsStore.subscribe((state, previous) => {
+    if (state.findings !== previous.findings) {
+      for (const path of new Set(
+        [...state.findings, ...previous.findings].map((finding) => finding.path),
+      )) {
+        void applyCheckMarkers(path)
+      }
+    }
+  })
   const stopTabs = useEditorStore.subscribe((state, previous) => {
     // A file that was loaded just now gets the markers it should have.
     for (const tab of state.tabs) {
@@ -64,6 +103,7 @@ export function connectCheckMarkers(): () => void {
   })
   return () => {
     stopChecks()
+    stopSecrets()
     stopTabs()
   }
 }

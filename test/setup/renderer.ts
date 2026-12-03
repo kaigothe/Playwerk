@@ -55,6 +55,13 @@ const playwerk: IpcClient & PlatformApi = {
   },
   check: {
     lint: () => Promise.resolve({ ok: true, value: { status: 'ok', findings: [] } }),
+    secrets: () =>
+      Promise.resolve({
+        ok: true,
+        value: { status: 'ok', findings: [], excepted: 0, problems: [], incomplete: false },
+      }),
+    encryptSecret: () => Promise.resolve({ ok: true, value: { status: 'changed' } }),
+    ignoreSecret: () => Promise.resolve({ ok: true, value: undefined }),
     syntax: () => Promise.resolve({ ok: true, value: { status: 'ok', findings: [] } }),
   },
   inventory: {

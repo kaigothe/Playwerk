@@ -1,3 +1,5 @@
+import type { SecretFinding } from './secrets/scan'
+
 /*
  * Findings of `ansible-lint` and of `ansible-playbook --syntax-check`, as the window sees them:
  * project-relative paths and 1-based positions.
@@ -27,3 +29,26 @@ export type CheckResult =
   | { status: 'failed'; message: string }
   /** Something is encrypted and no vault is unlocked (syntax check reads the playbook's vars). */
   | { status: 'vault-locked' }
+
+/** A secret found in a file, and what is known about the exceptions of the project. */
+export type SecretsResult =
+  | {
+      status: 'ok'
+      findings: SecretFinding[]
+      /** Findings left out because an exception covers them. */
+      excepted: number
+      /** Lines of `.playwerk/secrets-ignore` that could not be read (line and what is wrong). */
+      problems: Array<{ line: number; message: string }>
+      /** The scan stopped at its limit of files. */
+      incomplete: boolean
+    }
+  | { status: 'failed'; message: string }
+
+export type EncryptSecretResult =
+  | { status: 'ok'; variable: string; vaultId: string }
+  /** No vault is unlocked: unlock `id` first. */
+  | { status: 'locked'; id: string }
+  /** The text at that place is not what was found any more (the file changed): scan again. */
+  | { status: 'changed' }
+  | { status: 'conflict' }
+  | { status: 'failed'; message: string }
