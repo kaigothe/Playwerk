@@ -5,7 +5,7 @@ import type { Section } from '@renderer/stores/navigation-store'
 export function PlaceholderView({
   section,
 }: {
-  section: Exclude<Section, 'project' | 'editor' | 'settings'>
+  section: Exclude<Section, 'project' | 'editor' | 'inventory' | 'settings'>
 }) {
   const { t } = useTranslation()
   return (

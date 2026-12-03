@@ -5,6 +5,7 @@ import { applyMarkers } from '@renderer/editor/lsp-markers'
 import { documentChanged, documentClosed, documentOpened } from '@renderer/editor/lsp-sync'
 import { getRuntime } from '@renderer/editor/runtime'
 import { IpcCallError, unwrap } from '@renderer/lib/ipc'
+import { useInventoryStore } from './inventory-store'
 import { useVaultStore } from './vault-store'
 
 /** `vault`: encrypted, its vault is locked. `vault-wrong`: the password we have does not fit. */
@@ -193,6 +194,7 @@ export const useEditorStore = create<EditorState>()((set, get) => {
             }),
       )
       models.markSaved(id)
+      useInventoryStore.getState().fileSaved(tab.path)
       patch(id, {
         mtimeMs: result.mtimeMs,
         saving: false,

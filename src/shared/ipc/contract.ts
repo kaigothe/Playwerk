@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { InventoryResult, InventorySources } from '../inventory'
 import {
   MAX_VAULT_TEXT_BYTES,
   type DecryptValueResult,
@@ -200,6 +201,12 @@ export const ipcContract = {
         name: z.string().min(1).max(128),
       }),
     ).returns<{ yaml: string }>(),
+  },
+  inventory: {
+    /** The inventories of the project (`.playwerk/project.json`, `ansible.cfg`, usual places). */
+    sources: procedure(z.undefined()).returns<InventorySources>(),
+    /** Lists hosts and groups of one inventory (a path inside the project) with `ansible-inventory`. */
+    load: procedure(z.object({ source: z.string().min(1).max(4096) })).returns<InventoryResult>(),
   },
   git: {
     /** Branch and state of each file; `isRepo: false` outside a repository, never an error. */

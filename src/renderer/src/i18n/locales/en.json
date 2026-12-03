@@ -105,7 +105,6 @@
     "settings": "Settings"
   },
   "placeholder": {
-    "inventory": "Here you manage servers and groups and test the connection. That comes in one of the next steps.",
     "run": "Here you check playbooks (lint, syntax, dry run) and run them with a live log. That comes in one of the next steps."
   },
   "status": {
@@ -283,5 +282,28 @@
       "submit": "Encrypt",
       "noneUnlocked": "Unlock a vault first so the value can be encrypted."
     }
+  },
+  "inventory": {
+    "noProject": "Open a project first.",
+    "source": "Inventory",
+    "search": "Search hosts",
+    "reload": "Reload",
+    "loading": "Reading the inventory …",
+    "none": "No inventory was found in this project.",
+    "failed": "The inventory could not be read. Details are in the log.",
+    "noAnsible": "Ansible was not found. The inventory cannot be read without it.",
+    "vaultLocked": "Something in the inventory is encrypted. Unlock the vault and it is read.",
+    "openFile": "Open {{file}}, line {{line}}",
+    "encrypted": "encrypted",
+    "pick": "Pick a host or a group on the left.",
+    "connection": "Connection",
+    "groups": "Groups",
+    "noGroups": "in no group",
+    "variables": "Variables",
+    "groupSummary": "{{hosts}} hosts, {{children}} subgroups",
+    "hostIn": "{{host}} in {{group}}",
+    "tree": "Groups and hosts",
+    "empty": "The inventory has no hosts.",
+    "noMatch": "No host matches the search."
   }
 }

@@ -7,7 +7,6 @@ import { errorMessageKey } from '@renderer/lib/ipc'
 import { cn } from '@renderer/lib/utils'
 import { useEditorStore, type EditorTab } from '@renderer/stores/editor-store'
 import { useVaultStore } from '@renderer/stores/vault-store'
-import { UnlockDialog } from '@renderer/components/vault/unlock-dialog'
 import { EncryptValueDialog, ShowValueDialog } from '@renderer/components/vault/value-dialogs'
 import { CloseDialog } from './close-dialog'
 import { MonacoHost } from './monaco-host'
@@ -207,7 +206,6 @@ export function EditorView() {
         </p>
       )}
       <CloseDialog />
-      <UnlockDialog />
       <ShowValueDialog />
       <EncryptValueDialog />
     </section>
