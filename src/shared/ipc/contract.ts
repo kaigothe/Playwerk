@@ -6,7 +6,7 @@ import type {
   HookStatus,
   SecretsResult,
 } from '../check'
-import type { ModelSummary, VariableInfo } from '../project-model/query'
+import type { HostVariablesResult, ModelSummary, VariableInfo } from '../project-model/query'
 import type { HostsResult, ProjectFingerprint, RunEvent, TagsResult } from '../run'
 import type {
   ConnectionTestEvent,
@@ -351,6 +351,24 @@ export const ipcContract = {
   model: {
     /** How many variables the project defines and uses, and which files could not be read. */
     summary: procedure(z.undefined()).returns<ModelSummary>(),
+    /**
+     * Where the variables of a host come from: for each, the definition that wins, the ones it
+     * covers and why, by the rules of Ansible. `source` is the inventory to read the hosts and
+     * groups from (the project's preferred one when left out).
+     */
+    host: procedure(
+      z.object({
+        host: z.string().min(1).max(255),
+        source: z.string().min(1).max(4096).optional(),
+        play: z
+          .object({
+            playbook: z.string().min(1).max(4096),
+            play: z.string().min(1).max(512),
+            roles: z.array(z.string().max(255)).max(200),
+          })
+          .optional(),
+      }),
+    ).returns<HostVariablesResult>(),
     /** Every definition (file, line, level, scope, certainty) and use of one variable. */
     lookup: procedure(z.object({ name: z.string().min(1).max(256) })).returns<VariableInfo>(),
   },

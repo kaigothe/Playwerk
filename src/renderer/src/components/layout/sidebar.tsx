@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { FileCode2, FolderOpen, Moon, Play, Server, Settings, Sun } from 'lucide-react'
+import { FileCode2, FolderOpen, Moon, Play, Server, Settings, Sun, Variable } from 'lucide-react'
 import markOnDark from '@assets/logo/playwerk-mark-dark-bg.svg'
 import markOnLight from '@assets/logo/playwerk-mark-light-bg.svg'
 import { Button } from '@renderer/components/ui/button'
@@ -12,11 +12,12 @@ const icons: Record<Section, typeof FolderOpen> = {
   project: FolderOpen,
   editor: FileCode2,
   inventory: Server,
+  variables: Variable,
   run: Play,
   settings: Settings,
 }
 
-const mainSections: Section[] = ['project', 'editor', 'inventory', 'run']
+const mainSections: Section[] = ['project', 'editor', 'inventory', 'variables', 'run']
 
 function NavButton({ section }: { section: Section }) {
   const { t } = useTranslation()

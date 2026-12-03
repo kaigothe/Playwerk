@@ -102,7 +102,8 @@
     "editor": "Editor",
     "inventory": "Inventory",
     "run": "Test & Run",
-    "settings": "Settings"
+    "settings": "Settings",
+    "variables": "Variables"
   },
   "status": {
     "project": "Project: {{name}}",
@@ -561,5 +562,30 @@
         "pre-commit": "The project uses the pre-commit framework. Add this to its configuration:"
       }
     }
+  },
+  "variables": {
+    "host": "Server",
+    "search": "Search variables",
+    "onlyOverridden": "only overridden",
+    "onlyUncertain": "only uncertain",
+    "loading": "Working out the variables …",
+    "failed": "The variables could not be worked out. Details are in the log.",
+    "encrypted": "encrypted",
+    "open": "Open {{path}}, line {{line}} in the editor",
+    "uncertain": "uncertain",
+    "uncertainHint": "Something that only a run knows (set_fact, register, include_vars) or a file that is encrypted as a whole may also apply. Do not rely on this answer alone.",
+    "dependsOn": "Uses",
+    "wins": "wins",
+    "covered": "covered",
+    "why": "Why",
+    "groups": "Groups, weakest first",
+    "encryptedFiles": "Files that are encrypted as a whole and apply here, with variables that cannot be seen: {{files}}",
+    "none": "No variables.",
+    "name": "Name",
+    "value": "Value",
+    "source": "Source",
+    "coveredShort": "covered",
+    "coveredHint": "How many other definitions this value covers",
+    "pick": "Pick a variable on the left to see all its definitions."
   }
 }

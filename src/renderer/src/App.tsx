@@ -16,6 +16,7 @@ import { UnlockDialog } from '@renderer/components/vault/unlock-dialog'
 import { EditorView } from '@renderer/components/editor/editor-view'
 import { InventoryView } from '@renderer/views/inventory-view'
 import { ProjectView } from '@renderer/views/project-view'
+import { VariablesView } from '@renderer/views/variables-view'
 import { RunView } from '@renderer/views/run-view'
 import { SettingsView } from '@renderer/views/settings-view'
 
@@ -28,6 +29,8 @@ function CurrentView() {
       return <EditorView />
     case 'inventory':
       return <InventoryView />
+    case 'variables':
+      return <VariablesView />
     case 'run':
       return <RunView />
     case 'settings':
