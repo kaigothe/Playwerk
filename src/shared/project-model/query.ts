@@ -1,3 +1,4 @@
+import type { HostResolution } from './precedence'
 import type { ProjectModel, VarDefinition, VarUsage } from './types'
 
 /** What the window asks of the model: counts, and everything about one variable. */
@@ -41,3 +42,12 @@ export function lookup(model: ProjectModel, name: string): VariableInfo {
     usages: model.usages.filter((usage) => usage.name === name).slice(0, LIMIT),
   }
 }
+
+/** What the window gets when it asks where the variables of a host come from. */
+export type HostVariablesResult =
+  | { status: 'ok'; resolution: HostResolution }
+  | { status: 'no-inventory' }
+  /** Something in the inventory is encrypted and no vault is unlocked. */
+  | { status: 'vault-locked' }
+  | { status: 'unknown-host' }
+  | { status: 'failed'; message: string }

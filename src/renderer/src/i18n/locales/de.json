@@ -102,7 +102,8 @@
     "editor": "Editor",
     "inventory": "Inventar",
     "run": "Testen & Ausführen",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "variables": "Variablen"
   },
   "status": {
     "project": "Projekt: {{name}}",
@@ -561,5 +562,30 @@
         "pre-commit": "Das Projekt benutzt das pre-commit-Framework. Füge dies in die Konfiguration ein:"
       }
     }
+  },
+  "variables": {
+    "host": "Server",
+    "search": "Variable suchen",
+    "onlyOverridden": "nur überdeckte",
+    "onlyUncertain": "nur unsichere",
+    "loading": "Variablen werden ermittelt …",
+    "failed": "Die Variablen konnten nicht ermittelt werden. Details stehen im Log.",
+    "encrypted": "verschlüsselt",
+    "open": "{{path}}, Zeile {{line}} im Editor öffnen",
+    "uncertain": "unsicher",
+    "uncertainHint": "Dazu kann auch etwas gelten, das erst ein Lauf kennt (set_fact, register, include_vars) oder eine ganz verschlüsselte Datei. Verlass dich nicht allein auf diese Antwort.",
+    "dependsOn": "Benutzt",
+    "wins": "gewinnt",
+    "covered": "überdeckt",
+    "why": "Warum",
+    "groups": "Gruppen, schwächste zuerst",
+    "encryptedFiles": "Ganz verschlüsselte Dateien, die hier gelten und deren Variablen nicht zu sehen sind: {{files}}",
+    "none": "Keine Variablen.",
+    "name": "Name",
+    "value": "Wert",
+    "source": "Quelle",
+    "coveredShort": "überdeckt",
+    "coveredHint": "Wie viele andere Definitionen dieser Wert überdeckt",
+    "pick": "Wähle links eine Variable, um alle Definitionen zu sehen."
   }
 }

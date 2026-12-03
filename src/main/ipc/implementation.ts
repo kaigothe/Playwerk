@@ -25,6 +25,7 @@ import { LspService } from '../lsp/service'
 import { createLanguageServerHost } from '../lsp/setup'
 import { mkdir, writeFile, chmod } from 'node:fs/promises'
 import { dirname } from 'node:path'
+import { resolveHost } from '@shared/project-model/precedence'
 import { lookup, summarize } from '@shared/project-model/query'
 import { ModelService } from '../model/service'
 import { buildVariableDocs } from '../docs/variable-docs'
@@ -291,6 +292,26 @@ export const ipcImplementation: IpcImplementation = {
 
   model: {
     summary: () => filesCall(async () => summarize(await modelService.model())),
+    host: ({ host, source, play }) =>
+      filesCall(async () => {
+        const sources = await inventoryService.sources()
+        const chosen = source ?? sources.preferred ?? sources.sources[0]
+        if (!chosen) return { status: 'no-inventory' as const }
+        const inventory = await inventoryService.load(chosen)
+        if (inventory.status === 'vault-locked') return { status: 'vault-locked' as const }
+        if (inventory.status !== 'ok') {
+          return {
+            status: 'failed' as const,
+            message: inventory.status === 'error' ? inventory.message : inventory.status,
+          }
+        }
+        if (!(host in inventory.model.hosts)) return { status: 'unknown-host' as const }
+        const model = await modelService.model()
+        return {
+          status: 'ok' as const,
+          resolution: resolveHost(model, inventory.model, host, play),
+        }
+      }),
     lookup: ({ name }) => filesCall(async () => lookup(await modelService.model(), name)),
   },
 
