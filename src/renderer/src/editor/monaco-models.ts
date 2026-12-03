@@ -1,0 +1,72 @@
+import type { editor } from 'monaco-editor'
+import type { EditorLanguage } from './languages'
+import type { MonacoApi } from './monaco'
+import type { EditorRuntime } from './runtime'
+
+interface Entry {
+  model: editor.ITextModel
+  /** The model's version when it was last saved; undoing back to it makes the model clean again. */
+  savedVersion: number
+  dirty: boolean
+}
+
+/** Models for the editor, made with Monaco. */
+export function createMonacoModels(monaco: MonacoApi): EditorRuntime['models'] {
+  const entries = new Map<string, Entry>()
+  const listeners = new Set<(id: string, dirty: boolean) => void>()
+
+  const update = (id: string, entry: Entry) => {
+    const dirty = entry.model.getAlternativeVersionId() !== entry.savedVersion
+    if (dirty === entry.dirty) return
+    entry.dirty = dirty
+    for (const listener of listeners) listener(id, dirty)
+  }
+
+  const get = (id: string): Entry => {
+    const entry = entries.get(id)
+    if (!entry) throw new Error(`No editor model for ${id}`)
+    return entry
+  }
+
+  return {
+    create(id, content, language: EditorLanguage) {
+      // The uri is only a name for Monaco; the language is set explicitly, from the file name.
+      const model = monaco.editor.createModel(
+        content,
+        language,
+        monaco.Uri.parse(`playwerk-tab:/${id}`),
+      )
+      const entry: Entry = { model, savedVersion: model.getAlternativeVersionId(), dirty: false }
+      entries.set(id, entry)
+      model.onDidChangeContent(() => update(id, entry))
+    },
+    has: (id) => entries.has(id),
+    getValue: (id) => get(id).model.getValue(),
+    replace(id, content) {
+      const entry = get(id)
+      // As an edit, not setValue: the user can undo a reload they did not want.
+      entry.model.pushEditOperations(
+        [],
+        [{ range: entry.model.getFullModelRange(), text: content }],
+        () => null,
+      )
+      entry.savedVersion = entry.model.getAlternativeVersionId()
+      update(id, entry)
+    },
+    markSaved(id) {
+      const entry = get(id)
+      entry.savedVersion = entry.model.getAlternativeVersionId()
+      update(id, entry)
+    },
+    isDirty: (id) => get(id).dirty,
+    onDirtyChange(listener) {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    dispose(id) {
+      entries.get(id)?.model.dispose()
+      entries.delete(id)
+    },
+    getModel: (id) => entries.get(id)?.model,
+  }
+}

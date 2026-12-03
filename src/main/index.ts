@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { app, BrowserWindow, screen } from 'electron'
+import { app, BrowserWindow, dialog, screen } from 'electron'
 import { ipcImplementation } from './ipc/implementation'
 import { log } from './log'
 import { registerIpc } from './ipc/register'
@@ -68,6 +68,25 @@ async function createMainWindow(): Promise<BrowserWindow> {
     ...(bounds.x !== undefined && bounds.y !== undefined && { x: bounds.x, y: bounds.y }),
     width: bounds.width,
     height: bounds.height,
+  })
+  // The page refuses to unload while a file has unsaved changes (closing, reloading). Ask the
+  // user: keep editing, or throw the changes away and leave.
+  window.webContents.on('will-prevent-unload', (event) => {
+    const german = (settings?.get().language ?? 'de') === 'de'
+    const choice = dialog.showMessageBoxSync(window, {
+      type: 'question',
+      buttons: german
+        ? ['Weiter bearbeiten', 'Änderungen verwerfen']
+        : ['Keep editing', 'Discard changes'],
+      defaultId: 0,
+      cancelId: 0,
+      message: german ? 'Es gibt ungespeicherte Änderungen.' : 'There are unsaved changes.',
+      detail: german
+        ? 'Wenn du jetzt schließt, gehen sie verloren.'
+        : 'If you close now, they are lost.',
+    })
+    // preventDefault lets the unload go ahead.
+    if (choice === 1) event.preventDefault()
   })
   if (bounds.maximized) window.maximize()
   rememberBounds(window, (saved, sync) => {

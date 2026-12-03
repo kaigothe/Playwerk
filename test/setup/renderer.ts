@@ -24,6 +24,13 @@ const playwerk: IpcClient & PlatformApi = {
     rename: () => Promise.resolve({ ok: true, value: undefined }),
     trash: () => Promise.resolve({ ok: true, value: undefined }),
     reveal: () => Promise.resolve({ ok: true, value: undefined }),
+    readFile: () =>
+      Promise.resolve({
+        ok: true,
+        value: { kind: 'text', content: '', mtimeMs: 1, size: 0, bom: false },
+      }),
+    writeFile: () => Promise.resolve({ ok: true, value: { mtimeMs: 2, size: 0 } }),
+    stat: () => Promise.resolve({ ok: true, value: {} }),
     watch: () => () => undefined,
   },
   git: {

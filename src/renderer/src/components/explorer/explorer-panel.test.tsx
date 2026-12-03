@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { DirectoryListing, FileEntry, GitStatus } from '@shared/workspace'
+import { useEditorStore } from '@renderer/stores/editor-store'
 import { useExplorerStore } from '@renderer/stores/explorer-store'
+import { useNavigationStore } from '@renderer/stores/navigation-store'
 import { ExplorerPanel } from './explorer-panel'
 
 const entry = (path: string, kind: FileEntry['kind'] = 'file', isDirectory = false): FileEntry => ({
@@ -107,6 +109,45 @@ describe('ExplorerPanel', () => {
         },
       })
       expect(within(screen.getByTestId('row-link')).getByText('Verknüpfung')).toBeInTheDocument()
+    })
+  })
+
+  describe('opening files', () => {
+    it('opens a file in the editor when it is clicked, and shows the editor', async () => {
+      const openFile = vi.fn().mockResolvedValue(undefined)
+      useEditorStore.setState({ openFile })
+      useNavigationStore.setState({ section: 'project' })
+      show()
+      await userEvent.setup().click(screen.getByTestId('row-site.yml'))
+      expect(openFile).toHaveBeenCalledWith('site.yml')
+      expect(useNavigationStore.getState().section).toBe('editor')
+      expect(useExplorerStore.getState().selected).toBe('site.yml')
+    })
+
+    it('opens a file with Enter, but a folder only opens in the tree', async () => {
+      vi.spyOn(window.playwerk.workspace, 'list').mockResolvedValue({ ok: true, value: roles })
+      const openFile = vi.fn().mockResolvedValue(undefined)
+      useEditorStore.setState({ openFile })
+      show()
+      const user = userEvent.setup()
+      screen.getByTestId('row-site.yml').focus()
+      await user.keyboard('{Enter}')
+      expect(openFile).toHaveBeenCalledTimes(1)
+
+      await user.click(screen.getByTestId('row-roles'))
+      expect(openFile).toHaveBeenCalledTimes(1)
+    })
+
+    it('a renamed file keeps its tab', async () => {
+      const renamePath = vi.fn()
+      useEditorStore.setState({ renamePath })
+      show({ selected: 'site.yml' })
+      const user = userEvent.setup()
+      await user.click(screen.getByRole('button', { name: 'Umbenennen' }))
+      const input = within(screen.getByTestId('name-dialog')).getByLabelText('Name')
+      await user.clear(input)
+      await user.type(input, 'main.yml{Enter}')
+      await waitFor(() => expect(renamePath).toHaveBeenCalledWith('site.yml', 'main.yml'))
     })
   })
 
@@ -267,6 +308,20 @@ describe('ExplorerPanel', () => {
       await user.click(within(dialog).getByRole('button', { name: 'In den Papierkorb' }))
       expect(trash).toHaveBeenCalledWith({ path: 'notes.txt' })
       await waitFor(() => expect(useExplorerStore.getState().selected).toBeUndefined())
+    })
+
+    it('keeps a dialog open when the focus moves elsewhere by itself (the editor finishing its start)', async () => {
+      const user = userEvent.setup()
+      show()
+      const outside = document.createElement('button')
+      document.body.appendChild(outside)
+      await user.click(screen.getByRole('button', { name: 'Neue Datei' }))
+      expect(screen.getByTestId('name-dialog')).toBeVisible()
+
+      outside.focus()
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      expect(screen.getByTestId('name-dialog')).toBeVisible()
+      outside.remove()
     })
 
     it('does nothing when the trash question is cancelled', async () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { contentSecurityPolicy } from './csp'
+import { createHash } from 'node:crypto'
+import { contentSecurityPolicy, EMPTY_STYLE_HASH } from './csp'
 
 function directives(policy: string): Map<string, string[]> {
   return new Map(
@@ -21,8 +22,16 @@ describe('contentSecurityPolicy', () => {
     expect(production.get('script-src')).toEqual(["'self'"])
   })
 
-  it('allows no inline scripts or styles in production', () => {
-    expect(contentSecurityPolicy('production')).not.toContain('unsafe-inline')
+  it('allows no inline scripts, and no inline style elements, in production', () => {
+    expect(production.get('script-src')).not.toContain("'unsafe-inline'")
+    // Only the empty <style> element, by its hash; no element with content.
+    expect(production.get('style-src')).toEqual(["'self'", EMPTY_STYLE_HASH])
+    expect(production.has('style-src-elem')).toBe(false)
+  })
+
+  it('has exactly one inline exception in production: style attributes, for Monaco', () => {
+    const inline = [...production].filter(([, sources]) => sources.includes("'unsafe-inline'"))
+    expect(inline).toEqual([['style-src-attr', ["'unsafe-inline'"]]])
   })
 
   it('never allows eval', () => {
@@ -39,5 +48,10 @@ describe('contentSecurityPolicy', () => {
 
   it('allows no remote origins in production', () => {
     expect(contentSecurityPolicy('production')).not.toMatch(/https?:|wss?:/)
+  })
+
+  it('the style hash is the hash of the empty string', () => {
+    const hash = createHash('sha256').update('').digest('base64')
+    expect(EMPTY_STYLE_HASH).toBe(`'sha256-${hash}'`)
   })
 })

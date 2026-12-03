@@ -1,0 +1,20 @@
+import type { EditorLanguage } from './languages'
+
+/**
+ * The text of the open files. In the app these are Monaco models (they keep undo history and
+ * tell when the text differs from what is on disk); the editor's logic only talks to this
+ * interface, so it can be tested without Monaco.
+ */
+export interface EditorModels {
+  create: (id: string, content: string, language: EditorLanguage) => void
+  has: (id: string) => boolean
+  getValue: (id: string) => string
+  /** Replaces the text with what was read from disk; counts as saved. */
+  replace: (id: string, content: string) => void
+  /** The text now is what is on disk. */
+  markSaved: (id: string) => void
+  isDirty: (id: string) => boolean
+  /** Called when a model starts or stops differing from what is on disk. */
+  onDirtyChange: (listener: (id: string, dirty: boolean) => void) => () => void
+  dispose: (id: string) => void
+}

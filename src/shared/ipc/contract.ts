@@ -8,7 +8,14 @@ import {
   type RecentProject,
   type UserSettings,
 } from '../project'
-import type { DirectoryListing, GitStatus, WorkspaceChange } from '../workspace'
+import {
+  MAX_EDITABLE_BYTES,
+  type DirectoryListing,
+  type FileContent,
+  type FileStat,
+  type GitStatus,
+  type WorkspaceChange,
+} from '../workspace'
 import { installMethods, type InstallEvent, type InstallPlan } from '../bridge/install'
 
 /*
@@ -92,6 +99,24 @@ export const ipcContract = {
     trash: procedure(z.object({ path: z.string().min(1).max(4096) })).returns<void>(),
     /** Shows the entry (or, with an empty path, the project) in the system's file manager. */
     reveal: procedure(z.object({ path: z.string().max(4096) })).returns<void>(),
+    /** Reads a file for the editor; vault, binary and very large files are reported, not sent. */
+    readFile: procedure(z.object({ path: z.string().min(1).max(4096) })).returns<FileContent>(),
+    /**
+     * Saves a text file atomically. With `expectedMtimeMs` it fails with `conflict` when the file
+     * was changed by someone else since it was read.
+     */
+    writeFile: procedure(
+      z.object({
+        path: z.string().min(1).max(4096),
+        content: z.string().max(MAX_EDITABLE_BYTES * 2),
+        expectedMtimeMs: z.number().optional(),
+        bom: z.boolean().optional(),
+      }),
+    ).returns<FileStat>(),
+    /** Modification time and size of several files; null for a file that is gone. */
+    stat: procedure(z.object({ paths: z.array(z.string().max(4096)).max(200) })).returns<
+      Record<string, FileStat | null>
+    >(),
     /** Tells when something in the project (or its Git state) changed. Ends when cancelled. */
     watch: stream(z.object({})).emits<WorkspaceChange>(),
   },
@@ -168,6 +193,8 @@ export const ipcErrorCodes = [
   'not-found',
   /** A file or folder of that name is already there. */
   'exists',
+  /** The file was changed by someone else after it was read. */
+  'conflict',
   'cancelled',
   'unavailable',
   'internal',

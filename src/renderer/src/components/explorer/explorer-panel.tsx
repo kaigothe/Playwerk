@@ -5,7 +5,9 @@ import { stateForPath } from '@shared/git-state'
 import { Button } from '@renderer/components/ui/button'
 import { Busy } from '@renderer/components/ui/spinner'
 import { errorMessageKey } from '@renderer/lib/ipc'
+import { useEditorStore } from '@renderer/stores/editor-store'
 import { useExplorerStore } from '@renderer/stores/explorer-store'
+import { useNavigationStore } from '@renderer/stores/navigation-store'
 import { NameDialog, type NameAction } from './name-dialog'
 import { TrashDialog } from './trash-dialog'
 import { TreeRow } from './tree-row'
@@ -28,6 +30,8 @@ function Level({
   const git = useExplorerStore((state) => state.git)
   const toggle = useExplorerStore((state) => state.toggle)
   const select = useExplorerStore((state) => state.select)
+  const openFile = useEditorStore((state) => state.openFile)
+  const setSection = useNavigationStore((state) => state.setSection)
 
   if (!listing) {
     return depth === 0 ? null : (
@@ -56,6 +60,10 @@ function Level({
               dirty={git?.dirtyDirs.includes(entry.path) ?? false}
               onToggle={() => void toggle(entry.path)}
               onSelect={() => select(entry.path)}
+              onOpen={() => {
+                setSection('editor')
+                void openFile(entry.path)
+              }}
               onRename={() => onRename(entry.path)}
               onTrash={() => onTrash(entry.path)}
             />

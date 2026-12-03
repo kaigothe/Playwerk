@@ -1,0 +1,295 @@
+import { create } from 'zustand'
+import type { IpcErrorCode } from '@shared/ipc/contract'
+import { languageFor } from '@renderer/editor/languages'
+import { getRuntime } from '@renderer/editor/runtime'
+import { IpcCallError, unwrap } from '@renderer/lib/ipc'
+
+export type TabStatus = 'loading' | 'text' | 'vault' | 'binary' | 'too-large' | 'error'
+
+export interface EditorTab {
+  id: string
+  /** Path relative to the project; changes when the file is renamed. */
+  path: string
+  name: string
+  status: TabStatus
+  /** Modification time of the file when the text was read or last saved. */
+  mtimeMs: number
+  bom: boolean
+  /** The text differs from what is on disk. */
+  dirty: boolean
+  /** The file changed on disk behind the editor's back, or is gone. */
+  external: 'none' | 'changed' | 'deleted'
+  saving: boolean
+  error: IpcErrorCode | undefined
+}
+
+/** Where to put the cursor when a file is opened (from the error list, the host explorer, ...). */
+export interface JumpTarget {
+  line: number
+  column?: number
+}
+
+interface EditorState {
+  tabs: EditorTab[]
+  activeId: string | undefined
+  /** A tab whose closing waits for the user (it has unsaved changes). */
+  closing: string | undefined
+  /** A jump that the editor has not carried out yet. */
+  jump: { tabId: string; target: JumpTarget; serial: number } | undefined
+
+  /** Opens a file in a tab (or shows the tab it is in) and optionally puts the cursor on a line. */
+  openFile: (path: string, target?: JumpTarget) => Promise<void>
+  activate: (id: string) => void
+  /** Closes at once when the tab is clean; otherwise asks. */
+  requestClose: (id: string) => void
+  cancelClose: () => void
+  closeTab: (id: string) => void
+  save: (id: string) => Promise<boolean>
+  /** Saves although the file changed on disk, replacing that change. */
+  overwrite: (id: string) => Promise<boolean>
+  /** Takes the text from disk, dropping local changes. */
+  reload: (id: string) => Promise<void>
+  /** Looks at which open files changed on disk. */
+  checkExternal: () => Promise<void>
+  /** A file or folder was renamed; its tabs follow. */
+  renamePath: (from: string, to: string) => void
+  consumeJump: () => void
+  hasUnsaved: () => boolean
+  /** Closes everything without asking (another project was opened). */
+  resetAll: () => void
+}
+
+let nextTab = 1
+let jumpSerial = 1
+
+function codeOf(error: unknown): IpcErrorCode {
+  if (error instanceof IpcCallError) return error.code
+  console.error('Editor call failed', error)
+  return 'internal'
+}
+
+const nameOf = (path: string): string => path.split('/').pop() ?? path
+
+export const useEditorStore = create<EditorState>()((set, get) => {
+  const patch = (id: string, changes: Partial<EditorTab>) =>
+    set((state) => ({
+      tabs: state.tabs.map((tab) => (tab.id === id ? { ...tab, ...changes } : tab)),
+    }))
+  const find = (id: string) => get().tabs.find((tab) => tab.id === id)
+
+  const subscribedTo = new WeakSet<object>()
+  /** Keeps `dirty` of the tabs in step with the models; once per set of models. */
+  const subscribe = async () => {
+    const { models } = await getRuntime()
+    if (subscribedTo.has(models)) return
+    subscribedTo.add(models)
+    models.onDirtyChange((id, dirty) => patch(id, { dirty }))
+  }
+
+  const loadInto = async (id: string, path: string): Promise<void> => {
+    try {
+      const file = await unwrap(window.playwerk.workspace.readFile({ path }))
+      const common = { mtimeMs: file.mtimeMs, error: undefined, external: 'none' as const }
+      if (file.kind !== 'text') {
+        patch(id, { ...common, status: file.kind })
+        return
+      }
+      const { models } = await getRuntime()
+      await subscribe()
+      models.create(id, file.content, languageFor(path))
+      patch(id, { ...common, status: 'text', bom: file.bom, dirty: false })
+      // Loading Monaco can take a while, and a tab that is still loading is skipped when files
+      // are checked: look once more for what changed on disk in the meantime.
+      void get().checkExternal()
+    } catch (error) {
+      patch(id, { status: 'error', error: codeOf(error) })
+    }
+  }
+
+  const write = async (id: string, withExpectedTime: boolean): Promise<boolean> => {
+    const tab = find(id)
+    if (!tab || tab.status !== 'text' || tab.saving) return false
+    const { models } = await getRuntime()
+    patch(id, { saving: true })
+    try {
+      const result = await unwrap(
+        window.playwerk.workspace.writeFile({
+          path: tab.path,
+          content: models.getValue(id),
+          ...(withExpectedTime && { expectedMtimeMs: tab.mtimeMs }),
+          bom: tab.bom,
+        }),
+      )
+      models.markSaved(id)
+      patch(id, {
+        mtimeMs: result.mtimeMs,
+        saving: false,
+        dirty: false,
+        external: 'none',
+        error: undefined,
+      })
+      return true
+    } catch (error) {
+      const code = codeOf(error)
+      // Someone else wrote the file: the tab says so and lets the user decide.
+      patch(id, {
+        saving: false,
+        error: code,
+        ...(code === 'conflict' && { external: 'changed' as const }),
+      })
+      return false
+    }
+  }
+
+  return {
+    tabs: [],
+    activeId: undefined,
+    closing: undefined,
+    jump: undefined,
+
+    async openFile(path, target) {
+      const existing = get().tabs.find((tab) => tab.path === path)
+      const jump = (tabId: string) =>
+        target ? { tabId, target, serial: jumpSerial++ } : get().jump
+      if (existing) {
+        set({ activeId: existing.id, jump: jump(existing.id) })
+        return
+      }
+
+      const id = `tab${nextTab++}`
+      const tab: EditorTab = {
+        id,
+        path,
+        name: nameOf(path),
+        status: 'loading',
+        mtimeMs: 0,
+        bom: false,
+        dirty: false,
+        external: 'none',
+        saving: false,
+        error: undefined,
+      }
+      set((state) => ({ tabs: [...state.tabs, tab], activeId: id, jump: jump(id) }))
+      await loadInto(id, path)
+    },
+
+    activate: (id) => set({ activeId: id }),
+
+    requestClose(id) {
+      const tab = find(id)
+      if (!tab) return
+      if (tab.dirty) set({ closing: id })
+      else get().closeTab(id)
+    },
+
+    cancelClose: () => set({ closing: undefined }),
+
+    closeTab(id) {
+      void getRuntime().then(({ models }) => models.dispose(id))
+      set((state) => {
+        const index = state.tabs.findIndex((tab) => tab.id === id)
+        const tabs = state.tabs.filter((tab) => tab.id !== id)
+        // The tab next to the closed one becomes active.
+        const neighbour = tabs[Math.min(index, tabs.length - 1)]
+        return {
+          tabs,
+          closing: state.closing === id ? undefined : state.closing,
+          activeId: state.activeId === id ? neighbour?.id : state.activeId,
+        }
+      })
+    },
+
+    save: (id) => write(id, true),
+    overwrite: (id) => write(id, false),
+
+    async reload(id) {
+      const tab = find(id)
+      if (!tab) return
+      try {
+        const file = await unwrap(window.playwerk.workspace.readFile({ path: tab.path }))
+        if (file.kind !== 'text') {
+          // It became something that cannot be shown as text; the tab follows.
+          patch(id, { status: file.kind, mtimeMs: file.mtimeMs, external: 'none' })
+          return
+        }
+        const { models } = await getRuntime()
+        if (models.has(id)) {
+          models.replace(id, file.content)
+        } else {
+          // A file that could not be shown as text is text now.
+          await subscribe()
+          models.create(id, file.content, languageFor(tab.path))
+        }
+        patch(id, {
+          status: 'text',
+          mtimeMs: file.mtimeMs,
+          bom: file.bom,
+          external: 'none',
+          dirty: false,
+          error: undefined,
+        })
+      } catch (error) {
+        const code = codeOf(error)
+        patch(id, code === 'not-found' ? { external: 'deleted' } : { error: code })
+      }
+    },
+
+    async checkExternal() {
+      const tabs = get().tabs.filter((tab) => tab.status !== 'loading' && tab.status !== 'error')
+      if (tabs.length === 0) return
+      let stats
+      try {
+        stats = await unwrap(window.playwerk.workspace.stat({ paths: tabs.map((tab) => tab.path) }))
+      } catch (error) {
+        console.error('Could not look for changed files', error)
+        return
+      }
+
+      for (const tab of tabs) {
+        const current = find(tab.id)
+        // A save in progress changes the time itself; its result is handled there.
+        if (!current || current.saving) continue
+        const stat = stats[tab.path]
+        if (stat === undefined) continue
+        if (stat === null) {
+          if (current.external !== 'deleted') patch(tab.id, { external: 'deleted' })
+        } else if (stat.mtimeMs !== current.mtimeMs) {
+          // Changed on disk. Clean tab: take the new text. Edited tab: ask.
+          if (current.dirty || current.status !== 'text') {
+            if (current.status === 'text') patch(tab.id, { external: 'changed' })
+            else await get().reload(tab.id)
+          } else {
+            await get().reload(tab.id)
+          }
+        } else if (current.external === 'deleted') {
+          // The file is back.
+          patch(tab.id, { external: 'none' })
+        }
+      }
+    },
+
+    renamePath(from, to) {
+      const moved = (path: string): string | undefined => {
+        if (path === from) return to
+        return path.startsWith(`${from}/`) ? `${to}${path.slice(from.length)}` : undefined
+      }
+      set((state) => ({
+        tabs: state.tabs.map((tab) => {
+          const path = moved(tab.path)
+          return path === undefined ? tab : { ...tab, path, name: nameOf(path) }
+        }),
+      }))
+    },
+
+    consumeJump: () => set({ jump: undefined }),
+
+    hasUnsaved: () => get().tabs.some((tab) => tab.dirty),
+
+    resetAll() {
+      const ids = get().tabs.map((tab) => tab.id)
+      if (ids.length > 0)
+        void getRuntime().then(({ models }) => ids.forEach((id) => models.dispose(id)))
+      set({ tabs: [], activeId: undefined, closing: undefined, jump: undefined })
+    },
+  }
+})

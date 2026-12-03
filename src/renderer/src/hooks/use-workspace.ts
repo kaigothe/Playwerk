@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useEditorStore } from '@renderer/stores/editor-store'
 import { useExplorerStore } from '@renderer/stores/explorer-store'
 import { useProjectStore } from '@renderer/stores/project-store'
 
@@ -15,13 +16,19 @@ export function useWorkspace(): void {
 
   useEffect(() => {
     reset()
+    // Files of the previous project are not open in this one.
+    useEditorStore.getState().resetAll()
     if (!projectPath) return
 
     void open()
     const cancel = window.playwerk.workspace.watch(
       {},
       {
-        onData: () => void refresh(),
+        onData: () => {
+          void refresh()
+          // Also the open files: one of them may have changed behind the editor's back.
+          void useEditorStore.getState().checkExternal()
+        },
         onError: (error) => console.error('The file watch stopped', error),
       },
     )

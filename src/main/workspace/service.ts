@@ -1,7 +1,14 @@
-import type { DirectoryListing, GitStatus, WorkspaceChange } from '@shared/workspace'
+import type {
+  DirectoryListing,
+  FileContent,
+  FileStat,
+  GitStatus,
+  WorkspaceChange,
+} from '@shared/workspace'
 import type { Controller } from '../bridge/controller'
 import { readGitStatus } from '../git/status'
 import { createEntry, renameEntry, revealPath, trashEntry } from './actions'
+import { readTextFile, statFiles, writeTextFile, type WriteOptions } from './files'
 import { listDirectory } from './tree'
 import { watchProject } from './watcher'
 
@@ -56,6 +63,18 @@ export class WorkspaceService {
 
   async reveal(path: string): Promise<void> {
     this.deps.show(await revealPath(await this.root(), path))
+  }
+
+  async readFile(path: string): Promise<FileContent> {
+    return readTextFile(await this.root(), path)
+  }
+
+  async writeFile(path: string, content: string, options: WriteOptions): Promise<FileStat> {
+    return writeTextFile(await this.root(), path, content, options)
+  }
+
+  async stat(paths: string[]): Promise<Record<string, FileStat | null>> {
+    return statFiles(await this.root(), paths)
   }
 
   async gitStatus(): Promise<GitStatus> {

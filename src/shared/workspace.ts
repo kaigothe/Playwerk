@@ -51,3 +51,27 @@ export const MAX_ENTRIES_PER_DIRECTORY = 5000
 
 /** Folders that are neither shown nor watched: large, generated, or Git's own. */
 export const HIDDEN_DIRECTORIES = ['.git', 'node_modules', '.venv'] as const
+
+/* ---------- File content, for the editor ---------- */
+
+/** Files above this size are not opened in the editor. */
+export const MAX_EDITABLE_BYTES = 5 * 1024 * 1024
+
+export interface FileStat {
+  /** Modification time in ms; compared to find out whether a file changed behind the editor's back. */
+  mtimeMs: number
+  size: number
+}
+
+export type FileContent =
+  | (FileStat & {
+      kind: 'text'
+      content: string
+      /** The file starts with a byte order mark; it is kept when the file is saved. */
+      bom: boolean
+    })
+  /** Encrypted with Ansible Vault: never shown as text. The content is not sent. */
+  | (FileStat & { kind: 'vault' })
+  /** Not text (binary data, or not valid UTF-8). */
+  | (FileStat & { kind: 'binary' })
+  | (FileStat & { kind: 'too-large' })

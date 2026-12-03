@@ -34,6 +34,8 @@ export default defineConfig({
         ...sharedAlias,
         '@renderer': resolve(__dirname, 'src/renderer/src'),
         '@assets': resolve(__dirname, 'assets'),
+        // Monaco's package exports cannot reach its CSS files; this points at its sources.
+        'monaco-esm': resolve(__dirname, 'node_modules/monaco-editor/esm/vs'),
       },
     },
     plugins: [react(), tailwindcss(), cspPlugin()],

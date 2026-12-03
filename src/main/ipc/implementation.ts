@@ -11,6 +11,7 @@ import { ProjectPathError } from '../project/service'
 import { getProjects, getSettings } from '../settings/service'
 import { isAllowedExternalUrl } from '../security/urls'
 import { WorkspaceError } from '../workspace/actions'
+import { ConflictError, NotAFileError } from '../workspace/files'
 import { UnsafePathError } from '../workspace/safe-path'
 import { NoProjectError, WorkspaceService } from '../workspace/service'
 import { IpcFailure } from './failure'
@@ -42,6 +43,8 @@ async function filesCall<T>(call: () => Promise<T>): Promise<T> {
     if (error instanceof NoProjectError) throw new IpcFailure('not-found', 'No project is open.')
     if (error instanceof UnsafePathError)
       throw new IpcFailure('forbidden', `Path not allowed (${error.reason}).`)
+    if (error instanceof ConflictError) throw new IpcFailure('conflict', 'The file was changed.')
+    if (error instanceof NotAFileError) throw new IpcFailure('invalid-input', 'That is a folder.')
     if (error instanceof WorkspaceError) {
       throw new IpcFailure(error.reason === 'exists' ? 'exists' : 'not-found', error.message)
     }
@@ -113,6 +116,10 @@ export const ipcImplementation: IpcImplementation = {
     rename: ({ from, to }) => filesCall(() => workspace.rename(from, to)),
     trash: ({ path }) => filesCall(() => workspace.trash(path)),
     reveal: ({ path }) => filesCall(() => workspace.reveal(path)),
+    readFile: ({ path }) => filesCall(() => workspace.readFile(path)),
+    writeFile: ({ path, content, expectedMtimeMs, bom }) =>
+      filesCall(() => workspace.writeFile(path, content, { expectedMtimeMs, bom })),
+    stat: ({ paths }) => filesCall(() => workspace.stat(paths)),
     watch: (_input, sink, signal) => workspace.watch(sink.next, signal),
   },
 
