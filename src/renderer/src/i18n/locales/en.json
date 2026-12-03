@@ -467,6 +467,19 @@
       "startRun": "Run",
       "confirmRun": "Really run \"{{playbook}}\"? This changes the servers. A check first shows what would happen.",
       "targets": "Affects:"
+    },
+    "protected": {
+      "title": "Protected servers",
+      "text": "\"{{playbook}}\" would now run for real on {{count}} servers, among them protected ones. Check the list.",
+      "noEnvironment": "No environment",
+      "checkTitle": "Last check",
+      "noCheck": "There is no check for this run. A check shows beforehand what would change.",
+      "nothingChanges": "The check found nothing to change.",
+      "stale": "Files have changed since the check: it no longer says what the run does.",
+      "recheck": "Check again",
+      "type": "To confirm, type the name of the environment: {{name}}",
+      "cancel": "Cancel",
+      "confirm": "Run on protected servers"
     }
   },
   "environments": {

@@ -28,6 +28,8 @@ import { EnvironmentBadge } from '@renderer/components/environments/environment-
 import { useProjectEnvironments } from '@renderer/hooks/use-environments'
 import { useProjectStore } from '@renderer/stores/project-store'
 import { useRunStore } from '@renderer/stores/run-store'
+import { ProtectedRunDialog } from './run-request'
+import { useRunRequest } from './use-run-request'
 
 const field =
   'rounded-md border bg-background px-2 py-1.5 text-sm outline-none focus-visible:ring-[2px] focus-visible:ring-ring/60'
@@ -66,7 +68,7 @@ function parseExtraVars(text: string): Record<string, string> {
 
 function StartForm({ previous }: { previous: RunOptions | undefined }) {
   const { t } = useTranslation()
-  const start = useRunStore((state) => state.start)
+  const requestRun = useRunRequest()
   const playbooks = useProjectPlaybooks()
 
   const [playbook, setPlaybook] = useState(previous?.playbook ?? '')
@@ -159,8 +161,7 @@ function StartForm({ previous }: { previous: RunOptions | undefined }) {
 
   const submit = () => {
     if (!chosen) return
-    if (mode === 'run' && !window.confirm(t('run.form.confirmRun', { playbook: chosen }))) return
-    start({
+    void requestRun({
       playbook: chosen,
       ...(source && { source }),
       ...(limit && { limit }),
@@ -486,7 +487,7 @@ function LiveView({ run }: { run: RunState }) {
   const { t } = useTranslation()
   const cancel = useRunStore((state) => state.cancel)
   const clear = useRunStore((state) => state.clear)
-  const start = useRunStore((state) => state.start)
+  const requestRun = useRunRequest()
   const [showLog, setShowLog] = useState(false)
   const [copied, setCopied] = useState(false)
   const [now, setNow] = useState(() => Date.now())
@@ -542,11 +543,7 @@ function LiveView({ run }: { run: RunState }) {
         {!running && canRunForReal && (
           <Button
             size="sm"
-            onClick={() => {
-              if (window.confirm(t('run.form.confirmRun', { playbook: run.options.playbook }))) {
-                start({ ...run.options, mode: 'run' })
-              }
-            }}
+            onClick={() => void requestRun({ ...run.options, mode: 'run' })}
             data-testid="run-for-real"
           >
             <Play aria-hidden />
@@ -640,6 +637,10 @@ function LiveView({ run }: { run: RunState }) {
 /** The Run tab: the form to start a playbook, and the live view of the run. */
 export function RunPanel() {
   const run = useRunStore((state) => state.run)
-  if (!run) return <StartForm previous={undefined} />
-  return <LiveView run={run} />
+  return (
+    <>
+      {run ? <LiveView run={run} /> : <StartForm previous={undefined} />}
+      <ProtectedRunDialog />
+    </>
+  )
 }

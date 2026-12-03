@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { CheckResult } from '../check'
-import type { RunEvent, TagsResult } from '../run'
+import type { HostsResult, ProjectFingerprint, RunEvent, TagsResult } from '../run'
 import type {
   ConnectionTestEvent,
   InventoryApplied,
@@ -86,6 +86,20 @@ const lspPosition = z.object({
   path: z.string().min(1).max(4096),
   line: z.int().min(1),
   column: z.int().min(1),
+})
+
+/** What a run is asked with: the same for starting it and for asking which hosts it would touch. */
+const runOptionsSchema = z.object({
+  playbook: z.string().min(1).max(4096),
+  source: z.string().min(1).max(4096).optional(),
+  limit: z.string().max(4096).optional(),
+  tags: z.array(z.string().max(128)).max(200),
+  skipTags: z.array(z.string().max(128)).max(200),
+  mode: z.enum(['check', 'run']),
+  diff: z.boolean(),
+  become: z.boolean(),
+  extraVars: z.record(z.string().max(128), z.string().max(4096)),
+  verbosity: z.number().int().min(0).max(4),
 })
 
 const name = z.string().min(1).max(255)
@@ -283,20 +297,11 @@ export const ipcContract = {
      * plugin, other output lines, and at the end the exit code. Cancelling stops the run and all
      * processes it started. One run at a time.
      */
-    start: stream(
-      z.object({
-        playbook: z.string().min(1).max(4096),
-        source: z.string().min(1).max(4096).optional(),
-        limit: z.string().max(4096).optional(),
-        tags: z.array(z.string().max(128)).max(200),
-        skipTags: z.array(z.string().max(128)).max(200),
-        mode: z.enum(['check', 'run']),
-        diff: z.boolean(),
-        become: z.boolean(),
-        extraVars: z.record(z.string().max(128), z.string().max(4096)),
-        verbosity: z.number().int().min(0).max(4),
-      }),
-    ).emits<RunEvent>(),
+    start: stream(runOptionsSchema).emits<RunEvent>(),
+    /** The hosts a run with these options would touch (`--list-hosts`); nothing is run. */
+    listHosts: procedure(runOptionsSchema).returns<HostsResult>(),
+    /** A fingerprint of the project's files, for noticing changes since a check. */
+    fingerprint: procedure(z.undefined()).returns<ProjectFingerprint>(),
     /** The tags a playbook uses. */
     listTags: procedure(
       z.object({

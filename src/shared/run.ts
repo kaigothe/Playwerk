@@ -44,3 +44,16 @@ export type TagsResult =
   | { status: 'ok'; tags: string[] }
   | { status: 'missing-tool' }
   | { status: 'failed'; message: string }
+
+/** The hosts a run would touch (`ansible-playbook --list-hosts`: honours `--limit` and the `hosts:` of each play). */
+export type HostsResult =
+  | { status: 'ok'; hosts: string[] }
+  | { status: 'missing-tool' }
+  | { status: 'failed'; message: string }
+
+/** A short fingerprint of the project's files: it changes when a file is changed, added or removed. */
+export interface ProjectFingerprint {
+  value: string
+  /** The scan stopped at its limit: the fingerprint is of the files seen so far. */
+  incomplete: boolean
+}

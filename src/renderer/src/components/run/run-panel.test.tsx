@@ -255,3 +255,145 @@ describe('RunPanel', () => {
     expect(screen.getByTestId('run-form')).toBeTruthy()
   })
 })
+
+describe('protected servers', () => {
+  const prod = {
+    name: 'prod',
+    groups: ['prod'],
+    color: 'red' as const,
+    protection: 'high' as const,
+  }
+  const model = {
+    groups: {
+      all: { name: 'all', children: ['dev', 'prod'], hosts: [], vars: {} },
+      dev: { name: 'dev', children: [], hosts: ['dev-1'], vars: {} },
+      prod: { name: 'prod', children: [], hosts: ['prod-1'], vars: {} },
+    },
+    hosts: {
+      'dev-1': { name: 'dev-1', groups: ['dev'], vars: {} },
+      'prod-1': { name: 'prod-1', groups: ['prod'], vars: {} },
+    },
+    roots: ['dev', 'prod'],
+  }
+
+  function setupProtected(hosts: string[]) {
+    const mocks = setup()
+    useProjectStore.setState({
+      project: {
+        path: '/p',
+        name: 'p',
+        config: { status: 'ok', config: { version: 1, vaultIds: [], environments: [prod] } },
+      } as never,
+    })
+    vi.spyOn(window.playwerk.inventory, 'load').mockResolvedValue({
+      ok: true,
+      value: { status: 'ok', source: 'inventory/hosts.yml', model },
+    })
+    const listHosts = vi
+      .spyOn(window.playwerk.run, 'listHosts')
+      .mockResolvedValue({ ok: true, value: { status: 'ok', hosts } })
+    let fingerprint = 'one'
+    vi.spyOn(window.playwerk.run, 'fingerprint').mockImplementation(() =>
+      Promise.resolve({ ok: true, value: { value: fingerprint, incomplete: false } }),
+    )
+    return { ...mocks, listHosts, changeFiles: () => (fingerprint = 'two') }
+  }
+
+  async function chooseRealRun() {
+    render(<RunView />)
+    await vi.waitFor(() =>
+      expect(screen.getByTestId('run-playbook').textContent).toContain('events.yml'),
+    )
+    await vi.waitFor(() => expect(screen.getByTestId('run-limit').textContent).toContain('prod'))
+    await userEvent.click(screen.getByTestId('run-mode-run'))
+  }
+
+  it('stands between the user and a real run on a protected host, and needs the environment typed', async () => {
+    const { start } = setupProtected(['prod-1'])
+    await chooseRealRun()
+    await userEvent.selectOptions(screen.getByTestId('run-limit'), 'prod')
+    await userEvent.click(screen.getByTestId('run-start'))
+
+    expect(await screen.findByTestId('protected-dialog')).toBeTruthy()
+    expect(start).not.toHaveBeenCalled()
+    expect(screen.getByTestId('protected-group').getAttribute('data-environment')).toBe('prod')
+    expect(screen.getByTestId('protected-hosts').textContent).toContain('prod-1')
+    expect(screen.getByTestId('protected-no-check')).toBeTruthy()
+
+    // A wrong word does nothing; the right one starts the run.
+    const confirm = screen.getByTestId('protected-confirm') as HTMLButtonElement
+    expect(confirm.disabled).toBe(true)
+    await userEvent.type(screen.getByTestId('protected-type-prod'), 'Prod')
+    expect(confirm.disabled).toBe(true)
+    await userEvent.clear(screen.getByTestId('protected-type-prod'))
+    await userEvent.type(screen.getByTestId('protected-type-prod'), 'prod')
+    await userEvent.click(confirm)
+    expect(start).toHaveBeenCalledOnce()
+    expect(start.mock.calls[0]![0]).toMatchObject({ mode: 'run', limit: 'prod' })
+  })
+
+  it('asks the usual question only, for a run on hosts that are not protected', async () => {
+    const { start } = setupProtected(['dev-1'])
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    await chooseRealRun()
+    await userEvent.selectOptions(screen.getByTestId('run-limit'), 'dev')
+    await userEvent.click(screen.getByTestId('run-start'))
+    await vi.waitFor(() => expect(start).toHaveBeenCalledOnce())
+    expect(screen.queryByTestId('protected-dialog')).toBeNull()
+  })
+
+  it('does not trust an empty answer of --list-hosts: the inventory’s hosts for the limit still count', async () => {
+    const { listHosts } = setupProtected([])
+    await chooseRealRun()
+    await userEvent.selectOptions(screen.getByTestId('run-limit'), 'prod')
+    await userEvent.click(screen.getByTestId('run-start'))
+    expect(await screen.findByTestId('protected-dialog')).toBeTruthy()
+    expect(listHosts).toHaveBeenCalled()
+    expect(screen.getByTestId('protected-hosts').textContent).toContain('prod-1')
+  })
+
+  it('shows what the last check of the same run found, and says when the files changed since', async () => {
+    const { emit, changeFiles } = setupProtected(['prod-1'])
+    await chooseRealRun()
+    await userEvent.click(screen.getByTestId('run-mode-check'))
+    await userEvent.selectOptions(screen.getByTestId('run-limit'), 'prod')
+    await userEvent.click(screen.getByTestId('run-start'))
+    emit(ansible({ type: 'play-start', play: 'P' }))
+    emit(ansible({ type: 'task-start', taskId: 't1', task: 'Write config', isHandler: false }))
+    emit(
+      ansible({
+        type: 'host-result',
+        taskId: 't1',
+        task: 'Write config',
+        host: 'prod-1',
+        status: 'changed',
+        ignored: false,
+        result: {},
+      }),
+    )
+    emit({ type: 'finished', exitCode: 0, aborted: false, timedOut: false, durationMs: 10 })
+
+    await vi.waitFor(() => expect(useRunStore.getState().lastCheck).toBeDefined())
+    await userEvent.click(await screen.findByTestId('run-for-real'))
+    expect((await screen.findByTestId('protected-changes')).textContent).toContain(
+      'prod-1: Write config',
+    )
+    expect(screen.queryByTestId('protected-stale')).toBeNull()
+    await userEvent.click(screen.getByTestId('protected-cancel'))
+
+    // A file changes: the check no longer applies.
+    changeFiles()
+    await userEvent.click(screen.getByTestId('run-for-real'))
+    expect(await screen.findByTestId('protected-stale')).toBeTruthy()
+  })
+
+  it('cancelling the dialog starts nothing', async () => {
+    const { start } = setupProtected(['prod-1'])
+    await chooseRealRun()
+    await userEvent.selectOptions(screen.getByTestId('run-limit'), 'prod')
+    await userEvent.click(screen.getByTestId('run-start'))
+    await userEvent.click(await screen.findByTestId('protected-cancel'))
+    expect(screen.queryByTestId('protected-dialog')).toBeNull()
+    expect(start).not.toHaveBeenCalled()
+  })
+})

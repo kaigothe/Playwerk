@@ -467,6 +467,19 @@
       "startRun": "Ausführen",
       "confirmRun": "„{{playbook}}“ wirklich ausführen? Das ändert die Server. Ein Check davor zeigt, was passieren würde.",
       "targets": "Betrifft:"
+    },
+    "protected": {
+      "title": "Geschützte Server",
+      "text": "„{{playbook}}“ würde jetzt echt auf {{count}} Servern laufen, darunter geschützte. Prüfe die Liste.",
+      "noEnvironment": "Ohne Umgebung",
+      "checkTitle": "Letzter Check",
+      "noCheck": "Zu diesem Lauf gibt es keinen Check. Ein Check zeigt vorher, was sich ändern würde.",
+      "nothingChanges": "Der Check hat keine Änderung gefunden.",
+      "stale": "Seit dem Check haben sich Dateien geändert: er sagt nicht mehr, was der Lauf tut.",
+      "recheck": "Check erneut",
+      "type": "Zum Bestätigen den Namen der Umgebung eingeben: {{name}}",
+      "cancel": "Abbrechen",
+      "confirm": "Auf geschützten Servern ausführen"
     }
   },
   "environments": {
