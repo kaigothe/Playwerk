@@ -20,6 +20,11 @@ import { isEncryptedValue, type InventoryModel } from '@shared/inventory'
 import { Button } from '@renderer/components/ui/button'
 import { Busy } from '@renderer/components/ui/spinner'
 import { InventoryFormDialog, ReviewDialog } from '@renderer/components/inventory/edit-dialogs'
+import {
+  EnvironmentBadge,
+  EnvironmentDot,
+} from '@renderer/components/environments/environment-badge'
+import { useHostEnvironments } from '@renderer/hooks/use-environments'
 import { cn } from '@renderer/lib/utils'
 import { useEditorStore } from '@renderer/stores/editor-store'
 import { useInventoryStore } from '@renderer/stores/inventory-store'
@@ -119,6 +124,7 @@ function TestResult({ host }: { host: string }) {
 
 function Detail({ model }: { model: InventoryModel }) {
   const { t } = useTranslation()
+  const environments = useHostEnvironments()
   const selection = useInventoryStore((state) => state.selection)
   const source = useInventoryStore((state) => state.source)
   const openForm = useInventoryStore((state) => state.openForm)
@@ -181,6 +187,7 @@ function Detail({ model }: { model: InventoryModel }) {
             </>
           )}
         </div>
+        <EnvironmentBadge value={environments[host.name]} />
         <TestResult host={host.name} />
         <section>
           <h3 className="mb-1 text-sm font-medium">{t('inventory.connection')}</h3>
@@ -258,6 +265,11 @@ function Detail({ model }: { model: InventoryModel }) {
       </section>
     </div>
   )
+}
+
+function HostEnvironmentDot({ host }: { host: string }) {
+  const environments = useHostEnvironments()
+  return <EnvironmentDot host={host} value={environments[host]} />
 }
 
 function TestDot({ host }: { host: string }) {
@@ -338,7 +350,10 @@ function GroupNode({
               >
                 <Server className="size-3.5 text-muted-foreground" aria-hidden />
                 {host}
-                <TestDot host={host} />
+                <span className="ml-auto flex items-center gap-1.5">
+                  <HostEnvironmentDot host={host} />
+                  <TestDot host={host} />
+                </span>
               </button>
             </li>
           )

@@ -465,7 +465,38 @@
       "extraHint": "One per line as name=value. They show in the process list: no passwords or keys (use the vault for those).",
       "startCheck": "Start check",
       "startRun": "Run",
-      "confirmRun": "Really run \"{{playbook}}\"? This changes the servers. A check first shows what would happen."
+      "confirmRun": "Really run \"{{playbook}}\"? This changes the servers. A check first shows what would happen.",
+      "targets": "Affects:"
+    }
+  },
+  "environments": {
+    "title": "Environments",
+    "help": "An environment groups servers (such as dev, staging, prod): it has a colour that shows wherever these servers appear. When \"protected\", the app frames the window in that colour while you work on these servers. Saved in .playwerk/project.json.",
+    "name": "Name",
+    "groups": "Groups (comma separated)",
+    "color": "Colour",
+    "protection": "Protected",
+    "add": "Add environment",
+    "remove": "Remove \"{{name}}\"",
+    "save": "Save",
+    "saved": "Saved.",
+    "failed": "Saving did not work. Details are in the log.",
+    "conflict": "In several environments: {{names}}",
+    "protected": "{{name}} (protected)",
+    "protectionHigh": "protected",
+    "colors": {
+      "red": "Red",
+      "orange": "Orange",
+      "yellow": "Yellow",
+      "green": "Green",
+      "blue": "Blue",
+      "purple": "Purple",
+      "gray": "Gray"
+    },
+    "error": {
+      "name": "The name may contain letters, digits, spaces and _ . - (up to 40 characters).",
+      "duplicate": "Two environments have the same name.",
+      "groups": "Group names consist of letters, digits and _, without a dash."
     }
   }
 }

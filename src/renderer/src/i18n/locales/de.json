@@ -465,7 +465,38 @@
       "extraHint": "Eine pro Zeile als name=wert. Sie stehen in der Prozessliste: keine Passwörter oder Schlüssel (dafür den Vault verwenden).",
       "startCheck": "Check starten",
       "startRun": "Ausführen",
-      "confirmRun": "„{{playbook}}“ wirklich ausführen? Das ändert die Server. Ein Check davor zeigt, was passieren würde."
+      "confirmRun": "„{{playbook}}“ wirklich ausführen? Das ändert die Server. Ein Check davor zeigt, was passieren würde.",
+      "targets": "Betrifft:"
+    }
+  },
+  "environments": {
+    "title": "Umgebungen",
+    "help": "Eine Umgebung fasst Server zusammen (z. B. dev, staging, prod): Sie bekommt eine Farbe, die überall bei diesen Servern zu sehen ist. Bei „geschützt“ rahmt die App das Fenster in dieser Farbe, solange du an diesen Servern arbeitest. Gespeichert wird in .playwerk/project.json.",
+    "name": "Name",
+    "groups": "Gruppen (mit Komma)",
+    "color": "Farbe",
+    "protection": "Geschützt",
+    "add": "Umgebung hinzufügen",
+    "remove": "„{{name}}“ entfernen",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "failed": "Speichern hat nicht geklappt. Details stehen im Log.",
+    "conflict": "Zu mehreren Umgebungen: {{names}}",
+    "protected": "{{name}} (geschützt)",
+    "protectionHigh": "geschützt",
+    "colors": {
+      "red": "Rot",
+      "orange": "Orange",
+      "yellow": "Gelb",
+      "green": "Grün",
+      "blue": "Blau",
+      "purple": "Violett",
+      "gray": "Grau"
+    },
+    "error": {
+      "name": "Der Name darf Buchstaben, Ziffern, Leerzeichen und _ . - enthalten (bis 40 Zeichen).",
+      "duplicate": "Zwei Umgebungen haben denselben Namen.",
+      "groups": "Gruppennamen bestehen aus Buchstaben, Ziffern und _, ohne Bindestrich."
     }
   }
 }

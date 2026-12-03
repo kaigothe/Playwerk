@@ -14,6 +14,7 @@ import {
 } from '../bridge/resources'
 import { getController, getToolEnv, locateTool } from '../bridge/service'
 import { isDirectory } from '../project/detect'
+import { ConfigWriteError } from '../project/config'
 import { ProjectPathError } from '../project/service'
 import { getProjects, getSettings } from '../settings/service'
 import { isAllowedExternalUrl } from '../security/urls'
@@ -139,6 +140,7 @@ async function filesCall<T>(call: () => Promise<T>): Promise<T> {
     if (error instanceof NoProjectError) throw new IpcFailure('not-found', 'No project is open.')
     if (error instanceof UnsafePathError)
       throw new IpcFailure('forbidden', `Path not allowed (${error.reason}).`)
+    if (error instanceof ConfigWriteError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof RunInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof CheckInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof InventoryInputError) throw new IpcFailure('invalid-input', error.message)
@@ -214,6 +216,8 @@ export const ipcImplementation: IpcImplementation = {
     openPath: ({ path }) => openProject(path),
     close: async () => (await getProjects()).close(),
     recent: async () => (await getProjects()).recent(),
+    saveEnvironments: ({ environments }) =>
+      filesCall(async () => (await getProjects()).saveEnvironments(environments)),
   },
 
   workspace: {

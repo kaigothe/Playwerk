@@ -2,7 +2,13 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { describeSyntaxError, parseProjectConfig, readProjectConfig } from './config'
+import {
+  ConfigWriteError,
+  describeSyntaxError,
+  parseProjectConfig,
+  readProjectConfig,
+  withEnvironments,
+} from './config'
 
 const json = (value: unknown) => JSON.stringify(value, null, 2)
 
@@ -14,19 +20,24 @@ describe('parseProjectConfig', () => {
       ),
     ).toEqual({
       status: 'ok',
-      config: { version: 1, inventory: 'inventory/hosts.yml', vaultIds: ['dev', 'prod-eu'] },
+      config: {
+        version: 1,
+        inventory: 'inventory/hosts.yml',
+        vaultIds: ['dev', 'prod-eu'],
+        environments: [],
+      },
     })
   })
 
   it('needs only the version; the rest has defaults', () => {
     expect(parseProjectConfig('{ "version": 1 }')).toEqual({
       status: 'ok',
-      config: { version: 1, vaultIds: [] },
+      config: { version: 1, vaultIds: [], environments: [] },
     })
   })
 
   it('ignores keys a newer app may have written', () => {
-    expect(parseProjectConfig(json({ version: 1, environments: { prod: 'red' } }))).toMatchObject({
+    expect(parseProjectConfig(json({ version: 1, theme: 'blue' }))).toMatchObject({
       status: 'ok',
     })
   })
@@ -113,7 +124,7 @@ describe('readProjectConfig', () => {
     await writeFile(join(root, '.playwerk/project.json'), json({ version: 1, vaultIds: ['dev'] }))
     expect(await readProjectConfig(root)).toEqual({
       status: 'ok',
-      config: { version: 1, vaultIds: ['dev'] },
+      config: { version: 1, vaultIds: ['dev'], environments: [] },
     })
   })
 
@@ -140,5 +151,87 @@ describe('readProjectConfig', () => {
       status: 'invalid',
       detail: 'the file is too large',
     })
+  })
+})
+
+describe('environments', () => {
+  const prod = { name: 'prod', groups: ['prod'], color: 'red', protection: 'high' }
+
+  it('are read, with the protection defaulting to none', () => {
+    const state = parseProjectConfig(
+      json({ version: 1, environments: [prod, { name: 'dev', groups: ['dev'], color: 'green' }] }),
+    )
+    expect(state).toMatchObject({
+      status: 'ok',
+      config: {
+        environments: [prod, { name: 'dev', groups: ['dev'], color: 'green', protection: 'none' }],
+      },
+    })
+  })
+
+  it.each([
+    ['a colour that is not in the palette', { ...prod, color: 'url(x)' }],
+    ['a name with odd characters', { ...prod, name: '<b>' }],
+    ['a group name with a dash', { ...prod, groups: ['a-b'] }],
+    ['a protection level that does not exist', { ...prod, protection: 'max' }],
+  ])('refuse %s', (_name, entry) => {
+    expect(parseProjectConfig(json({ version: 1, environments: [entry] }))).toMatchObject({
+      status: 'invalid',
+      error: 'schema',
+    })
+  })
+
+  it('refuse two with the same name, and more than 20', () => {
+    expect(
+      parseProjectConfig(json({ version: 1, environments: [prod, { ...prod, name: 'PROD' }] })),
+    ).toMatchObject({
+      status: 'invalid',
+    })
+    const many = Array.from({ length: 21 }, (_, i) => ({ ...prod, name: `e${i}` }))
+    expect(parseProjectConfig(json({ version: 1, environments: many }))).toMatchObject({
+      status: 'invalid',
+    })
+  })
+})
+
+describe('withEnvironments', () => {
+  const prod = {
+    name: 'prod',
+    groups: ['prod'],
+    color: 'red' as const,
+    protection: 'high' as const,
+  }
+
+  it('writes the environments and keeps everything else in the file', () => {
+    const text = withEnvironments(
+      json({ version: 1, inventory: 'inv', vaultIds: ['a'], future: { x: 1 } }),
+      [prod],
+    )
+    expect(JSON.parse(text)).toEqual({
+      version: 1,
+      inventory: 'inv',
+      vaultIds: ['a'],
+      future: { x: 1 },
+      environments: [prod],
+    })
+    expect(text.endsWith('\n')).toBe(true)
+  })
+
+  it('starts a file when there is none, and leaves the key out when there are no environments', () => {
+    expect(JSON.parse(withEnvironments(undefined, [prod]))).toEqual({
+      version: 1,
+      environments: [prod],
+    })
+    expect(JSON.parse(withEnvironments(json({ version: 1, environments: [prod] }), []))).toEqual({
+      version: 1,
+    })
+  })
+
+  it('does not touch a file that is not JSON, and refuses bad environments', () => {
+    expect(() => withEnvironments('{ broken', [prod])).toThrow(ConfigWriteError)
+    expect(() => withEnvironments('[1]', [prod])).toThrow(ConfigWriteError)
+    expect(() => withEnvironments(undefined, [{ ...prod, color: 'x' as never }])).toThrow(
+      ConfigWriteError,
+    )
   })
 })

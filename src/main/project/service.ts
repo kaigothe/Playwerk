@@ -1,5 +1,14 @@
 import { isAbsolute, basename } from 'node:path'
-import { MAX_RECENT_PROJECTS, type ProjectInfo, type RecentProject } from '@shared/project'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import {
+  MAX_RECENT_PROJECTS,
+  type ProjectEnvironment,
+  type ProjectInfo,
+  type RecentProject,
+} from '@shared/project'
+import { writeTextFile } from '../workspace/files'
+import { CONFIG_FILE, withEnvironments } from './config'
 import type { SettingsStore } from '../settings/store'
 import { detectProject, isDirectory } from './detect'
 
@@ -47,6 +56,24 @@ export class ProjectService {
       lastProject: path,
       recentProjects: recent.slice(0, MAX_RECENT_PROJECTS),
     })
+    return this.open
+  }
+
+  /**
+   * Writes the environments into `.playwerk/project.json` (everything else in the file stays) and
+   * returns the project as it is now.
+   */
+  async saveEnvironments(environments: ProjectEnvironment[]): Promise<ProjectInfo> {
+    const project = this.open
+    if (!project) throw new ProjectPathError('not-a-folder', '')
+    const existing = await readFile(join(project.path, CONFIG_FILE), 'utf8').catch(
+      (error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return undefined
+        throw error
+      },
+    )
+    await writeTextFile(project.path, CONFIG_FILE, withEnvironments(existing, environments))
+    this.open = await detectProject(project.path)
     return this.open
   }
 

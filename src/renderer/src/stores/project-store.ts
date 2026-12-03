@@ -8,6 +8,8 @@ import { useEditorStore } from './editor-store'
 interface ProjectState {
   /** The open project; the main process is the source of truth. */
   project: ProjectInfo | null
+  /** Takes over the project as the main process reports it (after its settings changed). */
+  setProject: (project: ProjectInfo) => void
   recent: RecentProject[]
   /** False until the first answer from the main process. */
   loaded: boolean
@@ -45,6 +47,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
 
   return {
     project: null,
+    setProject: (project) => set({ project }),
     recent: [],
     loaded: false,
     error: undefined,

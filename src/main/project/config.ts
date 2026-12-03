@@ -1,7 +1,12 @@
 import { readFile, stat } from 'node:fs/promises'
 import { isAbsolute, join, normalize } from 'node:path'
 import { z } from 'zod'
-import type { ProjectConfigState } from '@shared/project'
+import {
+  environmentColors,
+  MAX_ENVIRONMENTS,
+  type ProjectConfigState,
+  type ProjectEnvironment,
+} from '@shared/project'
 import { findJsonError } from './json-error'
 
 /** The project's own settings, in the repository. Optional; its folder also holds later settings. */
@@ -23,11 +28,29 @@ const relativeInsideProject = z
 
 const vaultId = z.string().regex(/^[A-Za-z0-9_.-]+$/, 'may only contain letters, digits, _ . -')
 
+const environmentSchema = z.object({
+  name: z
+    .string()
+    .regex(/^[A-Za-z0-9][A-Za-z0-9 _.-]{0,39}$/, 'may only contain letters, digits, space, _ . -'),
+  groups: z.array(z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/, 'is not a group name')).max(100),
+  color: z.enum(environmentColors),
+  protection: z.enum(['none', 'high']).default('none'),
+})
+
+const environmentsSchema = z
+  .array(environmentSchema)
+  .max(MAX_ENVIRONMENTS)
+  .refine(
+    (list) => new Set(list.map((entry) => entry.name.toLowerCase())).size === list.length,
+    'names must be different',
+  )
+
 // Unknown keys are kept out of the result but do not fail: a newer app may write more.
 const configSchema = z.object({
   version: z.literal(1),
   inventory: relativeInsideProject.optional(),
   vaultIds: z.array(vaultId).default([]),
+  environments: environmentsSchema.default([]),
 })
 
 /**
@@ -76,6 +99,7 @@ export function parseProjectConfig(text: string): ProjectConfigState {
       version: 1,
       ...(parsed.data.inventory !== undefined && { inventory: parsed.data.inventory }),
       vaultIds: parsed.data.vaultIds,
+      environments: parsed.data.environments,
     },
   }
 }
@@ -101,4 +125,46 @@ export async function readProjectConfig(folder: string): Promise<ProjectConfigSt
   } catch (error) {
     return { status: 'invalid', error: 'unreadable', detail: (error as Error).message }
   }
+}
+
+export class ConfigWriteError extends Error {
+  constructor(
+    readonly reason: 'invalid-environments' | 'invalid-config-file',
+    message: string,
+  ) {
+    super(message)
+  }
+}
+
+/**
+ * The text of `.playwerk/project.json` with new environments. Everything else in the file stays
+ * (also what a newer app wrote); a file that is not JSON is not touched.
+ */
+export function withEnvironments(
+  existing: string | undefined,
+  environments: ProjectEnvironment[],
+): string {
+  const checked = environmentsSchema.safeParse(environments)
+  if (!checked.success) {
+    throw new ConfigWriteError(
+      'invalid-environments',
+      checked.error.issues[0]?.message ?? 'invalid',
+    )
+  }
+  let object: Record<string, unknown> = { version: 1 }
+  if (existing !== undefined && existing.trim() !== '') {
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(existing)
+    } catch {
+      throw new ConfigWriteError('invalid-config-file', 'the file is not valid JSON')
+    }
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      throw new ConfigWriteError('invalid-config-file', 'the file must contain a JSON object')
+    }
+    object = parsed as Record<string, unknown>
+  }
+  const next = { ...object, version: 1, environments: checked.data }
+  if (checked.data.length === 0) delete (next as Record<string, unknown>)['environments']
+  return `${JSON.stringify(next, null, 2)}\n`
 }

@@ -17,6 +17,8 @@ const playwerk: IpcClient & PlatformApi = {
       Promise.resolve({ ok: false, error: { code: 'not-found', message: 'not mocked' } }),
     close: () => Promise.resolve({ ok: true, value: undefined }),
     recent: () => Promise.resolve({ ok: true, value: [] }),
+    saveEnvironments: () =>
+      Promise.resolve({ ok: false, error: { code: 'not-found', message: 'not mocked' } }),
   },
   workspace: {
     list: () => Promise.resolve({ ok: true, value: { dir: '', entries: [], truncated: false } }),
