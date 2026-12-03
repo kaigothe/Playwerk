@@ -33,6 +33,7 @@ function fakeModels() {
     },
     isDirty: (id) => texts.get(id) !== saved.get(id),
     getVersion: () => version,
+    getModel: () => undefined,
     onContentChange: (listener) => {
       contentListeners.add(listener)
       return () => contentListeners.delete(listener)
