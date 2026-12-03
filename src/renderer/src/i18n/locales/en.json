@@ -1,0 +1,13 @@
+{
+  "app": {
+    "name": "Playwerk",
+    "tagline": "What reaches every server – and where it comes from."
+  },
+  "theme": {
+    "switchToLight": "Use light theme",
+    "switchToDark": "Use dark theme"
+  },
+  "about": {
+    "versions": "Electron {{electron}} · Chrome {{chrome}} · Node {{node}}"
+  }
+}

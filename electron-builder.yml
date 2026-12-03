@@ -1,0 +1,33 @@
+# Packaging config. Signing and notarisation follow in M5-08; builds are unsigned until then.
+appId: io.github.kaigothe.playwerk
+productName: Playwerk
+copyright: Copyright © 2026 Kai Gothe
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**
+  - package.json
+  - '!**/*.map'
+asarUnpack: []
+mac:
+  category: public.app-category.developer-tools
+  icon: build/icon.icns
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  identity: null
+dmg:
+  artifactName: ${productName}-${version}-${arch}.${ext}
+linux:
+  icon: build/icons
+  category: Development
+  maintainer: Kai Gothe
+  synopsis: Ansible-Desktop-App
+  target:
+    - AppImage
+    - deb
+  artifactName: ${productName}-${version}-${arch}.${ext}
+win:
+  icon: build/icon.ico
+publish: null

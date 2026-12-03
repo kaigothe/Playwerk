@@ -8,6 +8,8 @@
 | Lizenz & Geschäftsmodell | Apache-2.0 für den Kern, Open Core: Firmen-Features (Team, SSO, zentrale Audit-Logs, Support) später als bezahltes Modul; Beiträge mit DCO; Ansible wird nicht mitgeliefert |
 | Plattformen | Linux, macOS, Windows (WSL2). Keine iPad-/Mobil-Version |
 | UI-Stack | electron-vite + React + TypeScript; shadcn/ui (Radix + Tailwind); Zustand für den App-Zustand |
+| Paket-Abhängigkeiten | `dependencies` nur für Pakete, die der Hauptprozess zur Laufzeit lädt; alles für den Renderer ist `devDependencies`, weil Vite es bündelt. Sonst landet es doppelt im App-Paket |
+| Sprache der Oberfläche | Übersetzbar mit i18next (react-i18next) von Anfang an; Deutsch ist Standard und Rückfallsprache, Englisch folgt. Keine festen Texte in Komponenten |
 | Sicherheit Electron | `contextIsolation` an, `nodeIntegration` aus; Renderer greift nur über Preload-Funktionen zu |
 | Variablen-Auflösung | Beides: statische Analyse (Zeilen, Herkunft) und live über Ansible (exakte Werte) |
 | Baukasten | Bidirektional; YAML bleibt die Quelle, Kommentare und Reihenfolge bleiben erhalten (`yaml` von eemeli) |

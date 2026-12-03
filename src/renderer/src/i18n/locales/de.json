@@ -1,0 +1,13 @@
+{
+  "app": {
+    "name": "Playwerk",
+    "tagline": "Was bei jedem Server ankommt – und woher es kommt."
+  },
+  "theme": {
+    "switchToLight": "Helles Design verwenden",
+    "switchToDark": "Dunkles Design verwenden"
+  },
+  "about": {
+    "versions": "Electron {{electron}} · Chrome {{chrome}} · Node {{node}}"
+  }
+}

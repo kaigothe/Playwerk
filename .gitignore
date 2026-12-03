@@ -1,1 +1,22 @@
 .DS_Store
+
+# Dependencies
+node_modules/
+
+# Build output
+out/
+dist/
+
+# Tooling caches and logs
+*.log
+*.tsbuildinfo
+.eslintcache
+
+# Local environment
+.env
+.env.*
+
+# Test results
+test-results/
+playwright-report/
+coverage/
