@@ -24,6 +24,7 @@ import {
   type VaultStatus,
 } from '../vault'
 import type { CompletionResult, DefinitionLocation, HoverResult, LspEvent } from '../lsp'
+import type { LiveFactsResult, LiveHostResult } from '../live'
 import type { AppInfo } from '../app-info'
 import type { EnvironmentReport } from '../bridge/environment'
 import {
@@ -361,6 +362,33 @@ export const ipcContract = {
     variables: procedure(z.undefined()).returns<
       Record<string, { markdown: string; path: string; line: number }>
     >(),
+  },
+  live: {
+    /**
+     * The variables of a host as Ansible reports them (`ansible-inventory --host`); with `play`,
+     * also what that play's own `vars` and `vars_files` add. Values from a vault stay encrypted.
+     * Runs only when asked for.
+     */
+    host: procedure(
+      z.object({
+        host: z.string().min(1).max(255),
+        source: z.string().min(1).max(4096).optional(),
+        play: z
+          .object({
+            playbook: z.string().min(1).max(4096),
+            play: z.string().min(1).max(512),
+          })
+          .optional(),
+      }),
+    ).returns<LiveHostResult>(),
+    /** The facts of a host (`setup`); from the cache unless `refresh`. */
+    facts: procedure(
+      z.object({
+        host: z.string().min(1).max(255),
+        source: z.string().min(1).max(4096).optional(),
+        refresh: z.boolean().optional(),
+      }),
+    ).returns<LiveFactsResult>(),
   },
   model: {
     /** How many variables the project defines and uses, and which files could not be read. */

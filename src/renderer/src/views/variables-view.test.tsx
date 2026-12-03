@@ -82,6 +82,10 @@ beforeEach(() => {
     onlyOverridden: false,
     onlyUncertain: false,
     selected: undefined,
+    live: undefined,
+    facts: undefined,
+    tab: 'variables',
+    revealed: {},
   })
   useInventoryStore.getState().reset()
   useProjectStore.setState({ project: { path: '/p', name: 'p' } as never })
@@ -192,5 +196,132 @@ describe('VariablesView', () => {
     expect((await screen.findByTestId('variables-encrypted-files')).textContent).toContain(
       'vault.yml',
     )
+  })
+  describe('live values', () => {
+    const ok = (vars: Record<string, unknown>) =>
+      vi.spyOn(window.playwerk.live, 'host').mockResolvedValue({
+        ok: true,
+        value: {
+          status: 'ok',
+          live: { vars, playVars: {} },
+          loadedAt: '2026-12-04T10:00:00.000Z',
+        },
+      })
+
+    it('asks Ansible only when the button is pressed, then compares with the files', async () => {
+      serve({ ok: true, value: { status: 'ok', resolution } })
+      const asked = ok({
+        port: 443,
+        secret: { __ansible_vault: '$ANSIBLE_VAULT;1.1;AES256\n6162' },
+        url: 'http://web-1',
+        extra: 'only here',
+        ansible_connection: 'local',
+      })
+      render(<VariablesView />)
+      await screen.findByTestId('variable-port')
+      expect(asked).not.toHaveBeenCalled()
+
+      await userEvent.click(screen.getByTestId('variables-live'))
+      expect(asked).toHaveBeenCalledWith({ host: 'web-1' })
+      await screen.findByTestId('live-note')
+      const kind = (name: string) =>
+        within(screen.getByTestId(`variable-${name}`))
+          .getByTestId('live-comparison')
+          .getAttribute('data-comparison')
+      expect(kind('port')).toBe('same')
+      expect(kind('secret')).toBe('same')
+      expect(kind('url')).toBe('expression')
+      // What no file explains is listed as live only; Ansible's own variables are not.
+      expect(
+        within(screen.getByTestId('live-only-extra'))
+          .getByTestId('live-comparison')
+          .getAttribute('data-comparison'),
+      ).toBe('live-only')
+      expect(screen.queryByTestId('live-only-ansible_connection')).toBeNull()
+    })
+
+    it('reports a different value', async () => {
+      serve({ ok: true, value: { status: 'ok', resolution } })
+      ok({ port: 8080 })
+      render(<VariablesView />)
+      await screen.findByTestId('variable-port')
+      await userEvent.click(screen.getByTestId('variables-live'))
+      await screen.findByTestId('live-note')
+      expect(
+        within(screen.getByTestId('variable-port'))
+          .getByTestId('live-comparison')
+          .getAttribute('data-comparison'),
+      ).toBe('different')
+    })
+
+    it('shows a vault value only after it is asked for', async () => {
+      serve({ ok: true, value: { status: 'ok', resolution } })
+      ok({ secret: { __ansible_vault: '$ANSIBLE_VAULT;1.1;AES256\n6162' } })
+      const decrypt = vi
+        .spyOn(window.playwerk.vault, 'decryptValue')
+        .mockResolvedValue({ ok: true, value: { status: 'ok', text: 'hunter2' } })
+      render(<VariablesView />)
+      await screen.findByTestId('variable-secret')
+      await userEvent.click(screen.getByTestId('variables-live'))
+      const row = await screen.findByTestId('variable-secret')
+      await within(row).findByTestId('live-vault')
+      expect(within(row).queryByTestId('live-value')).toBeNull()
+      expect(document.body.textContent).not.toContain('hunter2')
+      expect(decrypt).not.toHaveBeenCalled()
+
+      await userEvent.click(within(row).getByTestId('live-reveal'))
+      expect((await within(row).findByTestId('live-value')).textContent).toBe('hunter2')
+      expect(decrypt).toHaveBeenCalledWith({ ciphertext: '$ANSIBLE_VAULT;1.1;AES256\n6162' })
+      // And it can be hidden again.
+      await userEvent.click(within(row).getByTestId('live-reveal'))
+      expect(within(row).queryByTestId('live-value')).toBeNull()
+    })
+
+    it('says when the vault is locked and shows an error message', async () => {
+      serve({ ok: true, value: { status: 'ok', resolution } })
+      vi.spyOn(window.playwerk.live, 'host').mockResolvedValue({
+        ok: true,
+        value: { status: 'failed', message: 'boom' },
+      })
+      render(<VariablesView />)
+      await screen.findByTestId('variable-port')
+      await userEvent.click(screen.getByTestId('variables-live'))
+      expect((await screen.findByTestId('live-error')).textContent).toBe('boom')
+    })
+  })
+
+  describe('facts', () => {
+    const facts = (cached: boolean) =>
+      vi.spyOn(window.playwerk.live, 'facts').mockResolvedValue({
+        ok: true,
+        value: {
+          status: 'ok',
+          facts: { ansible_os_family: 'Debian', ansible_hostname: 'web-1' },
+          collectedAt: '2026-12-04T10:00:00.000Z',
+          cached,
+        },
+      })
+
+    it('loads on request, shows when they were collected, and searches', async () => {
+      serve({ ok: true, value: { status: 'ok', resolution } })
+      const asked = facts(true)
+      render(<VariablesView />)
+      await screen.findByTestId('variable-port')
+      await userEvent.click(screen.getByTestId('variables-tab-facts'))
+      expect(asked).not.toHaveBeenCalled()
+
+      await userEvent.click(screen.getByTestId('facts-load'))
+      expect(asked).toHaveBeenCalledWith({ host: 'web-1', refresh: false })
+      expect(await screen.findByTestId('fact-ansible_os_family')).toBeTruthy()
+      expect(screen.getByTestId('facts-time').textContent).toContain('Zwischenspeicher')
+
+      await userEvent.type(screen.getByTestId('facts-search'), 'host')
+      expect(screen.queryByTestId('fact-ansible_os_family')).toBeNull()
+      expect(screen.getByTestId('fact-ansible_hostname')).toBeTruthy()
+
+      // A second press collects them again.
+      await userEvent.click(screen.getByTestId('facts-load'))
+      expect(asked).toHaveBeenLastCalledWith({ host: 'web-1', refresh: true })
+    })
   })
 })

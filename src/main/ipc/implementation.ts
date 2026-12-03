@@ -35,6 +35,7 @@ import { SecretsInputError, SecretsService } from '../secrets/service'
 import { RunInputError, RunService } from '../run/service'
 import { CheckInputError, CheckService } from '../check/service'
 import { testConnection } from '../inventory/connection-test'
+import { LiveInputError, LiveService } from '../live/service'
 import { InventoryEditor } from '../inventory/editor'
 import { InventoryInputError, InventoryService } from '../inventory/service'
 import { SecretStore } from '../vault/secret-store'
@@ -89,6 +90,16 @@ const inventoryService = new InventoryService({
   locateTool,
   toolEnv: getToolEnv,
   vaultSession: () => vaultService.session(),
+})
+
+const liveService = new LiveService({
+  getRoot: async () => (await (await getProjects()).current())?.path,
+  inventory: inventoryService,
+  controller: getController,
+  locateTool,
+  toolEnv: getToolEnv,
+  vaultSession: () => vaultService.session(),
+  cacheDir: () => join(app.getPath('userData'), 'live-cache'),
 })
 
 const checkService = new CheckService({
@@ -179,6 +190,7 @@ async function filesCall<T>(call: () => Promise<T>): Promise<T> {
     if (error instanceof RunInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof CheckInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof InventoryInputError) throw new IpcFailure('invalid-input', error.message)
+    if (error instanceof LiveInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof VaultInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof VaultToolError) {
       throw new IpcFailure(
@@ -328,6 +340,11 @@ export const ipcImplementation: IpcImplementation = {
     listHosts: (options) => filesCall(() => runService.listHosts(options)),
     fingerprint: () => filesCall(() => runService.fingerprint()),
     listTags: ({ playbook, source }) => filesCall(() => runService.listTags(playbook, source)),
+  },
+
+  live: {
+    host: ({ host, source, play }) => filesCall(() => liveService.host(host, source, play)),
+    facts: ({ host, source, refresh }) => filesCall(() => liveService.facts(host, source, refresh)),
   },
 
   model: {

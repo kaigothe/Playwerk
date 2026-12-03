@@ -601,6 +601,41 @@
     "source": "Source",
     "coveredShort": "covered",
     "coveredHint": "How many other definitions this value covers",
-    "pick": "Pick a variable on the left to see all its definitions."
+    "pick": "Pick a variable on the left to see all its definitions.",
+    "liveLoad": "Load live values",
+    "liveRefresh": "Reload live values",
+    "liveHint": "Asks Ansible for the values of this server. No task of the project runs.",
+    "liveLoading": "Asking Ansible …",
+    "liveFailed": "Could not ask Ansible. Details are in the log.",
+    "liveValue": "Live",
+    "notInLive": "Ansible does not list this variable for the server (for example because it only applies in a role or a play).",
+    "liveNote": "Values from Ansible, loaded at {{time}}. Encrypted values stay hidden until you show them.",
+    "noAnsible": "Ansible was not found.",
+    "showValue": "Show value",
+    "hideValue": "Hide value again",
+    "tab": {
+      "variables": "Variables",
+      "facts": "Facts"
+    },
+    "factsLoad": "Collect facts",
+    "factsRefresh": "Collect facts again",
+    "factsLoading": "Fetching facts from the server …",
+    "factsHint": "Facts are details Ansible collects on the server (operating system, network, memory). They are fetched only on request and cached.",
+    "factsCached": "From the cache, collected {{time}}",
+    "factsFresh": "Freshly collected {{time}}",
+    "factsSearch": "Search facts",
+    "unreachable": "Server not reachable.",
+    "compare": {
+      "same": "same",
+      "sameHint": "Ansible reports the same value as the file",
+      "different": "differs",
+      "differentHint": "Ansible reports another value than the file the analysis points to",
+      "expression": "expression",
+      "expressionHint": "The file holds a Jinja expression; Ansible reports it here unevaluated, a comparison makes no sense",
+      "live-only": "live only",
+      "live-onlyHint": "Ansible knows the variable, but no file of the project explains it",
+      "static-only": "files only",
+      "static-onlyHint": "The variable is in a file, but Ansible does not list it for this server"
+    }
   }
 }

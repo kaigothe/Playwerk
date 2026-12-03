@@ -1,11 +1,13 @@
 import { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CircleHelp, Lock, RefreshCw, Search } from 'lucide-react'
+import { CircleHelp, Lock, RefreshCw, Search, Zap } from 'lucide-react'
+import { compareValue, isMagicVariable, type Comparison } from '@shared/live'
 import { titleOf } from '@shared/project-model/precedence-table'
 import type { ResolvedVariable } from '@shared/project-model/precedence'
 import type { VarDefinition } from '@shared/project-model/types'
 import { Button } from '@renderer/components/ui/button'
 import { Busy } from '@renderer/components/ui/spinner'
+import { ComparisonBadge, FactsPanel, LiveValue } from '@renderer/components/variables/live-parts'
 import { cn } from '@renderer/lib/utils'
 import { useEditorStore } from '@renderer/stores/editor-store'
 import { useInventoryStore } from '@renderer/stores/inventory-store'
@@ -16,6 +18,22 @@ import { useVaultStore } from '@renderer/stores/vault-store'
 
 function valueText(definition: VarDefinition, encrypted: string): string {
   return definition.certainty === 'encrypted' ? encrypted : definition.value
+}
+
+/** How the static reading of a variable compares with what Ansible reports; undefined while nothing is loaded. */
+function compareWith(
+  variable: ResolvedVariable,
+  live: Record<string, unknown> | undefined,
+): Comparison | undefined {
+  if (!live) return undefined
+  if (!Object.hasOwn(live, variable.name)) return 'static-only'
+  const winner = variable.winner
+  return compareValue(
+    winner.value,
+    winner.isExpression,
+    winner.certainty === 'encrypted',
+    live[variable.name],
+  )
 }
 
 function JumpLink({ definition }: { definition: VarDefinition }) {
@@ -53,8 +71,15 @@ function Uncertain({ variable }: { variable: ResolvedVariable }) {
   )
 }
 
-function Detail({ variable }: { variable: ResolvedVariable }) {
+function Detail({
+  variable,
+  live,
+}: {
+  variable: ResolvedVariable
+  live: Record<string, unknown> | undefined
+}) {
   const { t } = useTranslation()
+  const comparison = compareWith(variable, live)
   const definitions = [variable.winner, ...variable.overridden]
   return (
     <div className="flex flex-col gap-3 p-4" data-testid="variable-detail">
@@ -67,6 +92,19 @@ function Detail({ variable }: { variable: ResolvedVariable }) {
           {t('variables.dependsOn')}:{' '}
           <span className="font-mono">{variable.dependsOn.join(', ')}</span>
         </p>
+      )}
+      {live && (
+        <section className="rounded-md border p-2 text-sm" data-testid="live-detail">
+          <p className="flex items-center gap-2">
+            <span className="font-medium">{t('variables.liveValue')}</span>
+            {comparison && <ComparisonBadge comparison={comparison} />}
+          </p>
+          {Object.hasOwn(live, variable.name) ? (
+            <LiveValue name={variable.name} value={live[variable.name]} />
+          ) : (
+            <p className="text-xs text-muted-foreground">{t('variables.notInLive')}</p>
+          )}
+        </section>
       )}
       <ol className="flex flex-col gap-2">
         {definitions.map((definition, index) => (
@@ -130,10 +168,31 @@ export function VariablesView() {
   const { t } = useTranslation()
   const project = useProjectStore((state) => state.project)
   const path = project?.path
-  const { host, result, loading, failed, search, onlyOverridden, onlyUncertain, selected } =
-    useVariablesStore()
-  const { begin, choose, reload, select, setSearch, setOnlyOverridden, setOnlyUncertain } =
-    useVariablesStore.getState()
+  const {
+    host,
+    result,
+    loading,
+    failed,
+    search,
+    onlyOverridden,
+    onlyUncertain,
+    selected,
+    live,
+    liveLoading,
+    liveFailed,
+    tab,
+  } = useVariablesStore()
+  const {
+    begin,
+    choose,
+    reload,
+    select,
+    setSearch,
+    setOnlyOverridden,
+    setOnlyUncertain,
+    loadLive,
+    setTab,
+  } = useVariablesStore.getState()
   const inventory = useInventoryStore((state) =>
     state.result?.status === 'ok' ? state.result.model : undefined,
   )
@@ -166,6 +225,23 @@ export function VariablesView() {
     )
   }, [resolution, search, onlyOverridden, onlyUncertain])
   const current = resolution?.variables.find((variable) => variable.name === selected)
+  const liveVars = live?.status === 'ok' ? live.live.vars : undefined
+  // What only Ansible knows: variables it reports that no file of the project explains.
+  const liveOnly = useMemo(() => {
+    if (!liveVars || !resolution) return []
+    const known = new Set(resolution.variables.map((variable) => variable.name))
+    const term = search.trim().toLowerCase()
+    return Object.keys(liveVars)
+      .filter(
+        (name) =>
+          !known.has(name) &&
+          !isMagicVariable(name) &&
+          (term === '' || name.toLowerCase().includes(term)) &&
+          !onlyOverridden &&
+          !onlyUncertain,
+      )
+      .sort()
+  }, [liveVars, resolution, search, onlyOverridden, onlyUncertain])
 
   if (!project) {
     return (
@@ -227,6 +303,37 @@ export function VariablesView() {
           />
           {t('variables.onlyUncertain')}
         </label>
+        <div role="tablist" className="flex rounded-md border text-sm">
+          {(['variables', 'facts'] as const).map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              onClick={() => setTab(id)}
+              className={cn(
+                'px-2.5 py-1 first:rounded-l-md last:rounded-r-md',
+                tab === id ? 'bg-accent font-medium' : 'text-muted-foreground',
+              )}
+              data-testid={`variables-tab-${id}`}
+            >
+              {t(`variables.tab.${id}`)}
+            </button>
+          ))}
+        </div>
+        {tab === 'variables' && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void loadLive()}
+            disabled={!host || liveLoading}
+            title={t('variables.liveHint')}
+            data-testid="variables-live"
+          >
+            <Zap className={liveLoading ? 'animate-pulse' : undefined} aria-hidden />
+            {live?.status === 'ok' ? t('variables.liveRefresh') : t('variables.liveLoad')}
+          </Button>
+        )}
         <Button
           variant="outline"
           size="sm"
@@ -239,6 +346,48 @@ export function VariablesView() {
           {t('inventory.reload')}
         </Button>
       </div>
+
+      {tab === 'variables' && liveLoading && (
+        <Busy
+          label={t('variables.liveLoading')}
+          className="px-4 pt-2 text-muted-foreground"
+          testId="live-loading"
+        />
+      )}
+      {tab === 'variables' && liveFailed && (
+        <p role="alert" className="px-4 pt-2 text-sm text-destructive">
+          {t('variables.liveFailed')}
+        </p>
+      )}
+      {tab === 'variables' && live?.status === 'failed' && (
+        <p role="alert" className="px-4 pt-2 text-sm text-destructive" data-testid="live-error">
+          {live.message}
+        </p>
+      )}
+      {tab === 'variables' && live?.status === 'no-ansible' && (
+        <p role="alert" className="px-4 pt-2 text-sm text-destructive">
+          {t('variables.noAnsible')}
+        </p>
+      )}
+      {tab === 'variables' && live?.status === 'vault-locked' && (
+        <div role="alert" className="flex items-center gap-3 px-4 pt-2 text-sm">
+          <span>{t('inventory.vaultLocked')}</span>
+          <Button
+            size="sm"
+            onClick={() => askVault(vaultIds?.find((id) => !id.unlocked)?.id ?? 'default')}
+          >
+            {t('editor.unlockButton')}
+          </Button>
+        </div>
+      )}
+      {tab === 'variables' && live?.status === 'ok' && (
+        <p className="px-4 pt-2 text-xs text-muted-foreground" data-testid="live-note">
+          {t('variables.liveNote', {
+            time: new Date(live.loadedAt).toLocaleTimeString(),
+          })}
+        </p>
+      )}
+      {tab === 'facts' && <FactsPanel />}
 
       {loading && !resolution && (
         <Busy
@@ -276,7 +425,7 @@ export function VariablesView() {
         </p>
       )}
 
-      {resolution && (
+      {tab === 'variables' && resolution && (
         <div className="grid min-h-0 flex-1 grid-cols-[minmax(20rem,32rem)_1fr]">
           <div className="min-h-0 overflow-auto border-r" data-testid="variables-list">
             <p
@@ -302,6 +451,7 @@ export function VariablesView() {
                   <th className="px-3 py-1">{t('variables.name')}</th>
                   <th className="px-2 py-1">{t('variables.value')}</th>
                   <th className="px-2 py-1">{t('variables.source')}</th>
+                  {liveVars && <th className="px-2 py-1">{t('variables.liveValue')}</th>}
                   <th className="px-2 py-1" title={t('variables.coveredHint')}>
                     {t('variables.coveredShort')}
                   </th>
@@ -330,6 +480,14 @@ export function VariablesView() {
                     <td className="px-2 py-1 text-xs" data-testid="variable-source">
                       {variable.winner.path}:{variable.winner.line}
                     </td>
+                    {liveVars && (
+                      <td className="max-w-48 px-2 py-1" data-testid="variable-live">
+                        {Object.hasOwn(liveVars, variable.name) && (
+                          <LiveValue name={variable.name} value={liveVars[variable.name]} />
+                        )}{' '}
+                        <ComparisonBadge comparison={compareWith(variable, liveVars)!} />
+                      </td>
+                    )}
                     <td
                       className="px-2 py-1 text-xs text-muted-foreground"
                       data-testid="variable-covered"
@@ -338,12 +496,25 @@ export function VariablesView() {
                     </td>
                   </tr>
                 ))}
+                {liveVars &&
+                  liveOnly.map((name) => (
+                    <tr key={`live:${name}`} className="border-b" data-testid={`live-only-${name}`}>
+                      <td className="px-3 py-1 font-mono text-xs">{name}</td>
+                      <td className="px-2 py-1 text-xs text-muted-foreground">—</td>
+                      <td className="px-2 py-1 text-xs text-muted-foreground">—</td>
+                      <td className="max-w-48 px-2 py-1" data-testid="variable-live">
+                        <LiveValue name={name} value={liveVars[name]} />{' '}
+                        <ComparisonBadge comparison="live-only" />
+                      </td>
+                      <td />
+                    </tr>
+                  ))}
               </tbody>
             </table>
           </div>
           <div className="min-h-0 overflow-auto">
             {current ? (
-              <Detail variable={current} />
+              <Detail variable={current} live={liveVars} />
             ) : (
               <p className="p-4 text-sm text-muted-foreground">{t('variables.pick')}</p>
             )}

@@ -1,0 +1,156 @@
+import { cp, mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { isVaulted } from '../../src/shared/live'
+import { LocalController } from '../../src/main/bridge/local-controller'
+import { LiveService } from '../../src/main/live/service'
+import { fixtureProject, fixtureVaultPassFile, hasCommand, isCI } from './helpers'
+
+const available =
+  (await hasCommand('ansible')) &&
+  (await hasCommand('ansible-inventory')) &&
+  (await hasCommand('ansible-playbook'))
+const env = process.env as Record<string, string>
+const controller = new LocalController(env)
+
+describe.skipIf(!available && !isCI)('live values with ansible', () => {
+  let root: string
+  let cache: string
+  let clock = new Date('2026-12-04T10:00:00Z')
+
+  beforeAll(async () => {
+    const base = await mkdtemp(join(tmpdir(), 'playwerk-live-'))
+    root = join(base, 'project')
+    cache = join(base, 'cache')
+    await cp(fixtureProject, root, { recursive: true })
+    await mkdir(join(root, 'inventory/group_vars'), { recursive: true })
+    // A local host with the facts Ansible can really gather on this computer.
+    await writeFile(
+      join(root, 'inventory/local.yml'),
+      `all:
+  hosts:
+    here:
+      ansible_connection: local
+      ansible_python_interpreter: "{{ ansible_playbook_python }}"
+      host_var: from host
+      shared: host wins
+`,
+    )
+    await writeFile(
+      join(root, 'playbooks/live.yml'),
+      `- name: Live play
+  hosts: all
+  vars:
+    shared: play wins
+    play_only: 42
+  vars_files:
+    - extra.yml
+  tasks:
+    - name: Must never run
+      ansible.builtin.fail:
+        msg: the project's tasks are not run
+`,
+    )
+    await writeFile(join(root, 'playbooks/extra.yml'), 'from_file: yes please\n')
+  })
+
+  const make = (session = () => Promise.resolve(undefined as never)) =>
+    new LiveService({
+      getRoot: () => Promise.resolve(root),
+      inventory: {
+        sources: () =>
+          Promise.resolve({ sources: ['inventory/local.yml'], preferred: 'inventory/local.yml' }),
+      },
+      controller: () => Promise.resolve(controller),
+      locateTool: (tool: string) => controller.which(tool),
+      toolEnv: () => Promise.resolve(env),
+      vaultSession: session,
+      cacheDir: () => cache,
+      now: () => clock,
+      setupArgs: 'gather_subset=!all,!min,env',
+    } as never)
+
+  it('gives the variables of a host as Ansible reports them', async () => {
+    const result = await make().host('here')
+    expect(result.status).toBe('ok')
+    if (result.status !== 'ok') return
+    expect(result.live.vars).toMatchObject({ host_var: 'from host', shared: 'host wins' })
+    expect(result.live.playVars).toEqual({})
+  })
+
+  it("adds what a play's vars and vars_files give, and runs none of its tasks", async () => {
+    const result = await make().host('here', undefined, {
+      playbook: 'playbooks/live.yml',
+      play: 'Live play',
+    })
+    expect(result.status).toBe('ok')
+    if (result.status !== 'ok') return
+    expect(result.live.playVars).toMatchObject({
+      shared: 'play wins',
+      play_only: 42,
+      from_file: 'yes please',
+      host_var: 'from host',
+    })
+    // No magic variables, and the helper file is gone again.
+    expect(Object.keys(result.live.playVars).some((name) => name.startsWith('ansible_'))).toBe(
+      false,
+    )
+    expect(
+      (await readdir(join(root, 'playbooks'))).some((f) => f.startsWith('.playwerk-live')),
+    ).toBe(false)
+  })
+
+  it('never reports a vault value in the clear', async () => {
+    const service = new LiveService({
+      getRoot: () => Promise.resolve(root),
+      inventory: {
+        sources: () =>
+          Promise.resolve({ sources: ['inventory/hosts.yml'], preferred: 'inventory/hosts.yml' }),
+      },
+      controller: () => Promise.resolve(controller),
+      locateTool: (tool: string) => controller.which(tool),
+      toolEnv: () => Promise.resolve(env),
+      vaultSession: () =>
+        Promise.resolve({
+          args: ['--vault-password-file', fixtureVaultPassFile],
+          env: {},
+          close: () => Promise.resolve(),
+        }),
+      cacheDir: () => cache,
+    } as never)
+    const result = await service.host('prod-web-01')
+    expect(result.status).toBe('ok')
+    if (result.status !== 'ok') return
+    expect(isVaulted(result.live.vars['db_password'])).toBe(true)
+  })
+
+  it('loads the facts of a host and caches them with the time', async () => {
+    clock = new Date('2026-12-04T10:00:00Z')
+    const first = await make().facts('here')
+    expect(first.status).toBe('ok')
+    if (first.status !== 'ok') return
+    expect(first.cached).toBe(false)
+    expect(first.collectedAt).toBe('2026-12-04T10:00:00.000Z')
+    expect(first.facts['ansible_env']).toBeTruthy()
+
+    clock = new Date('2026-12-04T11:00:00Z')
+    const second = await make().facts('here')
+    expect(second).toMatchObject({ status: 'ok', cached: true, collectedAt: first.collectedAt })
+
+    const fresh = await make().facts('here', undefined, true)
+    expect(fresh).toMatchObject({
+      status: 'ok',
+      cached: false,
+      collectedAt: '2026-12-04T11:00:00.000Z',
+    })
+    expect(
+      await readFile(join(cache, 'facts', (await readdir(join(cache, 'facts')))[0]!), 'utf8'),
+    ).toContain('2026-12-04T11:00')
+  })
+
+  it('refuses a host name that is no host name', async () => {
+    await expect(make().host('--evil')).rejects.toThrow()
+    await expect(make().facts('a b')).rejects.toThrow()
+  })
+})
