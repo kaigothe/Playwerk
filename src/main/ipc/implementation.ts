@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from 'node:timers/promises'
 import { stat } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
-import { app, BrowserWindow, dialog, shell } from 'electron'
+import { app, BrowserWindow, dialog, Notification, shell } from 'electron'
 import type { IpcImplementation } from '@shared/ipc/contract'
 import type { UserSettings } from '@shared/project'
 import { isInstallPromptSuppressed } from '../bridge/resources'
@@ -20,6 +20,7 @@ import { isAllowedExternalUrl } from '../security/urls'
 import { ModuleDocs } from '../lsp/docs'
 import { LspService } from '../lsp/service'
 import { createLanguageServerHost } from '../lsp/setup'
+import { RunInputError, RunService } from '../run/service'
 import { CheckInputError, CheckService } from '../check/service'
 import { testConnection } from '../inventory/connection-test'
 import { InventoryEditor } from '../inventory/editor'
@@ -86,6 +87,22 @@ const checkService = new CheckService({
   vaultSession: () => vaultService.session(),
 })
 
+const runService = new RunService({
+  getRoot: async () => (await (await getProjects()).current())?.path,
+  defaultInventory: async () =>
+    (await inventoryService.sources().catch(() => undefined))?.preferred,
+  controller: getController,
+  locateTool,
+  toolEnv: getToolEnv,
+  vault: vaultService,
+  callbackPluginsDir: callbackPluginsDir(),
+  notify: ({ title, body }) => {
+    // Only when nobody is looking at the window.
+    if (BrowserWindow.getFocusedWindow() || !Notification.isSupported()) return
+    new Notification({ title, body }).show()
+  },
+})
+
 const inventoryEditor = new InventoryEditor({
   getRoot: async () => (await (await getProjects()).current())?.path,
   inventory: inventoryService,
@@ -122,6 +139,7 @@ async function filesCall<T>(call: () => Promise<T>): Promise<T> {
     if (error instanceof NoProjectError) throw new IpcFailure('not-found', 'No project is open.')
     if (error instanceof UnsafePathError)
       throw new IpcFailure('forbidden', `Path not allowed (${error.reason}).`)
+    if (error instanceof RunInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof CheckInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof InventoryInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof VaultInputError) throw new IpcFailure('invalid-input', error.message)
@@ -226,6 +244,11 @@ export const ipcImplementation: IpcImplementation = {
     decryptValue: ({ ciphertext }) => filesCall(() => vaultService.decryptValue(ciphertext)),
     encryptValue: ({ id, text, name }) =>
       filesCall(async () => ({ yaml: await vaultService.encryptValue(id, text, name) })),
+  },
+
+  run: {
+    start: (options, sink, signal) => filesCall(() => runService.start(options, sink.next, signal)),
+    listTags: ({ playbook, source }) => filesCall(() => runService.listTags(playbook, source)),
   },
 
   check: {

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { CheckResult } from '../check'
+import type { RunEvent, TagsResult } from '../run'
 import type {
   ConnectionTestEvent,
   InventoryApplied,
@@ -258,6 +259,34 @@ export const ipcContract = {
     lint: procedure(z.object({ target: z.string().max(4096).optional() })).returns<CheckResult>(),
     /** `ansible-playbook --syntax-check` for one playbook. */
     syntax: procedure(z.object({ playbook: z.string().min(1).max(4096) })).returns<CheckResult>(),
+  },
+  run: {
+    /**
+     * Runs a playbook with `ansible-playbook` and emits what happens: the events of the callback
+     * plugin, other output lines, and at the end the exit code. Cancelling stops the run and all
+     * processes it started. One run at a time.
+     */
+    start: stream(
+      z.object({
+        playbook: z.string().min(1).max(4096),
+        source: z.string().min(1).max(4096).optional(),
+        limit: z.string().max(4096).optional(),
+        tags: z.array(z.string().max(128)).max(200),
+        skipTags: z.array(z.string().max(128)).max(200),
+        mode: z.enum(['check', 'run']),
+        diff: z.boolean(),
+        become: z.boolean(),
+        extraVars: z.record(z.string().max(128), z.string().max(4096)),
+        verbosity: z.number().int().min(0).max(4),
+      }),
+    ).emits<RunEvent>(),
+    /** The tags a playbook uses. */
+    listTags: procedure(
+      z.object({
+        playbook: z.string().min(1).max(4096),
+        source: z.string().min(1).max(4096).optional(),
+      }),
+    ).returns<TagsResult>(),
   },
   git: {
     /** Branch and state of each file; `isRepo: false` outside a repository, never an error. */

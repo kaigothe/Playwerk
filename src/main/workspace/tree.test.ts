@@ -33,6 +33,7 @@ describe('listDirectory', () => {
     })
     expect(await kinds('playbooks')).toEqual({
       'playbooks/events.yml': 'playbook',
+      'playbooks/langsam.yml': 'playbook',
       'playbooks/ping.yml': 'playbook',
       'playbooks/site.yml': 'playbook',
       'playbooks/vault-demo.yml': 'playbook',
