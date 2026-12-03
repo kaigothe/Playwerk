@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { CompletionResult, DefinitionLocation, HoverResult, LspEvent } from '../lsp'
 import type { AppInfo } from '../app-info'
 import type { EnvironmentReport } from '../bridge/environment'
 import {
@@ -55,6 +56,18 @@ export function procedure<I extends z.ZodType>(input: I) {
 export function stream<I extends z.ZodType>(input: I) {
   return { emits: <E>(): Stream<I, E> => ({ kind: 'stream', input }) }
 }
+
+const lspDocument = z.object({
+  path: z.string().min(1).max(4096),
+  text: z.string().max(MAX_EDITABLE_BYTES * 2),
+  version: z.int().min(0),
+})
+
+const lspPosition = z.object({
+  path: z.string().min(1).max(4096),
+  line: z.int().min(1),
+  column: z.int().min(1),
+})
 
 export const ipcContract = {
   app: {
@@ -119,6 +132,20 @@ export const ipcContract = {
     >(),
     /** Tells when something in the project (or its Git state) changed. Ends when cancelled. */
     watch: stream(z.object({})).emits<WorkspaceChange>(),
+  },
+  lsp: {
+    /** A file was opened in the editor: its text, for hover, completion and diagnostics. */
+    openDocument: procedure(lspDocument).returns<void>(),
+    /** The text of an open file changed (the whole text, with a version that only goes up). */
+    changeDocument: procedure(lspDocument).returns<void>(),
+    closeDocument: procedure(z.object({ path: z.string().min(1).max(4096) })).returns<void>(),
+    /** Positions are 1-based, like Monaco's. */
+    hover: procedure(lspPosition).returns<HoverResult | null>(),
+    complete: procedure(lspPosition).returns<CompletionResult>(),
+    /** Only places inside the project are returned. */
+    definition: procedure(lspPosition).returns<DefinitionLocation[]>(),
+    /** The status of the language server and the diagnostics of open files. Ends when cancelled. */
+    events: stream(z.object({})).emits<LspEvent>(),
   },
   git: {
     /** Branch and state of each file; `isRepo: false` outside a repository, never an error. */

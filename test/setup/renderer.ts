@@ -36,6 +36,15 @@ const playwerk: IpcClient & PlatformApi = {
   git: {
     status: () => Promise.resolve({ ok: true, value: { isRepo: false, files: {}, dirtyDirs: [] } }),
   },
+  lsp: {
+    openDocument: () => Promise.resolve({ ok: true, value: undefined }),
+    changeDocument: () => Promise.resolve({ ok: true, value: undefined }),
+    closeDocument: () => Promise.resolve({ ok: true, value: undefined }),
+    hover: () => Promise.resolve({ ok: true, value: null }),
+    complete: () => Promise.resolve({ ok: true, value: { items: [], isIncomplete: false } }),
+    definition: () => Promise.resolve({ ok: true, value: [] }),
+    events: () => () => undefined,
+  },
   settings: {
     get: () => Promise.resolve({ ok: true, value: { theme: 'dark', language: 'de' } }),
     update: () => Promise.resolve({ ok: true, value: { theme: 'dark', language: 'de' } }),

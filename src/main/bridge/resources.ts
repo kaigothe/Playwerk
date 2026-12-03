@@ -1,4 +1,4 @@
-import { join } from 'node:path'
+import { join, sep } from 'node:path'
 import { app } from 'electron'
 
 /**
@@ -35,4 +35,18 @@ export function testToolPath(): string | undefined {
 /** Test hook (never in packaged builds): do not open the install dialog by itself. */
 export function isInstallPromptSuppressed(): boolean {
   return !app.isPackaged && process.env['PLAYWERK_TEST_NO_INSTALL_PROMPT'] === '1'
+}
+
+/**
+ * The Ansible language server's program file. It runs as a separate Node process, which cannot read
+ * from inside the app archive when started this way, so in the packaged app it is taken from the
+ * unpacked copy (`asarUnpack` in electron-builder.yml).
+ */
+export function languageServerEntry(): string {
+  // Test hook (never in packaged builds): another program in place of the server, for example
+  // one that does not exist, to see how the app copes without it.
+  const override = process.env['PLAYWERK_TEST_LSP_ENTRY']
+  if (!app.isPackaged && override) return override
+  const entry = join(app.getAppPath(), 'node_modules/@ansible/ansible-language-server/dist/cli.cjs')
+  return app.isPackaged ? entry.replace(`app.asar${sep}`, `app.asar.unpacked${sep}`) : entry
 }

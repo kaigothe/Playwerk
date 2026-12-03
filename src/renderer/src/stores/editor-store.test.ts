@@ -9,9 +9,12 @@ function fakeModels() {
   const texts = new Map<string, string>()
   const saved = new Map<string, string>()
   const listeners = new Set<(id: string, dirty: boolean) => void>()
+  const contentListeners = new Set<(id: string) => void>()
+  let version = 1
   const models: EditorModels & {
     type: (id: string, text: string) => void
     texts: Map<string, string>
+    getModel: (id: string) => undefined
   } = {
     texts,
     create: (id, content) => {
@@ -30,6 +33,12 @@ function fakeModels() {
       listeners.forEach((listener) => listener(id, false))
     },
     isDirty: (id) => texts.get(id) !== saved.get(id),
+    getVersion: () => version,
+    getModel: () => undefined,
+    onContentChange: (listener) => {
+      contentListeners.add(listener)
+      return () => contentListeners.delete(listener)
+    },
     onDirtyChange: (listener) => {
       listeners.add(listener)
       return () => listeners.delete(listener)
@@ -40,6 +49,8 @@ function fakeModels() {
     },
     type: (id, text) => {
       texts.set(id, text)
+      version++
+      contentListeners.forEach((listener) => listener(id))
       listeners.forEach((listener) => listener(id, texts.get(id) !== saved.get(id)))
     },
   }
@@ -498,5 +509,82 @@ describe('renaming', () => {
       // "roles2" only starts like "roles": it is another folder.
       ['roles2/x.yml', 'x.yml'],
     ])
+  })
+})
+
+describe('telling the language server', () => {
+  const lsp = () => window.playwerk.lsp
+
+  it('is told when a text file is opened, with its text and version', async () => {
+    const open = vi.spyOn(lsp(), 'openDocument')
+    mockRead({ 'site.yml': text('- hosts: all\n') })
+    await state().openFile('site.yml')
+    expect(open).toHaveBeenCalledWith({ path: 'site.yml', text: '- hosts: all\n', version: 1 })
+  })
+
+  it('is not told about files that are not edited as text', async () => {
+    const open = vi.spyOn(lsp(), 'openDocument')
+    mockRead({
+      v: { kind: 'vault', mtimeMs: 1, size: 1 },
+      b: { kind: 'binary', mtimeMs: 1, size: 1 },
+    })
+    await state().openFile('v')
+    await state().openFile('b')
+    expect(open).not.toHaveBeenCalled()
+  })
+
+  it('is told about changes, after a pause, with the version of the text', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      const change = vi.spyOn(lsp(), 'changeDocument')
+      mockRead({ 'a.yml': text('one') })
+      await state().openFile('a.yml')
+      models.type(tabOf('a.yml').id, 'two')
+      models.type(tabOf('a.yml').id, 'three')
+      expect(change).not.toHaveBeenCalled()
+      vi.advanceTimersByTime(300)
+      expect(change).toHaveBeenCalledOnce()
+      expect(change).toHaveBeenCalledWith({ path: 'a.yml', text: 'three', version: 3 })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('is told when a tab is closed, and when all are dropped', async () => {
+    const close = vi.spyOn(lsp(), 'closeDocument')
+    mockRead({ 'a.yml': text('a'), 'b.yml': text('b') })
+    await state().openFile('a.yml')
+    await state().openFile('b.yml')
+    state().requestClose(tabOf('a.yml').id)
+    expect(close).toHaveBeenCalledWith({ path: 'a.yml' })
+    state().resetAll()
+    expect(close).toHaveBeenCalledWith({ path: 'b.yml' })
+  })
+
+  it('is told a renamed file as closed under the old name and opened under the new', async () => {
+    const open = vi.spyOn(lsp(), 'openDocument')
+    const close = vi.spyOn(lsp(), 'closeDocument')
+    mockRead({ 'roles/web/main.yml': text('x'), 'other.yml': text('y') })
+    await state().openFile('roles/web/main.yml')
+    await state().openFile('other.yml')
+    open.mockClear()
+
+    state().renamePath('roles/web', 'roles/app')
+    expect(close).toHaveBeenCalledWith({ path: 'roles/web/main.yml' })
+    expect(close).not.toHaveBeenCalledWith({ path: 'other.yml' })
+    await vi.waitFor(() =>
+      expect(open).toHaveBeenCalledWith({ path: 'roles/app/main.yml', text: 'x', version: 1 }),
+    )
+  })
+
+  it('keeps editing when the server cannot be told', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    vi.spyOn(lsp(), 'openDocument').mockResolvedValue({
+      ok: false,
+      error: { code: 'internal', message: 'x' },
+    })
+    mockRead({ 'a.yml': text('a') })
+    await state().openFile('a.yml')
+    expect(tabOf('a.yml').status).toBe('text')
   })
 })

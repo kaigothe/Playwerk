@@ -65,18 +65,29 @@ async function originOf(
 const FIRST_TRY_MS = 15_000
 const SECOND_TRY_MS = 60_000
 
+/**
+ * Where a tool is: in the folders of the user's setting and of Playwerk's own venv first, then on
+ * PATH. The same lookup everywhere, so the app uses the very tool that the environment view shows.
+ */
+export async function findTool(
+  controller: Controller,
+  tool: string,
+  options: Pick<DetectOptions, 'binDir' | 'searchDirs'>,
+): Promise<string | undefined> {
+  const dirs = [...(options.searchDirs ?? []), ...(options.binDir ? [options.binDir] : [])]
+  for (const dir of dirs) {
+    const path = await controller.which(`${dir.replace(/\/+$/, '')}/${tool}`)
+    if (path) return path
+  }
+  return controller.which(tool)
+}
+
 async function detectTool(
   controller: Controller,
   tool: ToolName,
   options: DetectOptions,
 ): Promise<ToolReport> {
-  let path: string | undefined
-  const dirs = [...(options.searchDirs ?? []), ...(options.binDir ? [options.binDir] : [])]
-  for (const dir of dirs) {
-    path = await controller.which(`${dir.replace(/\/+$/, '')}/${tool}`)
-    if (path) break
-  }
-  path ??= await controller.which(tool)
+  const path = await findTool(controller, tool, options)
   if (!path) return { name: tool, state: 'missing' }
 
   const origin = await originOf(controller, path, options.binDir)

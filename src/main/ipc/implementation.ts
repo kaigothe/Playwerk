@@ -1,18 +1,23 @@
 import { setTimeout as sleep } from 'node:timers/promises'
+import { stat } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
 import { app, BrowserWindow, dialog, shell } from 'electron'
 import type { IpcImplementation } from '@shared/ipc/contract'
 import type { UserSettings } from '@shared/project'
 import { isInstallPromptSuppressed } from '../bridge/resources'
 import { detectToolEnvironment, installEnvironment, planInstallation } from '../bridge/service'
-import { getController } from '../bridge/service'
+import { languageServerEntry } from '../bridge/resources'
+import { getController, getToolEnv, locateTool } from '../bridge/service'
 import { isDirectory } from '../project/detect'
 import { ProjectPathError } from '../project/service'
 import { getProjects, getSettings } from '../settings/service'
 import { isAllowedExternalUrl } from '../security/urls'
+import { ModuleDocs } from '../lsp/docs'
+import { LspService } from '../lsp/service'
+import { createLanguageServerHost } from '../lsp/setup'
 import { WorkspaceError } from '../workspace/actions'
 import { ConflictError, NotAFileError } from '../workspace/files'
-import { UnsafePathError } from '../workspace/safe-path'
+import { resolveInside, UnsafePathError } from '../workspace/safe-path'
 import { NoProjectError, WorkspaceService } from '../workspace/service'
 import { IpcFailure } from './failure'
 
@@ -33,6 +38,29 @@ const workspace = new WorkspaceService({
   getController,
   trash: (absolute) => shell.trashItem(absolute),
   show: (absolute) => shell.showItemInFolder(absolute),
+})
+
+export const lspService = new LspService({
+  getRoot: async () => (await (await getProjects()).current())?.path,
+  docs: new ModuleDocs({
+    controller: getController,
+    findAnsibleDoc: () => locateTool('ansible-doc'),
+  }),
+  fileExists: async (path) => {
+    try {
+      const root = (await (await getProjects()).current())?.path
+      return root !== undefined && (await stat(await resolveInside(root, path))).isFile()
+    } catch {
+      return false
+    }
+  },
+  createHost: () =>
+    createLanguageServerHost({
+      entry: languageServerEntry(),
+      env: getToolEnv,
+      locateTool,
+      controller: getController,
+    }),
 })
 
 /** Runs a file operation; what the user can fix becomes a specific error code. */
@@ -125,6 +153,25 @@ export const ipcImplementation: IpcImplementation = {
 
   git: {
     status: () => filesCall(() => workspace.gitStatus()),
+  },
+
+  lsp: {
+    openDocument: ({ path, text, version }) =>
+      filesCall(() => lspService.openDocument(path, text, version)),
+    changeDocument: ({ path, text, version }) =>
+      filesCall(() => lspService.changeDocument(path, text, version)),
+    closeDocument: ({ path }) => filesCall(() => lspService.closeDocument(path)),
+    hover: ({ path, line, column }) => filesCall(() => lspService.hover(path, line, column)),
+    complete: ({ path, line, column }) => filesCall(() => lspService.complete(path, line, column)),
+    definition: ({ path, line, column }) =>
+      filesCall(() => lspService.definition(path, line, column)),
+    events: async (_input, sink, signal) => {
+      const unsubscribe = lspService.subscribe((event) => sink.next(event))
+      await new Promise<void>((resolve) =>
+        signal.addEventListener('abort', () => resolve(), { once: true }),
+      )
+      unsubscribe()
+    },
   },
 
   settings: {

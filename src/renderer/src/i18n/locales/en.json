@@ -235,6 +235,15 @@
       "discard": "Don't save",
       "cancel": "Cancel"
     },
-    "discardConfirm": "There are unsaved changes. Continue and discard them?"
+    "discardConfirm": "There are unsaved changes. Continue and discard them?",
+    "lsp": {
+      "stopped": "Language server: off",
+      "starting": "Language server starting …",
+      "ready": "Language server: ready",
+      "restarting": "Language server restarting …",
+      "failed": "Language server: unavailable",
+      "reason": "Last reason: {{reason}}"
+    },
+    "problems": "{{errors}} errors, {{warnings}} warnings"
   }
 }
