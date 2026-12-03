@@ -154,3 +154,66 @@ describe('ProjectView', () => {
     expect(close).toHaveBeenCalledOnce()
   })
 })
+
+describe('ProjectView: create project', () => {
+  beforeEach(() => {
+    useProjectStore.setState({ project: null, recent: [], loaded: true, error: undefined })
+  })
+
+  it('creates a project with the name, the place and the first role', async () => {
+    vi.spyOn(window.playwerk.project, 'chooseParent').mockResolvedValue({
+      ok: true,
+      value: '/work',
+    })
+    const create = vi
+      .spyOn(window.playwerk.project, 'create')
+      .mockResolvedValue({ ok: true, value: base })
+    render(<ProjectView />)
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('button', { name: /Projekt erstellen/ }))
+    const dialog = screen.getByTestId('create-project-dialog')
+    const submit = within(dialog).getByRole('button', { name: 'Erstellen' })
+    expect(submit).toBeDisabled()
+
+    await user.type(within(dialog).getByLabelText(/Projektname/), 'demo')
+    await user.type(within(dialog).getByLabelText(/ersten Rolle/), 'webserver')
+    await user.click(within(dialog).getByRole('button', { name: /Auswählen/ }))
+    expect(await within(dialog).findByText('/work')).toBeVisible()
+    await user.click(submit)
+
+    expect(create).toHaveBeenCalledWith({ parent: '/work', name: 'demo', role: 'webserver' })
+    expect(await screen.findByTestId('project-details')).toBeVisible()
+    expect(screen.queryByTestId('create-project-dialog')).not.toBeInTheDocument()
+  })
+
+  it('refuses a role name with a hyphen before asking the main process', async () => {
+    render(<ProjectView />)
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: /Projekt erstellen/ }))
+    const dialog = screen.getByTestId('create-project-dialog')
+    await user.type(within(dialog).getByLabelText(/ersten Rolle/), 'web-server')
+    expect(within(dialog).getByText(/nur Buchstaben, Ziffern und Unterstriche/)).toBeVisible()
+    expect(within(dialog).getByRole('button', { name: 'Erstellen' })).toBeDisabled()
+  })
+
+  it('stays open and explains when the folder exists', async () => {
+    vi.spyOn(window.playwerk.project, 'chooseParent').mockResolvedValue({ ok: true, value: '/w' })
+    vi.spyOn(window.playwerk.project, 'create').mockResolvedValue({
+      ok: false,
+      error: { code: 'exists', message: 'x' },
+    })
+    render(<ProjectView />)
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: /Projekt erstellen/ }))
+    const dialog = screen.getByTestId('create-project-dialog')
+    await user.type(within(dialog).getByLabelText(/Projektname/), 'demo')
+    await user.type(within(dialog).getByLabelText(/ersten Rolle/), 'r')
+    await user.click(within(dialog).getByRole('button', { name: /Auswählen/ }))
+    await within(dialog).findByText('/w')
+    await user.click(within(dialog).getByRole('button', { name: 'Erstellen' }))
+    expect(await within(dialog).findByTestId('create-error')).toHaveTextContent(
+      'schon eine Datei oder einen Ordner',
+    )
+  })
+})

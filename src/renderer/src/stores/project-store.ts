@@ -18,6 +18,12 @@ interface ProjectState {
   load: () => Promise<void>
   openWithDialog: () => Promise<void>
   openPath: (path: string) => Promise<void>
+  /** Creates a project with a first role and opens it; returns the error code on failure. */
+  create: (input: {
+    parent: string
+    name: string
+    role: string
+  }) => Promise<IpcErrorCode | undefined>
   close: () => Promise<void>
   clearError: () => void
 }
@@ -82,6 +88,18 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         set({ error: codeOf(error) })
       }
       await refreshRecent()
+    },
+
+    async create(input) {
+      if (!mayLeaveProject()) return 'cancelled'
+      try {
+        set({ project: await unwrap(window.playwerk.project.create(input)), error: undefined })
+      } catch (error) {
+        return codeOf(error)
+      } finally {
+        await refreshRecent()
+      }
+      return undefined
     },
 
     async close() {

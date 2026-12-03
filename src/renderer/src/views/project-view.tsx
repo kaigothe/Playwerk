@@ -1,10 +1,12 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Check, FolderOpen, Minus, TriangleAlert, X } from 'lucide-react'
+import { Check, FolderOpen, FolderPlus, Minus, TriangleAlert, X } from 'lucide-react'
 import lockupOnDark from '@assets/logo/playwerk-lockup-dark-bg.svg'
 import lockupOnLight from '@assets/logo/playwerk-lockup-light-bg.svg'
 import type { ProjectConfigState, ProjectInfo } from '@shared/project'
 import { Button } from '@renderer/components/ui/button'
 import { errorMessageKey } from '@renderer/lib/ipc'
+import { CreateProjectDialog } from '@renderer/components/project/create-project-dialog'
 import { EnvironmentsEditor } from '@renderer/components/environments/environments-editor'
 import { useProjectStore } from '@renderer/stores/project-store'
 import { useThemeStore } from '@renderer/stores/theme-store'
@@ -148,6 +150,7 @@ export function ProjectView() {
   const loaded = useProjectStore((state) => state.loaded)
   const openWithDialog = useProjectStore((state) => state.openWithDialog)
   const openPath = useProjectStore((state) => state.openPath)
+  const [creating, setCreating] = useState(false)
 
   const others = recent.filter((entry) => entry.path !== project?.path)
 
@@ -160,6 +163,9 @@ export function ProjectView() {
         <Button onClick={() => void openWithDialog()} data-testid="open-project">
           <FolderOpen aria-hidden /> {t('project.open')}
         </Button>
+        <Button variant="outline" onClick={() => setCreating(true)} data-testid="create-project">
+          <FolderPlus aria-hidden /> {t('project.create.button')}
+        </Button>
         {!project && <p className="text-sm text-muted-foreground">{t('project.dropHint')}</p>}
         {error && (
           <p className="text-sm text-destructive" role="alert" data-testid="project-error">
@@ -167,6 +173,8 @@ export function ProjectView() {
           </p>
         )}
       </div>
+
+      <CreateProjectDialog open={creating} onClose={() => setCreating(false)} />
 
       {others.length > 0 && (
         <section aria-labelledby="recent-heading">
