@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Role-Assistent</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0f1115}
+a{color:#3fb8af}a:hover{color:#6fd3cb}
+</style>
+</helmet>
+<div style="width: 100%; height: 900px; display: flex; flex-direction: column; background: #0f1115; color: #e6e8eb; font-family: Inter, system-ui, sans-serif; font-size: 13px; overflow: hidden; position: relative">
+<div style="height: 40px; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: #0b0d10; border-bottom: 1px solid #262c36; flex-wrap: wrap">
+<div style="display: flex; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 6px; background: #ef6b6b"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: #f0a35e"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: #4cc38a"></span></div>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 120 120"><path d="M22 28C22 54 34 60 52 60" fill="none" stroke="#e6e8eb" stroke-width="13" stroke-linecap="round"/><circle cx="22" cy="24" r="14" fill="#e6e8eb"/><rect x="54" y="44" width="54" height="32" rx="9" fill="#3fb8af"/><circle cx="94" cy="60" r="7" fill="#ef4b4b"/></svg><b style="font-weight: 600">Playwerk<span style="color: #ef4b4b">.</span></b><span style="color: #8b93a1">homelab-infra · Neue Role</span>
+<div style="flex: 1"></div>
+<span style="color: #8b93a1; font-size: 12px">Schritt 2 von 4</span>
+</div>
+<div style="flex: 1; display: flex; min-height: 0">
+<nav aria-label="Ansichten" style="width: 52px; background: #0b0d10; border-right: 1px solid #262c36; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 10px">
+<a href="Main.dc.html" aria-label="Editor" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #1d232c; color: #e6e8eb"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></a>
+<a href="Inventar.dc.html" aria-label="Inventar-Manager" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></a>
+<a href="HostExplorer.dc.html" aria-label="Host-Explorer" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6h4v12H7M11 12h6"/></svg></a>
+<a href="Variablen.dc.html" aria-label="Variablen-Bibliothek" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4v16H5zM10 4h4v16h-4z"/><path d="M15.5 5.5l3.8-1 3.2 15.5-3.8 1z"/></svg></a>
+<a href="Module.dc.html" aria-label="Modul-Explorer" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></a>
+<a href="Baukasten.dc.html" aria-label="Baukasten" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="18" height="8" rx="1"/></svg></a>
+<a href="Run.dc.html" aria-label="Testen und Ausführen" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4l12 8-12 8z"/></svg></a>
+</nav>
+<aside style="width: 240px; background: #161a21; border-right: 1px solid #262c36; padding: 18px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+<div style="font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600; margin-bottom: 6px">ROLE-ASSISTENT</div>
+<div style="padding: 9px 10px; border-radius: 6px; color: #4cc38a">✓ 1 · Name &amp; Zweck</div>
+<div style="padding: 9px 10px; border-radius: 6px; background: #23303a; border-left: 2px solid #3fb8af; font-weight: 600">2 · Bausteine &amp; Variablen</div>
+<div style="padding: 9px 10px; border-radius: 6px; color: #8b93a1">3 · Abhängigkeiten</div>
+<div style="padding: 9px 10px; border-radius: 6px; color: #8b93a1">4 · Tests (Molecule)</div>
+<div style="flex: 1"></div>
+<div style="padding: 10px; border-radius: 6px; background: #1d232c; font-size: 12px; color: #b8bfca; line-height: 1.5"><b>postgres</b><br>PostgreSQL-Server installieren und Datenbanken anlegen · Ubuntu, Debian</div>
+</aside>
+
+<main style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<div style="flex: 1; overflow: auto; padding: 22px 28px; display: flex; flex-direction: column; gap: 18px">
+<div><b style="font-size: 17px">Welche Teile braucht die Role?</b><div style="color: #8b93a1; font-size: 12px; margin-top: 4px">Nur Angehaktes wird angelegt. Später jederzeit ergänzbar.</div></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-size: 12.5px">
+<label style="padding: 10px 12px; border-radius: 8px; border: 1px solid #3fb8af; background: #17232a; display: flex; gap: 8px; align-items: flex-start"><input type="checkbox" checked><span><b>tasks</b><br><span style="color: #8b93a1">Hauptablauf</span></span></label>
+<label style="padding: 10px 12px; border-radius: 8px; border: 1px solid #3fb8af; background: #17232a; display: flex; gap: 8px; align-items: flex-start"><input type="checkbox" checked><span><b>handlers</b><br><span style="color: #8b93a1">z. B. restart postgresql</span></span></label>
+<label style="padding: 10px 12px; border-radius: 8px; border: 1px solid #3fb8af; background: #17232a; display: flex; gap: 8px; align-items: flex-start"><input type="checkbox" checked><span><b>templates</b><br><span style="color: #8b93a1">postgresql.conf.j2, pg_hba.conf.j2</span></span></label>
+<label style="padding: 10px 12px; border-radius: 8px; border: 1px solid #262c36; display: flex; gap: 8px; align-items: flex-start"><input type="checkbox"><span><b>files</b><br><span style="color: #8b93a1">statische Dateien</span></span></label>
+<label style="padding: 10px 12px; border-radius: 8px; border: 1px solid #3fb8af; background: #17232a; display: flex; gap: 8px; align-items: flex-start"><input type="checkbox" checked><span><b>meta/argument_specs.yml</b><br><span style="color: #8b93a1">Variablen-Doku &amp; Prüfung</span></span></label>
+<label style="padding: 10px 12px; border-radius: 8px; border: 1px solid #3fb8af; background: #17232a; display: flex; gap: 8px; align-items: flex-start"><input type="checkbox" checked><span><b>README.md</b><br><span style="color: #8b93a1">automatisch aus der Doku</span></span></label>
+</div>
+
+<div><b style="font-size: 14px">Variablen</b><span style="color: #8b93a1; font-size: 12px"> · landen in defaults und argument_specs</span></div>
+<div style="display: grid; grid-template-columns: 180px 90px 140px minmax(0, 1fr) 32px; gap: 6px; font-size: 12px; align-items: center">
+<span style="color: #8b93a1">Name</span><span style="color: #8b93a1">Typ</span><span style="color: #8b93a1">Standard</span><span style="color: #8b93a1">Beschreibung</span><span></span>
+<input aria-label="Name" value="postgres_version" style="padding: 6px 8px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #f0a35e; font-family: 'JetBrains Mono', monospace; font-size: 12px"><select aria-label="Typ" style="padding: 6px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #e6e8eb; font: inherit"><option>str</option></select><input aria-label="Standard" value="16" style="padding: 6px 8px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #e6e8eb; font: inherit"><input aria-label="Beschreibung" value="Hauptversion von PostgreSQL" style="padding: 6px 8px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #e6e8eb; font: inherit"><button type="button" aria-label="Entfernen" style="border: 0; background: transparent; color: #8b93a1; font: inherit">×</button>
+<input aria-label="Name" value="postgres_databases" style="padding: 6px 8px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #f0a35e; font-family: 'JetBrains Mono', monospace; font-size: 12px"><select aria-label="Typ" style="padding: 6px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #e6e8eb; font: inherit"><option>list</option></select><input aria-label="Standard" value="[]" style="padding: 6px 8px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #e6e8eb; font: inherit"><input aria-label="Beschreibung" value="Anzulegende Datenbanken" style="padding: 6px 8px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #e6e8eb; font: inherit"><button type="button" aria-label="Entfernen" style="border: 0; background: transparent; color: #8b93a1; font: inherit">×</button>
+<input aria-label="Name" value="postgres_admin_password" style="padding: 6px 8px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #f0a35e; font-family: 'JetBrains Mono', monospace; font-size: 12px"><select aria-label="Typ" style="padding: 6px; border-radius: 6px; border: 1px solid #f0a35e; background: #0f1115; color: #f0a35e; font: inherit"><option>secret</option></select><span style="padding: 6px 8px; color: #f0a35e">→ Vault</span><input aria-label="Beschreibung" value="Passwort des postgres-Benutzers" style="padding: 6px 8px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #e6e8eb; font: inherit"><button type="button" aria-label="Entfernen" style="border: 0; background: transparent; color: #8b93a1; font: inherit">×</button>
+</div>
+<button type="button" style="align-self: flex-start; padding: 6px 12px; border-radius: 6px; border: 1px dashed #3fb8af; background: transparent; color: #3fb8af; font: inherit; font-size: 12px">+ Variable</button>
+</div>
+<div style="padding: 12px 28px; border-top: 1px solid #262c36; display: flex; gap: 10px"><button type="button" style="padding: 8px 14px; border-radius: 6px; border: 1px solid #333b47; background: transparent; color: #b8bfca; font: inherit">Zurück</button><div style="flex: 1"></div><button type="button" style="padding: 8px 16px; border-radius: 6px; border: 0; background: #3fb8af; color: #0b0d10; font: inherit; font-weight: 600">Weiter: Abhängigkeiten</button></div>
+</main>
+
+<aside style="width: 300px; background: #161a21; border-left: 1px solid #262c36; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600">WIRD ANGELEGT</div>
+<div style="padding: 12px; border-radius: 6px; background: #0b0d10; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 20px; white-space: pre; color: #b8bfca">roles/postgres/
+├─ tasks/main.yml
+├─ handlers/main.yml
+├─ templates/
+│  ├─ postgresql.conf.j2
+│  └─ pg_hba.conf.j2
+├─ defaults/main.yml      <span style="color: #4cc38a">+2</span>
+├─ meta/
+│  ├─ main.yml
+│  └─ argument_specs.yml  <span style="color: #4cc38a">+3</span>
+├─ molecule/default/   <span style="color: #8b93a1">(Schritt 4)</span>
+└─ README.md</div>
+<div style="padding: 10px; border-radius: 6px; background: #221d15; border: 1px solid #3a2f1d; font-size: 12px; line-height: 1.5; color: #f0c08f">postgres_admin_password wird nicht in defaults geschrieben, sondern als Platzhalter in vault.yml angelegt.</div>
+<div style="font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600; margin-top: 6px">VORLAGE</div>
+<div style="display: flex; flex-direction: column; gap: 4px; font-size: 12px"><label style="display: flex; gap: 6px"><input type="radio" name="tpl" checked> Standard (ansible-galaxy)</label><label style="display: flex; gap: 6px"><input type="radio" name="tpl"> Eigene Vorlage: firma-base</label></div>
+</aside>
+</div>
+<div style="height: 26px; display: flex; align-items: center; gap: 18px; padding: 0 14px; background: #0b0d10; border-top: 1px solid #262c36; font-size: 12px; color: #8b93a1; flex-wrap: wrap">
+<span>⎇ main</span><span>Erzeugt mit ansible-galaxy role init + Ergänzungen</span><div style="flex: 1"></div><span>Danach direkt im Baukasten verfügbar</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

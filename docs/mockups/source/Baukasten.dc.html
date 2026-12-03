@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Baukasten</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0f1115}
+a{color:#3fb8af}a:hover{color:#6fd3cb}
+</style>
+</helmet>
+<div style="width: 100%; height: 900px; display: flex; flex-direction: column; background: #0f1115; color: #e6e8eb; font-family: Inter, system-ui, sans-serif; font-size: 13px; overflow: hidden">
+
+<div style="height: 40px; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: #0b0d10; border-bottom: 1px solid #262c36; flex-wrap: wrap">
+<div style="display: flex; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 6px; background: #ef6b6b"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: #f0a35e"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: #4cc38a"></span></div>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 120 120"><path d="M22 28C22 54 34 60 52 60" fill="none" stroke="#e6e8eb" stroke-width="13" stroke-linecap="round"/><circle cx="22" cy="24" r="14" fill="#e6e8eb"/><rect x="54" y="44" width="54" height="32" rx="9" fill="#3fb8af"/><circle cx="94" cy="60" r="7" fill="#ef4b4b"/></svg><b style="font-weight: 600">Playwerk<span style="color: #ef4b4b">.</span></b><span style="color: #8b93a1">homelab-infra · Baukasten · playbooks/site.yml</span>
+<div style="flex: 1"></div>
+<span style="color: #4cc38a; font-size: 12px">● synchron mit YAML</span>
+<a href="Run.dc.html" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #3fb8af; color: #3fb8af; text-decoration: none; font-weight: 500">Check (--diff)</a>
+<a href="Run.dc.html" style="padding: 6px 12px; border-radius: 6px; background: #3fb8af; color: #0b0d10; text-decoration: none; font-weight: 600">▶ Ausführen</a>
+</div>
+
+<div style="flex: 1; display: flex; min-height: 0">
+
+<nav aria-label="Ansichten" style="width: 52px; background: #0b0d10; border-right: 1px solid #262c36; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 10px">
+<a href="Main.dc.html" aria-label="Editor" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></a>
+<a href="Inventar.dc.html" aria-label="Inventar-Manager" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></a>
+<a href="HostExplorer.dc.html" aria-label="Host-Explorer" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6h4v12H7M11 12h6"/></svg></a>
+<a href="Variablen.dc.html" aria-label="Variablen-Bibliothek" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4v16H5zM10 4h4v16h-4z"/><path d="M15.5 5.5l3.8-1 3.2 15.5-3.8 1z"/></svg></a>
+<a href="Module.dc.html" aria-label="Modul-Explorer" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></a>
+<a href="Baukasten.dc.html" aria-label="Baukasten" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #1d232c; color: #e6e8eb"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="18" height="8" rx="1"/></svg></a>
+<a href="Run.dc.html" aria-label="Testen und Ausführen" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4l12 8-12 8z"/></svg></a>
+</nav>
+
+<aside style="width: 240px; background: #161a21; border-right: 1px solid #262c36; padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow: auto">
+<label style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600">BAUSTEINE</span><input type="search" placeholder="Modul oder Role suchen…" style="padding: 7px 10px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #e6e8eb; font: inherit"></label>
+<div style="font-size: 11px; color: #8b93a1; font-weight: 600; margin-top: 6px">ROLES (PROJEKT)</div>
+<div style="padding: 8px 10px; border-radius: 6px; background: #1b2a2c; border-left: 3px solid #3fb8af">nginx</div>
+<div style="padding: 8px 10px; border-radius: 6px; background: #1b2a2c; border-left: 3px solid #3fb8af">certbot</div>
+<div style="padding: 8px 10px; border-radius: 6px; background: #1b2a2c; border-left: 3px solid #3fb8af">users</div>
+<div style="padding: 8px 10px; border-radius: 6px; background: #1b2a2c; border-left: 3px solid #3fb8af">docker <span style="color: #8b93a1; font-size: 11px">· geerlingguy</span></div>
+<div style="font-size: 11px; color: #8b93a1; font-weight: 600; margin-top: 6px; display: flex; justify-content: space-between"><span>MEINE SNIPPETS</span><span style="color: #3fb8af">+</span></div>
+<div style="padding: 8px 10px; border-radius: 6px; background: #1d2a1f; border-left: 3px solid #4cc38a">nginx vhost + certbot <span style="color: #8b93a1; font-size: 11px">· 4 Tasks</span></div>
+<div style="padding: 8px 10px; border-radius: 6px; background: #1d2a1f; border-left: 3px solid #4cc38a">Benutzer + SSH-Key <span style="color: #8b93a1; font-size: 11px">· 3 Tasks</span></div>
+<div style="font-size: 11px; color: #8b93a1; font-weight: 600; margin-top: 6px">MODULE</div>
+<div style="padding: 8px 10px; border-radius: 6px; background: #241f2e; border-left: 3px solid #c792ea">apt</div>
+<div style="padding: 8px 10px; border-radius: 6px; background: #241f2e; border-left: 3px solid #c792ea">template</div>
+<div style="padding: 8px 10px; border-radius: 6px; background: #241f2e; border-left: 3px solid #c792ea">service</div>
+<div style="padding: 8px 10px; border-radius: 6px; background: #241f2e; border-left: 3px solid #c792ea">copy</div>
+<div style="padding: 8px 10px; border-radius: 6px; background: #241f2e; border-left: 3px solid #c792ea">ufw</div>
+<div style="font-size: 11px; color: #8b93a1; font-weight: 600; margin-top: 6px">STEUERUNG</div>
+<div style="padding: 8px 10px; border-radius: 6px; background: #2a2418; border-left: 3px solid #f0a35e">block / rescue</div>
+<div style="padding: 8px 10px; border-radius: 6px; background: #2a2418; border-left: 3px solid #f0a35e">when · loop</div>
+<div style="padding: 8px 10px; border-radius: 6px; background: #2a2418; border-left: 3px solid #f0a35e">handler</div>
+</aside>
+
+<main style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<div style="flex: 1; overflow: auto; padding: 24px; background-color: #0f1115; background-image: radial-gradient(#1f252e 1px, transparent 1px); background-size: 20px 20px">
+<div style="max-width: 640px; border: 1px solid #333b47; border-radius: 12px; background: #13171d; overflow: hidden">
+<div style="padding: 12px 16px; background: #1a1f27; border-bottom: 1px solid #262c36; display: flex; gap: 10px; align-items: center; flex-wrap: wrap"><b style="font-size: 14px">Play: Webserver einrichten</b><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 2px 8px; border-radius: 4px; background: #23303a">hosts: webserver</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 2px 8px; border-radius: 4px; background: #23303a">become: true</span></div>
+<div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 11px; color: #8b93a1; font-weight: 600">PRE_TASKS</div>
+<div style="padding: 10px 12px; border-radius: 8px; background: #241f2e; border-left: 3px solid #c792ea; display: flex; justify-content: space-between"><span><b>apt</b> · Paketliste aktualisieren</span><span style="color: #8b93a1; font-size: 12px">update_cache</span></div>
+<div style="font-size: 11px; color: #8b93a1; font-weight: 600; margin-top: 6px">ROLES</div>
+<div style="padding: 10px 12px; border-radius: 8px; background: #1b2a2c; border-left: 3px solid #3fb8af; display: flex; justify-content: space-between; align-items: center"><span><b>nginx</b> · 3 Tasks · 1 Handler</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 2px 6px; border-radius: 4px; background: #2a2418; color: #f0a35e">nginx_port: 8443</span></div>
+<div style="padding: 10px 12px; border-radius: 8px; background: #1b2a2c; border-left: 3px solid #3fb8af; display: flex; justify-content: space-between; align-items: center"><span><b>certbot</b> · 4 Tasks</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 2px 6px; border-radius: 4px; background: #2a2418; color: #f0a35e">when: nginx_tls</span></div>
+<div style="font-size: 11px; color: #8b93a1; font-weight: 600; margin-top: 6px">TASKS</div>
+<div style="padding: 10px 12px; border-radius: 8px; background: #241f2e; border: 2px solid #c792ea; display: flex; justify-content: space-between"><span><b>template</b> · Startseite ausrollen</span><span style="color: #c792ea; font-size: 12px">ausgewählt</span></div>
+<div style="padding: 10px 12px; border-radius: 8px; background: #241f2e; border-left: 3px solid #c792ea; display: flex; justify-content: space-between"><span><b>service</b> · nginx gestartet &amp; aktiviert</span><span style="color: #8b93a1; font-size: 12px">state: started</span></div>
+<div style="padding: 12px; border-radius: 8px; border: 1px dashed #3fb8af; color: #3fb8af; text-align: center; font-size: 12px">+ Baustein hier ablegen</div>
+</div>
+</div>
+</div>
+
+<div style="height: 250px; border-top: 1px solid #262c36; background: #0b0d10; display: flex; flex-direction: column">
+<div style="height: 32px; display: flex; align-items: center; gap: 16px; padding: 0 16px; border-bottom: 1px solid #262c36; font-size: 12px"><b>site.yml</b><span style="color: #8b93a1">Live-YAML · Änderungen hier aktualisieren die Blöcke oben</span><div style="flex: 1"></div><span style="color: #8b93a1">Kommentare &amp; Reihenfolge bleiben erhalten</span></div>
+<div style="flex: 1; overflow: auto; padding: 10px 16px; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 19px; white-space: pre; color: #b8bfca">- <span style="color: #7cc4fa">name</span>: <span style="color: #c3e88d">Webserver einrichten</span>
+  <span style="color: #7cc4fa">hosts</span>: <span style="color: #c3e88d">webserver</span>
+  <span style="color: #7cc4fa">become</span>: <span style="color: #f78c6c">true</span>
+  <span style="color: #7cc4fa">roles</span>:
+    - { <span style="color: #7cc4fa">role</span>: <span style="color: #c3e88d">nginx</span>, <span style="color: #7cc4fa">nginx_port</span>: <span style="color: #f78c6c">8443</span> }
+    - { <span style="color: #7cc4fa">role</span>: <span style="color: #c3e88d">certbot</span>, <span style="color: #7cc4fa">when</span>: <span style="color: #f0a35e">nginx_tls</span> }
+  <span style="color: #7cc4fa">tasks</span>:
+<span style="background: #241f2e; display: inline-block; width: 100%">    - <span style="color: #7cc4fa">name</span>: <span style="color: #c3e88d">Startseite ausrollen</span>
+      <span style="color: #c792ea">ansible.builtin.template</span>: { <span style="color: #7cc4fa">src</span>: <span style="color: #c3e88d">index.html.j2</span>, <span style="color: #7cc4fa">dest</span>: <span style="color: #c3e88d">/var/www/html/index.html</span> }</span></div>
+</div>
+</main>
+
+<aside style="width: 300px; background: #161a21; border-left: 1px solid #262c36; padding: 14px; display: flex; flex-direction: column; gap: 12px; overflow: auto">
+<div style="font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600">EIGENSCHAFTEN</div>
+<div><b style="font-family: 'JetBrains Mono', monospace; color: #c792ea">ansible.builtin.template</b><div style="color: #8b93a1; font-size: 12px; margin-top: 2px">Rendert ein Jinja2-Template auf den Host.</div></div>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px"><span style="color: #b8bfca">name</span><input value="Startseite ausrollen" style="padding: 7px 10px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #e6e8eb; font: inherit"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px"><span style="color: #b8bfca">src <span style="color: #ef6b6b">*</span></span><input value="index.html.j2" style="padding: 7px 10px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #e6e8eb; font-family: 'JetBrains Mono', monospace; font-size: 12px"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px"><span style="color: #b8bfca">dest <span style="color: #ef6b6b">*</span></span><input value="/var/www/html/index.html" style="padding: 7px 10px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #e6e8eb; font-family: 'JetBrains Mono', monospace; font-size: 12px"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px"><span style="color: #b8bfca">mode</span><input placeholder="z. B. 0644" style="padding: 7px 10px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #e6e8eb; font-family: 'JetBrains Mono', monospace; font-size: 12px"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px"><span style="color: #b8bfca">notify</span><select style="padding: 7px 10px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #e6e8eb; font: inherit"><option>— kein Handler —</option><option>restart nginx</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px"><span style="color: #b8bfca">when</span><input placeholder="Bedingung (Jinja)" style="padding: 7px 10px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #e6e8eb; font-family: 'JetBrains Mono', monospace; font-size: 12px"></label>
+<div style="padding: 10px; border-radius: 6px; background: #1d232c; font-size: 12px; color: #b8bfca; line-height: 1.5">Variablen im Template: <code style="color: #f0a35e">server_name</code>, <code style="color: #f0a35e">nginx_port</code><br><a href="HostExplorer.dc.html">Werte je Host ansehen →</a></div>
+<button type="button" style="margin-top: auto; padding: 8px; border-radius: 6px; border: 1px solid #4cc38a; background: transparent; color: #4cc38a; font: inherit">Auswahl als Snippet speichern…</button>
+<button type="button" style="margin-top: auto; padding: 8px; border-radius: 6px; border: 1px solid #333b47; background: transparent; color: #b8bfca; font: inherit">Als eigene Role extrahieren…</button>
+</aside>
+</div>
+
+<div style="height: 26px; display: flex; align-items: center; gap: 18px; padding: 0 14px; background: #0b0d10; border-top: 1px solid #262c36; font-size: 12px; color: #8b93a1; flex-wrap: wrap">
+<span>⎇ main · site.yml geändert</span><span>Schema-Check: OK</span><div style="flex: 1"></div><span>Drag &amp; Drop · Strg+Z rückgängig</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

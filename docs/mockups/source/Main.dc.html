@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Editor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0f1115}
+a{color:#3fb8af}a:hover{color:#6fd3cb}
+</style>
+</helmet>
+<div style="width: 100%; height: 900px; display: flex; flex-direction: column; background: #0f1115; color: #e6e8eb; font-family: Inter, system-ui, sans-serif; font-size: 13px; overflow: hidden">
+
+<div style="height: 40px; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: #0b0d10; border-bottom: 1px solid #262c36; flex-wrap: wrap">
+<div style="display: flex; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 6px; background: #ef6b6b"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: #f0a35e"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: #4cc38a"></span></div>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 120 120"><path d="M22 28C22 54 34 60 52 60" fill="none" stroke="#e6e8eb" stroke-width="13" stroke-linecap="round"/><circle cx="22" cy="24" r="14" fill="#e6e8eb"/><rect x="54" y="44" width="54" height="32" rx="9" fill="#3fb8af"/><circle cx="94" cy="60" r="7" fill="#ef4b4b"/></svg><b style="font-weight: 600">Playwerk<span style="color: #ef4b4b">.</span></b><span style="color: #8b93a1">homelab-infra · roles/nginx/tasks/main.yml</span>
+<div style="flex: 1"></div>
+<span style="color: #8b93a1">Ziel-Host:</span><span style="padding: 4px 10px; border: 1px solid #262c36; border-radius: 6px; background: #161a21">web01 ▾</span>
+<a href="Run.dc.html" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #3fb8af; color: #3fb8af; text-decoration: none; font-weight: 500">Check (--diff)</a>
+<a href="Run.dc.html" style="padding: 6px 12px; border-radius: 6px; background: #3fb8af; color: #0b0d10; text-decoration: none; font-weight: 600">▶ Ausführen</a>
+</div>
+
+<div style="flex: 1; display: flex; min-height: 0">
+
+<nav aria-label="Ansichten" style="width: 52px; background: #0b0d10; border-right: 1px solid #262c36; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 10px">
+<a href="Main.dc.html" aria-label="Editor" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #1d232c; color: #e6e8eb"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></a>
+<a href="Inventar.dc.html" aria-label="Inventar-Manager" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></a>
+<a href="HostExplorer.dc.html" aria-label="Host-Explorer" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6h4v12H7M11 12h6"/></svg></a>
+<a href="Variablen.dc.html" aria-label="Variablen-Bibliothek" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4v16H5zM10 4h4v16h-4z"/><path d="M15.5 5.5l3.8-1 3.2 15.5-3.8 1z"/></svg></a>
+<a href="Module.dc.html" aria-label="Modul-Explorer" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></a>
+<a href="Baukasten.dc.html" aria-label="Baukasten" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="18" height="8" rx="1"/></svg></a>
+<a href="Run.dc.html" aria-label="Testen und Ausführen" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4l12 8-12 8z"/></svg></a>
+<a href="Run.dc.html" aria-label="Vault" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></a>
+</nav>
+
+<aside style="width: 248px; background: #161a21; border-right: 1px solid #262c36; padding: 12px 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px">
+<div style="padding: 0 14px 8px; font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600">PROJEKT</div>
+<div style="padding: 3px 14px">▾ inventory</div>
+<div style="padding: 3px 14px 3px 30px; color: #b8bfca">hosts.yml</div>
+<div style="padding: 3px 14px 3px 30px">▾ group_vars</div>
+<div style="padding: 3px 14px 3px 46px; color: #b8bfca">all.yml</div>
+<div style="padding: 3px 14px 3px 46px; color: #b8bfca">webserver.yml <span style="font-size: 10px; padding: 0 4px; border-radius: 3px; background: #2a2418; color: #f0a35e">vault</span></div>
+<div style="padding: 3px 14px 3px 30px">▾ host_vars</div>
+<div style="padding: 3px 14px 3px 46px; color: #b8bfca">web01.yml</div>
+<div style="padding: 3px 14px">▾ roles</div>
+<div style="padding: 3px 14px 3px 30px">▾ nginx</div>
+<div style="padding: 3px 14px 3px 46px; color: #b8bfca">defaults/main.yml</div>
+<div style="padding: 3px 14px 3px 46px; background: #23303a; color: #e6e8eb; border-left: 2px solid #3fb8af">tasks/main.yml <span style="color: #f0a35e">M</span></div>
+<div style="padding: 3px 14px 3px 46px; color: #b8bfca">handlers/main.yml</div>
+<div style="padding: 3px 14px 3px 46px; color: #b8bfca">templates/nginx.conf.j2</div>
+<div style="padding: 3px 14px 3px 30px">▸ certbot</div>
+<div style="padding: 3px 14px 3px 30px">▸ users</div>
+<div style="padding: 3px 14px">▾ playbooks</div>
+<div style="padding: 3px 14px 3px 30px; color: #b8bfca">site.yml</div>
+<div style="padding: 3px 14px">▸ collections</div>
+<div style="flex: 1"></div>
+<div style="padding: 10px 14px; border-top: 1px solid #262c36; color: #8b93a1; font-size: 12px; display: flex; flex-direction: column; gap: 4px"><span>⎇ main · 1 geändert</span><span>Collections: community.general 10.1</span></div>
+</aside>
+
+<main style="flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative">
+<div style="height: 36px; display: flex; align-items: stretch; background: #0b0d10; border-bottom: 1px solid #262c36">
+<div style="padding: 0 16px; display: flex; align-items: center; background: #0f1115; border-top: 2px solid #3fb8af">tasks/main.yml</div>
+<div style="padding: 0 16px; display: flex; align-items: center; color: #8b93a1">site.yml</div>
+<div style="flex: 1"></div>
+<div style="display: flex; align-items: center; gap: 4px; padding-right: 12px; font-size: 12px"><span style="color: #8b93a1">Markdown:</span><span style="padding: 3px 8px; border-radius: 4px; background: #23303a">Gerendert</span><span style="padding: 3px 8px; color: #8b93a1">Roh</span></div>
+</div>
+
+<div style="flex: 1; overflow: auto; padding: 16px 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 22px">
+
+<div style="margin: 0 24px 12px 56px; padding: 16px 20px; border-radius: 8px; background: #161d24; border: 1px solid #23303a; font-family: Inter, sans-serif; line-height: 1.5">
+<div style="font-size: 11px; color: #8b93a1; margin-bottom: 6px; font-family: 'JetBrains Mono', monospace">#| Doku-Block · Zeilen 1–9</div>
+<div style="font-size: 18px; font-weight: 600; margin-bottom: 6px">Nginx installieren &amp; konfigurieren</div>
+<div style="color: #c5cbd3">Installiert Nginx aus den Distribution-Paketen und rendert die Hauptkonfiguration. Port und TLS kommen aus <code style="font-family: 'JetBrains Mono', monospace; color: #f0a35e">nginx_port</code> / <code style="font-family: 'JetBrains Mono', monospace; color: #f0a35e">nginx_tls</code>.</div>
+<ul style="margin: 8px 0 0; padding-left: 18px; color: #c5cbd3"><li><b>Voraussetzung:</b> Debian/Ubuntu</li><li><b>Handler:</b> <code style="font-family: 'JetBrains Mono', monospace">restart nginx</code></li></ul>
+</div>
+
+<div style="display: flex"><span style="width: 44px; text-align: right; padding-right: 12px; color: #4b5361">10</span><span><span style="color: #7d8590">---</span></span></div>
+<div style="display: flex"><span style="width: 44px; text-align: right; padding-right: 12px; color: #4b5361">11</span><span>- <span style="color: #7cc4fa">name</span>: <span style="color: #c3e88d">Nginx installieren</span></span></div>
+<div style="display: flex; background: #1a2129"><span style="width: 44px; text-align: right; padding-right: 12px; color: #4b5361">12</span><span>  <span style="color: #c792ea; text-decoration: underline dotted">ansible.builtin.apt</span>:</span></div>
+<div style="display: flex"><span style="width: 44px; text-align: right; padding-right: 12px; color: #4b5361">13</span><span>    <span style="color: #7cc4fa">name</span>: <span style="color: #c3e88d">nginx</span></span></div>
+<div style="display: flex"><span style="width: 44px; text-align: right; padding-right: 12px; color: #4b5361">14</span><span>    <span style="color: #7cc4fa">state</span>: <span style="color: #c3e88d">present</span></span></div>
+<div style="display: flex"><span style="width: 44px; text-align: right; padding-right: 12px; color: #4b5361">15</span><span>    <span style="color: #7cc4fa">update_cache</span>: <span style="color: #f78c6c">true</span></span></div>
+<div style="display: flex"><span style="width: 44px; text-align: right; padding-right: 12px; color: #4b5361">16</span><span></span></div>
+<div style="display: flex"><span style="width: 44px; text-align: right; padding-right: 12px; color: #4b5361">17</span><span><span style="color: #7d8590">#| > ⚠︎ Hinweis: Template wird bei jedem Run neu gerendert.</span></span></div>
+<div style="display: flex"><span style="width: 44px; text-align: right; padding-right: 12px; color: #4b5361">18</span><span>- <span style="color: #7cc4fa">name</span>: <span style="color: #c3e88d">Konfiguration rendern</span></span></div>
+<div style="display: flex"><span style="width: 44px; text-align: right; padding-right: 12px; color: #4b5361">19</span><span>  <span style="color: #c792ea">ansible.builtin.template</span>:</span></div>
+<div style="display: flex"><span style="width: 44px; text-align: right; padding-right: 12px; color: #4b5361">20</span><span>    <span style="color: #7cc4fa">src</span>: <span style="color: #c3e88d">nginx.conf.j2</span></span></div>
+<div style="display: flex"><span style="width: 44px; text-align: right; padding-right: 12px; color: #4b5361">21</span><span>    <span style="color: #7cc4fa">dest</span>: <span style="color: #c3e88d">/etc/nginx/nginx.conf</span></span></div>
+<div style="display: flex"><span style="width: 44px; text-align: right; padding-right: 12px; color: #4b5361">22</span><span>  <span style="color: #7cc4fa">notify</span>: <span style="color: #c3e88d">restart nginx</span></span></div>
+<div style="display: flex"><span style="width: 44px; text-align: right; padding-right: 12px; color: #4b5361">23</span><span></span></div>
+<div style="display: flex"><span style="width: 44px; text-align: right; padding-right: 12px; color: #4b5361">24</span><span>- <span style="color: #7cc4fa">name</span>: <span style="color: #c3e88d">Firewall-Port öffnen</span></span></div>
+<div style="display: flex"><span style="width: 44px; text-align: right; padding-right: 12px; color: #4b5361">25</span><span>  <span style="color: #c792ea">community.general.ufw</span>:</span></div>
+<div style="display: flex"><span style="width: 44px; text-align: right; padding-right: 12px; color: #4b5361">26</span><span>    <span style="color: #7cc4fa">rule</span>: <span style="color: #c3e88d">allow</span></span></div>
+<div style="display: flex"><span style="width: 44px; text-align: right; padding-right: 12px; color: #4b5361">27</span><span>    <span style="color: #7cc4fa">port</span>: <span style="color: #c3e88d">"<span style="color: #f0a35e">{<span>{</span> nginx_port }<span>}</span></span>"</span>  <span style="font-family: Inter, sans-serif; font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #2a2418; color: #f0a35e">= 8443 · host_vars/web01.yml</span></span></div>
+<div style="display: flex"><span style="width: 44px; text-align: right; padding-right: 12px; color: #4b5361">28</span><span>  <span style="color: #7cc4fa">when</span>: <span style="color: #f0a35e">nginx_tls</span>  <span style="font-family: Inter, sans-serif; font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #17282a; color: #3fb8af">= true · group_vars/webserver.yml</span></span></div>
+</div>
+
+<div role="tooltip" style="position: absolute; left: 230px; top: 300px; width: 400px; background: #1c222b; border: 1px solid #333b47; border-radius: 8px; box-shadow: 0 12px 32px rgba(0,0,0,.5); padding: 14px 16px; font-size: 13px; line-height: 1.5; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><b style="font-family: 'JetBrains Mono', monospace; color: #c792ea">ansible.builtin.apt</b><span style="font-size: 11px; color: #8b93a1">ansible-core 2.18</span></div>
+<div style="color: #c5cbd3">Verwaltet apt-Pakete (Debian/Ubuntu): installieren, entfernen, aktualisieren.</div>
+<div style="display: grid; grid-template-columns: 110px 1fr; gap: 2px 10px; font-size: 12px"><code style="font-family: 'JetBrains Mono', monospace; color: #7cc4fa">name</code><span style="color: #b8bfca">Paketname oder Liste</span><code style="font-family: 'JetBrains Mono', monospace; color: #7cc4fa">state</code><span style="color: #b8bfca">present · absent · latest</span><code style="font-family: 'JetBrains Mono', monospace; color: #7cc4fa">update_cache</code><span style="color: #b8bfca">apt-get update vorher</span></div>
+<div style="display: flex; gap: 14px; font-size: 12px"><a href="#">Volle Doku</a><a href="#">Beispiele einfügen</a></div>
+</div>
+</main>
+
+<aside style="width: 340px; background: #161a21; border-left: 1px solid #262c36; display: flex; flex-direction: column; min-height: 0">
+<div role="tablist" style="display: flex; border-bottom: 1px solid #262c36; font-size: 12px">
+<span role="tab" aria-selected="false" style="padding: 10px 14px; color: #8b93a1">Variablen</span>
+<span role="tab" aria-selected="true" style="padding: 10px 14px; border-bottom: 2px solid #3fb8af; color: #e6e8eb; font-weight: 600">Module</span>
+<span role="tab" aria-selected="false" style="padding: 10px 14px; color: #8b93a1">Lint <span style="padding: 0 5px; border-radius: 8px; background: #2a2418; color: #f0a35e">1</span></span>
+<div style="flex: 1"></div>
+<a href="Module.dc.html" aria-label="Modul-Explorer im Vollbild öffnen" style="padding: 10px 12px; color: #8b93a1; display: flex; align-items: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></a>
+</div>
+<div style="padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow: auto; flex: 1">
+<div style="display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 8px; border: 2px solid #3fb8af; background: #0f1115">
+<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#3fb8af" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+<input aria-label="Was möchtest du tun?" value="Dienst neu starten wenn Config geändert" style="flex: 1; min-width: 0; padding: 9px 0; border: 0; background: transparent; color: #e6e8eb; font: inherit; font-size: 13px; outline: none">
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 11px; color: #8b93a1"><span>KI-Suche · bekko a8m · lokal</span><span>Kontext: Zeile 22</span></div>
+
+<div style="padding: 10px 12px; border-radius: 8px; background: #17232a; border: 2px solid #3fb8af; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 8px"><b style="font-family: 'JetBrains Mono', monospace; color: #c792ea">ansible.builtin.service</b><div style="flex: 1"></div><span style="font-size: 11px; color: #3fb8af; font-weight: 600">Sehr passend</span></div>
+<div style="font-size: 12px; color: #c5cbd3; line-height: 1.45">Startet, stoppt oder startet Dienste neu. Als <b>Handler</b> mit <code style="font-family: 'JetBrains Mono', monospace">notify</code> läuft es nur, wenn sich die Config ändert.</div>
+<div style="padding: 8px 10px; border-radius: 6px; background: #0b0d10; font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 17px; white-space: pre; overflow-x: auto; color: #b8bfca"><span style="color: #7d8590"># handlers/main.yml</span>
+- <span style="color: #7cc4fa">name</span>: <span style="color: #c3e88d">restart nginx</span>
+  <span style="color: #c792ea">ansible.builtin.service</span>:
+    <span style="color: #7cc4fa">name</span>: <span style="color: #c3e88d">nginx</span>
+    <span style="color: #7cc4fa">state</span>: <span style="color: #c3e88d">restarted</span></div>
+<div style="display: flex; gap: 6px">
+<button type="button" style="flex: 1; padding: 7px; border-radius: 6px; border: 0; background: #3fb8af; color: #0b0d10; font: inherit; font-size: 12px; font-weight: 600">Als Handler anlegen</button>
+<button type="button" style="flex: 1; padding: 7px; border-radius: 6px; border: 1px solid #3fb8af; background: transparent; color: #3fb8af; font: inherit; font-size: 12px">An Cursor einfügen</button>
+</div>
+</div>
+
+<div style="padding: 10px 12px; border-radius: 8px; background: #1d232c; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 8px"><b style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #c792ea">ansible.builtin.systemd_service</b><div style="flex: 1"></div><span style="font-size: 11px; color: #b8bfca">Passend</span></div>
+<div style="font-size: 12px; color: #8b93a1">Wie service, plus daemon_reload und Timer.</div>
+</div>
+<div style="padding: 10px 12px; border-radius: 8px; background: #1d232c; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 8px"><b style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #c792ea">ansible.builtin.meta</b><div style="flex: 1"></div><span style="font-size: 11px; color: #b8bfca">Teilweise</span></div>
+<div style="font-size: 12px; color: #8b93a1"><code>flush_handlers</code>: Handler sofort statt am Ende ausführen.</div>
+</div>
+<div style="padding: 10px 12px; border-radius: 8px; background: #1d232c; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 8px"><b style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #c792ea">community.docker.docker_container</b><div style="flex: 1"></div><span style="font-size: 11px; color: #8b93a1">Weniger</span></div>
+<div style="font-size: 12px; color: #8b93a1">Nur falls der Dienst als Container läuft.</div>
+</div>
+<div style="margin-top: auto; padding-top: 10px; border-top: 1px solid #262c36; font-size: 11px; color: #8b93a1; line-height: 1.5">Tipp: Strg+Shift+M öffnet die Suche mit dem markierten Text. Ziehen in den Editor fügt das Beispiel ein.</div>
+</div>
+</aside>
+</div>
+
+<div style="height: 26px; display: flex; align-items: center; gap: 18px; padding: 0 14px; background: #0b0d10; border-top: 1px solid #262c36; font-size: 12px; color: #8b93a1; flex-wrap: wrap">
+<span>⎇ main</span><span>Controller: WSL · Ubuntu-24.04</span><span>ansible-core 2.18.1</span><span style="color: #4cc38a">● Language Server bereit</span><div style="flex: 1"></div><span>YAML · Ansible</span><span>Ln 12, Sp 5</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

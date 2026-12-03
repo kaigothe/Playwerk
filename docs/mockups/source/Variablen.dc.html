@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Variablen-Bibliothek</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0f1115}
+a{color:#3fb8af}a:hover{color:#6fd3cb}
+</style>
+</helmet>
+<div style="width: 100%; height: 900px; display: flex; flex-direction: column; background: #0f1115; color: #e6e8eb; font-family: Inter, system-ui, sans-serif; font-size: 13px; overflow: hidden">
+
+<div style="height: 40px; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: #0b0d10; border-bottom: 1px solid #262c36; flex-wrap: wrap">
+<div style="display: flex; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 6px; background: #ef6b6b"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: #f0a35e"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: #4cc38a"></span></div>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 120 120"><path d="M22 28C22 54 34 60 52 60" fill="none" stroke="#e6e8eb" stroke-width="13" stroke-linecap="round"/><circle cx="22" cy="24" r="14" fill="#e6e8eb"/><rect x="54" y="44" width="54" height="32" rx="9" fill="#3fb8af"/><circle cx="94" cy="60" r="7" fill="#ef4b4b"/></svg><b style="font-weight: 600">Playwerk<span style="color: #ef4b4b">.</span></b><span style="color: #8b93a1">homelab-infra · Variablen-Bibliothek</span>
+<div style="flex: 1"></div>
+<span style="color: #4cc38a; font-size: 12px">● automatisch eingelesen · vor 12 s</span>
+<button type="button" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #333b47; background: transparent; color: #b8bfca; font: inherit">Neu scannen</button>
+</div>
+
+<div style="flex: 1; display: flex; min-height: 0">
+
+<nav aria-label="Ansichten" style="width: 52px; background: #0b0d10; border-right: 1px solid #262c36; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 10px">
+<a href="Main.dc.html" aria-label="Editor" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></a>
+<a href="Inventar.dc.html" aria-label="Inventar-Manager" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></a>
+<a href="HostExplorer.dc.html" aria-label="Host-Explorer" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6h4v12H7M11 12h6"/></svg></a>
+<a href="Variablen.dc.html" aria-label="Variablen-Bibliothek" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #1d232c; color: #e6e8eb"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4v16H5zM10 4h4v16h-4z"/><path d="M15.5 5.5l3.8-1 3.2 15.5-3.8 1z"/></svg></a>
+<a href="Module.dc.html" aria-label="Modul-Explorer" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></a>
+<a href="Baukasten.dc.html" aria-label="Baukasten" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="18" height="8" rx="1"/></svg></a>
+<a href="Run.dc.html" aria-label="Testen und Ausführen" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4l12 8-12 8z"/></svg></a>
+</nav>
+
+<main style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<div style="padding: 14px 20px; display: flex; gap: 10px; align-items: center; border-bottom: 1px solid #262c36; flex-wrap: wrap">
+<input type="search" aria-label="Variablen suchen" placeholder="Variable suchen…" style="width: 240px; padding: 7px 10px; border-radius: 6px; border: 1px solid #262c36; background: #161a21; color: #e6e8eb; font: inherit">
+<span style="padding: 5px 10px; border-radius: 14px; background: #23303a">Alle 48</span>
+<span style="padding: 5px 10px; border-radius: 14px; border: 1px solid #3a2f1d; color: #f0a35e">Ohne Beschreibung 17</span>
+<span style="padding: 5px 10px; border-radius: 14px; border: 1px solid #262c36; color: #b8bfca">Ungenutzt 3</span>
+<span style="padding: 5px 10px; border-radius: 14px; border: 1px solid #262c36; color: #b8bfca">Vault 4</span>
+<span style="padding: 5px 10px; border-radius: 14px; border: 1px solid #262c36; color: #b8bfca">Mehrfach definiert 6</span>
+<div style="flex: 1"></div>
+<span style="color: #8b93a1; font-size: 12px">Gruppiert nach: Role ▾</span>
+</div>
+
+<div style="flex: 1; overflow: auto; padding: 8px 20px 20px">
+<div style="display: grid; grid-template-columns: 180px minmax(0, 1fr) 80px 90px 80px; font-size: 12px">
+<span style="padding: 8px 6px; color: #8b93a1; font-weight: 600; border-bottom: 1px solid #262c36">Variable</span><span style="padding: 8px 6px; color: #8b93a1; font-weight: 600; border-bottom: 1px solid #262c36">Beschreibung</span><span style="padding: 8px 6px; color: #8b93a1; font-weight: 600; border-bottom: 1px solid #262c36">Typ</span><span style="padding: 8px 6px; color: #8b93a1; font-weight: 600; border-bottom: 1px solid #262c36">Definiert</span><span style="padding: 8px 6px; color: #8b93a1; font-weight: 600; border-bottom: 1px solid #262c36">Genutzt</span>
+
+<span style="grid-column: 1 / -1; padding: 12px 6px 6px; font-size: 11px; letter-spacing: .08em; color: #3fb8af; font-weight: 600">ROLE · NGINX</span>
+<code style="padding: 9px 6px; background: #1d2630; border-left: 2px solid #3fb8af; font-family: 'JetBrains Mono', monospace; color: #f0a35e">nginx_port</code><span style="padding: 9px 6px; background: #1d2630">Port, auf dem Nginx lauscht. Bei TLS 8443 verwenden.</span><span style="padding: 9px 6px; background: #1d2630; color: #b8bfca">int</span><span style="padding: 9px 6px; background: #1d2630; color: #f0a35e">3 Quellen</span><span style="padding: 9px 6px; background: #1d2630; color: #b8bfca">2×</span>
+<code style="padding: 9px 6px; border-bottom: 1px solid #1d232c; font-family: 'JetBrains Mono', monospace; color: #7cc4fa">nginx_tls</code><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c">Aktiviert HTTPS und den certbot-Lauf.</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #b8bfca">bool</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #b8bfca">1 Quelle</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #b8bfca">3×</span>
+<code style="padding: 9px 6px; border-bottom: 1px solid #1d232c; font-family: 'JetBrains Mono', monospace; color: #7cc4fa">nginx_user</code><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #f0a35e; font-style: italic">+ Beschreibung hinzufügen</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #b8bfca">str</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #b8bfca">1 Quelle</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #b8bfca">1×</span>
+<code style="padding: 9px 6px; border-bottom: 1px solid #1d232c; font-family: 'JetBrains Mono', monospace; color: #7cc4fa">nginx_workers</code><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c">Anzahl Worker-Prozesse, meist = CPU-Kerne.</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #b8bfca">int</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #b8bfca">1 Quelle</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #b8bfca">1×</span>
+
+<span style="grid-column: 1 / -1; padding: 14px 6px 6px; font-size: 11px; letter-spacing: .08em; color: #3fb8af; font-weight: 600">ROLE · CERTBOT</span>
+<code style="padding: 9px 6px; border-bottom: 1px solid #1d232c; font-family: 'JetBrains Mono', monospace; color: #7cc4fa">certbot_email</code><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c">Kontaktadresse für Let's Encrypt.</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #b8bfca">str</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #b8bfca">1 Quelle</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #b8bfca">1×</span>
+<code style="padding: 9px 6px; border-bottom: 1px solid #1d232c; font-family: 'JetBrains Mono', monospace; color: #7cc4fa">certbot_staging</code><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #f0a35e; font-style: italic">+ Beschreibung hinzufügen</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #b8bfca">bool</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #b8bfca">1 Quelle</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #8b93a1">0× ungenutzt</span>
+
+<span style="grid-column: 1 / -1; padding: 14px 6px 6px; font-size: 11px; letter-spacing: .08em; color: #3fb8af; font-weight: 600">INVENTAR · GROUP_VARS / HOST_VARS</span>
+<code style="padding: 9px 6px; border-bottom: 1px solid #1d232c; font-family: 'JetBrains Mono', monospace; color: #7cc4fa">ntp_server</code><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c">Zeitserver für alle Hosts.</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #b8bfca">str</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #b8bfca">1 Quelle</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #b8bfca">2×</span>
+<code style="padding: 9px 6px; border-bottom: 1px solid #1d232c; font-family: 'JetBrains Mono', monospace; color: #7cc4fa">tls_key_pass</code><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c">Passphrase des privaten TLS-Schlüssels. <span style="font-size: 10px; padding: 0 4px; border-radius: 3px; background: #2a2418; color: #f0a35e">vault</span></span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #b8bfca">secret</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #b8bfca">1 Quelle</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #b8bfca">1×</span>
+<code style="padding: 9px 6px; border-bottom: 1px solid #1d232c; font-family: 'JetBrains Mono', monospace; color: #7cc4fa">backup_target</code><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #f0a35e; font-style: italic">+ Beschreibung hinzufügen</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #b8bfca">str</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #b8bfca">2 Quellen</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #b8bfca">4×</span>
+
+<span style="grid-column: 1 / -1; padding: 14px 6px 6px; font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600">ANSIBLE / FACTS (NUR LESEN)</span>
+<code style="padding: 9px 6px; border-bottom: 1px solid #1d232c; font-family: 'JetBrains Mono', monospace; color: #8b93a1">ansible_hostname</code><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #8b93a1">Hostname laut Facts (Ansible-Doku)</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #8b93a1">str</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #8b93a1">Facts</span><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #8b93a1">2×</span>
+</div>
+</div>
+</main>
+
+<aside style="width: 380px; background: #161a21; border-left: 1px solid #262c36; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow: auto">
+<div style="display: flex; align-items: baseline; gap: 8px"><b style="font-family: 'JetBrains Mono', monospace; font-size: 15px; color: #f0a35e">nginx_port</b><span style="color: #8b93a1; font-size: 12px">Role nginx</span></div>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px"><span style="color: #b8bfca">Beschreibung (Markdown)</span><textarea rows="4" style="padding: 8px 10px; border-radius: 6px; border: 1px solid #3fb8af; background: #0f1115; color: #e6e8eb; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.5; resize: vertical">Port, auf dem Nginx lauscht.
+Bei **TLS** `8443` verwenden.</textarea></label>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px"><span style="color: #b8bfca">Typ</span><select style="padding: 6px 8px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #e6e8eb; font: inherit"><option>int</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px"><span style="color: #b8bfca">Beispiel</span><input value="8443" style="padding: 6px 8px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #e6e8eb; font: inherit"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px"><span style="color: #b8bfca">Erlaubt</span><input value="1–65535" style="padding: 6px 8px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #e6e8eb; font: inherit"></label>
+<label style="display: flex; align-items: center; gap: 6px; font-size: 12px; padding-top: 18px"><input type="checkbox" checked> Pflichtfeld</label>
+</div>
+<div style="font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600; margin-top: 4px">GESPEICHERT IN</div>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px">
+<label style="display: flex; gap: 8px; align-items: flex-start"><input type="radio" name="store" checked><span>roles/nginx/meta/<b>argument_specs.yml</b><br><span style="color: #8b93a1">Ansible-Standard · validiert beim Run</span></span></label>
+<label style="display: flex; gap: 8px; align-items: flex-start"><input type="radio" name="store"><span>docs/<b>variables.yml</b><br><span style="color: #8b93a1">zentral, für Inventar-Variablen ohne Role</span></span></label>
+<div style="padding: 8px 10px; border-radius: 6px; background: #17282a; color: #b8d9d6">Eine Beschreibung für alle 3 Definitionen</div>
+</div>
+<div style="font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600; margin-top: 4px">DEFINIERT IN</div>
+<div style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-family: 'JetBrains Mono', monospace">
+<div style="display: flex; justify-content: space-between; color: #8b93a1"><span>nginx/defaults/main.yml:3</span><s>80</s></div>
+<div style="display: flex; justify-content: space-between; color: #8b93a1"><span>group_vars/all.yml:7</span><s>8080</s></div>
+<div style="display: flex; justify-content: space-between"><a href="HostExplorer.dc.html">host_vars/web01.yml:2</a><b>8443</b></div>
+</div>
+<div style="font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600; margin-top: 4px">SO ERSCHEINT ES IM EDITOR</div>
+<div style="padding: 12px 14px; border-radius: 8px; background: #1c222b; border: 1px solid #333b47; box-shadow: 0 8px 24px rgba(0,0,0,.4); font-size: 12px; line-height: 1.5; display: flex; flex-direction: column; gap: 6px">
+<div><b style="font-family: 'JetBrains Mono', monospace; color: #f0a35e">nginx_port</b> <span style="color: #8b93a1">: int · Pflicht</span></div>
+<div style="color: #c5cbd3">Port, auf dem Nginx lauscht. Bei <b>TLS</b> <code style="font-family: 'JetBrains Mono', monospace">8443</code> verwenden.</div>
+<div style="color: #8b93a1">web01 = <b style="color: #e6e8eb">8443</b> · host_vars/web01.yml</div>
+<a href="Main.dc.html">In Bibliothek bearbeiten</a>
+</div>
+<button type="button" style="margin-top: auto; padding: 9px; border-radius: 6px; border: 0; background: #3fb8af; color: #0b0d10; font: inherit; font-weight: 600">Speichern</button>
+</aside>
+</div>
+
+<div style="height: 26px; display: flex; align-items: center; gap: 18px; padding: 0 14px; background: #0b0d10; border-top: 1px solid #262c36; font-size: 12px; color: #8b93a1; flex-wrap: wrap">
+<span>⎇ main</span><span>48 Variablen · 31 dokumentiert (65 %)</span><div style="flex: 1"></div><span>Quelle: Dateiscan + Language Server</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

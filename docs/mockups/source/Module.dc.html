@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Modul-Explorer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0f1115}
+a{color:#3fb8af}a:hover{color:#6fd3cb}
+</style>
+</helmet>
+<div style="width: 100%; height: 900px; display: flex; flex-direction: column; background: #0f1115; color: #e6e8eb; font-family: Inter, system-ui, sans-serif; font-size: 13px; overflow: hidden">
+
+<div style="height: 40px; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: #0b0d10; border-bottom: 1px solid #262c36; flex-wrap: wrap">
+<div style="display: flex; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 6px; background: #ef6b6b"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: #f0a35e"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: #4cc38a"></span></div>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 120 120"><path d="M22 28C22 54 34 60 52 60" fill="none" stroke="#e6e8eb" stroke-width="13" stroke-linecap="round"/><circle cx="22" cy="24" r="14" fill="#e6e8eb"/><rect x="54" y="44" width="54" height="32" rx="9" fill="#3fb8af"/><circle cx="94" cy="60" r="7" fill="#ef4b4b"/></svg><b style="font-weight: 600">Playwerk<span style="color: #ef4b4b">.</span></b><span style="color: #8b93a1">homelab-infra · Modul-Explorer</span>
+<div style="flex: 1"></div>
+<span style="color: #8b93a1; font-size: 12px">3.412 Module · 41 Collections · Index von ansible-doc, vor 2 Std.</span>
+</div>
+
+<div style="flex: 1; display: flex; min-height: 0">
+
+<nav aria-label="Ansichten" style="width: 52px; background: #0b0d10; border-right: 1px solid #262c36; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 10px">
+<a href="Main.dc.html" aria-label="Editor" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></a>
+<a href="Inventar.dc.html" aria-label="Inventar-Manager" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></a>
+<a href="HostExplorer.dc.html" aria-label="Host-Explorer" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6h4v12H7M11 12h6"/></svg></a>
+<a href="Variablen.dc.html" aria-label="Variablen-Bibliothek" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4v16H5zM10 4h4v16h-4z"/><path d="M15.5 5.5l3.8-1 3.2 15.5-3.8 1z"/></svg></a>
+<a href="Module.dc.html" aria-label="Modul-Explorer" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #1d232c; color: #e6e8eb"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></a>
+<a href="Baukasten.dc.html" aria-label="Baukasten" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="18" height="8" rx="1"/></svg></a>
+<a href="Run.dc.html" aria-label="Testen und Ausführen" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4l12 8-12 8z"/></svg></a>
+</nav>
+
+<aside style="width: 210px; background: #161a21; border-right: 1px solid #262c36; padding: 14px; display: flex; flex-direction: column; gap: 6px; overflow: auto; font-size: 12px">
+<div style="font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600">FILTER</div>
+<label style="display: flex; gap: 6px; align-items: center"><input type="checkbox" checked> Nur installierte</label>
+<label style="display: flex; gap: 6px; align-items: center"><input type="checkbox"> Nur ansible.builtin</label>
+<div style="font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600; margin-top: 10px">KATEGORIE</div>
+<div style="padding: 5px 8px; border-radius: 5px; background: #23303a">Dateien &amp; Templates · 48</div>
+<div style="padding: 5px 8px; color: #b8bfca">Pakete · 31</div>
+<div style="padding: 5px 8px; color: #b8bfca">Dienste &amp; Prozesse · 22</div>
+<div style="padding: 5px 8px; color: #b8bfca">Benutzer &amp; Rechte · 17</div>
+<div style="padding: 5px 8px; color: #b8bfca">Netzwerk &amp; Firewall · 64</div>
+<div style="padding: 5px 8px; color: #b8bfca">Container · 39</div>
+<div style="padding: 5px 8px; color: #b8bfca">Datenbanken · 52</div>
+<div style="padding: 5px 8px; color: #b8bfca">Cloud · 1.900+</div>
+<div style="font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600; margin-top: 10px">COLLECTIONS</div>
+<div style="padding: 5px 8px; color: #b8bfca">ansible.builtin · 72</div>
+<div style="padding: 5px 8px; color: #b8bfca">ansible.posix · 18</div>
+<div style="padding: 5px 8px; color: #b8bfca">community.general · 540</div>
+<div style="padding: 5px 8px; color: #b8bfca">community.docker · 36</div>
+<div style="padding: 5px 8px; color: #8b93a1">+ 37 weitere</div>
+</aside>
+
+<main style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<div style="padding: 20px 24px 14px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid #262c36">
+<label style="font-size: 12px; color: #8b93a1" for="q">Was möchtest du tun?</label>
+<div style="display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 14px; border-radius: 10px; border: 2px solid #3fb8af; background: #161a21">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3fb8af" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+<input id="q" value="Datei auf den Server kopieren und Rechte setzen" style="flex: 1; min-width: 0; padding: 10px 0; border: 0; background: transparent; color: #e6e8eb; font: inherit; font-size: 15px; outline: none">
+<span style="padding: 6px 10px; border-radius: 6px; background: #23303a; font-size: 12px; color: #b8bfca">Enter</span>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px"><span style="color: #8b93a1">Beispiele:</span><span style="padding: 3px 10px; border-radius: 12px; border: 1px solid #262c36; color: #b8bfca">Dienst neu starten</span><span style="padding: 3px 10px; border-radius: 12px; border: 1px solid #262c36; color: #b8bfca">Zeile in Config ändern</span><span style="padding: 3px 10px; border-radius: 12px; border: 1px solid #262c36; color: #b8bfca">Cronjob anlegen</span><span style="padding: 3px 10px; border-radius: 12px; border: 1px solid #262c36; color: #b8bfca">Docker-Container starten</span><span style="padding: 3px 10px; border-radius: 12px; border: 1px solid #262c36; color: #b8bfca">SSH-Key hinterlegen</span></div>
+</div>
+
+<div style="flex: 1; overflow: auto; padding: 14px 24px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 12px; color: #8b93a1">5 passende Module · sortiert nach Relevanz</div>
+
+<div style="padding: 14px 16px; border-radius: 10px; background: #17232a; border: 2px solid #3fb8af; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><b style="font-family: 'JetBrains Mono', monospace; color: #c792ea; font-size: 14px">ansible.builtin.copy</b><span style="font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #1d3a2c; color: #4cc38a">installiert</span><div style="flex: 1"></div><span style="font-size: 12px; color: #3fb8af; font-weight: 600">Sehr passend</span></div>
+<div style="color: #c5cbd3">Kopiert Dateien vom Controller auf den Host.</div>
+<div style="font-size: 12px; color: #8b93a1">Warum: „kopieren“ → <code style="color: #b8bfca">src/dest</code> · „Rechte setzen“ → <code style="color: #b8bfca">owner, group, mode</code> direkt im selben Modul</div>
+</div>
+
+<div style="padding: 14px 16px; border-radius: 10px; background: #161a21; border: 1px solid #262c36; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><b style="font-family: 'JetBrains Mono', monospace; color: #c792ea; font-size: 14px">ansible.builtin.template</b><span style="font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #1d3a2c; color: #4cc38a">installiert</span><div style="flex: 1"></div><span style="font-size: 12px; color: #b8bfca">Passend</span></div>
+<div style="color: #c5cbd3">Wie copy, aber die Datei wird vorher mit Variablen gerendert (Jinja2).</div>
+<div style="font-size: 12px; color: #8b93a1">Wann statt copy: wenn die Datei pro Host andere Werte enthalten soll.</div>
+</div>
+
+<div style="padding: 14px 16px; border-radius: 10px; background: #161a21; border: 1px solid #262c36; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><b style="font-family: 'JetBrains Mono', monospace; color: #c792ea; font-size: 14px">ansible.builtin.file</b><span style="font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #1d3a2c; color: #4cc38a">installiert</span><div style="flex: 1"></div><span style="font-size: 12px; color: #b8bfca">Teilweise</span></div>
+<div style="color: #c5cbd3">Setzt Rechte, Besitzer, Links und Verzeichnisse für Dateien, die schon auf dem Host liegen.</div>
+<div style="font-size: 12px; color: #8b93a1">Deckt nur „Rechte setzen“ ab, kopiert nicht.</div>
+</div>
+
+<div style="padding: 14px 16px; border-radius: 10px; background: #161a21; border: 1px solid #262c36; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><b style="font-family: 'JetBrains Mono', monospace; color: #c792ea; font-size: 14px">ansible.posix.synchronize</b><span style="font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #1d3a2c; color: #4cc38a">installiert</span><div style="flex: 1"></div><span style="font-size: 12px; color: #b8bfca">Passend</span></div>
+<div style="color: #c5cbd3">rsync-Wrapper, schnell bei vielen oder großen Dateien.</div>
+</div>
+
+<div style="padding: 14px 16px; border-radius: 10px; background: #161a21; border: 1px dashed #333b47; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><b style="font-family: 'JetBrains Mono', monospace; color: #c792ea; font-size: 14px">community.general.archive</b><span style="font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #22262d; color: #8b93a1">nicht installiert</span><div style="flex: 1"></div><button type="button" style="padding: 4px 10px; border-radius: 6px; border: 1px solid #333b47; background: transparent; color: #b8bfca; font: inherit; font-size: 12px">Collection installieren</button></div>
+<div style="color: #c5cbd3">Packt Dateien vor dem Übertragen in ein Archiv.</div>
+</div>
+</div>
+</main>
+
+<aside style="width: 400px; background: #161a21; border-left: 1px solid #262c36; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow: auto">
+<div><b style="font-family: 'JetBrains Mono', monospace; font-size: 15px; color: #c792ea">ansible.builtin.copy</b><div style="color: #8b93a1; font-size: 12px; margin-top: 2px">ansible-core 2.18 · idempotent · unterstützt --check und --diff</div></div>
+<div style="display: flex; gap: 4px; font-size: 12px; border-bottom: 1px solid #262c36"><span style="padding: 6px 10px; border-bottom: 2px solid #3fb8af">Parameter</span><span style="padding: 6px 10px; color: #8b93a1">Beispiele</span><span style="padding: 6px 10px; color: #8b93a1">Rückgabe</span><span style="padding: 6px 10px; color: #8b93a1">Im Projekt (4×)</span></div>
+<div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 0; font-size: 12px">
+<code style="padding: 6px 0; font-family: 'JetBrains Mono', monospace; color: #7cc4fa">dest <span style="color: #ef6b6b">*</span></code><span style="padding: 6px 0; color: #c5cbd3">Zielpfad auf dem Host</span>
+<code style="padding: 6px 0; font-family: 'JetBrains Mono', monospace; color: #7cc4fa">src</code><span style="padding: 6px 0; color: #c5cbd3">Quelldatei (relativ zu files/)</span>
+<code style="padding: 6px 0; font-family: 'JetBrains Mono', monospace; color: #7cc4fa">content</code><span style="padding: 6px 0; color: #c5cbd3">Inhalt direkt statt src</span>
+<code style="padding: 6px 0; font-family: 'JetBrains Mono', monospace; color: #3fb8af">owner</code><span style="padding: 6px 0; color: #c5cbd3">Besitzer · passt zu „Rechte“</span>
+<code style="padding: 6px 0; font-family: 'JetBrains Mono', monospace; color: #3fb8af">group</code><span style="padding: 6px 0; color: #c5cbd3">Gruppe · passt zu „Rechte“</span>
+<code style="padding: 6px 0; font-family: 'JetBrains Mono', monospace; color: #3fb8af">mode</code><span style="padding: 6px 0; color: #c5cbd3">z. B. „0644“ · passt zu „Rechte“</span>
+<code style="padding: 6px 0; font-family: 'JetBrains Mono', monospace; color: #7cc4fa">backup</code><span style="padding: 6px 0; color: #c5cbd3">Alte Datei vorher sichern</span>
+</div>
+<div style="font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600">VORSCHLAG FÜR DEINE ANFRAGE</div>
+<div style="padding: 10px 12px; border-radius: 8px; background: #0b0d10; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 19px; white-space: pre; overflow-x: auto; color: #b8bfca">- <span style="color: #7cc4fa">name</span>: <span style="color: #c3e88d">Datei kopieren und Rechte setzen</span>
+  <span style="color: #c792ea">ansible.builtin.copy</span>:
+    <span style="color: #7cc4fa">src</span>: <span style="color: #c3e88d">[DATEI]</span>
+    <span style="color: #7cc4fa">dest</span>: <span style="color: #c3e88d">[ZIELPFAD]</span>
+    <span style="color: #7cc4fa">owner</span>: <span style="color: #c3e88d">root</span>
+    <span style="color: #7cc4fa">group</span>: <span style="color: #c3e88d">root</span>
+    <span style="color: #7cc4fa">mode</span>: <span style="color: #c3e88d">"0644"</span></div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<a href="Main.dc.html" style="flex: 1; text-align: center; padding: 9px; border-radius: 6px; background: #3fb8af; color: #0b0d10; text-decoration: none; font-weight: 600">In Editor einfügen</a>
+<a href="Baukasten.dc.html" style="flex: 1; text-align: center; padding: 9px; border-radius: 6px; border: 1px solid #3fb8af; color: #3fb8af; text-decoration: none; font-weight: 500">Als Block in Baukasten</a>
+</div>
+<a href="#" style="font-size: 12px">Offizielle Doku öffnen</a>
+</aside>
+</div>
+
+<div style="height: 26px; display: flex; align-items: center; gap: 18px; padding: 0 14px; background: #0b0d10; border-top: 1px solid #262c36; font-size: 12px; color: #8b93a1; flex-wrap: wrap">
+<span>⎇ main</span><span>Suche: lokal · offline</span><div style="flex: 1"></div><span>Deutsch &amp; Englisch</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

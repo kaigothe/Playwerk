@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Inventar-Manager</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0f1115}
+a{color:#3fb8af}a:hover{color:#6fd3cb}
+</style>
+</helmet>
+<div style="width: 100%; height: 900px; display: flex; flex-direction: column; background: #0f1115; color: #e6e8eb; font-family: Inter, system-ui, sans-serif; font-size: 13px; overflow: hidden">
+
+<div style="height: 40px; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: #0b0d10; border-bottom: 1px solid #262c36; flex-wrap: wrap">
+<div style="display: flex; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 6px; background: #ef6b6b"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: #f0a35e"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: #4cc38a"></span></div>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 120 120"><path d="M22 28C22 54 34 60 52 60" fill="none" stroke="#e6e8eb" stroke-width="13" stroke-linecap="round"/><circle cx="22" cy="24" r="14" fill="#e6e8eb"/><rect x="54" y="44" width="54" height="32" rx="9" fill="#3fb8af"/><circle cx="94" cy="60" r="7" fill="#ef4b4b"/></svg><b style="font-weight: 600">Playwerk<span style="color: #ef4b4b">.</span></b><span style="color: #8b93a1">homelab-infra · Inventar · inventory/hosts.yml</span>
+<div style="flex: 1"></div>
+<button type="button" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #3fb8af; background: transparent; color: #3fb8af; font: inherit; font-weight: 500">Alle prüfen</button>
+<button type="button" style="padding: 6px 12px; border-radius: 6px; border: 0; background: #3fb8af; color: #0b0d10; font: inherit; font-weight: 600">+ Server hinzufügen</button>
+</div>
+
+<div style="flex: 1; display: flex; min-height: 0">
+
+<nav aria-label="Ansichten" style="width: 52px; background: #0b0d10; border-right: 1px solid #262c36; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 10px">
+<a href="Main.dc.html" aria-label="Editor" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></a>
+<a href="Inventar.dc.html" aria-label="Inventar-Manager" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #1d232c; color: #e6e8eb"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></a>
+<a href="HostExplorer.dc.html" aria-label="Host-Explorer" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6h4v12H7M11 12h6"/></svg></a>
+<a href="Variablen.dc.html" aria-label="Variablen-Bibliothek" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4v16H5zM10 4h4v16h-4z"/><path d="M15.5 5.5l3.8-1 3.2 15.5-3.8 1z"/></svg></a>
+<a href="Module.dc.html" aria-label="Modul-Explorer" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></a>
+<a href="Baukasten.dc.html" aria-label="Baukasten" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="18" height="8" rx="1"/></svg></a>
+<a href="Run.dc.html" aria-label="Testen und Ausführen" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4l12 8-12 8z"/></svg></a>
+</nav>
+
+<aside style="width: 220px; background: #161a21; border-right: 1px solid #262c36; padding: 12px 0; display: flex; flex-direction: column; gap: 2px">
+<div style="padding: 0 14px 8px; font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600; display: flex; justify-content: space-between"><span>GRUPPEN</span><span style="color: #3fb8af">+ Neu</span></div>
+<div style="padding: 5px 14px; background: #23303a; border-left: 2px solid #3fb8af">all <span style="color: #8b93a1">· 7</span></div>
+<div style="padding: 5px 14px 5px 28px; display: flex; gap: 8px; align-items: center"><span style="width: 8px; height: 8px; border-radius: 2px; background: #ef6b6b"></span>produktion <span style="color: #8b93a1">· 4</span></div>
+<div style="padding: 5px 14px 5px 28px; display: flex; gap: 8px; align-items: center"><span style="width: 8px; height: 8px; border-radius: 2px; background: #f0a35e"></span>test <span style="color: #8b93a1">· 3</span></div>
+<div style="padding: 5px 14px 5px 28px">webserver <span style="color: #8b93a1">· 3</span></div>
+<div style="padding: 5px 14px 5px 28px">db <span style="color: #8b93a1">· 2</span></div>
+<div style="padding: 5px 14px 5px 28px">monitoring <span style="color: #8b93a1">· 1</span></div>
+<div style="padding: 5px 14px 5px 28px; color: #8b93a1">ungrouped · 1</div>
+<div style="margin: 12px 14px 0; padding: 10px; border-radius: 6px; border: 1px dashed #333b47; color: #8b93a1; font-size: 12px; line-height: 1.5">Server auf eine Gruppe ziehen, um sie zuzuordnen. Ein Server kann in mehreren Gruppen sein.</div>
+<div style="flex: 1"></div>
+<div style="padding: 10px 14px; border-top: 1px solid #262c36; font-size: 12px; color: #8b93a1; display: flex; flex-direction: column; gap: 4px"><span style="color: #4cc38a">● 6 erreichbar</span><span style="color: #ef6b6b">● 1 nicht erreichbar</span></div>
+</aside>
+
+<main style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<div style="padding: 12px 20px; display: flex; gap: 10px; align-items: center; border-bottom: 1px solid #262c36; flex-wrap: wrap">
+<input type="search" aria-label="Server suchen" placeholder="Name, IP oder Gruppe…" style="width: 240px; padding: 7px 10px; border-radius: 6px; border: 1px solid #262c36; background: #161a21; color: #e6e8eb; font: inherit">
+<span style="color: #8b93a1; font-size: 12px">Letzter Check: vor 3 Min. · automatisch alle 15 Min.</span>
+</div>
+<div style="flex: 1; overflow: auto; padding: 8px 20px">
+<div style="display: grid; grid-template-columns: 24px minmax(0, 1.2fr) 130px minmax(0, 1.3fr) 70px 70px 70px; font-size: 12px; align-items: center">
+<span style="padding: 8px 0; border-bottom: 1px solid #262c36"></span><span style="padding: 8px 6px; color: #8b93a1; font-weight: 600; border-bottom: 1px solid #262c36">Server</span><span style="padding: 8px 6px; color: #8b93a1; font-weight: 600; border-bottom: 1px solid #262c36">Adresse</span><span style="padding: 8px 6px; color: #8b93a1; font-weight: 600; border-bottom: 1px solid #262c36">Gruppen</span><span style="padding: 8px 6px; color: #8b93a1; font-weight: 600; border-bottom: 1px solid #262c36">CPU</span><span style="padding: 8px 6px; color: #8b93a1; font-weight: 600; border-bottom: 1px solid #262c36">RAM</span><span style="padding: 8px 6px; color: #8b93a1; font-weight: 600; border-bottom: 1px solid #262c36">Disk /</span>
+
+<span style="padding: 11px 0; background: #1d2630; color: #4cc38a; text-align: center">●</span><b style="padding: 11px 6px; background: #1d2630">web01</b><code style="padding: 11px 6px; background: #1d2630; font-family: 'JetBrains Mono', monospace; color: #b8bfca">192.168.10.21</code><span style="padding: 9px 6px; background: #1d2630; display: flex; gap: 4px; flex-wrap: wrap"><span style="padding: 1px 6px; border-radius: 4px; background: #3a1d1d; color: #ef9a9a">produktion</span><span style="padding: 1px 6px; border-radius: 4px; background: #23303a">webserver</span></span><span style="padding: 11px 6px; background: #1d2630">12 %</span><span style="padding: 11px 6px; background: #1d2630">48 %</span><span style="padding: 11px 6px; background: #1d2630">61 %</span>
+
+<span style="padding: 11px 0; color: #4cc38a; text-align: center; border-bottom: 1px solid #1d232c">●</span><b style="padding: 11px 6px; border-bottom: 1px solid #1d232c">web02</b><code style="padding: 11px 6px; border-bottom: 1px solid #1d232c; font-family: 'JetBrains Mono', monospace; color: #b8bfca">192.168.10.22</code><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; display: flex; gap: 4px; flex-wrap: wrap"><span style="padding: 1px 6px; border-radius: 4px; background: #3a1d1d; color: #ef9a9a">produktion</span><span style="padding: 1px 6px; border-radius: 4px; background: #23303a">webserver</span></span><span style="padding: 11px 6px; border-bottom: 1px solid #1d232c">8 %</span><span style="padding: 11px 6px; border-bottom: 1px solid #1d232c">41 %</span><span style="padding: 11px 6px; border-bottom: 1px solid #1d232c">57 %</span>
+
+<span style="padding: 11px 0; color: #4cc38a; text-align: center; border-bottom: 1px solid #1d232c">●</span><b style="padding: 11px 6px; border-bottom: 1px solid #1d232c">web03</b><code style="padding: 11px 6px; border-bottom: 1px solid #1d232c; font-family: 'JetBrains Mono', monospace; color: #b8bfca">192.168.20.23</code><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; display: flex; gap: 4px; flex-wrap: wrap"><span style="padding: 1px 6px; border-radius: 4px; background: #3a2c18; color: #f0c08f">test</span><span style="padding: 1px 6px; border-radius: 4px; background: #23303a">webserver</span></span><span style="padding: 11px 6px; border-bottom: 1px solid #1d232c">3 %</span><span style="padding: 11px 6px; border-bottom: 1px solid #1d232c">22 %</span><span style="padding: 11px 6px; border-bottom: 1px solid #1d232c">34 %</span>
+
+<span style="padding: 11px 0; color: #4cc38a; text-align: center; border-bottom: 1px solid #1d232c">●</span><b style="padding: 11px 6px; border-bottom: 1px solid #1d232c">db01</b><code style="padding: 11px 6px; border-bottom: 1px solid #1d232c; font-family: 'JetBrains Mono', monospace; color: #b8bfca">192.168.10.31</code><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; display: flex; gap: 4px; flex-wrap: wrap"><span style="padding: 1px 6px; border-radius: 4px; background: #3a1d1d; color: #ef9a9a">produktion</span><span style="padding: 1px 6px; border-radius: 4px; background: #23303a">db</span></span><span style="padding: 11px 6px; border-bottom: 1px solid #1d232c; color: #f0a35e">71 %</span><span style="padding: 11px 6px; border-bottom: 1px solid #1d232c; color: #f0a35e">83 %</span><span style="padding: 11px 6px; border-bottom: 1px solid #1d232c; color: #ef6b6b">92 %</span>
+
+<span style="padding: 11px 0; color: #4cc38a; text-align: center; border-bottom: 1px solid #1d232c">●</span><b style="padding: 11px 6px; border-bottom: 1px solid #1d232c">db02</b><code style="padding: 11px 6px; border-bottom: 1px solid #1d232c; font-family: 'JetBrains Mono', monospace; color: #b8bfca">192.168.20.32</code><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; display: flex; gap: 4px; flex-wrap: wrap"><span style="padding: 1px 6px; border-radius: 4px; background: #3a2c18; color: #f0c08f">test</span><span style="padding: 1px 6px; border-radius: 4px; background: #23303a">db</span></span><span style="padding: 11px 6px; border-bottom: 1px solid #1d232c">5 %</span><span style="padding: 11px 6px; border-bottom: 1px solid #1d232c">30 %</span><span style="padding: 11px 6px; border-bottom: 1px solid #1d232c">40 %</span>
+
+<span style="padding: 11px 0; color: #4cc38a; text-align: center; border-bottom: 1px solid #1d232c">●</span><b style="padding: 11px 6px; border-bottom: 1px solid #1d232c">mon01</b><code style="padding: 11px 6px; border-bottom: 1px solid #1d232c; font-family: 'JetBrains Mono', monospace; color: #b8bfca">192.168.10.41</code><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; display: flex; gap: 4px; flex-wrap: wrap"><span style="padding: 1px 6px; border-radius: 4px; background: #3a1d1d; color: #ef9a9a">produktion</span><span style="padding: 1px 6px; border-radius: 4px; background: #23303a">monitoring</span></span><span style="padding: 11px 6px; border-bottom: 1px solid #1d232c">18 %</span><span style="padding: 11px 6px; border-bottom: 1px solid #1d232c">55 %</span><span style="padding: 11px 6px; border-bottom: 1px solid #1d232c">48 %</span>
+
+<span style="padding: 11px 0; color: #ef6b6b; text-align: center; border-bottom: 1px solid #1d232c">●</span><b style="padding: 11px 6px; border-bottom: 1px solid #1d232c">nas01</b><code style="padding: 11px 6px; border-bottom: 1px solid #1d232c; font-family: 'JetBrains Mono', monospace; color: #b8bfca">192.168.10.50</code><span style="padding: 9px 6px; border-bottom: 1px solid #1d232c; color: #8b93a1">keine Gruppe</span><span style="padding: 11px 6px; border-bottom: 1px solid #1d232c; color: #ef6b6b; grid-column: span 3">SSH: Zeitüberschreitung</span>
+</div>
+</div>
+
+<section aria-label="Terminal" style="height: 360px; border-top: 1px solid #262c36; background: #0b0d10; display: flex; flex-direction: column">
+<div style="height: 38px; display: flex; align-items: stretch; border-bottom: 1px solid #262c36; font-size: 12px">
+<div aria-label="Alle Server" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 6px 10px; overflow-x: auto; white-space: nowrap">
+<span style="flex: none; padding: 0 12px; display: flex; align-items: center; gap: 7px; border-radius: 6px; background: #2a1a1d; border: 1px solid #ef6b6b; color: #e6e8eb; font-weight: 600"><span style="width: 7px; height: 7px; border-radius: 4px; background: #4cc38a"></span>web01 <span style="font-size: 10px; color: #ef9a9a">PROD</span></span>
+<span style="flex: none; padding: 0 12px; display: flex; align-items: center; gap: 7px; border-radius: 6px; background: #1d232c; color: #e6e8eb"><span style="width: 7px; height: 7px; border-radius: 4px; background: #4cc38a"></span>db01</span>
+<span style="flex: none; padding: 0 12px; display: flex; align-items: center; gap: 7px; border-radius: 6px; color: #8b93a1"><span style="width: 7px; height: 7px; border-radius: 4px; border: 1px solid #5b6370"></span>mon01 <span style="color: #8b93a1">getrennt</span></span>
+<span style="flex: none; padding: 0 12px; display: flex; align-items: center; gap: 7px; border-radius: 6px; color: #8b93a1"><span style="width: 7px; height: 7px; border-radius: 4px; border: 1px solid #5b6370"></span>web02</span>
+<span style="flex: none; padding: 0 12px; display: flex; align-items: center; gap: 7px; border-radius: 6px; color: #8b93a1"><span style="width: 7px; height: 7px; border-radius: 4px; border: 1px solid #5b6370"></span>web03</span>
+<span style="flex: none; padding: 0 12px; display: flex; align-items: center; gap: 7px; border-radius: 6px; color: #8b93a1"><span style="width: 7px; height: 7px; border-radius: 4px; border: 1px solid #5b6370"></span>db02</span>
+<span style="flex: none; padding: 0 12px; display: flex; align-items: center; gap: 7px; border-radius: 6px; color: #8b93a1"><span style="width: 7px; height: 7px; border-radius: 4px; background: #ef6b6b"></span>nas01</span>
+</div>
+<div style="flex: none; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-left: 1px solid #262c36; background: #0f1115">
+<span style="color: #8b93a1">2 verbunden</span>
+<button type="button" style="padding: 4px 10px; border-radius: 6px; border: 1px solid #333b47; background: transparent; color: #b8bfca; font: inherit; font-size: 12px">Alle trennen</button>
+<button type="button" aria-label="Terminal im Vollbild" style="padding: 4px 8px; border-radius: 6px; border: 0; background: transparent; color: #8b93a1; font: inherit">⤢</button>
+</div>
+</div>
+<div style="min-height: 40px; display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-bottom: 1px solid #262c36; background: #11151a; font-size: 12px; flex-wrap: wrap">
+<div style="display: flex; border: 1px solid #333b47; border-radius: 6px; overflow: hidden; margin-right: 6px"><span style="padding: 4px 10px; background: #23303a; color: #e6e8eb">Server: web01</span><span style="padding: 4px 10px; color: #8b93a1">Gruppe: webserver ▾</span></div>
+<button type="button" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #4a2626; background: #221616; color: #ef9a9a; font: inherit; font-size: 12px">Trennen</button>
+<button type="button" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #333b47; background: transparent; color: #b8bfca; font: inherit; font-size: 12px">Neu verbinden</button>
+<span style="width: 1px; height: 20px; background: #262c36; margin: 0 4px"></span>
+<button type="button" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #333b47; background: transparent; color: #b8bfca; font: inherit; font-size: 12px">Datei hochladen</button>
+<button type="button" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #333b47; background: transparent; color: #b8bfca; font: inherit; font-size: 12px">Logs (journalctl)</button>
+<button type="button" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #333b47; background: transparent; color: #b8bfca; font: inherit; font-size: 12px">Systeminfo aktualisieren</button>
+<a href="Run.dc.html" style="padding: 5px 10px; border-radius: 6px; border: 1px solid #3fb8af; color: #3fb8af; text-decoration: none">Playbook für web01…</a>
+<div style="flex: 1"></div>
+<label style="display: flex; align-items: center; gap: 6px; color: #ef9a9a"><input type="checkbox" checked> <span style="width: 8px; height: 8px; border-radius: 4px; background: #ef6b6b"></span>Aufzeichnung</label>
+</div>
+<div style="padding: 5px 14px; background: #2a1616; color: #ef9a9a; font-size: 12px; border-bottom: 1px solid #4a2626; display: flex; gap: 12px; flex-wrap: wrap"><span>Produktion · ansible@192.168.10.21 · manuelle Änderungen werden nicht von Ansible verwaltet</span><div style="flex: 1"></div><span style="color: #c5a0a0">Trennt nach 15 Min. Inaktivität</span></div>
+<div style="flex: 1; overflow: auto; padding: 10px 14px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 20px; color: #d6dae0">
+<div style="color: #8b93a1">Verbunden über SSH-Key · zsh 5.9 · Login 23:35</div>
+<div><span style="color: #4cc38a">ansible</span><span style="color: #8b93a1">@</span><span style="color: #ef9a9a">web01</span> <span style="color: #7cc4fa">~</span> <span style="color: #c792ea">❯</span> systemctl status nginx --no-pager | head -3</div>
+<div>● nginx.service - A high performance web server</div>
+<div>     Loaded: loaded (/usr/lib/systemd/system/nginx.service; <span style="color: #4cc38a">enabled</span>)</div>
+<div>     Active: <span style="color: #4cc38a">active (running)</span> since Mon 2026-11-09 10:12:44 CET; 3 weeks ago</div>
+<div><span style="color: #4cc38a">ansible</span><span style="color: #8b93a1">@</span><span style="color: #ef9a9a">web01</span> <span style="color: #7cc4fa">~</span> <span style="color: #c792ea">❯</span> df -h /</div>
+<div>Filesystem      Size  Used Avail Use% Mounted on</div>
+<div>/dev/sda2        80G   49G   31G  61% /</div>
+<div><span style="color: #4cc38a">ansible</span><span style="color: #8b93a1">@</span><span style="color: #ef9a9a">web01</span> <span style="color: #7cc4fa">~</span> <span style="color: #c792ea">❯</span> <span style="display: inline-block; width: 8px; height: 16px; background: #3fb8af; vertical-align: middle"></span></div>
+</div>
+</section>
+</main>
+
+<aside style="width: 380px; background: #161a21; border-left: 1px solid #262c36; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow: auto">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 10px; height: 10px; border-radius: 5px; background: #4cc38a"></span><b style="font-size: 16px">web01</b><span style="padding: 1px 6px; border-radius: 4px; background: #3a1d1d; color: #ef9a9a; font-size: 11px">produktion</span><div style="flex: 1"></div><a href="HostExplorer.dc.html" style="font-size: 12px">Variablen →</a></div>
+
+<div style="font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600">VERBINDUNG</div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 70px; gap: 8px">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px"><span style="color: #b8bfca">Host / IP</span><input value="192.168.10.21" style="padding: 6px 8px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #e6e8eb; font-family: 'JetBrains Mono', monospace; font-size: 12px"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px"><span style="color: #b8bfca">Port</span><input value="22" style="padding: 6px 8px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #e6e8eb; font-family: 'JetBrains Mono', monospace; font-size: 12px"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px"><span style="color: #b8bfca">Benutzer</span><input value="ansible" style="padding: 6px 8px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #e6e8eb; font: inherit"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px"><span style="color: #b8bfca">sudo</span><select style="padding: 6px 8px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #e6e8eb; font: inherit"><option>ja</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; grid-column: 1 / -1"><span style="color: #b8bfca">Anmeldung</span><select style="padding: 6px 8px; border-radius: 6px; border: 1px solid #262c36; background: #0f1115; color: #e6e8eb; font: inherit"><option>SSH-Key · ~/.ssh/id_ed25519</option><option>Passwort aus Vault</option></select></label>
+</div>
+
+<button type="button" style="padding: 8px; border-radius: 6px; border: 1px solid #3fb8af; background: transparent; color: #3fb8af; font: inherit; font-weight: 500">Verbindung testen</button>
+<div style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; padding: 10px 12px; border-radius: 6px; background: #0b0d10">
+<div style="display: flex; justify-content: space-between"><span style="color: #4cc38a">✓ Erreichbar (Port 22)</span><span style="color: #8b93a1">4 ms</span></div>
+<div style="display: flex; justify-content: space-between"><span style="color: #4cc38a">✓ SSH-Anmeldung</span><span style="color: #8b93a1">Key</span></div>
+<div style="display: flex; justify-content: space-between"><span style="color: #4cc38a">✓ Python gefunden</span><span style="color: #8b93a1">3.12.3</span></div>
+<div style="display: flex; justify-content: space-between"><span style="color: #4cc38a">✓ sudo ohne Passwort</span><span style="color: #8b93a1">ok</span></div>
+</div>
+
+<div style="font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600">SYSTEMINFO</div>
+<div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 4px 10px; font-size: 12px">
+<span style="color: #8b93a1">System</span><span>Ubuntu 24.04.1 LTS</span>
+<span style="color: #8b93a1">Kernel</span><span>6.8.0-49-generic</span>
+<span style="color: #8b93a1">CPU</span><span>4 Kerne · Intel Xeon E-2224</span>
+<span style="color: #8b93a1">RAM</span><span>8 GB</span>
+<span style="color: #8b93a1">Laufzeit</span><span>23 Tage</span>
+<span style="color: #8b93a1">Updates</span><span style="color: #f0a35e">12 offen (2 Sicherheit)</span>
+</div>
+
+<div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600">AUSLASTUNG</span><span style="font-size: 11px; color: #8b93a1">Linie = letzte 24 h · Spitze CPU 64 % um 03:10</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px">
+<div style="display: flex; flex-direction: column; gap: 3px"><div style="display: flex; justify-content: space-between"><span>CPU · Load 0,48</span><span>12 %</span></div><div style="height: 6px; border-radius: 3px; background: #262c36"><div style="width: 12%; height: 6px; border-radius: 3px; background: #3fb8af"></div></div><svg aria-hidden="true" width="100%" height="28" viewBox="0 0 300 28" preserveAspectRatio="none" style="display: block"><polyline points="0,24 20,23 40,24 60,22 80,6 90,9 100,22 120,23 140,21 160,20 180,22 200,19 220,17 240,20 260,21 280,22 300,24" fill="none" stroke="#5b6370" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><div style="display: flex; justify-content: space-between"><span>RAM · 3,8 / 8 GB</span><span>48 %</span></div><div style="height: 6px; border-radius: 3px; background: #262c36"><div style="width: 48%; height: 6px; border-radius: 3px; background: #3fb8af"></div></div><svg aria-hidden="true" width="100%" height="28" viewBox="0 0 300 28" preserveAspectRatio="none" style="display: block"><polyline points="0,15 30,15 60,14 90,13 120,14 150,15 180,14 210,13 240,14 270,14 300,14" fill="none" stroke="#5b6370" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><div style="display: flex; justify-content: space-between"><span>Disk / · 49 / 80 GB</span><span>61 %</span></div><div style="height: 6px; border-radius: 3px; background: #262c36"><div style="width: 61%; height: 6px; border-radius: 3px; background: #3fb8af"></div></div><svg aria-hidden="true" width="100%" height="28" viewBox="0 0 300 28" preserveAspectRatio="none" style="display: block"><polyline points="0,12 50,12 100,12 150,11 200,11 250,11 300,11" fill="none" stroke="#5b6370" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>
+</div>
+
+<div style="font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600">GRUPPEN</div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px"><span style="padding: 3px 8px; border-radius: 4px; background: #3a1d1d; color: #ef9a9a">produktion ×</span><span style="padding: 3px 8px; border-radius: 4px; background: #23303a">webserver ×</span><span style="padding: 3px 8px; border-radius: 4px; border: 1px dashed #333b47; color: #8b93a1">+ Gruppe</span></div>
+
+<div style="font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600">TERMINAL-SITZUNGEN</div>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px">
+<div style="padding: 8px 10px; border-radius: 6px; background: #221616; border: 1px solid #4a2626; display: flex; justify-content: space-between; gap: 8px"><span><b style="color: #ef9a9a">● läuft</b> · seit 23:35 · 2 Befehle</span><a href="Run.dc.html">ansehen</a></div>
+<div style="padding: 8px 10px; border-radius: 6px; background: #1d232c; display: flex; justify-content: space-between; gap: 8px"><span>Heute 14:02 · 18 Min. · 11 Befehle</span><a href="Run.dc.html">abspielen</a></div>
+<div style="padding: 8px 10px; border-radius: 6px; background: #1d232c; display: flex; justify-content: space-between; gap: 8px"><span>Gestern 09:41 · 4 Min. · 3 Befehle</span><a href="Run.dc.html">abspielen</a></div>
+</div>
+</aside>
+</div>
+
+<div style="height: 26px; display: flex; align-items: center; gap: 18px; padding: 0 14px; background: #0b0d10; border-top: 1px solid #262c36; font-size: 12px; color: #8b93a1; flex-wrap: wrap">
+<span>⎇ main · hosts.yml geändert</span><span>Controller: WSL · Ubuntu-24.04</span><div style="flex: 1"></div><span>Check: ansible -m ping + setup (minimal) · ohne Agent auf dem Server</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

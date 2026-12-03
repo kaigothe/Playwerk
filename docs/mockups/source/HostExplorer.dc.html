@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Host-Explorer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0f1115}
+a{color:#3fb8af}a:hover{color:#6fd3cb}
+</style>
+</helmet>
+<div style="width: 100%; height: 900px; display: flex; flex-direction: column; background: #0f1115; color: #e6e8eb; font-family: Inter, system-ui, sans-serif; font-size: 13px; overflow: hidden">
+
+<div style="height: 40px; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: #0b0d10; border-bottom: 1px solid #262c36; flex-wrap: wrap">
+<div style="display: flex; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 6px; background: #ef6b6b"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: #f0a35e"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: #4cc38a"></span></div>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 120 120"><path d="M22 28C22 54 34 60 52 60" fill="none" stroke="#e6e8eb" stroke-width="13" stroke-linecap="round"/><circle cx="22" cy="24" r="14" fill="#e6e8eb"/><rect x="54" y="44" width="54" height="32" rx="9" fill="#3fb8af"/><circle cx="94" cy="60" r="7" fill="#ef4b4b"/></svg><b style="font-weight: 600">Playwerk<span style="color: #ef4b4b">.</span></b><span style="color: #8b93a1">homelab-infra · Host-Explorer</span>
+<div style="flex: 1"></div>
+<span style="color: #8b93a1">Auflösung:</span>
+<div style="display: flex; border: 1px solid #262c36; border-radius: 6px; overflow: hidden"><span style="padding: 4px 10px; color: #8b93a1">Statisch</span><span style="padding: 4px 10px; background: #23303a">Live (ansible-inventory)</span></div>
+<a href="Run.dc.html" style="padding: 6px 12px; border-radius: 6px; background: #3fb8af; color: #0b0d10; text-decoration: none; font-weight: 600">▶ Für web01 ausführen</a>
+</div>
+
+<div style="flex: 1; display: flex; min-height: 0">
+
+<nav aria-label="Ansichten" style="width: 52px; background: #0b0d10; border-right: 1px solid #262c36; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 10px">
+<a href="Main.dc.html" aria-label="Editor" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></a>
+<a href="Inventar.dc.html" aria-label="Inventar-Manager" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></a>
+<a href="HostExplorer.dc.html" aria-label="Host-Explorer" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #1d232c; color: #e6e8eb"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6h4v12H7M11 12h6"/></svg></a>
+<a href="Variablen.dc.html" aria-label="Variablen-Bibliothek" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4v16H5zM10 4h4v16h-4z"/><path d="M15.5 5.5l3.8-1 3.2 15.5-3.8 1z"/></svg></a>
+<a href="Module.dc.html" aria-label="Modul-Explorer" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></a>
+<a href="Baukasten.dc.html" aria-label="Baukasten" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="18" height="8" rx="1"/></svg></a>
+<a href="Run.dc.html" aria-label="Testen und Ausführen" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4l12 8-12 8z"/></svg></a>
+</nav>
+
+<aside style="width: 210px; background: #161a21; border-right: 1px solid #262c36; padding: 12px 0; display: flex; flex-direction: column; gap: 2px">
+<div style="padding: 0 14px 8px; font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600">INVENTAR</div>
+<div style="padding: 3px 14px">▾ all</div>
+<div style="padding: 3px 14px 3px 30px">▾ webserver</div>
+<div style="padding: 4px 14px 4px 44px; background: #23303a; border-left: 2px solid #3fb8af">● web01</div>
+<div style="padding: 3px 14px 3px 46px; color: #b8bfca">web02</div>
+<div style="padding: 3px 14px 3px 46px; color: #b8bfca">web03</div>
+<div style="padding: 3px 14px 3px 30px">▾ db</div>
+<div style="padding: 3px 14px 3px 46px; color: #b8bfca">db01</div>
+<div style="padding: 3px 14px 3px 30px">▸ monitoring</div>
+<div style="padding: 14px 14px 8px; font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600">ANSICHT</div>
+<div style="padding: 3px 14px">● Variablen-Herkunft</div>
+<div style="padding: 3px 14px; color: #8b93a1">○ Play → Role → Task</div>
+<div style="padding: 3px 14px; color: #8b93a1">○ Vergleich web01 ↔ web02</div>
+</aside>
+
+<main style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<div style="padding: 14px 20px; display: flex; align-items: baseline; gap: 12px; border-bottom: 1px solid #262c36; flex-wrap: wrap">
+<b style="font-size: 16px">Was kommt bei web01 an?</b><span style="color: #8b93a1">Quellen nach Präzedenz, niedrig oben → hoch unten · Hervorgehoben: Herkunft von <code style="font-family: 'JetBrains Mono', monospace; color: #f0a35e">nginx_port</code></span>
+</div>
+<div style="flex: 1; overflow: auto; background-color: #0f1115; background-image: radial-gradient(#1f252e 1px, transparent 1px); background-size: 20px 20px">
+<div style="position: relative; width: 800px; height: 688px">
+<svg aria-hidden="true" width="80" height="8" viewBox="0 0 80 8" preserveAspectRatio="none" style="position: absolute; left: 332px; top: 60px; width: 80px; height: 8px; overflow: visible; fill: none; stroke: #3a414c; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 6 6"><path d="M 0 4 L 80 4"></path></svg>
+<svg aria-hidden="true" width="80" height="8" viewBox="0 0 80 8" preserveAspectRatio="none" style="position: absolute; left: 332px; top: 172px; width: 80px; height: 8px; overflow: visible; fill: none; stroke: #3a414c; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 6 6"><path d="M 0 4 L 80 4"></path></svg>
+<svg aria-hidden="true" width="80" height="8" viewBox="0 0 80 8" preserveAspectRatio="none" style="position: absolute; left: 332px; top: 284px; width: 80px; height: 8px; overflow: visible; fill: none; stroke: #4c5563; stroke-width: 2; stroke-linecap: round"><path d="M 0 4 L 80 4"></path></svg>
+<svg aria-hidden="true" width="80" height="8" viewBox="0 0 80 8" preserveAspectRatio="none" style="position: absolute; left: 332px; top: 396px; width: 80px; height: 8px; overflow: visible; fill: none; stroke: #f0a35e; stroke-width: 3; stroke-linecap: round"><path d="M 0 4 L 80 4"></path></svg>
+<svg aria-hidden="true" width="80" height="8" viewBox="0 0 80 8" preserveAspectRatio="none" style="position: absolute; left: 332px; top: 508px; width: 80px; height: 8px; overflow: visible; fill: none; stroke: #4c5563; stroke-width: 2; stroke-linecap: round"><path d="M 0 4 L 80 4"></path></svg>
+<svg aria-hidden="true" width="80" height="8" viewBox="0 0 80 8" preserveAspectRatio="none" style="position: absolute; left: 332px; top: 620px; width: 80px; height: 8px; overflow: visible; fill: none; stroke: #4c5563; stroke-width: 2; stroke-linecap: round"><path d="M 0 4 L 80 4"></path></svg>
+<svg aria-hidden="true" width="8" height="560" viewBox="0 0 8 560" preserveAspectRatio="none" style="position: absolute; left: 408px; top: 64px; width: 8px; height: 560px; overflow: visible; fill: none; stroke: #4c5563; stroke-width: 2; stroke-linecap: round"><path d="M 4 0 L 4 560"></path></svg>
+<svg role="img" aria-label="Von allen Quellen zum Host web01, zusammengeführt nach Präzedenz" width="95" height="8" viewBox="0 0 95 8" preserveAspectRatio="none" style="position: absolute; left: 412px; top: 340px; width: 95px; height: 8px; overflow: visible; fill: none; stroke: #f0a35e; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-1" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#f0a35e" stroke="none" style="stroke: none; fill: #f0a35e; fill: context-stroke"/></marker></defs><path d="M 0 4 L 89 4" marker-end="url(#dc-arrow-head-filled-1)"></path></svg>
+
+<div style="position: absolute; left: 32px; top: 32px; width: 300px; height: 64px; box-sizing: border-box; padding: 8px 14px; display: flex; align-items: center; background: #161a21; border: 1px solid #262c36; border-radius: 8px; opacity: .6"><span><b style="font-family: 'JetBrains Mono', monospace; font-size: 12px">roles/nginx/defaults/main.yml</b><br><span style="color: #8b93a1; font-size: 12px">Prio 2 · 4 Vars · nginx_port=80 <s>überschrieben</s></span></span></div>
+<div style="position: absolute; left: 32px; top: 144px; width: 300px; height: 64px; box-sizing: border-box; padding: 8px 14px; display: flex; align-items: center; background: #161a21; border: 1px solid #262c36; border-radius: 8px; opacity: .6"><span><b style="font-family: 'JetBrains Mono', monospace; font-size: 12px">group_vars/all.yml</b><br><span style="color: #8b93a1; font-size: 12px">Prio 4 · 3 Vars · nginx_port=8080 <s>überschrieben</s></span></span></div>
+<div style="position: absolute; left: 32px; top: 256px; width: 300px; height: 64px; box-sizing: border-box; padding: 8px 14px; display: flex; align-items: center; background: #161a21; border: 1px solid #262c36; border-radius: 8px"><span><b style="font-family: 'JetBrains Mono', monospace; font-size: 12px">group_vars/webserver.yml</b> <span style="font-size: 10px; padding: 0 4px; border-radius: 3px; background: #2a2418; color: #f0a35e">vault</span><br><span style="color: #8b93a1; font-size: 12px">Prio 6 · 3 Vars</span></span></div>
+<div style="position: absolute; left: 32px; top: 368px; width: 300px; height: 64px; box-sizing: border-box; padding: 8px 14px; display: flex; align-items: center; background: #221d15; border: 2px solid #f0a35e; border-radius: 8px"><span><b style="font-family: 'JetBrains Mono', monospace; font-size: 12px">host_vars/web01.yml</b><br><span style="color: #f0c08f; font-size: 12px">Prio 9 · 2 Vars · nginx_port=8443 gewinnt</span></span></div>
+<div style="position: absolute; left: 32px; top: 480px; width: 300px; height: 64px; box-sizing: border-box; padding: 8px 14px; display: flex; align-items: center; background: #161a21; border: 1px solid #262c36; border-radius: 8px"><span><b style="font-family: 'JetBrains Mono', monospace; font-size: 12px">roles/nginx/vars/main.yml</b><br><span style="color: #8b93a1; font-size: 12px">Prio 15 · 1 Var</span></span></div>
+<div style="position: absolute; left: 32px; top: 592px; width: 300px; height: 64px; box-sizing: border-box; padding: 8px 14px; display: flex; align-items: center; background: #161a21; border: 1px dashed #3a414c; border-radius: 8px"><span><b style="font-family: 'JetBrains Mono', monospace; font-size: 12px">Extra-Vars (-e)</b><br><span style="color: #8b93a1; font-size: 12px">Prio 22 · beim Run gesetzt · leer</span></span></div>
+
+<div style="position: absolute; left: 508px; top: 284px; width: 260px; height: 120px; box-sizing: border-box; padding: 14px 18px; display: flex; align-items: center; background: #17282a; border: 2px solid #3fb8af; border-radius: 12px"><span><b style="font-size: 18px">web01</b><br><span style="color: #b8d9d6; font-size: 12px">192.168.10.21 · Ubuntu 24.04<br>13 Variablen · 3 Roles · 9 Tasks</span></span></div>
+<div style="position: absolute; left: 508px; top: 424px; width: 260px; color: #8b93a1; font-size: 12px; line-height: 16px">Gemergt nach Ansible-Präzedenz. Klick auf eine Quelle filtert die Liste rechts.</div>
+</div>
+</div>
+</main>
+
+<aside style="width: 340px; background: #161a21; border-left: 1px solid #262c36; padding: 14px; display: flex; flex-direction: column; gap: 12px; overflow: auto">
+<div style="font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600">ENDGÜLTIGE WERTE · web01</div>
+<div style="display: grid; grid-template-columns: 1fr auto; gap: 0; font-size: 12px; border: 1px solid #262c36; border-radius: 6px; overflow: hidden">
+<code style="padding: 7px 10px; background: #221d15; font-family: 'JetBrains Mono', monospace; color: #f0a35e">nginx_port</code><span style="padding: 7px 10px; background: #221d15; text-align: right">8443 · host_vars</span>
+<code style="padding: 7px 10px; font-family: 'JetBrains Mono', monospace; color: #7cc4fa; border-top: 1px solid #262c36">nginx_tls</code><span style="padding: 7px 10px; text-align: right; border-top: 1px solid #262c36; color: #b8bfca">true · webserver</span>
+<code style="padding: 7px 10px; font-family: 'JetBrains Mono', monospace; color: #7cc4fa; border-top: 1px solid #262c36">nginx_user</code><span style="padding: 7px 10px; text-align: right; border-top: 1px solid #262c36; color: #b8bfca">www-data · defaults</span>
+<code style="padding: 7px 10px; font-family: 'JetBrains Mono', monospace; color: #7cc4fa; border-top: 1px solid #262c36">nginx_workers</code><span style="padding: 7px 10px; text-align: right; border-top: 1px solid #262c36; color: #b8bfca">4 · role vars</span>
+<code style="padding: 7px 10px; font-family: 'JetBrains Mono', monospace; color: #7cc4fa; border-top: 1px solid #262c36">ntp_server</code><span style="padding: 7px 10px; text-align: right; border-top: 1px solid #262c36; color: #b8bfca">de.pool.ntp.org · all</span>
+<code style="padding: 7px 10px; font-family: 'JetBrains Mono', monospace; color: #7cc4fa; border-top: 1px solid #262c36">tls_key_pass</code><span style="padding: 7px 10px; text-align: right; border-top: 1px solid #262c36; color: #f0a35e">●●●●●● · vault</span>
+</div>
+<div style="font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600; margin-top: 6px">HERKUNFT · nginx_port</div>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px">
+<div style="display: flex; justify-content: space-between; padding: 8px 10px; border-radius: 6px; background: #1d232c; color: #8b93a1"><span>roles/nginx/defaults</span><s>80</s></div>
+<div style="display: flex; justify-content: space-between; padding: 8px 10px; border-radius: 6px; background: #1d232c; color: #8b93a1"><span>group_vars/all</span><s>8080</s></div>
+<div style="display: flex; justify-content: space-between; padding: 8px 10px; border-radius: 6px; background: #221d15; border: 1px solid #f0a35e"><span>host_vars/web01</span><b>8443</b></div>
+</div>
+<div style="font-size: 11px; letter-spacing: .08em; color: #8b93a1; font-weight: 600; margin-top: 6px">VERWENDET IN</div>
+<div style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-family: 'JetBrains Mono', monospace"><a href="Main.dc.html">nginx/tasks/main.yml:27</a><a href="Main.dc.html">nginx/templates/nginx.conf.j2:14</a></div>
+</aside>
+</div>
+
+<div style="height: 26px; display: flex; align-items: center; gap: 18px; padding: 0 14px; background: #0b0d10; border-top: 1px solid #262c36; font-size: 12px; color: #8b93a1; flex-wrap: wrap">
+<span>⎇ main</span><span>Controller: WSL · Ubuntu-24.04</span><span>Inventar: inventory/hosts.yml · 7 Hosts</span><div style="flex: 1"></div><span>Facts: vor 4 Min. gesammelt</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
