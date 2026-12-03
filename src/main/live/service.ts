@@ -36,7 +36,10 @@ export class LiveInputError extends Error {}
 
 /** The JSON object that starts at the first `{` of `text`, or undefined. */
 export function jsonFrom(text: string, from = 0): unknown {
-  const start = text.indexOf('{', from)
+  // The JSON object starts at a line that is just `{`; text before it (a warning that holds a
+  // brace) must not be taken for it. Fall back to the first brace.
+  const lineStart = text.slice(from).search(/^\{\s*$/m)
+  const start = lineStart >= 0 ? from + lineStart : text.indexOf('{', from)
   if (start < 0) return undefined
   try {
     return JSON.parse(text.slice(start)) as unknown
