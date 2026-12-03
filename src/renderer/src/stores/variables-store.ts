@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { HostResolution } from '@shared/project-model/precedence'
 import type { HostVariablesResult } from '@shared/project-model/query'
+import type { LiveFactsResult, LiveHostResult } from '@shared/live'
 import { unwrap } from '@renderer/lib/ipc'
 
 interface VariablesState {
@@ -14,7 +15,23 @@ interface VariablesState {
   /** The variable whose definitions are shown in the detail. */
   selected: string | undefined
   forProject: string | undefined
+  /** What Ansible says about the chosen host; loaded only on request. */
+  live: LiveHostResult | undefined
+  liveLoading: boolean
+  liveFailed: boolean
+  facts: LiveFactsResult | undefined
+  factsLoading: boolean
+  factsFailed: boolean
+  factsSearch: string
+  tab: 'variables' | 'facts'
+  /** Vault values the user chose to show, by variable name: the clear text. */
+  revealed: Record<string, string>
 
+  loadLive: () => Promise<void>
+  loadFacts: (refresh: boolean) => Promise<void>
+  reveal: (name: string, ciphertext: string) => Promise<'ok' | 'locked' | 'failed'>
+  setTab: (tab: 'variables' | 'facts') => void
+  setFactsSearch: (search: string) => void
   begin: (project: string) => void
   choose: (host: string) => Promise<void>
   reload: () => Promise<void>
@@ -34,9 +51,20 @@ const initial = {
   onlyUncertain: false,
   selected: undefined,
   forProject: undefined,
+  live: undefined,
+  liveLoading: false,
+  liveFailed: false,
+  facts: undefined,
+  factsLoading: false,
+  factsFailed: false,
+  factsSearch: '',
+  tab: 'variables' as const,
+  revealed: {},
 }
 
 let serial = 0
+let liveSerial = 0
+let factsSerial = 0
 
 export const useVariablesStore = create<VariablesState>()((set, get) => ({
   ...initial,
@@ -47,7 +75,22 @@ export const useVariablesStore = create<VariablesState>()((set, get) => ({
 
   async choose(host) {
     const mine = ++serial
-    set({ host, loading: true, failed: false, selected: undefined })
+    // Another host: what was loaded for the old one no longer applies.
+    liveSerial++
+    factsSerial++
+    set({
+      host,
+      loading: true,
+      failed: false,
+      selected: undefined,
+      live: undefined,
+      liveLoading: false,
+      liveFailed: false,
+      facts: undefined,
+      factsLoading: false,
+      factsFailed: false,
+      revealed: {},
+    })
     try {
       const result = await unwrap(window.playwerk.model.host({ host }))
       if (mine === serial) set({ result, loading: false })
@@ -62,6 +105,50 @@ export const useVariablesStore = create<VariablesState>()((set, get) => ({
     if (host) await get().choose(host)
   },
 
+  async loadLive() {
+    const { host } = get()
+    if (!host) return
+    const mine = ++liveSerial
+    set({ liveLoading: true, liveFailed: false })
+    try {
+      const live = await unwrap(window.playwerk.live.host({ host }))
+      if (mine === liveSerial) set({ live, liveLoading: false, revealed: {} })
+    } catch (error) {
+      console.error('Could not load the live values of the host', error)
+      if (mine === liveSerial) set({ liveLoading: false, liveFailed: true })
+    }
+  },
+
+  async loadFacts(refresh) {
+    const { host } = get()
+    if (!host) return
+    const mine = ++factsSerial
+    set({ factsLoading: true, factsFailed: false })
+    try {
+      const facts = await unwrap(window.playwerk.live.facts({ host, refresh }))
+      if (mine === factsSerial) set({ facts, factsLoading: false })
+    } catch (error) {
+      console.error('Could not load the facts of the host', error)
+      if (mine === factsSerial) set({ factsLoading: false, factsFailed: true })
+    }
+  },
+
+  async reveal(name, ciphertext) {
+    try {
+      const result = await unwrap(window.playwerk.vault.decryptValue({ ciphertext }))
+      if (result.status === 'ok') {
+        set((state) => ({ revealed: { ...state.revealed, [name]: result.text } }))
+        return 'ok'
+      }
+      return result.status === 'locked' ? 'locked' : 'failed'
+    } catch (error) {
+      console.error('Could not show the vault value', error)
+      return 'failed'
+    }
+  },
+
+  setTab: (tab) => set({ tab }),
+  setFactsSearch: (factsSearch) => set({ factsSearch }),
   select: (selected) => set({ selected }),
   setSearch: (search) => set({ search }),
   setOnlyOverridden: (onlyOverridden) => set({ onlyOverridden }),

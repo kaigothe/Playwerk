@@ -601,6 +601,41 @@
     "source": "Quelle",
     "coveredShort": "überdeckt",
     "coveredHint": "Wie viele andere Definitionen dieser Wert überdeckt",
-    "pick": "Wähle links eine Variable, um alle Definitionen zu sehen."
+    "pick": "Wähle links eine Variable, um alle Definitionen zu sehen.",
+    "liveLoad": "Live-Werte laden",
+    "liveRefresh": "Live-Werte neu laden",
+    "liveHint": "Fragt Ansible nach den Werten dieses Servers. Es läuft keine Aufgabe des Projekts.",
+    "liveLoading": "Ansible wird gefragt …",
+    "liveFailed": "Ansible konnte nicht gefragt werden. Details stehen im Log.",
+    "liveValue": "Live",
+    "notInLive": "Ansible nennt diese Variable für den Server nicht (z. B. weil sie nur in einer Rolle oder einem Play gilt).",
+    "liveNote": "Werte von Ansible, geladen um {{time}}. Verschlüsselte Werte bleiben verdeckt, bis du sie anzeigst.",
+    "noAnsible": "Ansible wurde nicht gefunden.",
+    "showValue": "Wert anzeigen",
+    "hideValue": "Wert wieder verdecken",
+    "tab": {
+      "variables": "Variablen",
+      "facts": "Facts"
+    },
+    "factsLoad": "Facts erfassen",
+    "factsRefresh": "Facts neu erfassen",
+    "factsLoading": "Facts werden vom Server geholt …",
+    "factsHint": "Facts sind Angaben, die Ansible auf dem Server erfasst (Betriebssystem, Netzwerk, Speicher). Sie werden nur auf Knopfdruck geholt und zwischengespeichert.",
+    "factsCached": "Aus dem Zwischenspeicher, erfasst am {{time}}",
+    "factsFresh": "Frisch erfasst am {{time}}",
+    "factsSearch": "Fact suchen",
+    "unreachable": "Server nicht erreichbar.",
+    "compare": {
+      "same": "gleich",
+      "sameHint": "Ansible meldet denselben Wert wie die Datei",
+      "different": "abweichend",
+      "differentHint": "Ansible meldet einen anderen Wert als die Datei, auf die die Analyse zeigt",
+      "expression": "Ausdruck",
+      "expressionHint": "In der Datei steht ein Jinja-Ausdruck; Ansible meldet ihn hier nicht ausgewertet, ein Vergleich ist nicht sinnvoll",
+      "live-only": "nur live",
+      "live-onlyHint": "Ansible kennt die Variable, aber keine Datei des Projekts erklärt sie",
+      "static-only": "nur in Dateien",
+      "static-onlyHint": "Die Variable steht in einer Datei, Ansible nennt sie für diesen Server aber nicht"
+    }
   }
 }

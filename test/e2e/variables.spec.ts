@@ -51,3 +51,45 @@ test('filters narrow the list', async ({ window: page }) => {
   await expect(page.getByTestId('variable-winner_check')).toHaveCount(0)
   await expect(page.getByTestId('variable-prio_check')).toBeVisible()
 })
+
+test('live values are asked for on request and compared with the files', async ({
+  window: page,
+}) => {
+  await openProject(page, fixture)
+  await page.getByRole('button', { name: 'Variablen' }).click()
+  await page.getByTestId('variables-host').selectOption('web-1')
+  await expect(page.getByTestId('variable-shared')).toBeVisible()
+  // Nothing is asked until the button is pressed.
+  await expect(page.getByTestId('live-note')).toHaveCount(0)
+
+  await page.getByTestId('variables-live').click()
+  await expect(page.getByTestId('live-note')).toBeVisible({ timeout: 60_000 })
+  const shared = page.getByTestId('variable-shared')
+  await expect(shared.getByTestId('live-value')).toHaveText('playbook host_vars/web-1')
+  await expect(shared.getByTestId('live-comparison')).toHaveAttribute('data-comparison', 'same')
+})
+
+test('facts are collected on request, shown with the time, and cached', async ({
+  window: page,
+}) => {
+  test.setTimeout(240_000)
+  await openProject(page, fixture)
+  await page.getByRole('button', { name: 'Variablen' }).click()
+  await page.getByTestId('variables-host').selectOption('web-1')
+  await page.getByTestId('variables-tab-facts').click()
+  await page.getByTestId('facts-load').click()
+  await expect(page.getByTestId('facts-time')).toContainText('Frisch', { timeout: 200_000 })
+  await expect(page.getByTestId('fact-ansible_os_family')).toBeVisible()
+  await page.getByTestId('facts-search').fill('os_family')
+  await expect(page.getByTestId('fact-ansible_hostname')).toHaveCount(0)
+
+  // After a restart of the view (another host and back) the cache answers.
+  await page.getByTestId('variables-tab-variables').click()
+  await page.getByTestId('variables-host').selectOption('prio-1')
+  await page.getByTestId('variables-host').selectOption('web-1')
+  await page.getByTestId('variables-tab-facts').click()
+  await page.getByTestId('facts-load').click()
+  await expect(page.getByTestId('facts-time')).toContainText('Zwischenspeicher', {
+    timeout: 20_000,
+  })
+})
