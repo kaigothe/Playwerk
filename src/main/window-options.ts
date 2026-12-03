@@ -7,7 +7,10 @@ export const NIGHT = '#0f1115'
  * Options for the main window. The webPreferences enforce the security rules from
  * docs/DECISIONS.md and must not be loosened.
  */
-export function mainWindowOptions(preloadPath: string): BrowserWindowConstructorOptions {
+export function mainWindowOptions(
+  preloadPath: string,
+  icon?: string,
+): BrowserWindowConstructorOptions {
   return {
     width: 1280,
     height: 800,
@@ -16,6 +19,8 @@ export function mainWindowOptions(preloadPath: string): BrowserWindowConstructor
     show: false,
     title: 'Playwerk',
     backgroundColor: NIGHT,
+    // Linux and Windows show it in the title bar and task bar; macOS takes the bundle's.
+    ...(icon !== undefined && { icon }),
     webPreferences: {
       preload: preloadPath,
       contextIsolation: true,

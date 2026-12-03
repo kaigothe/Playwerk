@@ -25,3 +25,10 @@ describe('mainWindowOptions', () => {
     expect(options.show).toBe(false)
   })
 })
+
+describe('window icon', () => {
+  it('is set when given, and left out otherwise', () => {
+    expect(mainWindowOptions('/p').icon).toBeUndefined()
+    expect(mainWindowOptions('/p', '/app/icon.png').icon).toBe('/app/icon.png')
+  })
+})

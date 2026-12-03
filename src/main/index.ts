@@ -11,6 +11,7 @@ import { restoreBounds } from './window-state'
 import { applySecurityPolicy, enableGlobalSandbox } from './security'
 import { isAppUrl, type AppLocation } from './security/urls'
 import { mainWindowOptions } from './window-options'
+import appIcon from '../../build/icon.png?asset'
 
 // E2E tests run each app instance with its own userData folder. Never honoured in packaged builds.
 const testUserDataDir = process.env['PLAYWERK_USER_DATA_DIR']
@@ -58,7 +59,7 @@ async function createMainWindow(): Promise<BrowserWindow> {
     log.error('Could not read the settings', error)
     return undefined
   })
-  const options = mainWindowOptions(join(__dirname, '../preload/index.cjs'))
+  const options = mainWindowOptions(join(__dirname, '../preload/index.cjs'), appIcon)
   const bounds = restoreBounds(
     settings?.get().windowBounds,
     screen.getAllDisplays().map((display) => display.workArea),
@@ -108,6 +109,8 @@ async function createMainWindow(): Promise<BrowserWindow> {
 }
 
 void app.whenReady().then(() => {
+  // Packaged apps get their icon from the bundle; when run from source the Dock would show Electron's.
+  if (process.platform === 'darwin' && !app.isPackaged) app.dock?.setIcon(appIcon)
   applySecurityPolicy(location)
   registerIpc(ipcImplementation, (event) => {
     const url = event.senderFrame?.url
