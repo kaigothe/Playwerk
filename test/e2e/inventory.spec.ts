@@ -26,7 +26,10 @@ test('the test project shows dev, staging and prod with the right hosts', async 
   await expect(page.getByTestId('inventory-vault-locked')).toBeVisible()
   await page.getByTestId('inventory-unlock').click()
   await page.getByTestId('vault-password').fill(password)
-  await page.getByTestId('vault-remember').uncheck()
+  // Without a keychain (Linux CI) there is nothing to remember in, and no option.
+  if ((await page.getByTestId('vault-remember').count()) > 0) {
+    await page.getByTestId('vault-remember').uncheck()
+  }
   await page.getByTestId('vault-submit').click()
 
   await expect(page.getByTestId('inv-group-dev')).toBeVisible()
