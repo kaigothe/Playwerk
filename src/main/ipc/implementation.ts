@@ -36,6 +36,7 @@ import { RunInputError, RunService } from '../run/service'
 import { CheckInputError, CheckService } from '../check/service'
 import { testConnection } from '../inventory/connection-test'
 import { LiveInputError, LiveService } from '../live/service'
+import { LibraryInputError, LibraryService } from '../library/service'
 import { InventoryEditor } from '../inventory/editor'
 import { InventoryInputError, InventoryService } from '../inventory/service'
 import { SecretStore } from '../vault/secret-store'
@@ -100,6 +101,12 @@ const liveService = new LiveService({
   toolEnv: getToolEnv,
   vaultSession: () => vaultService.session(),
   cacheDir: () => join(app.getPath('userData'), 'live-cache'),
+})
+
+const libraryService = new LibraryService({
+  getRoot: async () => (await (await getProjects()).current())?.path,
+  model: () => modelService.model(),
+  docs: (root) => buildVariableDocs(root),
 })
 
 const checkService = new CheckService({
@@ -191,6 +198,7 @@ async function filesCall<T>(call: () => Promise<T>): Promise<T> {
     if (error instanceof CheckInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof InventoryInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof LiveInputError) throw new IpcFailure('invalid-input', error.message)
+    if (error instanceof LibraryInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof VaultInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof VaultToolError) {
       throw new IpcFailure(
@@ -340,6 +348,12 @@ export const ipcImplementation: IpcImplementation = {
     listHosts: (options) => filesCall(() => runService.listHosts(options)),
     fingerprint: () => filesCall(() => runService.fingerprint()),
     listTags: ({ playbook, source }) => filesCall(() => runService.listTags(playbook, source)),
+  },
+
+  library: {
+    list: () => filesCall(() => libraryService.list()),
+    setDescription: ({ name, description, type, example }) =>
+      filesCall(() => libraryService.setDescription(name, { description, type, example })),
   },
 
   live: {

@@ -56,6 +56,11 @@ const playwerk: IpcClient & PlatformApi = {
     fingerprint: () => Promise.resolve({ ok: true, value: { value: 'x', incomplete: false } }),
     listTags: () => Promise.resolve({ ok: true, value: { status: 'ok', tags: [] } }),
   },
+  library: {
+    list: () => Promise.resolve({ ok: true, value: { entries: [], problems: [] } }),
+    setDescription: () =>
+      Promise.resolve({ ok: true, value: { status: 'ok', path: 'docs/variables.yml' } }),
+  },
   live: {
     host: () => Promise.resolve({ ok: true, value: { status: 'no-inventory' } }),
     facts: () => Promise.resolve({ ok: true, value: { status: 'no-inventory' } }),

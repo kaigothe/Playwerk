@@ -25,6 +25,7 @@ import {
 } from '../vault'
 import type { CompletionResult, DefinitionLocation, HoverResult, LspEvent } from '../lsp'
 import type { LiveFactsResult, LiveHostResult } from '../live'
+import type { LibraryResult, SetDescriptionResult } from '../var-library'
 import type { AppInfo } from '../app-info'
 import type { EnvironmentReport } from '../bridge/environment'
 import {
@@ -362,6 +363,19 @@ export const ipcContract = {
     variables: procedure(z.undefined()).returns<
       Record<string, { markdown: string; path: string; line: number }>
     >(),
+  },
+  library: {
+    /** Every variable of the project with its description, type and what the model knows. */
+    list: procedure(z.undefined()).returns<LibraryResult>(),
+    /** Writes the description (and type, example) where it belongs: the role's argument_specs or docs/variables.yml. */
+    setDescription: procedure(
+      z.object({
+        name: z.string().min(1).max(256),
+        description: z.string().max(4000),
+        type: z.string().max(64).optional(),
+        example: z.string().max(1000).optional(),
+      }),
+    ).returns<SetDescriptionResult>(),
   },
   live: {
     /**

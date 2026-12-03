@@ -7,6 +7,7 @@ import type { ResolvedVariable } from '@shared/project-model/precedence'
 import type { VarDefinition } from '@shared/project-model/types'
 import { Button } from '@renderer/components/ui/button'
 import { Busy } from '@renderer/components/ui/spinner'
+import { LibraryPanel } from '@renderer/components/variables/library-panel'
 import { ComparisonBadge, FactsPanel, LiveValue } from '@renderer/components/variables/live-parts'
 import { cn } from '@renderer/lib/utils'
 import { useEditorStore } from '@renderer/stores/editor-store'
@@ -255,56 +256,60 @@ export function VariablesView() {
     <section className="flex h-full min-w-0 flex-col" aria-label={t('nav.variables')}>
       <div className="flex flex-wrap items-center gap-3 border-b px-3 py-2">
         <h1 className="font-display text-lg">{t('nav.variables')}</h1>
-        <label className="flex items-center gap-2 text-sm">
-          {t('variables.host')}
-          <select
-            value={host ?? ''}
-            onChange={(event) => void choose(event.target.value)}
-            className="rounded-md border bg-background px-2 py-1 text-sm"
-            data-testid="variables-host"
-          >
-            {hosts.map((entry) => (
-              <option key={entry} value={entry}>
-                {entry}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="relative">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={t('variables.search')}
-            aria-label={t('variables.search')}
-            className="rounded-md border bg-background py-1 pr-2 pl-7 text-sm outline-none focus-visible:ring-[2px] focus-visible:ring-ring/60"
-            data-testid="variables-search"
-          />
-        </label>
-        <label className="flex items-center gap-1.5 text-sm">
-          <input
-            type="checkbox"
-            checked={onlyOverridden}
-            onChange={(event) => setOnlyOverridden(event.target.checked)}
-            data-testid="variables-only-overridden"
-          />
-          {t('variables.onlyOverridden')}
-        </label>
-        <label className="flex items-center gap-1.5 text-sm">
-          <input
-            type="checkbox"
-            checked={onlyUncertain}
-            onChange={(event) => setOnlyUncertain(event.target.checked)}
-            data-testid="variables-only-uncertain"
-          />
-          {t('variables.onlyUncertain')}
-        </label>
+        {tab !== 'library' && (
+          <>
+            <label className="flex items-center gap-2 text-sm">
+              {t('variables.host')}
+              <select
+                value={host ?? ''}
+                onChange={(event) => void choose(event.target.value)}
+                className="rounded-md border bg-background px-2 py-1 text-sm"
+                data-testid="variables-host"
+              >
+                {hosts.map((entry) => (
+                  <option key={entry} value={entry}>
+                    {entry}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="relative">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground"
+                aria-hidden
+              />
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder={t('variables.search')}
+                aria-label={t('variables.search')}
+                className="rounded-md border bg-background py-1 pr-2 pl-7 text-sm outline-none focus-visible:ring-[2px] focus-visible:ring-ring/60"
+                data-testid="variables-search"
+              />
+            </label>
+            <label className="flex items-center gap-1.5 text-sm">
+              <input
+                type="checkbox"
+                checked={onlyOverridden}
+                onChange={(event) => setOnlyOverridden(event.target.checked)}
+                data-testid="variables-only-overridden"
+              />
+              {t('variables.onlyOverridden')}
+            </label>
+            <label className="flex items-center gap-1.5 text-sm">
+              <input
+                type="checkbox"
+                checked={onlyUncertain}
+                onChange={(event) => setOnlyUncertain(event.target.checked)}
+                data-testid="variables-only-uncertain"
+              />
+              {t('variables.onlyUncertain')}
+            </label>
+          </>
+        )}
         <div role="tablist" className="flex rounded-md border text-sm">
-          {(['variables', 'facts'] as const).map((id) => (
+          {(['variables', 'facts', 'library'] as const).map((id) => (
             <button
               key={id}
               type="button"
@@ -334,17 +339,19 @@ export function VariablesView() {
             {live?.status === 'ok' ? t('variables.liveRefresh') : t('variables.liveLoad')}
           </Button>
         )}
-        <Button
-          variant="outline"
-          size="sm"
-          className="ml-auto"
-          onClick={() => void reload()}
-          disabled={!host || loading}
-          data-testid="variables-reload"
-        >
-          <RefreshCw className={loading ? 'animate-spin' : undefined} aria-hidden />
-          {t('inventory.reload')}
-        </Button>
+        {tab !== 'library' && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="ml-auto"
+            onClick={() => void reload()}
+            disabled={!host || loading}
+            data-testid="variables-reload"
+          >
+            <RefreshCw className={loading ? 'animate-spin' : undefined} aria-hidden />
+            {t('inventory.reload')}
+          </Button>
+        )}
       </div>
 
       {tab === 'variables' && liveLoading && (
@@ -388,6 +395,7 @@ export function VariablesView() {
         </p>
       )}
       {tab === 'facts' && <FactsPanel />}
+      {tab === 'library' && <LibraryPanel />}
 
       {loading && !resolution && (
         <Busy
