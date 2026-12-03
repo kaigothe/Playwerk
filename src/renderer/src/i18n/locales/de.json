@@ -8,6 +8,15 @@
     "switchToDark": "Dunkles Design verwenden"
   },
   "about": {
-    "versions": "Electron {{electron}} · Chrome {{chrome}} · Node {{node}}"
+    "versions": "Electron {{electron}} · Chrome {{chrome}} · Node {{node}}",
+    "version": "Version {{version}}"
+  },
+  "errors": {
+    "invalid-input": "Ungültige Eingabe.",
+    "forbidden": "Diese Aktion ist nicht erlaubt.",
+    "not-found": "Nicht gefunden.",
+    "cancelled": "Abgebrochen.",
+    "unavailable": "Gerade nicht verfügbar.",
+    "internal": "Ein interner Fehler ist aufgetreten. Details stehen im Log."
   }
 }

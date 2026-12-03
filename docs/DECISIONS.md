@@ -11,6 +11,10 @@
 | Paket-Abhängigkeiten | `dependencies` nur für Pakete, die der Hauptprozess zur Laufzeit lädt; alles für den Renderer ist `devDependencies`, weil Vite es bündelt. Sonst landet es doppelt im App-Paket |
 | Sprache der Oberfläche | Übersetzbar mit i18next (react-i18next) von Anfang an; Deutsch ist Standard und Rückfallsprache, Englisch folgt. Keine festen Texte in Komponenten |
 | Sicherheit Electron | `contextIsolation` an, `nodeIntegration` aus; Renderer greift nur über Preload-Funktionen zu |
+| IPC | Ein Vertrag in `src/shared/ipc/contract.ts` (zod-Schema pro Eingabe, Rückgabetyp). Der Hauptprozess muss jeden Eintrag implementieren, prüft jede Eingabe und nimmt nur Aufrufe der eigenen Seite an. Antworten sind immer `{ ok, value }` oder `{ ok: false, error: { code, message } }`; die Oberfläche übersetzt anhand von `code`. Ströme laufen über einen eigenen `MessagePort` und sind abbrechbar |
+| Content-Security-Policy | Als `<meta>` beim Build eingefügt (`config/csp.ts`). Im Build nur eigene Dateien, kein `unsafe-inline`, kein `eval`; Ausnahmen nur mit Begründung im Code. Im Dev-Modus zusätzlich Inline-Skripte/-Styles und WebSocket für Vite |
+| Berechtigungen und Navigation | Alle Berechtigungsanfragen (Kamera, Benachrichtigungen …) abgelehnt; spätere Features schalten einzelne gezielt frei. Keine Navigation weg von der App, keine neuen Fenster; https-Links öffnen im System-Browser |
+| Logs | Werte, die als geheim registriert sind, werden in jeder Logzeile durch `$REDACTED$` ersetzt (gleicher Platzhalter wie ansible-core 2.22) |
 | Variablen-Auflösung | Beides: statische Analyse (Zeilen, Herkunft) und live über Ansible (exakte Werte) |
 | Baukasten | Bidirektional; YAML bleibt die Quelle, Kommentare und Reihenfolge bleiben erhalten (`yaml` von eemeli) |
 | Beschreibungen | Eine pro Variable; Role-Variablen in `meta/argument_specs.yml`, Inventar-Variablen in `docs/variables.yml` |

@@ -13,6 +13,10 @@ describe('mainWindowOptions', () => {
     })
   })
 
+  it('disables middle-click (auxclick) navigation', () => {
+    expect(options.webPreferences?.disableBlinkFeatures).toBe('Auxclick')
+  })
+
   it('uses the given preload script', () => {
     expect(options.webPreferences?.preload).toBe('/app/preload/index.cjs')
   })

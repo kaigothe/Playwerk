@@ -2,6 +2,7 @@ import { resolve } from 'node:path'
 import { defineConfig } from 'electron-vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { cspPlugin } from './config/csp'
 
 const sharedAlias = {
   '@shared': resolve(__dirname, 'src/shared'),
@@ -19,6 +20,8 @@ export default defineConfig({
   preload: {
     resolve: { alias: sharedAlias },
     build: {
+      // A sandboxed preload can only require 'electron': bundle everything else (e.g. zod).
+      externalizeDeps: false,
       rolldownOptions: {
         // Sandboxed preload scripts cannot be ES modules.
         output: { format: 'cjs', entryFileNames: '[name].cjs' },
@@ -33,7 +36,7 @@ export default defineConfig({
         '@assets': resolve(__dirname, 'assets'),
       },
     },
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), cspPlugin()],
     build: { minify: true },
   },
 })

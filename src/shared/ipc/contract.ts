@@ -1,0 +1,168 @@
+import { z } from 'zod'
+import type { AppInfo } from '../app-info'
+
+/*
+ * The IPC contract: every call from the renderer into the main process is declared here,
+ * with a zod schema for its input and the type of its result.
+ *
+ * - The main process must implement every entry (src/main/ipc/implementation.ts); a missing
+ *   or mistyped implementation fails the type check.
+ * - The main process validates every input against its schema before running the handler.
+ * - The preload script turns the contract into `window.playwerk.<area>.<name>`.
+ *
+ * A procedure answers once with an IpcResult. A stream sends events over its own MessagePort
+ * until it ends, fails or the renderer cancels it.
+ */
+
+declare const resultType: unique symbol
+declare const eventType: unique symbol
+
+export interface Procedure<I extends z.ZodType, O> {
+  readonly kind: 'procedure'
+  readonly input: I
+  /** Type-level only: the result type. */
+  readonly [resultType]?: O
+}
+
+export interface Stream<I extends z.ZodType, E> {
+  readonly kind: 'stream'
+  readonly input: I
+  /** Type-level only: the event type. */
+  readonly [eventType]?: E
+}
+
+export function procedure<I extends z.ZodType>(input: I) {
+  return { returns: <O>(): Procedure<I, O> => ({ kind: 'procedure', input }) }
+}
+
+export function stream<I extends z.ZodType>(input: I) {
+  return { emits: <E>(): Stream<I, E> => ({ kind: 'stream', input }) }
+}
+
+export const ipcContract = {
+  app: {
+    /** Version and platform facts for the about line and diagnostics. */
+    getInfo: procedure(z.undefined()).returns<AppInfo>(),
+  },
+  shell: {
+    /** Opens a link in the system browser. Only https is allowed. */
+    openExternal: procedure(
+      z.object({ url: z.url({ protocol: /^https$/, normalize: true }) }),
+    ).returns<void>(),
+  },
+  diagnostics: {
+    /** IPC self-test: emits `count` ticks, `intervalMs` apart. */
+    ticker: stream(
+      z.object({
+        count: z.int().min(1).max(100),
+        intervalMs: z.int().min(0).max(1000),
+      }),
+    ).emits<{ tick: number }>(),
+  },
+} as const
+
+export type IpcContract = typeof ipcContract
+export type IpcArea = keyof IpcContract
+export type IpcEntry = Procedure<z.ZodType, unknown> | Stream<z.ZodType, unknown>
+
+/** Channel names are namespaced so they never clash with Electron's or a library's. */
+export function channelName(area: string, name: string): string {
+  return `playwerk:${area}.${name}`
+}
+
+/** Main → preload message that hands over the MessagePort of a newly opened stream. */
+export const STREAM_PORT_CHANNEL = 'playwerk:stream-port'
+
+/** Lists every entry with its channel name. */
+export function contractEntries(): {
+  area: string
+  name: string
+  channel: string
+  entry: IpcEntry
+}[] {
+  return Object.entries(ipcContract).flatMap(([area, entries]) =>
+    Object.entries(entries).map(([name, entry]) => ({
+      area,
+      name,
+      channel: channelName(area, name),
+      entry: entry as IpcEntry,
+    })),
+  )
+}
+
+/* ---------- Results and errors ---------- */
+
+/**
+ * Error codes the renderer can rely on. The UI shows a translated text per code
+ * (i18n key `errors.<code>`); `message` is a short technical text for logs and details.
+ */
+export const ipcErrorCodes = [
+  'invalid-input',
+  'forbidden',
+  'not-found',
+  'cancelled',
+  'unavailable',
+  'internal',
+] as const
+export type IpcErrorCode = (typeof ipcErrorCodes)[number]
+
+export interface IpcError {
+  code: IpcErrorCode
+  message: string
+}
+
+export type IpcResult<T> = { ok: true; value: T } | { ok: false; error: IpcError }
+
+/** Request of a stream: the preload picks the id, the main process sends the port back with it. */
+export interface StreamOpenRequest {
+  streamId: string
+  input: unknown
+}
+
+/** Messages on a stream's port, main → renderer. */
+export type StreamMessage<E> =
+  { type: 'data'; data: E } | { type: 'end' } | { type: 'error'; error: IpcError }
+
+/** Messages on a stream's port, renderer → main. */
+export type StreamControlMessage = { type: 'cancel' }
+
+/* ---------- Types for both sides ---------- */
+
+type InputOf<E> = E extends { input: infer I extends z.ZodType } ? I : never
+
+export interface StreamHandlers<E> {
+  onData: (event: E) => void
+  onEnd?: () => void
+  onError?: (error: IpcError) => void
+}
+
+/** A function on `window.playwerk`, derived from a contract entry. */
+export type ClientFunction<E> =
+  E extends Procedure<infer I, infer O>
+    ? undefined extends z.input<I>
+      ? (input?: z.input<I>) => Promise<IpcResult<O>>
+      : (input: z.input<I>) => Promise<IpcResult<O>>
+    : E extends Stream<infer I, infer Ev>
+      ? (input: z.input<I>, handlers: StreamHandlers<Ev>) => () => void
+      : never
+
+export type IpcClient = {
+  [A in IpcArea]: { [N in keyof IpcContract[A]]: ClientFunction<IpcContract[A][N]> }
+}
+
+/** Passed to stream implementations: send events with `next`. */
+export interface StreamSink<E> {
+  next: (event: E) => void
+}
+
+/** The main-process implementation of a contract entry. */
+export type ImplementationFunction<E> =
+  E extends Procedure<z.ZodType, infer O>
+    ? (input: z.output<InputOf<E>>) => O | Promise<O>
+    : E extends Stream<z.ZodType, infer Ev>
+      ? (input: z.output<InputOf<E>>, sink: StreamSink<Ev>, signal: AbortSignal) => Promise<void>
+      : never
+
+export type IpcImplementation = {
+  [A in IpcArea]: { [N in keyof IpcContract[A]]: ImplementationFunction<IpcContract[A][N]> }
+}

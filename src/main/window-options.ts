@@ -22,6 +22,8 @@ export function mainWindowOptions(preloadPath: string): BrowserWindowConstructor
       nodeIntegration: false,
       sandbox: true,
       webSecurity: true,
+      // Middle-click must not open new windows (Electronegativity AUXCLICK check).
+      disableBlinkFeatures: 'Auxclick',
     },
   }
 }

@@ -14,9 +14,9 @@ describe('App', () => {
     expect(screen.getByText('Was bei jedem Server ankommt – und woher es kommt.')).toBeVisible()
   })
 
-  it('shows the versions from the preload API', () => {
+  it('shows the version loaded from the main process', async () => {
     render(<App />)
-    expect(screen.getByText(/Electron 0\.0\.0-test/)).toBeVisible()
+    expect(await screen.findByText(/Version 0\.0\.0-test · Electron 0\.0\.0-test/)).toBeVisible()
   })
 
   it('switches between dark and light theme', async () => {

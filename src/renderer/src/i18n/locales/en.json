@@ -8,6 +8,15 @@
     "switchToDark": "Use dark theme"
   },
   "about": {
-    "versions": "Electron {{electron}} · Chrome {{chrome}} · Node {{node}}"
+    "versions": "Electron {{electron}} · Chrome {{chrome}} · Node {{node}}",
+    "version": "Version {{version}}"
+  },
+  "errors": {
+    "invalid-input": "Invalid input.",
+    "forbidden": "This action is not allowed.",
+    "not-found": "Not found.",
+    "cancelled": "Cancelled.",
+    "unavailable": "Currently unavailable.",
+    "internal": "An internal error occurred. See the log for details."
   }
 }
