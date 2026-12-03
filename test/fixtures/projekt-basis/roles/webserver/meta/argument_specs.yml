@@ -1,0 +1,15 @@
+argument_specs:
+  main:
+    short_description: Writes a web server config file.
+    options:
+      http_port:
+        type: int
+        default: 80
+        description: Port the web server listens on.
+      webserver_server_name:
+        type: str
+        description: Server name written to the config.
+      webserver_enable_tls:
+        type: bool
+        default: false
+        description: Adds a TLS block to the config.

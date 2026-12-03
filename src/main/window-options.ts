@@ -1,0 +1,27 @@
+import type { BrowserWindowConstructorOptions } from 'electron'
+
+/** Background colour shown before the renderer paints; matches the "Nacht" brand colour. */
+export const NIGHT = '#0f1115'
+
+/**
+ * Options for the main window. The webPreferences enforce the security rules from
+ * docs/DECISIONS.md and must not be loosened.
+ */
+export function mainWindowOptions(preloadPath: string): BrowserWindowConstructorOptions {
+  return {
+    width: 1280,
+    height: 800,
+    minWidth: 900,
+    minHeight: 600,
+    show: false,
+    title: 'Playwerk',
+    backgroundColor: NIGHT,
+    webPreferences: {
+      preload: preloadPath,
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      webSecurity: true,
+    },
+  }
+}

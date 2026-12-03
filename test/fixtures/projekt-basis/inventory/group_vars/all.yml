@@ -1,0 +1,9 @@
+# Every test host runs locally: no server needed.
+ansible_connection: local
+ansible_python_interpreter: "{{ ansible_playbook_python }}"
+
+#| Where playbooks write their files. Tests clean this folder up.
+playwerk_output_dir: "/tmp/playwerk-fixture/{{ inventory_hostname }}"
+
+app_env: unknown
+http_port: 80

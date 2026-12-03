@@ -1,0 +1,32 @@
+# SSH test hosts for integration tests. Start with `npm run test:hosts:up`.
+# Ports are bound to 127.0.0.1 only.
+name: playwerk-testhosts
+
+x-host: &host
+  volumes:
+    - ./.keys:/keys:ro
+  restart: 'no'
+
+services:
+  debian:
+    <<: *host
+    build:
+      context: images
+      dockerfile: debian.Dockerfile
+    ports: ['127.0.0.1:2221:22']
+
+  rocky:
+    <<: *host
+    build:
+      context: images
+      dockerfile: rocky.Dockerfile
+    ports: ['127.0.0.1:2222:22']
+
+  debian-nopython:
+    <<: *host
+    build:
+      context: images
+      dockerfile: debian.Dockerfile
+      args:
+        PYTHON: '0'
+    ports: ['127.0.0.1:2223:22']

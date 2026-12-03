@@ -1,0 +1,3 @@
+- name: Reload web server
+  ansible.builtin.debug:
+    msg: "Would reload the web server on {{ inventory_hostname }}"

@@ -1,0 +1,2 @@
+# Role vars beat inventory vars.
+webserver_config_dir: "{{ playwerk_output_dir }}/webserver"

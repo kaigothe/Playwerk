@@ -1,0 +1,6 @@
+#| Port the web server listens on.
+#| Role default; inventory group_vars and host_vars override it.
+http_port: 80
+
+webserver_server_name: "{{ inventory_hostname }}"
+webserver_enable_tls: false
