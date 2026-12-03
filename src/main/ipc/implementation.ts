@@ -8,6 +8,8 @@ import { isInstallPromptSuppressed } from '../bridge/resources'
 import { detectToolEnvironment, installEnvironment, planInstallation } from '../bridge/service'
 import {
   callbackPluginsDir,
+  cliEntry,
+  cliLauncherPath,
   keychain,
   languageServerEntry,
   vaultClientProgram,
@@ -21,6 +23,9 @@ import { isAllowedExternalUrl } from '../security/urls'
 import { ModuleDocs } from '../lsp/docs'
 import { LspService } from '../lsp/service'
 import { createLanguageServerHost } from '../lsp/setup'
+import { mkdir, writeFile, chmod } from 'node:fs/promises'
+import { dirname } from 'node:path'
+import { HookService, launcherScript } from '../secrets/hook'
 import { SecretsInputError, SecretsService } from '../secrets/service'
 import { RunInputError, RunService } from '../run/service'
 import { CheckInputError, CheckService } from '../check/service'
@@ -92,6 +97,17 @@ const checkService = new CheckService({
 const secretsService = new SecretsService({
   getRoot: async () => (await (await getProjects()).current())?.path,
   vault: vaultService,
+})
+
+const hookService = new HookService({
+  getRoot: async () => (await (await getProjects()).current())?.path,
+  ensureLauncher: async () => {
+    const path = cliLauncherPath()
+    await mkdir(dirname(path), { recursive: true })
+    await writeFile(path, launcherScript(process.execPath, cliEntry()))
+    await chmod(path, 0o755)
+    return path
+  },
 })
 
 const runService = new RunService({
@@ -267,6 +283,9 @@ export const ipcImplementation: IpcImplementation = {
   check: {
     lint: ({ target }) => filesCall(() => checkService.lint(target)),
     secrets: ({ path }) => filesCall(() => secretsService.scan(path)),
+    hookStatus: () => filesCall(() => hookService.status()),
+    installHook: () => filesCall(() => hookService.install()),
+    removeHook: () => filesCall(() => hookService.remove()),
     encryptSecret: ({ path, line }) => filesCall(() => secretsService.encrypt(path, line)),
     ignoreSecret: ({ path, rule, reason }) =>
       filesCall(() => secretsService.ignore(path, rule, reason)),

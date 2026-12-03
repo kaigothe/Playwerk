@@ -51,6 +51,16 @@ export function languageServerEntry(): string {
   return app.isPackaged ? entry.replace(`app.asar${sep}`, `app.asar.unpacked${sep}`) : entry
 }
 
+/** Folder with the command line's launcher. */
+export function cliLauncherPath(): string {
+  return join(app.getPath('userData'), 'bin', 'playwerk')
+}
+
+/** The command line's JavaScript, next to the app's own. */
+export function cliEntry(): string {
+  return join(app.getAppPath(), 'out', 'main', 'cli.js')
+}
+
 /** The program Ansible runs to get a vault password (see main/vault/session.ts). */
 export function vaultClientProgram(): string {
   return join(ansibleResourcesDir(), 'vault-client.py')

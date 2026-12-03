@@ -16,6 +16,15 @@ export default defineConfig({
         '@main': resolve(__dirname, 'src/main'),
       },
     },
+    build: {
+      rolldownOptions: {
+        // Two entries: the app, and the command line (`playwerk scan`, run by the Git hook).
+        input: {
+          index: resolve(__dirname, 'src/main/index.ts'),
+          cli: resolve(__dirname, 'src/main/cli.ts'),
+        },
+      },
+    },
   },
   preload: {
     resolve: { alias: sharedAlias },
