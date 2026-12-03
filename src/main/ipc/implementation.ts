@@ -15,6 +15,7 @@ import { isAllowedExternalUrl } from '../security/urls'
 import { ModuleDocs } from '../lsp/docs'
 import { LspService } from '../lsp/service'
 import { createLanguageServerHost } from '../lsp/setup'
+import { InventoryInputError, InventoryService } from '../inventory/service'
 import { SecretStore } from '../vault/secret-store'
 import { VaultInputError, VaultService, VaultToolError } from '../vault/service'
 import { WorkspaceError } from '../workspace/actions'
@@ -55,6 +56,19 @@ export const vaultService = new VaultService({
   clientProgram: vaultClientProgram(),
 })
 
+const inventoryService = new InventoryService({
+  getRoot: async () => (await (await getProjects()).current())?.path,
+  configuredInventory: async () => {
+    const config = (await (await getProjects()).current())?.config
+    return config?.status === 'ok' ? config.config.inventory : undefined
+  },
+  usualInventories: async () => (await (await getProjects()).current())?.facts.inventories ?? [],
+  controller: getController,
+  locateTool,
+  toolEnv: getToolEnv,
+  vaultSession: () => vaultService.session(),
+})
+
 export const lspService = new LspService({
   getRoot: async () => (await (await getProjects()).current())?.path,
   docs: new ModuleDocs({
@@ -86,6 +100,7 @@ async function filesCall<T>(call: () => Promise<T>): Promise<T> {
     if (error instanceof NoProjectError) throw new IpcFailure('not-found', 'No project is open.')
     if (error instanceof UnsafePathError)
       throw new IpcFailure('forbidden', `Path not allowed (${error.reason}).`)
+    if (error instanceof InventoryInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof VaultInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof VaultToolError) {
       throw new IpcFailure(
@@ -188,6 +203,11 @@ export const ipcImplementation: IpcImplementation = {
     decryptValue: ({ ciphertext }) => filesCall(() => vaultService.decryptValue(ciphertext)),
     encryptValue: ({ id, text, name }) =>
       filesCall(async () => ({ yaml: await vaultService.encryptValue(id, text, name) })),
+  },
+
+  inventory: {
+    sources: () => filesCall(() => inventoryService.sources()),
+    load: ({ source }) => filesCall(() => inventoryService.load(source)),
   },
 
   lsp: {

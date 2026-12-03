@@ -105,7 +105,6 @@
     "settings": "Einstellungen"
   },
   "placeholder": {
-    "inventory": "Hier pflegst du Server und Gruppen und testest die Verbindung. Das kommt in einem der nächsten Schritte.",
     "run": "Hier prüfst du Playbooks (lint, Syntax, Probelauf) und führst sie mit Live-Log aus. Das kommt in einem der nächsten Schritte."
   },
   "status": {
@@ -283,5 +282,28 @@
       "submit": "Verschlüsseln",
       "noneUnlocked": "Entsperre zuerst einen Vault, damit der Wert verschlüsselt werden kann."
     }
+  },
+  "inventory": {
+    "noProject": "Öffne zuerst ein Projekt.",
+    "source": "Inventar",
+    "search": "Host suchen",
+    "reload": "Neu laden",
+    "loading": "Inventar wird gelesen …",
+    "none": "In diesem Projekt wurde kein Inventar gefunden.",
+    "failed": "Das Inventar konnte nicht gelesen werden. Details stehen im Log.",
+    "noAnsible": "Ansible wurde nicht gefunden. Ohne Ansible kann das Inventar nicht gelesen werden.",
+    "vaultLocked": "Etwas im Inventar ist verschlüsselt. Entsperre den Vault, dann wird es gelesen.",
+    "openFile": "{{file}}, Zeile {{line}} öffnen",
+    "encrypted": "verschlüsselt",
+    "pick": "Wähle links einen Host oder eine Gruppe.",
+    "connection": "Verbindung",
+    "groups": "Gruppen",
+    "noGroups": "in keiner Gruppe",
+    "variables": "Variablen",
+    "groupSummary": "{{hosts}} Hosts, {{children}} Untergruppen",
+    "hostIn": "{{host}} in {{group}}",
+    "tree": "Gruppen und Hosts",
+    "empty": "Das Inventar enthält keine Hosts.",
+    "noMatch": "Kein Host passt zur Suche."
   }
 }

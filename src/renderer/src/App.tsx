@@ -10,7 +10,9 @@ import { useWorkspace } from '@renderer/hooks/use-workspace'
 import { useNavigationStore } from '@renderer/stores/navigation-store'
 import { useProjectStore } from '@renderer/stores/project-store'
 import { useThemeStore } from '@renderer/stores/theme-store'
+import { UnlockDialog } from '@renderer/components/vault/unlock-dialog'
 import { EditorView } from '@renderer/components/editor/editor-view'
+import { InventoryView } from '@renderer/views/inventory-view'
 import { PlaceholderView } from '@renderer/views/placeholder-view'
 import { ProjectView } from '@renderer/views/project-view'
 import { SettingsView } from '@renderer/views/settings-view'
@@ -22,6 +24,8 @@ function CurrentView() {
       return <ProjectView />
     case 'editor':
       return <EditorView />
+    case 'inventory':
+      return <InventoryView />
     case 'settings':
       return <SettingsView />
     default:
@@ -80,6 +84,7 @@ function Shell() {
         </main>
         <StatusBar />
       </div>
+      <UnlockDialog />
     </div>
   )
 }

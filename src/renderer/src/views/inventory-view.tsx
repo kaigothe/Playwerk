@@ -1,0 +1,420 @@
+import { useEffect, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Lock, RefreshCw, Search, Server, TriangleAlert, Users } from 'lucide-react'
+import { isEncryptedValue, type InventoryModel } from '@shared/inventory'
+import { Button } from '@renderer/components/ui/button'
+import { Busy } from '@renderer/components/ui/spinner'
+import { cn } from '@renderer/lib/utils'
+import { useEditorStore } from '@renderer/stores/editor-store'
+import { useInventoryStore } from '@renderer/stores/inventory-store'
+import { useNavigationStore } from '@renderer/stores/navigation-store'
+import { useProjectStore } from '@renderer/stores/project-store'
+import { useVaultStore } from '@renderer/stores/vault-store'
+
+const CONNECTION_KEYS = ['ansible_host', 'ansible_user', 'ansible_port', 'ansible_connection']
+
+function valueText(value: unknown): string {
+  return typeof value === 'string' ? value : (JSON.stringify(value) ?? '')
+}
+
+function VarValue({ value }: { value: unknown }) {
+  const { t } = useTranslation()
+  if (isEncryptedValue(value)) {
+    return (
+      <span
+        className="inline-flex items-center gap-1 text-muted-foreground"
+        data-testid="var-encrypted"
+      >
+        <Lock className="size-3" aria-hidden />
+        {t('inventory.encrypted')}
+      </span>
+    )
+  }
+  return <span className="font-mono break-all">{valueText(value)}</span>
+}
+
+function VarTable({ vars }: { vars: Record<string, unknown> }) {
+  const entries = Object.entries(vars).sort(([a], [b]) => a.localeCompare(b))
+  if (entries.length === 0) return null
+  return (
+    <dl className="grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-4 gap-y-1 text-xs">
+      {entries.map(([key, value]) => (
+        <div key={key} className="contents">
+          <dt className="font-mono text-muted-foreground">{key}</dt>
+          <dd>
+            <VarValue value={value} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+function Detail({ model }: { model: InventoryModel }) {
+  const { t } = useTranslation()
+  const selection = useInventoryStore((state) => state.selection)
+
+  if (!selection) {
+    return <p className="p-4 text-sm text-muted-foreground">{t('inventory.pick')}</p>
+  }
+  if (selection.kind === 'host') {
+    const host = model.hosts[selection.name]
+    if (!host) return null
+    const connection = {
+      ansible_host: host.vars['ansible_host'] ?? host.name,
+      ...Object.fromEntries(
+        CONNECTION_KEYS.slice(1)
+          .filter((key) => key in host.vars)
+          .map((key) => [key, host.vars[key]]),
+      ),
+    }
+    const others = Object.fromEntries(
+      Object.entries(host.vars).filter(([key]) => !CONNECTION_KEYS.includes(key)),
+    )
+    return (
+      <div className="flex flex-col gap-4 p-4" data-testid="inventory-detail">
+        <h2 className="font-display text-lg">{host.name}</h2>
+        <section>
+          <h3 className="mb-1 text-sm font-medium">{t('inventory.connection')}</h3>
+          <div data-testid="inventory-connection">
+            <VarTable vars={connection} />
+          </div>
+        </section>
+        <section>
+          <h3 className="mb-1 text-sm font-medium">{t('inventory.groups')}</h3>
+          <p className="text-sm">{host.groups.join(', ') || t('inventory.noGroups')}</p>
+        </section>
+        <section>
+          <h3 className="mb-1 text-sm font-medium">{t('inventory.variables')}</h3>
+          <VarTable vars={others} />
+        </section>
+      </div>
+    )
+  }
+  const group = model.groups[selection.name]
+  if (!group) return null
+  return (
+    <div className="flex flex-col gap-4 p-4" data-testid="inventory-detail">
+      <h2 className="font-display text-lg">{group.name}</h2>
+      <p className="text-sm">
+        {t('inventory.groupSummary', {
+          hosts: group.hosts.length,
+          children: group.children.length,
+        })}
+      </p>
+      {group.children.length > 0 && <p className="text-sm">{group.children.join(', ')}</p>}
+      <section>
+        <h3 className="mb-1 text-sm font-medium">{t('inventory.variables')}</h3>
+        <VarTable vars={group.vars} />
+      </section>
+    </div>
+  )
+}
+
+function GroupNode({
+  model,
+  name,
+  match,
+  trail,
+}: {
+  model: InventoryModel
+  name: string
+  match: (host: string) => boolean
+  trail: string[]
+}) {
+  const { t } = useTranslation()
+  const selection = useInventoryStore((state) => state.selection)
+  const select = useInventoryStore((state) => state.select)
+  const group = model.groups[name]
+  if (!group || trail.includes(name)) return null
+  const hosts = group.hosts.filter(match)
+  const children = group.children.filter((child) => hasMatch(model, child, match, [...trail, name]))
+  if (hosts.length === 0 && children.length === 0) return null
+
+  const groupSelected = selection?.kind === 'group' && selection.name === name
+  return (
+    <li role="treeitem" aria-expanded="true" aria-selected={groupSelected}>
+      <button
+        type="button"
+        onClick={() => select({ kind: 'group', name })}
+        data-testid={`inv-group-${name}`}
+        className={cn(
+          'flex w-full items-center gap-2 rounded-sm px-2 py-1 text-left text-sm font-medium outline-none hover:bg-accent/50 focus-visible:ring-[2px] focus-visible:ring-ring/60',
+          groupSelected && 'bg-accent',
+        )}
+      >
+        <Users className="size-3.5 text-muted-foreground" aria-hidden />
+        {name}
+        <span className="ml-auto text-xs text-muted-foreground">{group.hosts.length}</span>
+      </button>
+      <ul role="group" className="ml-4 border-l pl-2">
+        {children.map((child) => (
+          <GroupNode
+            key={child}
+            model={model}
+            name={child}
+            match={match}
+            trail={[...trail, name]}
+          />
+        ))}
+        {hosts.map((host) => {
+          const selected = selection?.kind === 'host' && selection.name === host
+          return (
+            <li key={host} role="treeitem" aria-selected={selected}>
+              <button
+                type="button"
+                onClick={() => select({ kind: 'host', name: host })}
+                data-testid={`inv-host-${name}-${host}`}
+                aria-label={t('inventory.hostIn', { host, group: name })}
+                className={cn(
+                  'flex w-full items-center gap-2 rounded-sm px-2 py-1 text-left text-sm outline-none hover:bg-accent/50 focus-visible:ring-[2px] focus-visible:ring-ring/60',
+                  selected && 'bg-accent',
+                )}
+              >
+                <Server className="size-3.5 text-muted-foreground" aria-hidden />
+                {host}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </li>
+  )
+}
+
+function hasMatch(
+  model: InventoryModel,
+  name: string,
+  match: (host: string) => boolean,
+  trail: string[],
+): boolean {
+  const group = model.groups[name]
+  if (!group || trail.includes(name)) return false
+  return (
+    group.hosts.some(match) ||
+    group.children.some((child) => hasMatch(model, child, match, [...trail, name]))
+  )
+}
+
+function Tree({ model }: { model: InventoryModel }) {
+  const { t } = useTranslation()
+  const search = useInventoryStore((state) => state.search)
+    .trim()
+    .toLowerCase()
+  const match = useMemo(
+    () => (host: string) => search === '' || host.toLowerCase().includes(search),
+    [search],
+  )
+  const roots = model.roots.filter((root) => hasMatch(model, root, match, []))
+  // Hosts that are in no group show on their own.
+  const loose = Object.keys(model.hosts).filter(
+    (host) => model.hosts[host]!.groups.length === 0 && match(host),
+  )
+
+  if (Object.keys(model.hosts).length === 0) {
+    return <p className="p-3 text-sm text-muted-foreground">{t('inventory.empty')}</p>
+  }
+  if (roots.length === 0 && loose.length === 0) {
+    return (
+      <p className="p-3 text-sm text-muted-foreground" data-testid="inventory-no-match">
+        {t('inventory.noMatch')}
+      </p>
+    )
+  }
+  return (
+    <ul role="tree" aria-label={t('inventory.tree')} className="flex flex-col gap-1 p-2">
+      {roots.map((root) => (
+        <GroupNode key={root} model={model} name={root} match={match} trail={[]} />
+      ))}
+      {loose.map((host) => (
+        <LooseHost key={host} host={host} />
+      ))}
+    </ul>
+  )
+}
+
+function LooseHost({ host }: { host: string }) {
+  const select = useInventoryStore((state) => state.select)
+  return (
+    <li role="treeitem" aria-selected={false}>
+      <button
+        type="button"
+        onClick={() => select({ kind: 'host', name: host })}
+        data-testid={`inv-host--${host}`}
+        className="flex w-full items-center gap-2 rounded-sm px-2 py-1 text-left text-sm hover:bg-accent/50"
+      >
+        <Server className="size-3.5 text-muted-foreground" aria-hidden />
+        {host}
+      </button>
+    </li>
+  )
+}
+
+function Problem({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex items-start gap-2 p-4 text-sm" role="alert">
+      <TriangleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />
+      <div className="flex flex-col gap-2">{children}</div>
+    </div>
+  )
+}
+
+function Body() {
+  const { t } = useTranslation()
+  const result = useInventoryStore((state) => state.result)
+  const failed = useInventoryStore((state) => state.failed)
+  const loading = useInventoryStore((state) => state.loading)
+  const sources = useInventoryStore((state) => state.sources)
+  const vaultIds = useVaultStore((state) => state.status?.ids)
+  const ask = useVaultStore((state) => state.ask)
+  const openFile = useEditorStore((state) => state.openFile)
+  const setSection = useNavigationStore((state) => state.setSection)
+
+  if (failed) return <Problem>{t('inventory.failed')}</Problem>
+  if (sources.length === 0 && !result) {
+    return (
+      <p className="p-4 text-sm text-muted-foreground">
+        {loading ? t('inventory.loading') : t('inventory.none')}
+      </p>
+    )
+  }
+  if (!result)
+    return (
+      <Busy
+        label={t('inventory.loading')}
+        className="p-4 text-muted-foreground"
+        testId="inventory-loading"
+      />
+    )
+
+  switch (result.status) {
+    case 'no-ansible':
+      return <Problem>{t('inventory.noAnsible')}</Problem>
+    case 'vault-locked': {
+      const target = vaultIds?.find((id) => !id.unlocked) ?? vaultIds?.[0]
+      return (
+        <Problem>
+          <p data-testid="inventory-vault-locked">{t('inventory.vaultLocked')}</p>
+          <Button
+            size="sm"
+            onClick={() => ask(target?.id ?? 'default')}
+            className="self-start"
+            data-testid="inventory-unlock"
+          >
+            {t('editor.unlockButton')}
+          </Button>
+        </Problem>
+      )
+    }
+    case 'error':
+      return (
+        <Problem>
+          <p data-testid="inventory-error">{result.message}</p>
+          {result.file && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="self-start"
+              onClick={() => {
+                setSection('editor')
+                void openFile(result.file!, { line: result.line ?? 1 })
+              }}
+            >
+              {t('inventory.openFile', { file: result.file, line: result.line ?? 1 })}
+            </Button>
+          )}
+        </Problem>
+      )
+    case 'ok':
+      return (
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(14rem,20rem)_1fr]">
+          <div className="min-h-0 overflow-auto border-r" data-testid="inventory-tree">
+            <Tree model={result.model} />
+          </div>
+          <div className="min-h-0 overflow-auto">
+            <Detail model={result.model} />
+          </div>
+        </div>
+      )
+  }
+}
+
+/** The Inventory area: the project's groups and hosts as Ansible reports them. */
+export function InventoryView() {
+  const { t } = useTranslation()
+  const project = useProjectStore((state) => state.project)
+  const path = project?.path
+  const sources = useInventoryStore((state) => state.sources)
+  const source = useInventoryStore((state) => state.source)
+  const search = useInventoryStore((state) => state.search)
+  const loading = useInventoryStore((state) => state.loading)
+  const { init, choose, reload, setSearch, reset } = useInventoryStore.getState()
+
+  // Look again for inventories whenever the project changes, and when the window gets the focus
+  // back (files may have changed in another program).
+  useEffect(() => {
+    reset()
+    if (!path) return
+    void init()
+    const onFocus = () => void useInventoryStore.getState().reload()
+    window.addEventListener('focus', onFocus)
+    return () => window.removeEventListener('focus', onFocus)
+  }, [path, init, reset])
+
+  if (!project) {
+    return (
+      <section className="flex h-full items-center justify-center p-8 text-sm text-muted-foreground">
+        {t('inventory.noProject')}
+      </section>
+    )
+  }
+
+  return (
+    <section className="flex h-full min-w-0 flex-col" aria-label={t('nav.inventory')}>
+      <div className="flex flex-wrap items-center gap-3 border-b px-3 py-2">
+        <h1 className="font-display text-lg">{t('nav.inventory')}</h1>
+        {sources.length > 0 && (
+          <select
+            value={source ?? ''}
+            onChange={(event) => void choose(event.target.value)}
+            aria-label={t('inventory.source')}
+            className="rounded-md border bg-background px-2 py-1 text-sm"
+            data-testid="inventory-source"
+          >
+            {sources.map((entry) => (
+              <option key={entry} value={entry}>
+                {entry}
+              </option>
+            ))}
+          </select>
+        )}
+        <label className="relative ml-auto">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={t('inventory.search')}
+            aria-label={t('inventory.search')}
+            className="rounded-md border bg-background py-1 pr-2 pl-7 text-sm outline-none focus-visible:ring-[2px] focus-visible:ring-ring/60"
+            data-testid="inventory-search"
+          />
+        </label>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => void reload()}
+          disabled={!source || loading}
+          data-testid="inventory-reload"
+        >
+          <RefreshCw className={loading ? 'animate-spin' : undefined} aria-hidden />
+          {t('inventory.reload')}
+        </Button>
+      </div>
+      <Body />
+    </section>
+  )
+}
