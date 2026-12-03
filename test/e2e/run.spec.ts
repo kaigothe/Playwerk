@@ -52,6 +52,9 @@ test('a check shows the diff and changes nothing; the same run can then be start
   // Now for real, after the question.
   page.once('dialog', (dialog) => void dialog.accept())
   await page.getByTestId('run-for-real').click()
+  // The real run starts after the hosts it would touch have been looked up; until then the
+  // finished check is still on screen, so wait for it to go before looking at the outcome.
+  await expect(page.getByTestId('run-for-real')).toHaveCount(0, { timeout: 60_000 })
   await expect(page.getByTestId('run-status')).toHaveAttribute('data-outcome', 'success', {
     timeout: 120_000,
   })
