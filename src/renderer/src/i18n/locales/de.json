@@ -119,6 +119,21 @@
   },
   "project": {
     "open": "Projekt öffnen …",
+    "create": {
+      "button": "Projekt erstellen …",
+      "title": "Neues Projekt erstellen",
+      "description": "Playwerk legt einen Ordner mit ansible.cfg an und erstellt mit ansible-galaxy die erste Rolle.",
+      "name": "Projektname (Ordnername)",
+      "role": "Name der ersten Rolle",
+      "parent": "Ablageort",
+      "choose": "Auswählen …",
+      "noParent": "Noch kein Ordner gewählt",
+      "submit": "Erstellen",
+      "cancel": "Abbrechen",
+      "invalidName": "Der Projektname darf Buchstaben, Ziffern, Leerzeichen sowie . _ - enthalten und muss mit Buchstabe oder Ziffer beginnen.",
+      "invalidRole": "Der Rollenname darf nur Buchstaben, Ziffern und Unterstriche enthalten und nicht mit einer Ziffer beginnen.",
+      "unavailable": "ansible-galaxy konnte die Rolle nicht erstellen. Ist Ansible installiert? Prüfe den Bereich „Umgebung“. Es wurde nichts angelegt."
+    },
     "close": "Projekt schließen",
     "dropHint": "oder einen Ordner hierher ziehen",
     "recent": "Zuletzt geöffnet",

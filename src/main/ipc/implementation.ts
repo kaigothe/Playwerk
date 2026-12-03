@@ -18,6 +18,7 @@ import { getController, getToolEnv, locateTool } from '../bridge/service'
 import { isDirectory } from '../project/detect'
 import { ConfigWriteError } from '../project/config'
 import { ProjectPathError } from '../project/service'
+import { createProject, CreateProjectError } from '../project/create'
 import { getProjects, getSettings } from '../settings/service'
 import { isAllowedExternalUrl } from '../security/urls'
 import { ModuleDocs } from '../lsp/docs'
@@ -42,6 +43,7 @@ import { WorkspaceError } from '../workspace/actions'
 import { ConflictError, NotAFileError } from '../workspace/files'
 import { resolveInside, UnsafePathError } from '../workspace/safe-path'
 import { NoProjectError, WorkspaceService } from '../workspace/service'
+import { log } from '../log'
 import { IpcFailure } from './failure'
 
 function toUserSettings(stored: {
@@ -213,6 +215,34 @@ async function openProject(path: string) {
   }
 }
 
+/** Creates a project folder with `ansible.cfg` and a first role, and opens it. */
+async function createAndOpenProject(input: { parent: string; name: string; role: string }) {
+  try {
+    const root = await createProject(
+      { controller: getController, locateTool, toolEnv: getToolEnv },
+      input,
+    )
+    return await openProject(root)
+  } catch (error) {
+    if (error instanceof CreateProjectError) {
+      switch (error.reason) {
+        case 'exists':
+          throw new IpcFailure('exists', 'A folder with this name exists already.')
+        case 'bad-parent':
+          throw new IpcFailure('not-found', 'The parent folder does not exist.')
+        case 'invalid-name':
+        case 'invalid-role':
+          throw new IpcFailure('invalid-input', 'The name is not valid.')
+        default:
+          // ansible-galaxy missing or failed; its output stays in the log, not in the message.
+          log.warn('Creating a project failed', error.message)
+          throw new IpcFailure('unavailable', 'ansible-galaxy could not create the role.')
+      }
+    }
+    throw error
+  }
+}
+
 /** Main-process side of the IPC contract. Each area grows with its feature. */
 export const ipcImplementation: IpcImplementation = {
   app: {
@@ -247,6 +277,16 @@ export const ipcImplementation: IpcImplementation = {
       return openProject(folder)
     },
     openPath: ({ path }) => openProject(path),
+    chooseParent: async () => {
+      const window = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0]
+      const options = { properties: ['openDirectory' as const, 'createDirectory' as const] }
+      const result = window
+        ? await dialog.showOpenDialog(window, options)
+        : await dialog.showOpenDialog(options)
+      const folder = result.filePaths[0]
+      return result.canceled || !folder ? null : folder
+    },
+    create: (input) => createAndOpenProject(input),
     close: async () => (await getProjects()).close(),
     recent: async () => (await getProjects()).recent(),
     saveEnvironments: ({ environments }) =>

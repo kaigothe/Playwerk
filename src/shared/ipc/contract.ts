@@ -153,6 +153,20 @@ export const ipcContract = {
     open: procedure(z.undefined()).returns<ProjectInfo | null>(),
     /** Opens a folder by path (drag and drop, recent list). It must be an existing folder. */
     openPath: procedure(z.object({ path: z.string().min(1).max(4096) })).returns<ProjectInfo>(),
+    /** Shows the system's folder dialog for the place of a new project; null when cancelled. */
+    chooseParent: procedure(z.undefined()).returns<string | null>(),
+    /**
+     * Creates `<parent>/<name>/` with an `ansible.cfg` and a first role (`ansible-galaxy role
+     * init`), then opens it. Fails with `exists` when the folder is there, `invalid-input` for
+     * bad names and `unavailable` when ansible-galaxy is missing or fails.
+     */
+    create: procedure(
+      z.object({
+        parent: z.string().min(1).max(4096),
+        name: z.string().min(1).max(100),
+        role: z.string().min(1).max(100),
+      }),
+    ).returns<ProjectInfo>(),
     close: procedure(z.undefined()).returns<void>(),
     recent: procedure(z.undefined()).returns<RecentProject[]>(),
     /** Saves the environments (colour and protection of groups of servers) in `.playwerk/project.json`. */

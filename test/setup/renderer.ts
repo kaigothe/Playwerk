@@ -15,6 +15,9 @@ const playwerk: IpcClient & PlatformApi = {
     open: () => Promise.resolve({ ok: true, value: null }),
     openPath: () =>
       Promise.resolve({ ok: false, error: { code: 'not-found', message: 'not mocked' } }),
+    chooseParent: () => Promise.resolve({ ok: true, value: null }),
+    create: () =>
+      Promise.resolve({ ok: false, error: { code: 'not-found', message: 'not mocked' } }),
     close: () => Promise.resolve({ ok: true, value: undefined }),
     recent: () => Promise.resolve({ ok: true, value: [] }),
     saveEnvironments: () =>

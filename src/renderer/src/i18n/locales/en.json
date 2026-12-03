@@ -119,6 +119,21 @@
   },
   "project": {
     "open": "Open project …",
+    "create": {
+      "button": "Create project …",
+      "title": "Create a new project",
+      "description": "Playwerk creates a folder with an ansible.cfg and uses ansible-galaxy to create the first role.",
+      "name": "Project name (folder name)",
+      "role": "Name of the first role",
+      "parent": "Location",
+      "choose": "Choose …",
+      "noParent": "No folder chosen yet",
+      "submit": "Create",
+      "cancel": "Cancel",
+      "invalidName": "The project name may contain letters, digits, spaces and . _ - and must start with a letter or digit.",
+      "invalidRole": "The role name may contain only letters, digits and underscores and must not start with a digit.",
+      "unavailable": "ansible-galaxy could not create the role. Is Ansible installed? Check the \"Environment\" area. Nothing was created."
+    },
     "close": "Close project",
     "dropHint": "or drag a folder here",
     "recent": "Recently opened",
