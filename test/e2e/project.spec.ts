@@ -108,9 +108,11 @@ test('the window size is remembered across restarts', async ({ app, userDataDir 
   await app.firstWindow()
   // The size the window really has afterwards: the system may limit it to the screen (a CI
   // runner has a small one), and that limited size is what must come back.
-  const before = await app.evaluate(({ BrowserWindow }) => {
+  const before = await app.evaluate(async ({ BrowserWindow }) => {
     const window = BrowserWindow.getAllWindows()[0]!
     window.setBounds({ x: 60, y: 60, width: 1010, height: 710 })
+    // macOS applies its limits (menu bar, screen height) a moment after setBounds returns.
+    await new Promise((resolve) => setTimeout(resolve, 800))
     const { width, height } = window.getBounds()
     return { width, height }
   })
