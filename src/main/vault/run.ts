@@ -19,7 +19,8 @@ export async function runAnsibleWithVault(
       controller,
       {
         ...options,
-        args: [...options.args, ...(session?.args ?? [])],
+        // In front: the run's own arguments may end with `--` and the playbook, and what comes after that is no option.
+        args: [...(session?.args ?? []), ...options.args],
         env: { ...options.env, ...session?.env },
       },
       baseEnv,

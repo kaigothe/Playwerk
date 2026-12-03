@@ -575,6 +575,16 @@ function LiveView({ run }: { run: RunState }) {
         </div>
       ) : (
         <div className="min-h-0 flex-1 overflow-auto">
+          {!running && run.plays.length === 0 && run.log.length > 0 && outcome !== 'aborted' && (
+            // Ansible stopped before the first play (a bad inventory, a limit that matches nothing):
+            // what it said is the reason, so it is shown without opening the log.
+            <pre
+              className="m-3 max-h-48 overflow-auto rounded-md bg-muted p-2 font-mono text-xs whitespace-pre-wrap"
+              data-testid="run-early-output"
+            >
+              {run.log.slice(-12).join('\n')}
+            </pre>
+          )}
           {run.plays.map((play, index) => (
             <section key={index} data-testid="run-play">
               {play.name && (

@@ -6,6 +6,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import type { RunEvent, RunOptions } from '../../src/shared/run'
 import { LocalController } from '../../src/main/bridge/local-controller'
 import { RunService } from '../../src/main/run/service'
+import { SecretStore } from '../../src/main/vault/secret-store'
+import { VaultService } from '../../src/main/vault/service'
 import { fixtureProject, hasCommand, isCI, repoRoot } from './helpers'
 
 const available = await hasCommand('ansible-playbook')
@@ -167,5 +169,38 @@ describe.skipIf(!available && !isCI)('running a playbook', () => {
     await expect(make().start(options({ playbook: '../x.yml' }), () => undefined)).rejects.toThrow(
       /inside the project/,
     )
+  }, 120_000)
+
+  it('runs a playbook that needs the vault, with a password that is unlocked in the app', async () => {
+    const password = (await readFile(join(fixtureProject, '.vault-pass-test'), 'utf8')).trim()
+    const store = new SecretStore(join(root, '..', 'secrets.json'), {
+      isEncryptionAvailable: () => false,
+      encryptString: () => Buffer.alloc(0),
+      decryptString: () => '',
+    })
+    await store.set(root, 'default', password, false)
+    const vault = new VaultService({
+      getRoot: () => Promise.resolve(root),
+      projectVaultIds: () => Promise.resolve([]),
+      store,
+      controller: () => Promise.resolve(controller),
+      locateTool: (tool) => controller.which(tool),
+      toolEnv: () => Promise.resolve(env),
+      clientProgram: join(repoRoot, 'resources/ansible/vault-client.py'),
+    })
+    const withVault = new RunService({
+      getRoot: () => Promise.resolve(root),
+      defaultInventory: () => Promise.resolve('inventory/hosts.yml'),
+      controller: () => Promise.resolve(controller),
+      locateTool: (tool) => controller.which(tool),
+      toolEnv: () => Promise.resolve(env),
+      vault,
+      callbackPluginsDir: join(repoRoot, 'resources/ansible/callback_plugins'),
+    })
+    const events: RunEvent[] = []
+    await withVault.start(options({ playbook: 'playbooks/vault-demo.yml' }), (event) =>
+      events.push(event),
+    )
+    expect(events.at(-1)).toMatchObject({ type: 'finished', exitCode: 0 })
   }, 120_000)
 })
