@@ -106,8 +106,13 @@ test('the theme is remembered across restarts', async ({ app, window, userDataDi
 
 test('the window size is remembered across restarts', async ({ app, userDataDir }) => {
   await app.firstWindow()
-  await app.evaluate(({ BrowserWindow }) => {
-    BrowserWindow.getAllWindows()[0]!.setBounds({ x: 60, y: 60, width: 1010, height: 710 })
+  // The size the window really has afterwards: the system may limit it to the screen (a CI
+  // runner has a small one), and that limited size is what must come back.
+  const before = await app.evaluate(({ BrowserWindow }) => {
+    const window = BrowserWindow.getAllWindows()[0]!
+    window.setBounds({ x: 60, y: 60, width: 1010, height: 710 })
+    const { width, height } = window.getBounds()
+    return { width, height }
   })
   await app.close()
 
@@ -119,8 +124,10 @@ test('the window size is remembered across restarts', async ({ app, userDataDir 
       return { width, height }
     })
     // A window manager may add a few pixels for decorations.
-    expect(Math.abs(size.width - 1010)).toBeLessThanOrEqual(4)
-    expect(Math.abs(size.height - 710)).toBeLessThanOrEqual(4)
+    expect(Math.abs(size.width - before.width)).toBeLessThanOrEqual(4)
+    expect(Math.abs(size.height - before.height)).toBeLessThanOrEqual(4)
+    // And it is not the default size of a window that remembered nothing.
+    expect(size.width < 1280 || size.height < 800).toBe(true)
   } finally {
     await again.close()
   }
