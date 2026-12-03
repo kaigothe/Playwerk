@@ -1,0 +1,3 @@
+# Next to the playbooks, not the inventory.
+playbook_all: playbook group_vars/all
+shared: playbook group_vars/all

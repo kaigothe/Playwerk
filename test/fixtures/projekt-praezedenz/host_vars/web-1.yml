@@ -1,0 +1,2 @@
+playbook_host: playbook host_vars/web-1
+shared: playbook host_vars/web-1

@@ -1,0 +1,3 @@
+shared: inventory group_vars/web
+winner_check: web
+web_only: web
