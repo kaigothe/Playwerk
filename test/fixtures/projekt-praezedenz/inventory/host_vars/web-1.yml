@@ -1,0 +1,2 @@
+shared: inventory host_vars/web-1
+host_dir_var: host_vars of web-1
