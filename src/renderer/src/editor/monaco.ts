@@ -1,5 +1,6 @@
 import type * as Monaco from 'monaco-editor'
 import { jinja2Configuration, jinja2Language } from './jinja2'
+import { registerDocHover } from './doc-hover'
 import { registerLspProviders } from './lsp-providers'
 import { registerVaultLenses } from './vault-lens'
 import { installStyleShim } from './style-shim'
@@ -49,6 +50,7 @@ export function loadMonaco(): Promise<MonacoApi> {
     monaco.languages.setLanguageConfiguration('jinja2', jinja2Configuration)
 
     registerLspProviders(monaco as unknown as MonacoApi)
+    registerDocHover(monaco as unknown as MonacoApi)
     registerVaultLenses(monaco as unknown as MonacoApi)
 
     monaco.editor.defineTheme(DARK_THEME, darkTheme)

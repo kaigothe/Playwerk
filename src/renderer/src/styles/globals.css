@@ -109,3 +109,9 @@
     @apply bg-background font-sans text-foreground antialiased;
   }
 }
+
+/* Lines of `#|` documentation in the editor: quieter than code. */
+.playwerk-doc-line {
+  font-style: italic;
+  opacity: 0.75;
+}

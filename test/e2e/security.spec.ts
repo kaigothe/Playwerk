@@ -21,6 +21,7 @@ test('renderer has no access to Node.js or Electron internals', async ({ window:
       'app',
       'check',
       'diagnostics',
+      'docs',
       'environment',
       'files',
       'git',

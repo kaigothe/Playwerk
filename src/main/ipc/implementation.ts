@@ -25,6 +25,7 @@ import { LspService } from '../lsp/service'
 import { createLanguageServerHost } from '../lsp/setup'
 import { mkdir, writeFile, chmod } from 'node:fs/promises'
 import { dirname } from 'node:path'
+import { buildVariableDocs } from '../docs/variable-docs'
 import { HookService, launcherScript } from '../secrets/hook'
 import { SecretsInputError, SecretsService } from '../secrets/service'
 import { RunInputError, RunService } from '../run/service'
@@ -278,6 +279,14 @@ export const ipcImplementation: IpcImplementation = {
     listHosts: (options) => filesCall(() => runService.listHosts(options)),
     fingerprint: () => filesCall(() => runService.fingerprint()),
     listTags: ({ playbook, source }) => filesCall(() => runService.listTags(playbook, source)),
+  },
+
+  docs: {
+    variables: () =>
+      filesCall(async () => {
+        const root = (await (await getProjects()).current())?.path
+        return root ? buildVariableDocs(root) : {}
+      }),
   },
 
   check: {

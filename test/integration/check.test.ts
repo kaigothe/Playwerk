@@ -1,4 +1,4 @@
-import { resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { LocalController } from '../../src/main/bridge/local-controller'
 import { CheckInputError, CheckService } from '../../src/main/check/service'
@@ -69,4 +69,40 @@ describe.skipIf(!available && !isCI)('checks with ansible-lint and the syntax ch
     await expect(service().lint('../x')).rejects.toBeInstanceOf(CheckInputError)
     await expect(service().syntax('/etc/passwd')).rejects.toBeInstanceOf(CheckInputError)
   })
+})
+
+describe.skipIf(!available && !isCI)('documentation comments', () => {
+  it('leave the syntax check as it was: a playbook with #| comments passes', async () => {
+    const { mkdtemp, writeFile } = await import('node:fs/promises')
+    const { tmpdir } = await import('node:os')
+    const dir = await mkdtemp(join(tmpdir(), 'playwerk-doc-'))
+    await writeFile(
+      join(dir, 'doc.yml'),
+      [
+        '#| # Title',
+        '#| Documentation with **Markdown**, a [link](https://example.com) and `code`.',
+        '- name: Documented',
+        '  hosts: localhost',
+        '  gather_facts: false',
+        '  vars:',
+        '    #| The port the thing listens on.',
+        '    #| <script>alert(1)</script> [x](javascript:alert(1))',
+        '    web_port: 80',
+        '  tasks:',
+        '    - name: Say it',
+        '      ansible.builtin.debug:',
+        '        msg: "{{ web_port }}"',
+        '',
+      ].join('\n'),
+    )
+    const documented = new CheckService({
+      getRoot: () => Promise.resolve(dir),
+      inventory: () => Promise.resolve(undefined),
+      controller: () => Promise.resolve(controller),
+      locateTool: (tool) => controller.which(tool),
+      toolEnv: () => Promise.resolve(env),
+      vaultSession: () => Promise.resolve(undefined),
+    })
+    expect(await documented.syntax('doc.yml')).toEqual({ status: 'ok', findings: [] })
+  }, 120_000)
 })
