@@ -8,7 +8,7 @@ import {
   DialogFooter,
   DialogTitle,
 } from '@renderer/components/ui/dialog'
-import { errorMessageKey, unwrap } from '@renderer/lib/ipc'
+import { errorMessageKey, IpcCallError, unwrap } from '@renderer/lib/ipc'
 import { useProjectStore } from '@renderer/stores/project-store'
 import type { IpcErrorCode } from '@shared/ipc/contract'
 
@@ -45,8 +45,9 @@ function CreateForm({ onClose }: { onClose: () => void }) {
     try {
       const folder = await unwrap(window.playwerk.project.chooseParent())
       if (folder) setParent(folder)
-    } catch {
-      setError('internal')
+    } catch (failure) {
+      console.error('Could not choose the folder', failure)
+      setError(failure instanceof IpcCallError ? failure.code : 'internal')
     }
   }
 
