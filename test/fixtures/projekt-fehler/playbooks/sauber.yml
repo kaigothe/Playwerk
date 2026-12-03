@@ -1,0 +1,8 @@
+---
+- name: A clean playbook
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Say hello
+      ansible.builtin.debug:
+        msg: hello

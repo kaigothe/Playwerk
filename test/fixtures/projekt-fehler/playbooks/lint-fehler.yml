@@ -1,0 +1,10 @@
+# Absichtlich mit Fehlern: für die Tests der Prüfung (lint).
+- hosts: all
+  tasks:
+    - name: copy a file
+      copy:
+        src: a.txt
+        dest: /tmp/playwerk-fehler-b.txt
+        mode: 0644
+    - name: run a command
+      shell: echo hello

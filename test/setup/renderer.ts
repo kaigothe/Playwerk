@@ -45,6 +45,10 @@ const playwerk: IpcClient & PlatformApi = {
     decryptValue: () => Promise.resolve({ ok: true, value: { status: 'locked', id: 'default' } }),
     encryptValue: () => Promise.resolve({ ok: true, value: { yaml: 'name: !vault |\n' } }),
   },
+  check: {
+    lint: () => Promise.resolve({ ok: true, value: { status: 'ok', findings: [] } }),
+    syntax: () => Promise.resolve({ ok: true, value: { status: 'ok', findings: [] } }),
+  },
   inventory: {
     sources: () => Promise.resolve({ ok: true, value: { sources: [], preferred: undefined } }),
     load: () => Promise.resolve({ ok: true, value: { status: 'no-ansible' } }),
