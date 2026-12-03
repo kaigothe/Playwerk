@@ -38,6 +38,8 @@ export interface DetectOptions {
    * fill this in; without it only PATH counts.
    */
   binDir?: string
+  /** Further folders searched before `binDir` and PATH: the user's own setting. */
+  searchDirs?: string[]
   timeoutMs?: number
 }
 
@@ -69,8 +71,10 @@ async function detectTool(
   options: DetectOptions,
 ): Promise<ToolReport> {
   let path: string | undefined
-  if (options.binDir) {
-    path = await controller.which(`${options.binDir.replace(/\/+$/, '')}/${tool}`)
+  const dirs = [...(options.searchDirs ?? []), ...(options.binDir ? [options.binDir] : [])]
+  for (const dir of dirs) {
+    path = await controller.which(`${dir.replace(/\/+$/, '')}/${tool}`)
+    if (path) break
   }
   path ??= await controller.which(tool)
   if (!path) return { name: tool, state: 'missing' }

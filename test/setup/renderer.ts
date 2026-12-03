@@ -1,14 +1,27 @@
 import '@testing-library/jest-dom/vitest'
-import { afterEach } from 'vitest'
+import { afterEach, vi } from 'vitest'
 import { cleanup } from '@testing-library/react'
-import type { IpcClient } from '@shared/ipc/contract'
+import type { IpcClient, PlatformApi } from '@shared/ipc/contract'
 import '@renderer/i18n'
 
 /**
  * Stand-in for the preload API; renderer unit tests never talk to a real main process.
  * Tests can replace single functions with vi.spyOn(window.playwerk.app, 'getInfo').
  */
-const playwerk: IpcClient = {
+const playwerk: IpcClient & PlatformApi = {
+  files: { pathForFile: () => '' },
+  project: {
+    current: () => Promise.resolve({ ok: true, value: null }),
+    open: () => Promise.resolve({ ok: true, value: null }),
+    openPath: () =>
+      Promise.resolve({ ok: false, error: { code: 'not-found', message: 'not mocked' } }),
+    close: () => Promise.resolve({ ok: true, value: undefined }),
+    recent: () => Promise.resolve({ ok: true, value: [] }),
+  },
+  settings: {
+    get: () => Promise.resolve({ ok: true, value: { theme: 'dark', language: 'de' } }),
+    update: () => Promise.resolve({ ok: true, value: { theme: 'dark', language: 'de' } }),
+  },
   app: {
     getInfo: () =>
       Promise.resolve({
@@ -54,4 +67,6 @@ Object.defineProperty(window, 'playwerk', { value: playwerk, writable: false })
 
 afterEach(() => {
   cleanup()
+  // Spies on window.playwerk must not leak into the next test.
+  vi.restoreAllMocks()
 })

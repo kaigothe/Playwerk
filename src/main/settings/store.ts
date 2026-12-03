@@ -1,0 +1,115 @@
+import { mkdirSync, renameSync, writeFileSync } from 'node:fs'
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { dirname } from 'node:path'
+import { z } from 'zod'
+import { languages, MAX_RECENT_PROJECTS, themes } from '@shared/project'
+
+/** Version of the file format. Raise it, and add a step to `migrate`, when the format changes. */
+export const SETTINGS_SCHEMA_VERSION = 1
+
+const bounds = z.object({
+  x: z.int().optional(),
+  y: z.int().optional(),
+  width: z.int().min(200),
+  height: z.int().min(200),
+  maximized: z.boolean().default(false),
+})
+export type WindowBounds = z.infer<typeof bounds>
+
+const settingsSchema = z.object({
+  schemaVersion: z.literal(SETTINGS_SCHEMA_VERSION),
+  theme: z.enum(themes).default('dark'),
+  language: z.enum(languages).default('de'),
+  ansibleBinDir: z.string().optional(),
+  recentProjects: z.array(z.string()).max(MAX_RECENT_PROJECTS).default([]),
+  lastProject: z.string().optional(),
+  windowBounds: bounds.optional(),
+})
+export type StoredSettings = z.infer<typeof settingsSchema>
+
+export function defaultSettings(): StoredSettings {
+  return settingsSchema.parse({ schemaVersion: SETTINGS_SCHEMA_VERSION })
+}
+
+/**
+ * Brings an older file to the current format. There is only version 1 so far; a file of an
+ * older version is upgraded here step by step, a file of a newer version is not understood.
+ */
+function migrate(raw: unknown): unknown {
+  return raw
+}
+
+/**
+ * Settings as JSON in the app's data folder. Reading never fails: a missing, unreadable or
+ * invalid file gives the defaults, and an invalid one is kept as `.broken` instead of being
+ * overwritten, so a hand edit is not lost. Writing is atomic (temp file, then rename).
+ */
+export class SettingsStore {
+  private current: StoredSettings = defaultSettings()
+  private writing: Promise<void> = Promise.resolve()
+
+  constructor(private readonly file: string) {}
+
+  async load(): Promise<StoredSettings> {
+    let text: string
+    try {
+      text = await readFile(this.file, 'utf8')
+    } catch {
+      this.current = defaultSettings()
+      return this.current
+    }
+
+    const parsed = settingsSchema.safeParse(this.parseJson(text))
+    if (parsed.success) {
+      this.current = parsed.data
+    } else {
+      await rename(this.file, `${this.file}.broken`).catch(() => undefined)
+      this.current = defaultSettings()
+    }
+    return this.current
+  }
+
+  private parseJson(text: string): unknown {
+    try {
+      return migrate(JSON.parse(text))
+    } catch {
+      return undefined
+    }
+  }
+
+  get(): StoredSettings {
+    return this.current
+  }
+
+  /** Changes settings and writes them. Resolves when the file is on disk. */
+  async update(patch: Partial<Omit<StoredSettings, 'schemaVersion'>>): Promise<StoredSettings> {
+    const next = settingsSchema.parse({ ...this.current, ...patch })
+    this.current = next
+    // What is written is the newest state at the time of writing, so a slow earlier write can
+    // never put older values on disk after a newer one.
+    this.writing = this.writing.then(async () => {
+      await mkdir(dirname(this.file), { recursive: true })
+      const temp = `${this.file}.tmp`
+      await writeFile(temp, this.serialise(), 'utf8')
+      await rename(temp, this.file)
+    })
+    await this.writing
+    return next
+  }
+
+  /**
+   * Like `update`, but blocks until the file is written. For the moment the window closes: an
+   * asynchronous write may not finish before the app exits.
+   */
+  updateSync(patch: Partial<Omit<StoredSettings, 'schemaVersion'>>): void {
+    this.current = settingsSchema.parse({ ...this.current, ...patch })
+    mkdirSync(dirname(this.file), { recursive: true })
+    const temp = `${this.file}.tmp`
+    writeFileSync(temp, this.serialise(), 'utf8')
+    renameSync(temp, this.file)
+  }
+
+  private serialise(): string {
+    return `${JSON.stringify(this.current, null, 2)}\n`
+  }
+}

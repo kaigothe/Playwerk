@@ -4,6 +4,9 @@ import { join, resolve } from 'node:path'
 import { test as base, _electron as electron } from '@playwright/test'
 import type { ElectronApplication, Page } from '@playwright/test'
 
+/** Output of each launched app (stdout and stderr). */
+const appOutput = new WeakMap<ElectronApplication, string>()
+
 const projectRoot = resolve(import.meta.dirname, '../..')
 
 export interface AppFixtures {
@@ -23,7 +26,7 @@ export async function launchApp(
   userDataDir: string,
   extraEnv: Record<string, string> = {},
 ): Promise<ElectronApplication> {
-  return electron.launch({
+  const app = await electron.launch({
     // The sandbox stays on in tests too; CI enables user namespaces for it (.github/workflows/ci.yml).
     args: ['.'],
     cwd: projectRoot,
@@ -35,6 +38,12 @@ export async function launchApp(
       ...extraEnv,
     },
   })
+  // What the app prints is kept, so that a window that never appears can be explained.
+  let output = ''
+  const collect = (chunk: Buffer) => appOutput.set(app, (output += chunk.toString()))
+  app.process().stdout?.on('data', collect)
+  app.process().stderr?.on('data', collect)
+  return app
 }
 
 export const test = base.extend<AppFixtures>({
@@ -45,14 +54,22 @@ export const test = base.extend<AppFixtures>({
     await rm(dir, { recursive: true, force: true })
   },
 
-  app: async ({ userDataDir }, use) => {
+  app: async ({ userDataDir }, use, testInfo) => {
     const app = await launchApp(userDataDir)
     await use(app)
+    const output = appOutput.get(app)
+    if (testInfo.status !== testInfo.expectedStatus && output) {
+      await testInfo.attach('app-output', { body: output, contentType: 'text/plain' })
+    }
     await app.close()
   },
 
   window: async ({ app }, use, testInfo) => {
-    const window = await app.firstWindow()
+    const window = await app.firstWindow().catch((error: unknown) => {
+      throw new Error(
+        `${error instanceof Error ? error.message : String(error)}\n--- app output ---\n${appOutput.get(app) ?? '(none)'}`,
+      )
+    })
     await window.waitForLoadState('domcontentloaded')
     await use(window)
     if (testInfo.status !== testInfo.expectedStatus) {
@@ -63,5 +80,22 @@ export const test = base.extend<AppFixtures>({
     }
   },
 })
+
+/**
+ * Opens a folder as the project, as if the user had chosen it. The native folder dialog cannot
+ * be driven from a test, so this goes through the same main-process call the dialog uses, and
+ * reloads the page so that it shows what the main process now holds.
+ */
+export async function openProject(page: Page, folder: string): Promise<void> {
+  const result = await page.evaluate((path) => window.playwerk.project.openPath({ path }), folder)
+  if (!result.ok) throw new Error(`Could not open ${folder}: ${result.error.code}`)
+  await page.reload()
+  await page.waitForLoadState('domcontentloaded')
+}
+
+/** Shows the settings area. */
+export async function goToSettings(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Einstellungen' }).click()
+}
 
 export { expect } from '@playwright/test'

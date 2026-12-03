@@ -1,8 +1,9 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import {
   contractEntries,
   STREAM_PORT_CHANNEL,
   type IpcClient,
+  type PlatformApi,
   type IpcResult,
   type StreamControlMessage,
   type StreamHandlers,
@@ -95,7 +96,9 @@ function buildClient(): IpcClient {
         : (input: unknown, handlers: StreamHandlers<unknown>) =>
             openStream(channel, input, handlers)
   }
-  return client as IpcClient
+  // Not an IPC call: the path of a dropped file or folder is known to the preload only.
+  client['files'] = { pathForFile: (file: File) => webUtils.getPathForFile(file) }
+  return client as unknown as IpcClient & PlatformApi
 }
 
 contextBridge.exposeInMainWorld('playwerk', buildClient())

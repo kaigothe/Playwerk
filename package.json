@@ -3,7 +3,7 @@
   "productName": "Playwerk",
   "version": "0.0.0",
   "private": true,
-  "description": "Desktop-App f\u00fcr Ansible, die zeigt, was bei jedem Server ankommt und woher es kommt.",
+  "description": "Desktop-App für Ansible, die zeigt, was bei jedem Server ankommt und woher es kommt.",
   "license": "Apache-2.0",
   "author": "Kai Gothe",
   "homepage": "https://github.com/kaigothe/Playwerk",
@@ -78,6 +78,7 @@
     "zustand": "^5.1.0"
   },
   "dependencies": {
+    "yaml": "^2.9.1",
     "zod": "^4.6.7"
   }
 }
