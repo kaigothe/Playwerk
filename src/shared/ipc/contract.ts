@@ -1,5 +1,11 @@
 import { z } from 'zod'
-import type { InventoryResult, InventorySources } from '../inventory'
+import type {
+  InventoryApplied,
+  InventoryConverted,
+  InventoryPreview,
+  InventoryResult,
+  InventorySources,
+} from '../inventory'
 import {
   MAX_VAULT_TEXT_BYTES,
   type DecryptValueResult,
@@ -76,6 +82,24 @@ const lspPosition = z.object({
   line: z.int().min(1),
   column: z.int().min(1),
 })
+
+const name = z.string().min(1).max(255)
+
+/** The changes the inventory forms can make (see `InventoryChange`). The checks of names are in the main process. */
+const inventoryChange = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('saveHost'),
+    name,
+    groups: z.array(name).max(100),
+    vars: z.record(z.string().max(128), z.string().max(4096)),
+    varsIn: z.enum(['inventory', 'host_vars']),
+  }),
+  z.object({ type: z.literal('removeHost'), name }),
+  z.object({ type: z.literal('addGroup'), name, parent: name.optional() }),
+  z.object({ type: z.literal('renameGroup'), from: name, to: name }),
+  z.object({ type: z.literal('removeGroup'), name }),
+  z.object({ type: z.literal('moveGroup'), name, parent: name.optional() }),
+])
 
 export const ipcContract = {
   app: {
@@ -207,6 +231,18 @@ export const ipcContract = {
     sources: procedure(z.undefined()).returns<InventorySources>(),
     /** Lists hosts and groups of one inventory (a path inside the project) with `ansible-inventory`. */
     load: procedure(z.object({ source: z.string().min(1).max(4096) })).returns<InventoryResult>(),
+    /** What a change made through the forms would do to the files; nothing is written. */
+    preview: procedure(
+      z.object({ source: z.string().min(1).max(4096), change: inventoryChange }),
+    ).returns<InventoryPreview>(),
+    /** Writes the change and checks with Ansible that the inventory is still valid; if not, the files are put back. */
+    apply: procedure(
+      z.object({ source: z.string().min(1).max(4096), change: inventoryChange }),
+    ).returns<InventoryApplied>(),
+    /** Writes an INI inventory as a new YAML file next to it. */
+    convert: procedure(
+      z.object({ source: z.string().min(1).max(4096) }),
+    ).returns<InventoryConverted>(),
   },
   git: {
     /** Branch and state of each file; `isRepo: false` outside a repository, never an error. */

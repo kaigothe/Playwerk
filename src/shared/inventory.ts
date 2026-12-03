@@ -63,3 +63,54 @@ export function isEncryptedValue(value: unknown): value is EncryptedValue {
     (value as { __playwerk?: unknown }).__playwerk === 'vault'
   )
 }
+
+/** One line of a change shown before it is saved. */
+export interface DiffLine {
+  kind: 'same' | 'add' | 'del'
+  text: string
+}
+
+export interface FileDiff {
+  /** Relative to the project. */
+  path: string
+  /** The file does not exist yet. */
+  isNew: boolean
+  /** Changed lines with a few lines around them; `null` marks left-out stretches of unchanged lines. */
+  lines: Array<DiffLine | null>
+}
+
+/** A change to the inventory made through the forms. Variable values are text; numbers and `true`/`false` are saved as such. */
+export type InventoryChange =
+  | {
+      type: 'saveHost'
+      /** Existing host (change) or new one (create). */
+      name: string
+      /** Groups the host is in afterwards; none means `all`. */
+      groups: string[]
+      /** Connection and other variables; an empty value removes the variable. */
+      vars: Record<string, string>
+      /** Where the variables are written: in the inventory file, or in `host_vars/<host>.yml`. */
+      varsIn: 'inventory' | 'host_vars'
+    }
+  | { type: 'removeHost'; name: string }
+  | { type: 'addGroup'; name: string; parent?: string | undefined }
+  | { type: 'renameGroup'; from: string; to: string }
+  | { type: 'removeGroup'; name: string }
+  | { type: 'moveGroup'; name: string; parent?: string | undefined }
+
+export type EditRejection = {
+  status: 'rejected'
+  reason: 'unsupported-source' | 'invalid-yaml' | 'invalid-name' | 'exists' | 'not-found' | 'cycle'
+  message: string
+}
+
+export type InventoryPreview = { status: 'ok'; files: FileDiff[] } | EditRejection
+
+export type InventoryApplied =
+  | { status: 'ok'; result: InventoryResult }
+  | EditRejection
+  /** Ansible could not read the inventory after the change; the files are as they were. */
+  | { status: 'invalid'; message: string }
+
+export type InventoryConverted =
+  { status: 'ok'; path: string } | EditRejection | { status: 'failed'; message: string }

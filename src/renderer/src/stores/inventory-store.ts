@@ -1,9 +1,23 @@
 import { create } from 'zustand'
-import type { InventoryResult } from '@shared/inventory'
+import type { InventoryChange, InventoryPreview, InventoryResult } from '@shared/inventory'
 import { unwrap } from '@renderer/lib/ipc'
 import { useVaultStore } from './vault-store'
 
 export type InventorySelection = { kind: 'host' | 'group'; name: string } | undefined
+
+export type InventoryForm =
+  | { kind: 'host'; host?: string | undefined }
+  | { kind: 'group'; op: 'add' | 'rename' | 'move'; name?: string | undefined }
+  | undefined
+
+/** A change waiting for the user's yes: what it would do to the files. */
+export interface InventoryReview {
+  change: InventoryChange
+  preview: InventoryPreview | undefined
+  applying: boolean
+  /** Why the last try to save did not work. */
+  error: string | undefined
+}
 
 interface InventoryState {
   sources: string[]
@@ -15,6 +29,10 @@ interface InventoryState {
   failed: boolean
   search: string
   selection: InventorySelection
+  form: InventoryForm
+  review: InventoryReview | undefined
+  /** The result of converting an INI inventory: the new file. */
+  converted: { path: string } | { failed: string } | undefined
 
   /** Looks for the project's inventories and shows the preferred one. */
   init: () => Promise<void>
@@ -24,12 +42,30 @@ interface InventoryState {
   fileSaved: (path: string) => void
   setSearch: (search: string) => void
   select: (selection: InventorySelection) => void
+  openForm: (form: NonNullable<InventoryForm>) => void
+  closeForm: () => void
+  /** Asks what the change would do and shows it for confirmation. */
+  propose: (change: InventoryChange) => Promise<void>
+  cancelReview: () => void
+  /** Writes the change that is being reviewed. */
+  confirm: () => Promise<void>
+  convert: () => Promise<void>
+  dismissConverted: () => void
   reset: () => void
 }
 
 const initial: Pick<
   InventoryState,
-  'sources' | 'source' | 'result' | 'loading' | 'failed' | 'search' | 'selection'
+  | 'sources'
+  | 'source'
+  | 'result'
+  | 'loading'
+  | 'failed'
+  | 'search'
+  | 'selection'
+  | 'form'
+  | 'review'
+  | 'converted'
 > = {
   sources: [],
   source: undefined,
@@ -38,6 +74,9 @@ const initial: Pick<
   failed: false,
   search: '',
   selection: undefined,
+  form: undefined,
+  review: undefined,
+  converted: undefined,
 }
 
 /** The folder an inventory's files live in: the inventory itself, or the folder of an inventory file. */
@@ -101,6 +140,69 @@ export const useInventoryStore = create<InventoryState>()((set, get) => {
       const folder = inventoryFolder(source)
       if (path === source || path.startsWith(`${folder}/`)) void get().reload()
     },
+
+    openForm: (form) => set({ form }),
+    closeForm: () => set({ form: undefined, review: undefined }),
+
+    async propose(change) {
+      const { source } = get()
+      if (!source) return
+      set({ review: { change, preview: undefined, applying: false, error: undefined } })
+      try {
+        const preview = await unwrap(window.playwerk.inventory.preview({ source, change }))
+        if (get().review?.change !== change) return
+        set({
+          review: {
+            change,
+            preview,
+            applying: false,
+            error: preview.status === 'rejected' ? preview.message : undefined,
+          },
+        })
+      } catch (error) {
+        console.error('Could not preview the change', error)
+        set({ review: { change, preview: undefined, applying: false, error: 'failed' } })
+      }
+    },
+
+    cancelReview: () => set({ review: undefined }),
+
+    async confirm() {
+      const { source, review } = get()
+      if (!source || !review || review.applying) return
+      set({ review: { ...review, applying: true, error: undefined } })
+      try {
+        const applied = await unwrap(
+          window.playwerk.inventory.apply({ source, change: review.change }),
+        )
+        if (applied.status === 'ok') {
+          requestSerial++
+          set({ result: applied.result, review: undefined, form: undefined, selection: undefined })
+          return
+        }
+        set({ review: { ...review, applying: false, error: applied.message } })
+      } catch (error) {
+        console.error('Could not change the inventory', error)
+        set({ review: { ...review, applying: false, error: 'failed' } })
+      }
+    },
+
+    async convert() {
+      const { source } = get()
+      if (!source) return
+      try {
+        const done = await unwrap(window.playwerk.inventory.convert({ source }))
+        if (done.status === 'ok') {
+          set({ converted: { path: done.path } })
+          await get().init()
+        } else set({ converted: { failed: done.message } })
+      } catch (error) {
+        console.error('Could not convert the inventory', error)
+        set({ converted: { failed: 'failed' } })
+      }
+    },
+
+    dismissConverted: () => set({ converted: undefined }),
 
     setSearch: (search) => set({ search }),
     select: (selection) => set({ selection }),
