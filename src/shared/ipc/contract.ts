@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import type { AppInfo } from '../app-info'
+import type { EnvironmentReport } from '../bridge/environment'
+import { installMethods, type InstallEvent, type InstallPlan } from '../bridge/install'
 
 /*
  * The IPC contract: every call from the renderer into the main process is declared here,
@@ -43,6 +45,20 @@ export const ipcContract = {
   app: {
     /** Version and platform facts for the about line and diagnostics. */
     getInfo: procedure(z.undefined()).returns<AppInfo>(),
+  },
+  environment: {
+    /** Looks for ansible, git and friends and checks their versions (the "Umgebung" view). */
+    detect: procedure(z.undefined()).returns<EnvironmentReport>(),
+    /**
+     * How Playwerk could install Ansible on this machine, or with `repair` how it could fix tools
+     * that are broken or too old. Nothing is changed.
+     */
+    planInstall: procedure(z.object({ repair: z.boolean() }).optional()).returns<InstallPlan>(),
+    /**
+     * Installs Ansible with the given method, which must be the one `planInstall` offers (so the
+     * user confirms what they saw). The commands are fixed in the main process. Cancellable.
+     */
+    install: stream(z.object({ method: z.enum(installMethods) })).emits<InstallEvent>(),
   },
   shell: {
     /** Opens a link in the system browser. Only https is allowed. */

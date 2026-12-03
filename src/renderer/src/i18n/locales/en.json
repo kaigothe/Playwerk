@@ -18,5 +18,78 @@
     "cancelled": "Cancelled.",
     "unavailable": "Currently unavailable.",
     "internal": "An internal error occurred. See the log for details."
+  },
+  "environment": {
+    "title": "Environment",
+    "recheck": "Check again",
+    "loading": "Looking for tools …",
+    "error": "The environment could not be checked. Details are in the log.",
+    "ready": "Everything found. Playwerk can run Ansible.",
+    "notReady": "Something is missing. Playwerk needs ansible-core {{min}} or newer.",
+    "state": {
+      "ok": "found",
+      "missing": "missing",
+      "outdated": "too old",
+      "broken": "not working"
+    },
+    "problem": {
+      "missing": "Not found.",
+      "outdated": "Too old, {{min}} or newer is required.",
+      "broken": "Found, but running it with --version failed."
+    },
+    "install": {
+      "ansible": "Install with “brew install ansible” or “pipx install ansible-core”.",
+      "ansibleLint": "Install with “brew install ansible-lint” or “pipx install ansible-lint”. Without ansible-lint only the style rule check is unavailable.",
+      "git": "Install with “xcode-select --install” or “brew install git”. Without Git the branch and change status are unavailable.",
+      "open": "Install Ansible …"
+    },
+    "repair": "Repair …"
+  },
+  "install": {
+    "title": "Install Ansible",
+    "planning": "Playwerk is checking how Ansible can be installed on this system …",
+    "error": "The installation could not be prepared. Details are in the log.",
+    "offer": {
+      "homebrew": "Playwerk installs Ansible with Homebrew. No password is needed.",
+      "venv": "Playwerk creates its own Python environment in the app folder and installs Ansible there. Nothing in the system is changed and no password is needed.",
+      "venv-with-prerequisites": "Playwerk first installs Python with the required extra packages through the system's package manager. Your system asks for the administrator password for this; Playwerk does not see it. Ansible then goes into its own Python environment in the app folder.",
+      "repair-homebrew": "Playwerk repairs the broken or outdated Homebrew packages. No password is needed.",
+      "repair-venv": "Playwerk rebuilds its own Python environment in the app folder and installs Ansible into it again. No password is needed."
+    },
+    "adminNotice": "This step asks for the administrator password (from the system, not from Playwerk).",
+    "adminWaiting": "The system is asking for your password. Enter it in the system dialog.",
+    "network": "The packages are downloaded from the internet.",
+    "manual": {
+      "install-homebrew": "Playwerk cannot install Ansible here because neither Homebrew nor a recent enough Python (3.10 or newer) was found. Install Homebrew first, for example with this command in the terminal, then open this window again:",
+      "install-python": "Playwerk cannot install Ansible here because no recent enough Python (3.10 or newer) with venv was found and the system's password dialog is not available. Run this command in the terminal, then open this window again:",
+      "unsupported-platform": "Playwerk cannot install Ansible on this system. Windows follows with WSL2.",
+      "repair-unsupported": "Playwerk cannot repair this itself because the tool does not come from Playwerk or Homebrew (for example pipx or a system package). Reinstall it the way you set it up. The reason for the error is shown in the environment view."
+    },
+    "start": "Install",
+    "later": "Later",
+    "cancel": "Cancel",
+    "close": "Close",
+    "done": "Done",
+    "retry": "Try again",
+    "copy": "Copy command",
+    "log": "Installation output",
+    "starting": "The installation is starting …",
+    "progress": "Step {{current}} of {{total}}",
+    "verifyHint": "Ansible must be version {{min}} or newer and all tools must be runnable.",
+    "outcome": {
+      "success": "Ansible is installed and ready.",
+      "verification-failed": "The installation ran through, but Ansible is still not usable.",
+      "failed": "The installation failed. The output below shows where.",
+      "cancelled": "The installation was cancelled.",
+      "admin-denied": "The password was not entered or not accepted. Nothing was installed."
+    },
+    "verifying": "Checking that everything works …",
+    "titleRepair": "Repair Ansible"
+  },
+  "crash": {
+    "title": "Something went wrong",
+    "description": "The interface crashed. Your files are not affected. “Reload” restarts it; if the error comes back, please report it with the details below.",
+    "reload": "Reload",
+    "details": "Details"
   }
 }

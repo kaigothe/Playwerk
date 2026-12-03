@@ -19,7 +19,10 @@ export interface AppFixtures {
  * Starts the built app (out/) for one test. Each test gets a fresh userData folder,
  * so settings and caches never leak between tests or into the developer's own profile.
  */
-export async function launchApp(userDataDir: string): Promise<ElectronApplication> {
+export async function launchApp(
+  userDataDir: string,
+  extraEnv: Record<string, string> = {},
+): Promise<ElectronApplication> {
   return electron.launch({
     // The sandbox stays on in tests too; CI enables user namespaces for it (.github/workflows/ci.yml).
     args: ['.'],
@@ -27,6 +30,9 @@ export async function launchApp(userDataDir: string): Promise<ElectronApplicatio
     env: {
       ...process.env,
       PLAYWERK_USER_DATA_DIR: userDataDir,
+      // The install dialog would cover the page in every test; its own test turns it back on.
+      PLAYWERK_TEST_NO_INSTALL_PROMPT: '1',
+      ...extraEnv,
     },
   })
 }

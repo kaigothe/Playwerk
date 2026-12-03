@@ -18,5 +18,78 @@
     "cancelled": "Abgebrochen.",
     "unavailable": "Gerade nicht verfügbar.",
     "internal": "Ein interner Fehler ist aufgetreten. Details stehen im Log."
+  },
+  "environment": {
+    "title": "Umgebung",
+    "recheck": "Erneut prüfen",
+    "loading": "Werkzeuge werden gesucht …",
+    "error": "Die Umgebung konnte nicht geprüft werden. Details stehen im Log.",
+    "ready": "Alles gefunden. Playwerk kann Ansible ausführen.",
+    "notReady": "Es fehlt etwas. Playwerk braucht ansible-core ab Version {{min}}.",
+    "state": {
+      "ok": "gefunden",
+      "missing": "fehlt",
+      "outdated": "zu alt",
+      "broken": "nicht lauffähig"
+    },
+    "problem": {
+      "missing": "Nicht gefunden.",
+      "outdated": "Zu alt, nötig ist ab {{min}}.",
+      "broken": "Gefunden, aber der Aufruf mit --version schlug fehl."
+    },
+    "install": {
+      "ansible": "Installation: „brew install ansible“ oder „pipx install ansible-core“.",
+      "ansibleLint": "Installation: „brew install ansible-lint“ oder „pipx install ansible-lint“. Ohne ansible-lint fällt nur die Prüfung der Stilregeln weg.",
+      "git": "Installation: „xcode-select --install“ oder „brew install git“. Ohne Git fehlen Zweig und Änderungsstatus.",
+      "open": "Ansible installieren …"
+    },
+    "repair": "Reparieren …"
+  },
+  "install": {
+    "title": "Ansible installieren",
+    "planning": "Playwerk prüft, wie sich Ansible auf diesem System installieren lässt …",
+    "error": "Die Installation konnte nicht vorbereitet werden. Details stehen im Log.",
+    "offer": {
+      "homebrew": "Playwerk installiert Ansible mit Homebrew. Dafür ist kein Passwort nötig.",
+      "venv": "Playwerk legt eine eigene Python-Umgebung im App-Ordner an und installiert Ansible darin. Es wird nichts im System verändert und kein Passwort gebraucht.",
+      "venv-with-prerequisites": "Playwerk installiert zuerst Python mit den nötigen Zusatzpaketen über die Paketverwaltung des Systems. Dafür fragt dein System nach dem Administrator-Passwort; Playwerk sieht es nicht. Danach folgt Ansible in einer eigenen Python-Umgebung im App-Ordner.",
+      "repair-homebrew": "Playwerk repariert die defekten oder veralteten Homebrew-Pakete. Dafür ist kein Passwort nötig.",
+      "repair-venv": "Playwerk baut die eigene Python-Umgebung im App-Ordner neu auf und installiert Ansible darin erneut. Dafür ist kein Passwort nötig."
+    },
+    "adminNotice": "Dieser Schritt fragt nach dem Administrator-Passwort (vom System, nicht von Playwerk).",
+    "adminWaiting": "Das System fragt gerade nach deinem Passwort. Gib es im Systemdialog ein.",
+    "network": "Die Pakete werden aus dem Internet geladen.",
+    "manual": {
+      "install-homebrew": "Playwerk kann Ansible hier nicht selbst installieren, weil weder Homebrew noch ein ausreichend neues Python (ab 3.10) gefunden wurde. Installiere zuerst Homebrew, zum Beispiel mit diesem Befehl im Terminal, und öffne dieses Fenster danach erneut:",
+      "install-python": "Playwerk kann Ansible hier nicht selbst installieren, weil kein ausreichend neues Python (ab 3.10) mit venv gefunden wurde und der Systemdialog für das Passwort nicht verfügbar ist. Führe diesen Befehl im Terminal aus und öffne dieses Fenster danach erneut:",
+      "unsupported-platform": "Auf diesem System kann Playwerk Ansible nicht selbst installieren. Windows folgt mit WSL2.",
+      "repair-unsupported": "Playwerk kann das hier nicht selbst reparieren, weil das Werkzeug nicht von Playwerk oder Homebrew stammt (zum Beispiel pipx oder ein Systempaket). Installiere es auf dem Weg neu, auf dem du es eingerichtet hast. Der Grund des Fehlers steht in der Umgebungsansicht."
+    },
+    "start": "Installieren",
+    "later": "Später",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "done": "Fertig",
+    "retry": "Nochmal versuchen",
+    "copy": "Befehl kopieren",
+    "log": "Ausgabe der Installation",
+    "starting": "Die Installation startet …",
+    "progress": "Schritt {{current}} von {{total}}",
+    "verifyHint": "Ansible muss mindestens in Version {{min}} vorliegen und alle Werkzeuge müssen aufrufbar sein.",
+    "outcome": {
+      "success": "Ansible ist installiert und bereit.",
+      "verification-failed": "Die Installation lief durch, aber Ansible ist danach noch nicht nutzbar.",
+      "failed": "Die Installation ist fehlgeschlagen. Die Ausgabe unten zeigt, wo.",
+      "cancelled": "Die Installation wurde abgebrochen.",
+      "admin-denied": "Das Passwort wurde nicht eingegeben oder nicht akzeptiert. Es wurde nichts installiert."
+    },
+    "verifying": "Prüfe, ob alles funktioniert …",
+    "titleRepair": "Ansible reparieren"
+  },
+  "crash": {
+    "title": "Etwas ist schiefgelaufen",
+    "description": "Die Oberfläche ist abgestürzt. Deine Dateien sind nicht betroffen. Mit „Neu laden“ startet sie neu; kommt der Fehler wieder, melde ihn bitte mit den Details unten.",
+    "reload": "Neu laden",
+    "details": "Details"
   }
 }
