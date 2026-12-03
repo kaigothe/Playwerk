@@ -21,6 +21,6 @@ Der erste arbeitsfähige Stand: Ein Ansible-Projekt öffnen, bearbeiten, prüfen
 ### Bekannt
 
 - **Windows/WSL2:** Controller, Pfadübersetzung und Erkennung sind gebaut und getestet (mit einem Ersatz für `wsl.exe`), aber auf echtem Windows nicht gelaufen und nicht gemessen. Der Vault funktioniert unter WSL noch nicht (Passwortkanal ist ein Unix-Socket). Siehe `docs/DECISIONS.md`.
-- **Speicher:** Nach dem ganzen Gesamtszenario rund 880 MB (App 500 MB, Hilfsprozesse wie der Language Server 385 MB); die Grenze ist 1 GB.
+- **Speicher:** Nach dem ganzen Gesamtszenario: macOS rund 880 MB (App 500 MB, Hilfsprozesse wie der Language Server 385 MB); **auf Linux (CI) rund 1,4 GB** (App 630 MB, Hilfsprozesse 750 MB) und damit über dem Ziel von 1 GB für alles. Die App selbst bleibt darunter; die Hilfsprozesse (Language Server, Ansible-Werkzeuge) sind es, die das Ziel reißen. Offen, nicht verdeckt: siehe `docs/DECISIONS.md`.
 - **Inventar:** Hosts werden über Gruppen im Formular verschoben, nicht per Drag & Drop.
 - **Gepackt:** Ausführrecht des Vault-Client-Skripts im gepackten Programm ist nicht geprüft.
