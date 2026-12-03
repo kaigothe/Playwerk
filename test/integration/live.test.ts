@@ -84,7 +84,7 @@ describe.skipIf(!available && !isCI)('live values with ansible', () => {
       playbook: 'playbooks/live.yml',
       play: 'Live play',
     })
-    expect(result).toMatchObject({ status: 'ok' })
+    expect(result.status === 'failed' ? result.message : result.status).toBe('ok')
     if (result.status !== 'ok') return
     expect(result.live.playVars).toMatchObject({
       shared: 'play wins',
