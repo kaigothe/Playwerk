@@ -1,0 +1,208 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { FilePlus, FolderPlus, FolderSearch, Pencil, RefreshCw, Trash2 } from 'lucide-react'
+import { stateForPath } from '@shared/git-state'
+import { Button } from '@renderer/components/ui/button'
+import { Busy } from '@renderer/components/ui/spinner'
+import { errorMessageKey } from '@renderer/lib/ipc'
+import { useExplorerStore } from '@renderer/stores/explorer-store'
+import { NameDialog, type NameAction } from './name-dialog'
+import { TrashDialog } from './trash-dialog'
+import { TreeRow } from './tree-row'
+
+function Level({
+  dir,
+  depth,
+  onRename,
+  onTrash,
+}: {
+  dir: string
+  depth: number
+  onRename: (path: string) => void
+  onTrash: (path: string) => void
+}) {
+  const { t } = useTranslation()
+  const listing = useExplorerStore((state) => state.listings[dir])
+  const expanded = useExplorerStore((state) => state.expanded)
+  const selected = useExplorerStore((state) => state.selected)
+  const git = useExplorerStore((state) => state.git)
+  const toggle = useExplorerStore((state) => state.toggle)
+  const select = useExplorerStore((state) => state.select)
+
+  if (!listing) {
+    return depth === 0 ? null : (
+      <li
+        role="none"
+        className="py-1 text-xs text-muted-foreground"
+        style={{ paddingLeft: `${depth * 0.875 + 1.75}rem` }}
+      >
+        <Busy label={t('explorer.loading')} />
+      </li>
+    )
+  }
+
+  return (
+    <>
+      {listing.entries.map((entry) => {
+        const open = Boolean(expanded[entry.path])
+        return (
+          <FragmentRow key={entry.path}>
+            <TreeRow
+              entry={entry}
+              depth={depth}
+              expanded={open}
+              selected={selected === entry.path}
+              state={git?.isRepo ? stateForPath(git.files, entry.path) : undefined}
+              dirty={git?.dirtyDirs.includes(entry.path) ?? false}
+              onToggle={() => void toggle(entry.path)}
+              onSelect={() => select(entry.path)}
+              onRename={() => onRename(entry.path)}
+              onTrash={() => onTrash(entry.path)}
+            />
+            {entry.isDirectory && open && (
+              <li role="none">
+                <ul role="group">
+                  <Level dir={entry.path} depth={depth + 1} onRename={onRename} onTrash={onTrash} />
+                </ul>
+              </li>
+            )}
+          </FragmentRow>
+        )
+      })}
+      {listing.truncated && (
+        <li role="none" className="px-3 py-1 text-xs text-muted-foreground">
+          {t('explorer.truncated', { count: listing.entries.length })}
+        </li>
+      )}
+    </>
+  )
+}
+
+function FragmentRow({ children }: { children: React.ReactNode }) {
+  return <>{children}</>
+}
+
+/** The project's file tree with Git state, and the actions on files. */
+export function ExplorerPanel() {
+  const { t } = useTranslation()
+  const root = useExplorerStore((state) => state.listings[''])
+  const selected = useExplorerStore((state) => state.selected)
+  const listings = useExplorerStore((state) => state.listings)
+  const error = useExplorerStore((state) => state.error)
+  const refresh = useExplorerStore((state) => state.refresh)
+  const reveal = useExplorerStore((state) => state.reveal)
+  const [nameAction, setNameAction] = useState<NameAction>()
+  const [trashPath, setTrashPath] = useState<string>()
+
+  const parentOf = (path: string): string => path.split('/').slice(0, -1).join('/')
+  const entryOf = (path: string) =>
+    listings[parentOf(path)]?.entries.find((entry) => entry.path === path)
+
+  // New files go into the selected folder, or next to the selected file.
+  const targetDir = (): string => {
+    if (selected === undefined) return ''
+    return entryOf(selected)?.isDirectory ? selected : parentOf(selected)
+  }
+
+  const hasSelection = selected !== undefined
+
+  return (
+    <aside
+      className="flex w-64 shrink-0 flex-col border-r"
+      aria-label={t('explorer.title')}
+      data-testid="explorer"
+    >
+      <div className="flex items-center gap-0.5 border-b px-2 py-1.5">
+        <h2 className="mr-auto px-1 font-display text-sm">{t('explorer.title')}</h2>
+        <IconButton
+          label={t('explorer.newFile')}
+          onClick={() => setNameAction({ type: 'create', kind: 'file', dir: targetDir() })}
+        >
+          <FilePlus />
+        </IconButton>
+        <IconButton
+          label={t('explorer.newFolder')}
+          onClick={() => setNameAction({ type: 'create', kind: 'directory', dir: targetDir() })}
+        >
+          <FolderPlus />
+        </IconButton>
+        <IconButton
+          label={t('explorer.rename')}
+          disabled={!hasSelection}
+          onClick={() => selected && setNameAction({ type: 'rename', path: selected })}
+        >
+          <Pencil />
+        </IconButton>
+        <IconButton
+          label={t('explorer.trash')}
+          disabled={!hasSelection}
+          onClick={() => setTrashPath(selected)}
+        >
+          <Trash2 />
+        </IconButton>
+        <IconButton label={t('explorer.reveal')} onClick={() => void reveal(selected ?? '')}>
+          <FolderSearch />
+        </IconButton>
+        <IconButton label={t('explorer.refresh')} onClick={() => void refresh()}>
+          <RefreshCw />
+        </IconButton>
+      </div>
+
+      {error && (
+        <p
+          className="border-b px-3 py-2 text-xs text-destructive"
+          role="alert"
+          data-testid="explorer-error"
+        >
+          {t(errorMessageKey(error))}
+        </p>
+      )}
+
+      <div className="min-h-0 flex-1 overflow-auto py-1">
+        {!root && (
+          <Busy label={t('explorer.loading')} className="px-3 py-2 text-muted-foreground" />
+        )}
+        {root && root.entries.length === 0 && (
+          <p className="px-3 py-2 text-sm text-muted-foreground">{t('explorer.empty')}</p>
+        )}
+        <ul role="tree" aria-label={t('explorer.tree')}>
+          <Level
+            dir=""
+            depth={0}
+            onRename={(path) => setNameAction({ type: 'rename', path })}
+            onTrash={setTrashPath}
+          />
+        </ul>
+      </div>
+
+      <NameDialog action={nameAction} onClose={() => setNameAction(undefined)} />
+      <TrashDialog path={trashPath} onClose={() => setTrashPath(undefined)} />
+    </aside>
+  )
+}
+
+function IconButton({
+  label,
+  disabled,
+  onClick,
+  children,
+}: {
+  label: string
+  disabled?: boolean
+  onClick: () => void
+  children: React.ReactNode
+}) {
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="size-7"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      title={label}
+    >
+      {children}
+    </Button>
+  )
+}

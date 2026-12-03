@@ -45,6 +45,64 @@ describe('App', () => {
     expect(await screen.findByText('ansible-core 2.18.1')).toBeVisible()
   })
 
+  it('shows the Git branch of the project in the status bar, with ahead and behind', async () => {
+    vi.spyOn(window.playwerk.project, 'current').mockResolvedValue({ ok: true, value: project })
+    vi.spyOn(window.playwerk.git, 'status').mockResolvedValue({
+      ok: true,
+      value: { isRepo: true, branch: 'feature/x', ahead: 2, behind: 1, files: {}, dirtyDirs: [] },
+    })
+    render(<App />)
+    const git = await screen.findByTestId('status-git')
+    expect(git).toHaveTextContent('feature/x')
+    expect(git).toHaveTextContent('↑2')
+    expect(git).toHaveTextContent('↓1')
+  })
+
+  it('shows no Git information, and no error, for a project without Git', async () => {
+    vi.spyOn(window.playwerk.project, 'current').mockResolvedValue({ ok: true, value: project })
+    render(<App />)
+    await screen.findByText('Projekt: demo')
+    expect(screen.queryByTestId('status-git')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('explorer-error')).not.toBeInTheDocument()
+  })
+
+  it('shows the file tree while a project is open, but not without one or in the settings', async () => {
+    vi.spyOn(window.playwerk.project, 'current').mockResolvedValue({ ok: true, value: project })
+    const user = userEvent.setup()
+    render(<App />)
+    expect(await screen.findByTestId('explorer')).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: 'Einstellungen' }))
+    expect(screen.queryByTestId('explorer')).not.toBeInTheDocument()
+  })
+
+  it('has no file tree without a project', async () => {
+    render(<App />)
+    await screen.findByText('Kein Projekt geöffnet')
+    expect(screen.queryByTestId('explorer')).not.toBeInTheDocument()
+  })
+
+  it('watches the project for changes and reads again when told, and stops watching when it closes', async () => {
+    vi.spyOn(window.playwerk.project, 'current').mockResolvedValue({ ok: true, value: project })
+    const cancel = vi.fn()
+    let notify: (() => void) | undefined
+    vi.spyOn(window.playwerk.workspace, 'watch').mockImplementation((_input, handlers) => {
+      notify = () => handlers.onData({ type: 'changed' })
+      return cancel
+    })
+    const status = vi.spyOn(window.playwerk.git, 'status')
+    const { unmount } = render(<App />)
+    await screen.findByTestId('explorer')
+    await vi.waitFor(() => expect(status).toHaveBeenCalled())
+    const before = status.mock.calls.length
+
+    notify?.()
+    await vi.waitFor(() => expect(status.mock.calls.length).toBeGreaterThan(before))
+
+    unmount()
+    expect(cancel).toHaveBeenCalled()
+  })
+
   it('says so in the status bar when there is no project', async () => {
     render(<App />)
     expect(await screen.findByText('Kein Projekt geöffnet')).toBeVisible()

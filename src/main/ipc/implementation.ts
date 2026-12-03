@@ -5,10 +5,14 @@ import type { IpcImplementation } from '@shared/ipc/contract'
 import type { UserSettings } from '@shared/project'
 import { isInstallPromptSuppressed } from '../bridge/resources'
 import { detectToolEnvironment, installEnvironment, planInstallation } from '../bridge/service'
+import { getController } from '../bridge/service'
 import { isDirectory } from '../project/detect'
 import { ProjectPathError } from '../project/service'
 import { getProjects, getSettings } from '../settings/service'
 import { isAllowedExternalUrl } from '../security/urls'
+import { WorkspaceError } from '../workspace/actions'
+import { UnsafePathError } from '../workspace/safe-path'
+import { NoProjectError, WorkspaceService } from '../workspace/service'
 import { IpcFailure } from './failure'
 
 function toUserSettings(stored: {
@@ -20,6 +24,31 @@ function toUserSettings(stored: {
     theme: stored.theme,
     language: stored.language,
     ...(stored.ansibleBinDir && { ansibleBinDir: stored.ansibleBinDir }),
+  }
+}
+
+const workspace = new WorkspaceService({
+  getRoot: async () => (await (await getProjects()).current())?.path,
+  getController,
+  trash: (absolute) => shell.trashItem(absolute),
+  show: (absolute) => shell.showItemInFolder(absolute),
+})
+
+/** Runs a file operation; what the user can fix becomes a specific error code. */
+async function filesCall<T>(call: () => Promise<T>): Promise<T> {
+  try {
+    return await call()
+  } catch (error) {
+    if (error instanceof NoProjectError) throw new IpcFailure('not-found', 'No project is open.')
+    if (error instanceof UnsafePathError)
+      throw new IpcFailure('forbidden', `Path not allowed (${error.reason}).`)
+    if (error instanceof WorkspaceError) {
+      throw new IpcFailure(error.reason === 'exists' ? 'exists' : 'not-found', error.message)
+    }
+    const code = (error as NodeJS.ErrnoException).code
+    if (code === 'ENOENT' || code === 'ENOTDIR') throw new IpcFailure('not-found', 'Not found.')
+    if (code === 'EACCES' || code === 'EPERM') throw new IpcFailure('forbidden', 'Not permitted.')
+    throw error
   }
 }
 
@@ -76,6 +105,19 @@ export const ipcImplementation: IpcImplementation = {
     openPath: ({ path }) => openProject(path),
     close: async () => (await getProjects()).close(),
     recent: async () => (await getProjects()).recent(),
+  },
+
+  workspace: {
+    list: ({ dir }) => filesCall(() => workspace.list(dir)),
+    create: ({ path, kind }) => filesCall(() => workspace.create(path, kind)),
+    rename: ({ from, to }) => filesCall(() => workspace.rename(from, to)),
+    trash: ({ path }) => filesCall(() => workspace.trash(path)),
+    reveal: ({ path }) => filesCall(() => workspace.reveal(path)),
+    watch: (_input, sink, signal) => workspace.watch(sink.next, signal),
+  },
+
+  git: {
+    status: () => filesCall(() => workspace.gitStatus()),
   },
 
   settings: {

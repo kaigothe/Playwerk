@@ -19,7 +19,8 @@
     "not-found": "Nicht gefunden.",
     "cancelled": "Abgebrochen.",
     "unavailable": "Gerade nicht verfügbar.",
-    "internal": "Ein interner Fehler ist aufgetreten. Details stehen im Log."
+    "internal": "Ein interner Fehler ist aufgetreten. Details stehen im Log.",
+    "exists": "Dort gibt es schon eine Datei oder einen Ordner mit diesem Namen."
   },
   "environment": {
     "title": "Umgebung",
@@ -147,5 +148,59 @@
     "ansiblePathHint": "Optional. Der bin-Ordner eines venv oder von pipx; Playwerk sucht dort zuerst. Leer lassen, um nur den normalen Suchpfad zu nutzen.",
     "save": "Speichern",
     "reset": "Zurücksetzen"
+  },
+  "explorer": {
+    "title": "Dateien",
+    "newFile": "Neue Datei",
+    "newFolder": "Neuer Ordner",
+    "rename": "Umbenennen",
+    "trash": "In den Papierkorb",
+    "reveal": "Im Dateimanager zeigen",
+    "refresh": "Aktualisieren",
+    "empty": "Dieser Ordner ist leer.",
+    "loading": "Dateien werden geladen …",
+    "symlink": "Verknüpfung",
+    "truncated": "Es werden nur die ersten {{count}} Einträge gezeigt.",
+    "tree": "Dateibaum",
+    "kind": {
+      "playbook": "Playbook",
+      "inventory": "Inventar",
+      "role": "Role",
+      "vault": "Vault-Datei",
+      "template": "Template",
+      "config": "Konfiguration",
+      "directory": "Ordner",
+      "file": "Datei"
+    },
+    "dialog": {
+      "newFileTitle": "Neue Datei",
+      "newFolderTitle": "Neuer Ordner",
+      "renameTitle": "Umbenennen",
+      "nameLabel": "Name",
+      "createIn": "In „{{dir}}“",
+      "createInProject": "Im Projektordner",
+      "create": "Anlegen",
+      "renameAction": "Umbenennen",
+      "cancel": "Abbrechen",
+      "trashTitle": "In den Papierkorb legen?",
+      "trashText": "„{{name}}“ wird in den Papierkorb verschoben. Dort kannst du es wiederherstellen.",
+      "trashAction": "In den Papierkorb"
+    }
+  },
+  "git": {
+    "state": {
+      "modified": "Geändert",
+      "added": "Neu, vorgemerkt",
+      "deleted": "Gelöscht",
+      "renamed": "Umbenannt",
+      "untracked": "Neu, noch nicht in Git",
+      "ignored": "Von Git ignoriert",
+      "conflicted": "Konflikt"
+    },
+    "dirtyFolder": "Enthält Änderungen",
+    "branch": "Zweig {{branch}}",
+    "detached": "Losgelöst bei {{commit}}",
+    "ahead": "{{count}} Commits vor dem Remote",
+    "behind": "{{count}} Commits hinter dem Remote"
   }
 }

@@ -1,8 +1,10 @@
 import { useEffect, useState, type DragEvent } from 'react'
 import { EnvironmentProvider } from '@renderer/components/environment-context'
+import { ExplorerPanel } from '@renderer/components/explorer/explorer-panel'
 import { Sidebar } from '@renderer/components/layout/sidebar'
 import { StatusBar } from '@renderer/components/layout/status-bar'
 import { useBootstrap } from '@renderer/hooks/use-bootstrap'
+import { useWorkspace } from '@renderer/hooks/use-workspace'
 import { useNavigationStore } from '@renderer/stores/navigation-store'
 import { useProjectStore } from '@renderer/stores/project-store'
 import { useThemeStore } from '@renderer/stores/theme-store'
@@ -26,9 +28,12 @@ function Shell() {
   const theme = useThemeStore((state) => state.theme)
   const setSection = useNavigationStore((state) => state.setSection)
   const openPath = useProjectStore((state) => state.openPath)
+  const hasProject = useProjectStore((state) => state.project !== null)
+  const section = useNavigationStore((state) => state.section)
   const [dragging, setDragging] = useState(false)
 
   useBootstrap()
+  useWorkspace()
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
@@ -61,6 +66,7 @@ function Shell() {
       data-dragging={dragging || undefined}
     >
       <Sidebar />
+      {hasProject && section !== 'settings' && <ExplorerPanel />}
       <div className="flex min-w-0 flex-1 flex-col">
         <main className="min-h-0 flex-1">
           <CurrentView />

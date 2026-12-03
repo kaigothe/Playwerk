@@ -8,6 +8,7 @@ import {
   type RecentProject,
   type UserSettings,
 } from '../project'
+import type { DirectoryListing, GitStatus, WorkspaceChange } from '../workspace'
 import { installMethods, type InstallEvent, type InstallPlan } from '../bridge/install'
 
 /*
@@ -77,6 +78,27 @@ export const ipcContract = {
     close: procedure(z.undefined()).returns<void>(),
     recent: procedure(z.undefined()).returns<RecentProject[]>(),
   },
+  workspace: {
+    /** The entries of one folder of the open project (`dir` is relative; empty is the project). */
+    list: procedure(z.object({ dir: z.string().max(4096) })).returns<DirectoryListing>(),
+    /** Creates an empty file or a folder; fails when the path exists. */
+    create: procedure(
+      z.object({ path: z.string().min(1).max(4096), kind: z.enum(['file', 'directory']) }),
+    ).returns<void>(),
+    rename: procedure(
+      z.object({ from: z.string().min(1).max(4096), to: z.string().min(1).max(4096) }),
+    ).returns<void>(),
+    /** Moves to the system's trash. */
+    trash: procedure(z.object({ path: z.string().min(1).max(4096) })).returns<void>(),
+    /** Shows the entry (or, with an empty path, the project) in the system's file manager. */
+    reveal: procedure(z.object({ path: z.string().max(4096) })).returns<void>(),
+    /** Tells when something in the project (or its Git state) changed. Ends when cancelled. */
+    watch: stream(z.object({})).emits<WorkspaceChange>(),
+  },
+  git: {
+    /** Branch and state of each file; `isRepo: false` outside a repository, never an error. */
+    status: procedure(z.undefined()).returns<GitStatus>(),
+  },
   settings: {
     get: procedure(z.undefined()).returns<UserSettings>(),
     /** Changes the given settings; `ansibleBinDir: null` removes the custom folder. */
@@ -144,6 +166,8 @@ export const ipcErrorCodes = [
   'invalid-input',
   'forbidden',
   'not-found',
+  /** A file or folder of that name is already there. */
+  'exists',
   'cancelled',
   'unavailable',
   'internal',

@@ -17,7 +17,17 @@ test('renderer has no access to Node.js or Electron internals', async ({ window:
     require: 'undefined',
     process: 'undefined',
     module: 'undefined',
-    playwerkAreas: ['app', 'diagnostics', 'environment', 'files', 'project', 'settings', 'shell'],
+    playwerkAreas: [
+      'app',
+      'diagnostics',
+      'environment',
+      'files',
+      'git',
+      'project',
+      'settings',
+      'shell',
+      'workspace',
+    ],
   })
 })
 

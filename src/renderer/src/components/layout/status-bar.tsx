@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
+import { GitBranch } from 'lucide-react'
 import { useAppInfo } from '@renderer/hooks/use-app-info'
 import { useEnvironmentContext } from '@renderer/hooks/use-environment-context'
+import { useExplorerStore } from '@renderer/stores/explorer-store'
 import { useProjectStore } from '@renderer/stores/project-store'
 
 /**
@@ -12,6 +14,7 @@ export function StatusBar() {
   const appInfo = useAppInfo()
   const project = useProjectStore((state) => state.project)
   const { state } = useEnvironmentContext()
+  const git = useExplorerStore((state) => state.git)
 
   const ansible =
     state.status === 'ready'
@@ -31,6 +34,26 @@ export function StatusBar() {
       <span data-testid="status-project" className="truncate">
         {project ? t('status.project', { name: project.name }) : t('status.noProject')}
       </span>
+      {project && git?.isRepo && git.branch && (
+        <span className="flex items-center gap-1" data-testid="status-git">
+          <GitBranch className="size-3.5" aria-hidden />
+          <span
+            title={
+              git.detached
+                ? t('git.detached', { commit: git.branch })
+                : t('git.branch', { branch: git.branch })
+            }
+          >
+            {git.branch}
+          </span>
+          {git.ahead !== undefined && git.ahead > 0 && (
+            <span title={t('git.ahead', { count: git.ahead })}>↑{git.ahead}</span>
+          )}
+          {git.behind !== undefined && git.behind > 0 && (
+            <span title={t('git.behind', { count: git.behind })}>↓{git.behind}</span>
+          )}
+        </span>
+      )}
       <span data-testid="status-ansible">{ansibleText}</span>
       <span className="ml-auto truncate" data-testid="about-line">
         {appInfo && (
