@@ -168,7 +168,7 @@ Diese Fragen klärt Kai, bevor die genannte Aufgabe beginnt. Die Empfehlung ist 
 | 4 | ~~Übergabe des Vault-Passworts an Ansible~~ | M1-09 | **Entschieden:** Vault-Client-Skript (`--vault-id <id>@<skript>`), das das Passwort über einen Unix-Socket im 0700-Ordner vom Hauptprozess holt. Keine Datei, kein Argument, keine Umgebungsvariable mit dem Passwort |
 | 5 | ~~INI-Inventare in v0.1 nur lesen oder auch bearbeiten?~~ | M1-11 | **Entschieden:** Nur lesen; Bearbeiten nur für YAML-Inventare; Umwandlung nach YAML als eigene bestätigte Aktion |
 | 6 | Windows-Testumgebung | M1-15 | Windows-VM oder GitHub-Actions-Runner mit WSL |
-| 7 | Wie der Git-Hook die App findet | M2-10 | CLI-Einstiegspunkt `playwerk scan` |
+| 7 | ~~Wie der Git-Hook die App findet~~ | M2-10 | **Entschieden:** CLI `playwerk scan`; der Hook ruft ein kleines Startskript (`<Datenordner>/bin/playwerk`) mit dem absoluten Pfad, das das Programm der App mit `ELECTRON_RUN_AS_NODE=1` und `out/main/cli.js` startet. Fehlt das Skript, überspringt der Hook den Scan mit einer Meldung, statt Commits zu blockieren. Ein Befehl `playwerk` im PATH (Symlink) kommt mit dem Paket (M5) |
 | 8 | SQLite-Bibliothek | M3-04 | `node:sqlite` (in Electron eingebaut), sonst `better-sqlite3` |
 | 9 | Eigene Snippets: im Repo oder persönlich? | M4-04 | Beides: `.playwerk/snippets/` im Repo und persönlich in den App-Daten |
 | 10 | Laufzeit für den KI-Assistenten | M5-05 | `node-llama-cpp` lokal, alternativ OpenAI-kompatibler Endpunkt (Ollama) |

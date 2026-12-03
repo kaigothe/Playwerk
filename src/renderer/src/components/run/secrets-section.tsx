@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CircleAlert, KeyRound, ShieldCheck, TriangleAlert } from 'lucide-react'
 import type { SecretFinding } from '@shared/secrets/scan'
@@ -119,6 +119,84 @@ function SecretRow({ finding }: { finding: SecretFinding }) {
   )
 }
 
+/** The Git hook that stops a commit with a secret in it, also outside Playwerk. */
+function HookBlock() {
+  const { t } = useTranslation()
+  const hook = useSecretsStore((state) => state.hook)
+  const busy = useSecretsStore((state) => state.hookBusy)
+  const failed = useSecretsStore((state) => state.hookFailed)
+  const load = useSecretsStore((state) => state.loadHook)
+  const install = useSecretsStore((state) => state.installHook)
+  const remove = useSecretsStore((state) => state.removeHook)
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  if (!hook || hook.status === 'unsupported') return null
+  return (
+    <div
+      className="flex flex-col gap-1 rounded-md border p-3 text-sm"
+      data-testid="hook-block"
+      data-status={hook.status}
+    >
+      <p className="font-medium">{t('secrets.hook.title')}</p>
+      <p className="text-xs text-muted-foreground">{t('secrets.hook.text')}</p>
+      {hook.status === 'not-git' && (
+        <p className="text-xs text-muted-foreground" data-testid="hook-not-git">
+          {t('secrets.hook.notGit')}
+        </p>
+      )}
+      {hook.status === 'none' && (
+        <div>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={busy}
+            onClick={() => void install()}
+            data-testid="hook-install"
+          >
+            {t('secrets.hook.install')}
+          </Button>
+        </div>
+      )}
+      {hook.status === 'installed' && (
+        <div className="flex items-center gap-3">
+          <span className="flex items-center gap-1 text-xs" data-testid="hook-installed">
+            <ShieldCheck className="size-4 text-primary" aria-hidden />
+            {t('secrets.hook.installed')}
+          </span>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={busy}
+            onClick={() => void remove()}
+            data-testid="hook-remove"
+          >
+            {t('secrets.hook.remove')}
+          </Button>
+        </div>
+      )}
+      {hook.status === 'other' && (
+        <div className="flex flex-col gap-1" data-testid="hook-other">
+          <p className="text-xs">{t(`secrets.hook.other.${hook.framework}`)}</p>
+          <pre
+            className="max-h-40 overflow-auto rounded-md bg-muted p-2 font-mono text-xs whitespace-pre-wrap"
+            data-testid="hook-snippet"
+          >
+            {hook.snippet}
+          </pre>
+        </div>
+      )}
+      {failed && (
+        <p role="alert" className="text-xs text-destructive" data-testid="hook-failed">
+          {t('secrets.hook.failed')}
+        </p>
+      )}
+    </div>
+  )
+}
+
 /** Secrets that stand in the clear in the project's files, with quick actions. */
 export function SecretsSection() {
   const { t } = useTranslation()
@@ -186,6 +264,7 @@ export function SecretsSection() {
           </div>
         )}
       </div>
+      <HookBlock />
     </section>
   )
 }

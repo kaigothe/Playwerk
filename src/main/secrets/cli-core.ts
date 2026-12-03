@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process'
-import { readFile, stat } from 'node:fs/promises'
+import { readFile, realpath, stat } from 'node:fs/promises'
 import { join, relative, resolve, sep } from 'node:path'
 import { promisify } from 'node:util'
 import {
@@ -114,8 +114,10 @@ export async function runCli(argv: string[], cwd: string): Promise<CliResult> {
     }
   } else {
     const files: string[] = []
+    // Git reports the real path of the repository (macOS: /private/var, not /var): so does this.
+    const here = await realpath(cwd).catch(() => cwd)
     for (const target of paths.length > 0 ? paths : ['.']) {
-      const absolute = resolve(cwd, target)
+      const absolute = resolve(here, target)
       const rel = relative(root, absolute).split(sep).join('/')
       if (rel.startsWith('..'))
         return { exitCode: 2, stdout: '', stderr: `"${target}" is outside the repository.\n` }

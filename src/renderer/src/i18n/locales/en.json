@@ -546,6 +546,20 @@
       "jwt": "A token that is still valid is as good as a password: remove or encrypt it.",
       "ansible-secret-variable": "Encrypt the value with Ansible Vault (button on the right) or move the variable into a vault file.",
       "high-entropy": "If it is a secret, encrypt it; if not, add an exception with a reason."
+    },
+    "hook": {
+      "title": "Git hook against secrets",
+      "text": "A pre-commit hook checks what is committed and lets no commit with a secret through, also outside Playwerk (terminal, other programs).",
+      "notGit": "This project is not a Git repository.",
+      "install": "Install hook",
+      "installed": "The hook is installed.",
+      "remove": "Remove hook",
+      "failed": "That did not work. Details are in the log.",
+      "other": {
+        "unknown": "There is already a pre-commit hook. Playwerk does not overwrite it. Add this line:",
+        "husky": "The project uses Husky. Playwerk does not change its hooks. Add this line:",
+        "pre-commit": "The project uses the pre-commit framework. Add this to its configuration:"
+      }
     }
   }
 }
