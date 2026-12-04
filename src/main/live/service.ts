@@ -36,7 +36,10 @@ export class LiveInputError extends Error {}
 
 /** The JSON object that starts at the first `{` of `text`, or undefined. */
 export function jsonFrom(text: string, from = 0): unknown {
-  const start = text.indexOf('{', from)
+  // The JSON object starts at a line that is just `{`; text before it (a warning that holds a
+  // brace) must not be taken for it. Fall back to the first brace.
+  const lineStart = text.slice(from).search(/^\{\s*$/m)
+  const start = lineStart >= 0 ? from + lineStart : text.indexOf('{', from)
   if (start < 0) return undefined
   try {
     return JSON.parse(text.slice(start)) as unknown
@@ -53,16 +56,24 @@ export function parseSetupOutput(stdout: string): Record<string, unknown> | unde
   return body?.ansible_facts
 }
 
-/** The variables of the host from the JSON of a generated play run with the `json` callback. */
+/**
+ * The variables of the host from the output of the generated play. The default callback prints the
+ * `debug` result as `ok: [host] => { … }`, with the closing brace at the start of a line. (The
+ * `json` callback is not used: newer ansible-core no longer ships it.)
+ */
 export function parsePlayDump(stdout: string, host: string): Record<string, unknown> | undefined {
-  const result = jsonFrom(stdout) as
-    | {
-        plays?: Array<{
-          tasks?: Array<{ hosts?: Record<string, { vars?: Record<string, unknown> }> }>
-        }>
-      }
-    | undefined
-  return result?.plays?.[0]?.tasks?.[0]?.hosts?.[host]?.vars
+  const marker = `ok: [${host}] => {`
+  const at = stdout.indexOf(marker)
+  if (at < 0) return undefined
+  const start = at + marker.length - 1
+  const end = stdout.indexOf('\n}', start)
+  if (end < 0) return undefined
+  try {
+    const body = JSON.parse(stdout.slice(start, end + 2)) as { vars?: Record<string, unknown> }
+    return body.vars
+  } catch {
+    return undefined
+  }
 }
 
 /**
@@ -183,8 +194,8 @@ export class LiveService {
           env: {
             ...env,
             ...extra.env,
-            ANSIBLE_STDOUT_CALLBACK: 'json',
-            ANSIBLE_LOAD_CALLBACK_PLUGINS: '1',
+            ANSIBLE_NOCOLOR: '1',
+            ANSIBLE_FORCE_COLOR: '0',
           },
           timeoutMs: 120_000,
           maxCapturedBytes: 20 * 1024 * 1024,
