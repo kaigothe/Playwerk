@@ -84,7 +84,7 @@ describe.skipIf(!available && !isCI)('live values with ansible', () => {
       playbook: 'playbooks/live.yml',
       play: 'Live play',
     })
-    expect(result.status).toBe('ok')
+    expect(result.status === 'failed' ? result.message : result.status).toBe('ok')
     if (result.status !== 'ok') return
     expect(result.live.playVars).toMatchObject({
       shared: 'play wins',
@@ -198,5 +198,13 @@ describe('values that may come from an encrypted file', () => {
   it('shows everything as it is when no file is encrypted', async () => {
     const result = await stub({ ...vars }, 0).host('web-1')
     expect(result.status === 'ok' && result.live.vars['api_token']).toBe('in-the-clear')
+
+describe('reading the output of the generated play', () => {
+  it('finds the variables in the default callback output', async () => {
+    const { parsePlayDump } = await import('../../src/main/live/service')
+    const out = `PLAY [web-1] ***\n\nTASK [playwerk-dump] ***\nok: [web-1] => {\n    "vars": {\n        "a": 1,\n        "nested": {\n            "b": "x"\n        }\n    }\n}\n\nPLAY RECAP ***\nweb-1 : ok=1\n`
+    expect(parsePlayDump(out, 'web-1')).toEqual({ a: 1, nested: { b: 'x' } })
+    expect(parsePlayDump(out, 'other')).toBeUndefined()
+    expect(parsePlayDump('nothing', 'web-1')).toBeUndefined()
   })
 })
