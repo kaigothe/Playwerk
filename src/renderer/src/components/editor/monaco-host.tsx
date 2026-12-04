@@ -59,6 +59,9 @@ export function MonacoHost({ tabId, path, onSave }: MonacoHostProps) {
       tabSize: 2,
       insertSpaces: true,
       renderWhitespace: 'selection',
+      // The YAML grammar calls an unquoted word a string; suggestions must also open for those
+      // (a module name typed under "- name:" is one).
+      quickSuggestions: { other: true, comments: false, strings: true },
       // The page is not for everyone's eyes alone: keep screen readers working.
       accessibilitySupport: 'auto',
       ariaLabel: i18n.t('nav.editor'),

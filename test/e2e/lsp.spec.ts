@@ -178,6 +178,29 @@ test('completion offers the parameters of a module', async ({ window: page }) =>
   await expect(page.locator('.suggest-widget.visible')).toContainText('owner')
 })
 
+test('typing the start of a module name opens the suggestions without a shortcut', async ({
+  window: page,
+}) => {
+  const root = await projectWithPlaybook(`- name: Typing test
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Second task
+      
+`)
+  await openPlaybook(page, root)
+  await ready(page)
+
+  // On the line under the task's name, at the indent of its keys.
+  await page.locator('.monaco-editor .view-line', { hasText: 'Second task' }).click()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('End')
+  await page.keyboard.type('ansi')
+  await expect(page.locator('.suggest-widget.visible')).toContainText('ansible.builtin', {
+    timeout: 20_000,
+  })
+})
+
 test('no CSP violation, with the server, its hover, markers and completion', async ({
   window: page,
 }) => {
