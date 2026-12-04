@@ -5,6 +5,7 @@ import { parse, stringify } from 'yaml'
 import {
   isMagicVariable,
   isSecretValue,
+  REDACTED,
   type HiddenValue,
   type LiveRevealResult,
   type LiveFactsResult,
@@ -36,6 +37,11 @@ export interface LiveDeps {
    * encrypted as a whole (their variables are then unknown, and older Ansible prints their values in the clear).
    */
   knownNames?: () => Promise<{ names: Set<string>; encryptedFiles: number }>
+  /**
+   * The variables of the encrypted files that apply to a host, read in memory with the vault
+   * unlocked (Ansible 2.22 and later reports them as `$REDACTED$`). Undefined when not available.
+   */
+  vaultFileVars?: (host: string, source: string) => Promise<Record<string, unknown> | undefined>
   /** Arguments of the `setup` module (tests narrow the subset: a full run takes half a minute on macOS). */
   setupArgs?: string
 }
@@ -107,9 +113,23 @@ export class LiveService {
    * Holds back what no file explains when a file is encrypted: that value may come from it, and
    * Ansible before 2.22 prints such values in the clear.
    */
-  private async holdBack(host: string, vars: Record<string, unknown>): Promise<void> {
+  private async holdBack(
+    host: string,
+    source: string,
+    vars: Record<string, unknown>,
+  ): Promise<void> {
     for (const key of [...this.hidden.keys()])
       if (key.startsWith(`${host}\n`)) this.hidden.delete(key)
+    // Ansible hides the values of encrypted files itself; the files are read here so that the
+    // user can look at one on request.
+    const fromFiles = await this.deps.vaultFileVars?.(host, source).catch(() => undefined)
+    if (fromFiles) {
+      for (const [name, value] of Object.entries(vars)) {
+        if (value !== REDACTED || !Object.hasOwn(fromFiles, name)) continue
+        this.hidden.set(`${host}\n${name}`, fromFiles[name])
+        vars[name] = { __playwerk_hidden: true } satisfies HiddenValue
+      }
+    }
     const known = await this.deps.knownNames?.()
     if (!known || known.encryptedFiles === 0) return
     for (const [name, value] of Object.entries(vars)) {
@@ -165,7 +185,7 @@ export class LiveService {
       result.exitCode === 0 ? (jsonFrom(result.stdout) as Record<string, unknown>) : undefined
     if (!vars) return { status: 'failed', message: firstLines(result.stderr || result.stdout) }
 
-    await this.holdBack(host, vars)
+    await this.holdBack(host, source, vars)
     let playVars: Record<string, unknown> = {}
     if (play) {
       const playResult = await this.playVars(root, source, host, play, env)

@@ -157,7 +157,11 @@ describe.skipIf(!available && !isCI)('live values with ansible', () => {
 
 describe('values that may come from an encrypted file', () => {
   // Ansible before 2.22 prints values from vault files in the clear; Playwerk must not pass them on.
-  const stub = (vars: Record<string, unknown>, encryptedFiles: number) =>
+  const stub = (
+    vars: Record<string, unknown>,
+    encryptedFiles: number,
+    vaultFileVars?: () => Promise<Record<string, unknown> | undefined>,
+  ) =>
     new LiveService({
       getRoot: () => Promise.resolve('/p'),
       inventory: { sources: () => Promise.resolve({ sources: ['inv'], preferred: 'inv' }) },
@@ -175,6 +179,7 @@ describe('values that may come from an encrypted file', () => {
       vaultSession: () => Promise.resolve(undefined),
       cacheDir: () => '/nowhere',
       knownNames: () => Promise.resolve({ names: new Set(['port']), encryptedFiles }),
+      ...(vaultFileVars ? { vaultFileVars } : {}),
     } as never)
 
   const vars = { port: 80, api_token: 'in-the-clear', ansible_host: 'x', locked: '$REDACTED$' }
@@ -193,6 +198,23 @@ describe('values that may come from an encrypted file', () => {
     expect(service.reveal('web-1', 'api_token')).toEqual({ status: 'ok', text: 'in-the-clear' })
     expect(service.reveal('web-1', 'port')).toEqual({ status: 'gone' })
     expect(service.reveal('other', 'api_token')).toEqual({ status: 'gone' })
+  })
+
+  it('takes a value Ansible hides from the encrypted file, held back until it is asked for', async () => {
+    const service = stub({ ...vars }, 1, () => Promise.resolve({ locked: 's3cret', other: 'x' }))
+    const result = await service.host('web-1')
+    expect(result.status).toBe('ok')
+    if (result.status !== 'ok') return
+    expect(JSON.stringify(result)).not.toContain('s3cret')
+    expect(result.live.vars['locked']).toEqual({ __playwerk_hidden: true })
+    expect(service.reveal('web-1', 'locked')).toEqual({ status: 'ok', text: 's3cret' })
+  })
+
+  it('leaves a hidden value hidden when the file cannot be read or does not name it', async () => {
+    for (const read of [() => Promise.resolve(undefined), () => Promise.reject(new Error('x'))]) {
+      const result = await stub({ ...vars }, 1, read).host('web-1')
+      expect(result.status === 'ok' && result.live.vars['locked']).toBe('$REDACTED$')
+    }
   })
 
   it('shows everything as it is when no file is encrypted', async () => {

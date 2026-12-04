@@ -1,3 +1,4 @@
+import { parse as parseYaml } from 'yaml'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { stat } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
@@ -26,7 +27,7 @@ import { LspService } from '../lsp/service'
 import { createLanguageServerHost } from '../lsp/setup'
 import { mkdir, writeFile, chmod } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import { resolveHost } from '@shared/project-model/precedence'
+import { encryptedFilesFor, resolveHost } from '@shared/project-model/precedence'
 import { lookup, summarize } from '@shared/project-model/query'
 import { ModelService } from '../model/service'
 import { buildVariableDocs } from '../docs/variable-docs'
@@ -107,6 +108,20 @@ const liveService = new LiveService({
       names: new Set(model.definitions.map((definition) => definition.name)),
       encryptedFiles: model.encryptedFiles.length,
     }
+  },
+  vaultFileVars: async (host, source) => {
+    const inventory = await inventoryService.load(source)
+    if (inventory.status !== 'ok') return undefined
+    const files = encryptedFilesFor(await modelService.model(), inventory.model, host)
+    const merged: Record<string, unknown> = {}
+    for (const file of files) {
+      const read = await vaultService.readFile(file)
+      if (read.status !== 'ok') continue
+      const parsed: unknown = parseYaml(read.content)
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed))
+        Object.assign(merged, parsed)
+    }
+    return merged
   },
 })
 

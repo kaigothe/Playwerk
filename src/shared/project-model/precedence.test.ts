@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { InventoryModel } from '../inventory'
 import { buildProjectModel, type ModelOptions } from './index'
-import { groupDepths, orderedGroups, resolveHost } from './precedence'
+import { encryptedFilesFor, groupDepths, orderedGroups, resolveHost } from './precedence'
 import { PRECEDENCE_TABLE } from './precedence-table'
 
 const options: ModelOptions = { inventorySources: ['inventory/hosts.yml'] }
@@ -261,5 +261,22 @@ describe('what is not certain', () => {
       'inventory/group_vars/web/b.yml': 'v: from b\n',
     }
     expect(winnerOf(r, plain, 'h1', 'v')!.winner.value).toBe('from b')
+  })
+})
+
+describe('encrypted files of a host', () => {
+  it('lists the ones that apply, weakest first: groups in their order, the host last', () => {
+    const encrypted = {
+      'inventory/host_vars/h1/vault.yml': '$ANSIBLE_VAULT;1.1;AES256\n6162\n',
+      'inventory/group_vars/web/vault.yml': '$ANSIBLE_VAULT;1.1;AES256\n6162\n',
+      'inventory/group_vars/all/vault.yml': '$ANSIBLE_VAULT;1.1;AES256\n6162\n',
+      'inventory/host_vars/h2/vault.yml': '$ANSIBLE_VAULT;1.1;AES256\n6162\n',
+    }
+    const model = buildProjectModel(files(encrypted), options)
+    expect(encryptedFilesFor(model, plain, 'h1')).toEqual([
+      'inventory/group_vars/all/vault.yml',
+      'inventory/group_vars/web/vault.yml',
+      'inventory/host_vars/h1/vault.yml',
+    ])
   })
 })

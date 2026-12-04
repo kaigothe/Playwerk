@@ -254,7 +254,7 @@ describe('VariablesView', () => {
       ).toBe('different')
     })
 
-    it('shows a vault value only after it is asked for', async () => {
+    it('shows a vault value as dots and in the clear only while the pointer is on it', async () => {
       serve({ ok: true, value: { status: 'ok', resolution } })
       ok({ secret: { __ansible_vault: '$ANSIBLE_VAULT;1.1;AES256\n6162' } })
       const decrypt = vi
@@ -266,18 +266,20 @@ describe('VariablesView', () => {
       const row = await screen.findByTestId('variable-secret')
       await within(row).findByTestId('live-vault')
       expect(within(row).queryByTestId('live-value')).toBeNull()
+      expect(within(row).getByTestId('live-dots')).toBeTruthy()
       expect(document.body.textContent).not.toContain('hunter2')
       expect(decrypt).not.toHaveBeenCalled()
 
-      await userEvent.click(within(row).getByTestId('live-reveal'))
+      await userEvent.hover(within(row).getByTestId('live-vault'))
       expect((await within(row).findByTestId('live-value')).textContent).toBe('hunter2')
       expect(decrypt).toHaveBeenCalledWith({ ciphertext: '$ANSIBLE_VAULT;1.1;AES256\n6162' })
-      // And it can be hidden again.
-      await userEvent.click(within(row).getByTestId('live-reveal'))
+      // And it is covered again when the pointer leaves.
+      await userEvent.unhover(within(row).getByTestId('live-vault'))
       expect(within(row).queryByTestId('live-value')).toBeNull()
+      expect(within(row).getByTestId('live-dots')).toBeTruthy()
     })
 
-    it('shows a held-back value only after it is asked for, and an Ansible-redacted one never', async () => {
+    it('shows a held-back value on hover, and an Ansible-redacted one never', async () => {
       serve({ ok: true, value: { status: 'ok', resolution } })
       ok({ extra: { __playwerk_hidden: true }, locked: '$REDACTED$' })
       const reveal = vi
@@ -289,12 +291,12 @@ describe('VariablesView', () => {
       const row = await screen.findByTestId('live-only-extra')
       expect(row.textContent).not.toContain('clear-text')
       expect(reveal).not.toHaveBeenCalled()
-      await userEvent.click(within(row).getByTestId('live-reveal'))
+      await userEvent.hover(within(row).getByTestId('live-vault'))
       expect((await within(row).findByTestId('live-value')).textContent).toBe('clear-text')
       expect(reveal).toHaveBeenCalledWith({ host: 'web-1', name: 'extra' })
       const redacted = screen.getByTestId('live-only-locked')
       expect(within(redacted).getByTestId('live-redacted')).toBeTruthy()
-      expect(within(redacted).queryByTestId('live-reveal')).toBeNull()
+      expect(within(redacted).queryByTestId('live-vault')).toBeNull()
     })
 
     it('says when the vault is locked and shows an error message', async () => {

@@ -611,8 +611,7 @@
     "notInLive": "Ansible does not list this variable for the server (for example because it only applies in a role or a play).",
     "liveNote": "Values from Ansible, loaded at {{time}}. Encrypted values stay hidden until you show them.",
     "noAnsible": "Ansible was not found.",
-    "showValue": "Show value",
-    "hideValue": "Hide value again",
+    "secretHint": "The value shows while the pointer rests on it",
     "tab": {
       "variables": "Variables",
       "facts": "Facts",
