@@ -24,7 +24,7 @@ import {
   type VaultStatus,
 } from '../vault'
 import type { CompletionResult, DefinitionLocation, HoverResult, LspEvent } from '../lsp'
-import type { LiveFactsResult, LiveHostResult } from '../live'
+import type { LiveFactsResult, LiveHostResult, LiveRevealResult } from '../live'
 import type { LibraryResult, SetDescriptionResult } from '../var-library'
 import type { AppInfo } from '../app-info'
 import type { EnvironmentReport } from '../bridge/environment'
@@ -395,6 +395,10 @@ export const ipcContract = {
           .optional(),
       }),
     ).returns<LiveHostResult>(),
+    /** The value of a variable Playwerk held back (it may come from an encrypted file). */
+    reveal: procedure(
+      z.object({ host: z.string().min(1).max(255), name: z.string().min(1).max(256) }),
+    ).returns<LiveRevealResult>(),
     /** The facts of a host (`setup`); from the cache unless `refresh`. */
     facts: procedure(
       z.object({

@@ -637,7 +637,8 @@
       "live-onlyHint": "Ansible kennt die Variable, aber keine Datei des Projekts erklärt sie",
       "static-only": "nur in Dateien",
       "static-onlyHint": "Die Variable steht in einer Datei, Ansible nennt sie für diesen Server aber nicht"
-    }
+    },
+    "redactedHint": "Ansible verdeckt diesen Wert selbst (er steht in einer Vault-Datei)."
   },
   "library": {
     "description": "Beschreibung",

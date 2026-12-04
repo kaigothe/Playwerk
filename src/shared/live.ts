@@ -18,6 +18,32 @@ export function isVaulted(value: unknown): value is VaultedValue {
   )
 }
 
+/**
+ * A value Playwerk holds back because it may come from an encrypted file: older Ansible versions
+ * print such values in the clear. It is shown only when the user asks for it.
+ */
+export interface HiddenValue {
+  __playwerk_hidden: true
+}
+
+export function isHidden(value: unknown): value is HiddenValue {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    (value as Record<string, unknown>)['__playwerk_hidden'] === true
+  )
+}
+
+/** What Ansible 2.22 and later print instead of a value from a vault file. */
+export const REDACTED = '$REDACTED$'
+
+/** Whether a live value is a secret that is not shown as it stands. */
+export function isSecretValue(value: unknown): boolean {
+  return isVaulted(value) || isHidden(value) || value === REDACTED
+}
+
+export type LiveRevealResult = { status: 'ok'; text: string } | { status: 'gone' }
+
 export interface LiveVariables {
   /** The variables the host has, by name. Values from a vault are {@link VaultedValue}s. */
   vars: Record<string, unknown>
@@ -62,7 +88,7 @@ export function compareValue(
   encrypted: boolean,
   live: unknown,
 ): Comparison {
-  if (encrypted) return isVaulted(live) ? 'same' : 'different'
+  if (encrypted) return isSecretValue(live) ? 'same' : 'different'
   if (isExpression) return 'expression'
   let parsed: unknown = staticText
   try {
