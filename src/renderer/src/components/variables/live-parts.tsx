@@ -1,6 +1,6 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Eye, EyeOff, Lock, RefreshCw, Search } from 'lucide-react'
+import { Lock, RefreshCw, Search } from 'lucide-react'
 import { isHidden, isVaulted, liveText, REDACTED, type Comparison } from '@shared/live'
 import { Button } from '@renderer/components/ui/button'
 import { Busy } from '@renderer/components/ui/spinner'
@@ -34,50 +34,66 @@ export function LiveValue({ name, value }: { name: string; value: unknown }) {
       </span>
     )
   }
-  const shown = clear !== undefined
+  return <MaskedValue name={name} value={value} clear={clear} askVault={askVault} />
+}
+
+/**
+ * A secret shown as dots, like a password field: the value appears while the pointer rests on it
+ * (or the field has the focus) and is covered again afterwards.
+ */
+function MaskedValue({
+  name,
+  value,
+  clear,
+  askVault,
+}: {
+  name: string
+  value: unknown
+  clear: string | undefined
+  askVault: (id: string) => void
+}) {
+  const { t } = useTranslation()
+  const [over, setOver] = useState(false)
+  const shown = over && clear !== undefined
+
+  const enter = () => {
+    setOver(true)
+    if (clear !== undefined) return
+    const store = useVariablesStore.getState()
+    if (isVaulted(value)) {
+      void store.reveal(name, value.__ansible_vault).then((result) => {
+        if (result === 'locked') askVault('default')
+      })
+    } else {
+      void store.revealHidden(name)
+    }
+  }
+
   return (
-    <span className="inline-flex items-center gap-1.5" data-testid="live-vault">
+    <span
+      className="inline-flex cursor-default items-center gap-1.5 rounded outline-none focus-visible:ring-[2px] focus-visible:ring-ring/60"
+      tabIndex={0}
+      role="group"
+      aria-label={t('variables.secretHint')}
+      title={t('variables.secretHint')}
+      data-testid="live-vault"
+      onMouseEnter={enter}
+      onMouseLeave={() => setOver(false)}
+      onFocus={enter}
+      onBlur={() => setOver(false)}
+    >
       {shown ? (
         <span className="font-mono text-xs break-all" data-testid="live-value">
           {clear}
         </span>
       ) : (
-        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-          <Lock className="size-3" aria-hidden />
-          {t('variables.encrypted')}
+        <span
+          className="font-mono text-xs tracking-widest text-muted-foreground"
+          data-testid="live-dots"
+        >
+          ••••••••
         </span>
       )}
-      <button
-        type="button"
-        className="text-muted-foreground hover:text-foreground"
-        aria-label={shown ? t('variables.hideValue') : t('variables.showValue')}
-        title={shown ? t('variables.hideValue') : t('variables.showValue')}
-        data-testid="live-reveal"
-        onClick={(event) => {
-          event.stopPropagation()
-          if (shown) {
-            useVariablesStore.setState((state) => {
-              const { [name]: _hidden, ...rest } = state.revealed
-              return { revealed: rest }
-            })
-            return
-          }
-          const store = useVariablesStore.getState()
-          if (isVaulted(value)) {
-            void store.reveal(name, value.__ansible_vault).then((result) => {
-              if (result === 'locked') askVault('default')
-            })
-          } else {
-            void store.revealHidden(name)
-          }
-        }}
-      >
-        {shown ? (
-          <EyeOff className="size-3.5" aria-hidden />
-        ) : (
-          <Eye className="size-3.5" aria-hidden />
-        )}
-      </button>
     </span>
   )
 }

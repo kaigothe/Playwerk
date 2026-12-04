@@ -272,6 +272,25 @@ function stripJinjaDelimiters(value: string): string {
 }
 
 /** Whether a file that is encrypted as a whole belongs to the host: a group_vars file of one of its groups, or its host_vars. */
+/**
+ * The files encrypted as a whole that apply to a host, weakest first: group files in the order of
+ * their groups, then the host's own. A later file wins when two of them define the same name.
+ */
+export function encryptedFilesFor(
+  model: ProjectModel,
+  inventory: InventoryModel,
+  host: string,
+): string[] {
+  const groups = orderedGroups(model, inventory, host)
+  const rank = (path: string): number => {
+    const group = /(?:^|\/)group_vars\/([^/]+?)(?:\.[^/.]+|\/.+)$/.exec(path)
+    return group ? groups.indexOf(group[1]!) : groups.length
+  }
+  return model.encryptedFiles
+    .filter((path) => fileAppliesToHost(path, host, groups))
+    .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
+}
+
 function fileAppliesToHost(path: string, host: string, groups: string[]): boolean {
   const group = /(?:^|\/)group_vars\/([^/]+?)(?:\.[^/.]+|\/.+)$/.exec(path)
   if (group) return groups.includes(group[1]!)

@@ -611,8 +611,7 @@
     "notInLive": "Ansible nennt diese Variable für den Server nicht (z. B. weil sie nur in einer Rolle oder einem Play gilt).",
     "liveNote": "Werte von Ansible, geladen um {{time}}. Verschlüsselte Werte bleiben verdeckt, bis du sie anzeigst.",
     "noAnsible": "Ansible wurde nicht gefunden.",
-    "showValue": "Wert anzeigen",
-    "hideValue": "Wert wieder verdecken",
+    "secretHint": "Wert wird sichtbar, solange du mit der Maus darüber bleibst",
     "tab": {
       "variables": "Variablen",
       "facts": "Facts",
