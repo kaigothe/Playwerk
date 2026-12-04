@@ -198,6 +198,8 @@ describe('values that may come from an encrypted file', () => {
   it('shows everything as it is when no file is encrypted', async () => {
     const result = await stub({ ...vars }, 0).host('web-1')
     expect(result.status === 'ok' && result.live.vars['api_token']).toBe('in-the-clear')
+  })
+})
 
 describe('reading the output of the generated play', () => {
   it('finds the variables in the default callback output', async () => {
