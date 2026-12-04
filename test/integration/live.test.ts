@@ -154,3 +154,13 @@ describe.skipIf(!available && !isCI)('live values with ansible', () => {
     await expect(make().facts('a b')).rejects.toThrow()
   })
 })
+
+describe('reading the output of the generated play', () => {
+  it('finds the variables in the default callback output', async () => {
+    const { parsePlayDump } = await import('../../src/main/live/service')
+    const out = `PLAY [web-1] ***\n\nTASK [playwerk-dump] ***\nok: [web-1] => {\n    "vars": {\n        "a": 1,\n        "nested": {\n            "b": "x"\n        }\n    }\n}\n\nPLAY RECAP ***\nweb-1 : ok=1\n`
+    expect(parsePlayDump(out, 'web-1')).toEqual({ a: 1, nested: { b: 'x' } })
+    expect(parsePlayDump(out, 'other')).toBeUndefined()
+    expect(parsePlayDump('nothing', 'web-1')).toBeUndefined()
+  })
+})
