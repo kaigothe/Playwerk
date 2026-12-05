@@ -19,7 +19,12 @@ describe('SettingsView', () => {
   beforeEach(async () => {
     useThemeStore.setState({ theme: 'dark' })
     useSettingsStore.setState({
-      settings: { theme: 'dark', language: 'de', trimTrailingWhitespace: true },
+      settings: {
+        theme: 'dark',
+        language: 'de',
+        trimTrailingWhitespace: true,
+        renderDocBlocks: true,
+      },
       error: undefined,
     })
     await i18n.changeLanguage('de')
@@ -48,6 +53,7 @@ describe('SettingsView', () => {
         theme: 'dark',
         language: 'de',
         trimTrailingWhitespace: true,
+        renderDocBlocks: true,
         ansibleBinDir: '/opt/venv/bin',
       },
     })
@@ -71,6 +77,7 @@ describe('SettingsView', () => {
         theme: 'dark',
         language: 'de',
         trimTrailingWhitespace: true,
+        renderDocBlocks: true,
         ansibleBinDir: '/opt/venv/bin',
       },
     })

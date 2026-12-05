@@ -165,3 +165,49 @@
     @apply inline-flex items-center rounded-[3px] bg-warning-soft px-1 text-[10px] leading-4 font-medium text-warning;
   }
 }
+
+/* A `#|` documentation block shown as rendered text (a view zone in the editor). */
+.playwerk-doc-zone {
+  overflow: hidden;
+  cursor: text;
+}
+.playwerk-doc-render {
+  padding: 4px 12px 4px 64px;
+  font-family: var(--font-sans, inherit);
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: 0.9;
+}
+.playwerk-doc-render p,
+.playwerk-doc-render ul,
+.playwerk-doc-render ol {
+  margin: 0 0 4px;
+}
+.playwerk-doc-render ul,
+.playwerk-doc-render ol {
+  padding-left: 20px;
+}
+.playwerk-doc-render ul {
+  list-style: disc;
+}
+.playwerk-doc-render ol {
+  list-style: decimal;
+}
+.playwerk-doc-render h1,
+.playwerk-doc-render h2,
+.playwerk-doc-render h3 {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+.playwerk-doc-render code {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.playwerk-doc-render a {
+  color: var(--primary, #4aa3ff);
+  text-decoration: underline;
+  cursor: pointer;
+}

@@ -166,6 +166,8 @@
     },
     "ansiblePath": "Ordner mit Ansible",
     "editor": "Editor",
+    "renderDocs": "Dokumentation (#|) gerendert anzeigen",
+    "renderDocsHint": "Der Block erscheint als formatierter Text. Klick hinein oder Cursor hinein zeigt den Rohtext zum Bearbeiten.",
     "trimTrailing": "Leerzeichen am Zeilenende beim Speichern entfernen",
     "trimTrailingHint": "Gilt für YAML-, INI- und Shell-Dateien. ansible-lint meldet solche Leerzeichen als Fehler.",
     "ansiblePathHint": "Optional. Der bin-Ordner eines venv oder von pipx; Playwerk sucht dort zuerst. Leer lassen, um nur den normalen Suchpfad zu nutzen.",

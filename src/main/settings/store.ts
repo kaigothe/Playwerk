@@ -22,6 +22,7 @@ const settingsSchema = z.object({
   language: z.enum(languages).default('de'),
   ansibleBinDir: z.string().optional(),
   trimTrailingWhitespace: z.boolean().default(true),
+  renderDocBlocks: z.boolean().default(true),
   recentProjects: z.array(z.string()).max(MAX_RECENT_PROJECTS).default([]),
   lastProject: z.string().optional(),
   windowBounds: bounds.optional(),

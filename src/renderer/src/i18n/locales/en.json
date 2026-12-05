@@ -166,6 +166,8 @@
     },
     "ansiblePath": "Folder with Ansible",
     "editor": "Editor",
+    "renderDocs": "Show documentation (#|) rendered",
+    "renderDocsHint": "The block appears as formatted text. Clicking into it, or moving the cursor in, shows the raw text for editing.",
     "trimTrailing": "Remove trailing spaces when saving",
     "trimTrailingHint": "Applies to YAML, INI and shell files. ansible-lint reports such spaces as an error.",
     "ansiblePathHint": "Optional. The bin folder of a venv or pipx; Playwerk looks there first. Leave empty to use the normal search path only.",

@@ -9,6 +9,7 @@ type Patch = {
   /** null removes the custom Ansible folder. */
   ansibleBinDir?: string | null
   trimTrailingWhitespace?: boolean
+  renderDocBlocks?: boolean
 }
 
 interface SettingsState {

@@ -60,3 +60,34 @@ test('lines of documentation are shown quieter in the editor', async ({ window: 
   await page.getByTestId('row-vars.yml').click()
   await expect(page.locator('.monaco-editor .playwerk-doc-line').first()).toBeVisible()
 })
+
+test('a documentation block shows as rendered text, and its raw text opens for editing', async ({
+  window: page,
+}) => {
+  const root = await repoWith({
+    'vars.yml':
+      'first: 1\n#| # Title\n#| Documented with **bold** text.\n#| <script>window.__pwned = true</script>\nname: demo\n',
+  })
+  await openProject(page, root)
+  await page.getByTestId('row-vars.yml').click()
+  await expect(page.locator('.monaco-editor')).toBeVisible()
+
+  const block = page.getByTestId('doc-block')
+  await expect(block).toBeVisible({ timeout: 30_000 })
+  await expect(block.locator('strong')).toHaveText('bold')
+  await expect(block.locator('h1')).toHaveText('Title')
+  expect(await block.locator('script').count()).toBe(0)
+  // The raw lines are out of the way while it is shown.
+  await expect(page.locator('.monaco-editor .view-lines')).not.toContainText('Documented with')
+  await expect(page.locator('.monaco-editor .view-lines')).toContainText('name: demo')
+
+  // Clicking into the block opens the raw text; leaving it shows the rendered block again.
+  await block.click({ force: true })
+  await expect(page.getByTestId('doc-block')).toHaveCount(0)
+  await expect(page.locator('.monaco-editor .view-lines')).toContainText('Documented with **bold**')
+  await page.locator('.monaco-editor .view-line', { hasText: 'first: 1' }).click()
+  await expect(page.getByTestId('doc-block')).toBeVisible()
+  expect(
+    await page.evaluate(() => (window as unknown as { __pwned?: boolean }).__pwned),
+  ).toBeUndefined()
+})

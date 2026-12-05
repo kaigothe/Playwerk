@@ -96,6 +96,8 @@ export interface UserSettings {
   ansibleBinDir?: string
   /** Remove spaces at the end of lines when a YAML, INI or shell file is saved. On unless switched off. */
   trimTrailingWhitespace: boolean
+  /** Show `#|` documentation blocks rendered; the raw text opens when the cursor enters the block. On unless switched off. */
+  renderDocBlocks: boolean
 }
 
 export const MAX_RECENT_PROJECTS = 10
