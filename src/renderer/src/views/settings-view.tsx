@@ -46,9 +46,10 @@ function Choice<T extends string>({
   )
 }
 
-function TrimWhitespace() {
+function EditorSettings() {
   const { t } = useTranslation()
   const on = useSettingsStore((state) => state.settings?.trimTrailingWhitespace !== false)
+  const renderBlocks = useSettingsStore((state) => state.settings?.renderDocBlocks !== false)
   const update = useSettingsStore((state) => state.update)
   return (
     <div className="flex flex-col gap-2">
@@ -65,6 +66,21 @@ function TrimWhitespace() {
           {t('settings.trimTrailing')}
           <span className="block text-xs text-muted-foreground">
             {t('settings.trimTrailingHint')}
+          </span>
+        </span>
+      </label>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={renderBlocks}
+          onChange={(event) => void update({ renderDocBlocks: event.target.checked })}
+          className="mt-1"
+          data-testid="settings-render-docs"
+        />
+        <span>
+          {t('settings.renderDocs')}
+          <span className="block text-xs text-muted-foreground">
+            {t('settings.renderDocsHint')}
           </span>
         </span>
       </label>
@@ -169,7 +185,7 @@ export function SettingsView() {
         />
       </div>
 
-      <TrimWhitespace />
+      <EditorSettings />
 
       <AnsiblePath />
 

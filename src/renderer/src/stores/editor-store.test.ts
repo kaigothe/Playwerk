@@ -280,7 +280,12 @@ describe('saving', () => {
     expect(write.mock.calls[1]![0]).toMatchObject({ content: 'line  \nnext\n' })
 
     useSettingsStore.setState({
-      settings: { theme: 'dark', language: 'de', trimTrailingWhitespace: false },
+      settings: {
+        theme: 'dark',
+        language: 'de',
+        trimTrailingWhitespace: false,
+        renderDocBlocks: true,
+      },
     })
     models.type(yaml, 'c: 3  \n')
     await state().save(yaml)

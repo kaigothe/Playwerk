@@ -9,6 +9,8 @@ import { useEditorStore } from '@renderer/stores/editor-store'
 import { useThemeStore } from '@renderer/stores/theme-store'
 import { useVaultStore } from '@renderer/stores/vault-store'
 import { docCommentLines } from '@shared/doc-comments'
+import { attachDocBlocks } from '@renderer/editor/doc-render'
+import { useSettingsStore } from '@renderer/stores/settings-store'
 import { LspStatusLine } from './lsp-status-line'
 
 interface MonacoHostProps {
@@ -106,6 +108,12 @@ export function MonacoHost({ tabId, path, onSave }: MonacoHostProps) {
       instance.onDidChangeModelContent(markDocLines),
     ]
     markDocLines()
+    // The same blocks as rendered text, while the cursor is elsewhere.
+    const docBlocks = attachDocBlocks(instance, {
+      enabled: () => useSettingsStore.getState().settings?.renderDocBlocks !== false,
+      openLink: (url) => void window.playwerk.shell.openExternal({ url }),
+    })
+    const unwatchSettings = useSettingsStore.subscribe(() => docBlocks.refresh())
     const subscription = instance.onDidChangeCursorPosition((event) =>
       setCursor({
         tabId: shownTab.current ?? '',
@@ -115,6 +123,8 @@ export function MonacoHost({ tabId, path, onSave }: MonacoHostProps) {
     )
     return () => {
       docWatchers.forEach((watcher) => watcher.dispose())
+      unwatchSettings()
+      docBlocks.dispose()
       subscription.dispose()
       instance.dispose()
       editorRef.current = undefined

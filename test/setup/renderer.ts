@@ -122,12 +122,22 @@ const playwerk: IpcClient & PlatformApi = {
     get: () =>
       Promise.resolve({
         ok: true,
-        value: { theme: 'dark', language: 'de', trimTrailingWhitespace: true },
+        value: {
+          theme: 'dark',
+          language: 'de',
+          trimTrailingWhitespace: true,
+          renderDocBlocks: true,
+        },
       }),
     update: () =>
       Promise.resolve({
         ok: true,
-        value: { theme: 'dark', language: 'de', trimTrailingWhitespace: true },
+        value: {
+          theme: 'dark',
+          language: 'de',
+          trimTrailingWhitespace: true,
+          renderDocBlocks: true,
+        },
       }),
   },
   app: {
