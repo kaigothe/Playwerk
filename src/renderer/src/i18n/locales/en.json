@@ -499,6 +499,14 @@
       "type": "To confirm, type the name of the environment: {{name}}",
       "cancel": "Cancel",
       "confirm": "Run on protected servers"
+    },
+    "matrix": {
+      "title": "Task × host",
+      "ok": "ok",
+      "wouldChange": "would change",
+      "changed": "changed",
+      "failed": "failed",
+      "skipped": "skipped"
     }
   },
   "environments": {
@@ -676,7 +684,9 @@
   "header": {
     "target": "Target host:",
     "check": "Check (--diff)",
-    "run": "Run"
+    "run": "Run",
+    "runningCheck": "Check mode running",
+    "runningRun": "Run in progress"
   },
   "planned": {
     "badge": "To be built",

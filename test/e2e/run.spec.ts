@@ -35,6 +35,9 @@ test('a check shows the diff and changes nothing; the same run can then be start
     timeout: 120_000,
   })
   await expect(page.getByTestId('run-task').filter({ hasText: 'Write a file' })).toBeVisible()
+  // The matrix shows the same task against the server, and counts what a check would change.
+  await expect(page.getByTestId('run-matrix')).toContainText('Write a file')
+  await expect(page.getByTestId('matrix-count-changed')).toContainText('würde ändern 1')
   const write = page
     .getByTestId('run-task')
     .filter({ hasText: 'Write a file' })
