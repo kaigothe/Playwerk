@@ -48,7 +48,7 @@ Die Oberfläche folgt Aufbau, Farben und Schrift der Mockups. Hell und Dunkel bl
 ### UI-05 · Ansichten angleichen
 Je ein Commit-Block pro Ansicht, jeweils Mockup gegen Ist-Stand:
 1. Run (UI-05a): Formular als waagerechte Leiste, Task × Host-Matrix mit farbigen Zählern, Statusfarben aus den Tokens, Laufanzeige in der Kopfleiste. **Noch offen** aus Run.dc: eigener Diff-Bereich neben der Matrix (der Diff steht weiter in der Task-Liste darunter), unteres Ausgabe-Panel mit Tabs (ansible-lint, Molecule, Verlauf; Molecule und Verlauf sind M4-05 und später), Vault-ID-Hinweis in der Leiste. RunBestaetigen.dc und SecretScanner.dc folgen in einem eigenen PR (UI-05b)
-2. Inventar: Inventar.dc
+2. Inventar (UI-05c): Werkzeugleiste im Mockup-Stil (Suche links) und eine zweite Darstellung als Serverliste (Status-Punkt, Server, Adresse, Gruppen als Chips, Umgebung zuerst), umschaltbar Baum/Liste; der Baum bleibt Standard, weil Gruppen anlegen, verschieben und umbenennen daran hängen. **Nicht gebaut, gehört zu M3:** Spalten CPU/RAM/Disk und „Letzter Check, automatisch alle 15 Min." (M3-06/07), Terminal mit Aufzeichnung, Datei hochladen, Logs, Systeminfo (M3-01 bis M3-03). **Nebenbefund, hier mitbehoben:** Die Farben der Umgebungen (`environmentStyle`) wurden nie erzeugt, weil Tailwind `src/shared` nicht scannte; Punkte und Schutzrahmen waren ungefärbt. Behoben mit `@source` in globals.css, abgesichert durch einen E2E-Test
 3. Variablen: Variablen.dc
 4. Einstellungen und Dialoge
 

@@ -4,6 +4,12 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
+ * The renderer's root is src/renderer, so Tailwind would not see class names that are written
+ * in src/shared. The environment colours (red, orange, ...) live there.
+ */
+@source '../../../shared';
+
+/*
  * Design tokens. Brand colours come from docs/DECISIONS.md:
  * Türkis #3FB8AF · Türkis dunkel #2A8A83 · Signalrot #EF4B4B · Nacht #0F1115
  */
