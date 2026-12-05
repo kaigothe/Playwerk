@@ -201,6 +201,32 @@ test('typing the start of a module name opens the suggestions without a shortcut
   })
 })
 
+test('the first suggestions of a session come at once, not after the server has read the modules', async ({
+  window: page,
+}) => {
+  const root = await projectWithPlaybook(`- name: Typing test
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Second task
+      
+`)
+  await openPlaybook(page, root)
+  await ready(page)
+  // Time for the warm-up question the app asks once the server is ready.
+  await page.waitForTimeout(4000)
+
+  await page.locator('.monaco-editor .view-line', { hasText: 'Second task' }).click()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('End')
+  const started = Date.now()
+  await page.keyboard.type('a')
+  await expect(page.locator('.suggest-widget.visible')).toContainText('ansible.builtin', {
+    timeout: 15_000,
+  })
+  expect(Date.now() - started).toBeLessThan(1200)
+})
+
 test('Tab takes a module name one part at a time, Shift+Tab all of it', async ({
   window: page,
 }) => {
@@ -217,9 +243,10 @@ test('Tab takes a module name one part at a time, Shift+Tab all of it', async ({
   await page.locator('.monaco-editor .view-line', { hasText: 'Second task' }).click()
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('End')
-  await page.keyboard.type('ans')
+  // One letter is enough.
+  await page.keyboard.type('a')
   const widget = page.locator('.suggest-widget.visible')
-  const line = page.locator('.monaco-editor .view-line', { hasText: 'ansible' })
+  const line = page.locator('.monaco-editor .view-line', { hasText: 'a' }).last()
   await expect(widget).toContainText('ansible.builtin', { timeout: 20_000 })
 
   await page.keyboard.press('Tab')

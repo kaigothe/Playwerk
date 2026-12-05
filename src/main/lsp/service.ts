@@ -118,7 +118,9 @@ export class LspService {
       // The project may have changed while the host was being made.
       if (this.root !== root) return this.host
       host.onStatus((status) => {
-        if (this.host === host) this.setStatus(status)
+        if (this.host !== host) return
+        this.setStatus(status)
+        if (status.state === 'ready') void this.warmUp(host, root)
       })
       host.onDiagnostics((published) => {
         if (this.host === host) this.onServerDiagnostics(published)
@@ -130,6 +132,26 @@ export class LspService {
         .catch((error: unknown) => log.error('Language server could not start', error))
     }
     return this.host
+  }
+
+  /**
+   * The server reads the list of modules when it is first asked for one, which takes about two
+   * seconds: the first suggestions of a session would come after the third letter. Ask once, on a
+   * document that is not the user's, so that the list is there when they type.
+   */
+  private async warmUp(host: LanguageServerHost, root: string): Promise<void> {
+    const uri = pathToUri(join(root, '.playwerk-warmup.yml'))
+    try {
+      host.openDocument(uri, 'ansible', 1, '- hosts: all\n  tasks:\n    - name: warm\n      \n')
+      await host.request('textDocument/completion', {
+        textDocument: { uri },
+        position: toLspPosition(4, 7),
+      })
+    } catch (error) {
+      log.warn('Warming up the language server failed', error)
+    } finally {
+      host.closeDocument(uri)
+    }
   }
 
   private uriFor(path: string): string {
