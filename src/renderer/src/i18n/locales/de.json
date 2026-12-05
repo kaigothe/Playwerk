@@ -230,6 +230,11 @@
     "footerClean": "{{branch}} · keine Änderungen"
   },
   "editor": {
+    "appliesEffective": "Wirksam für {{count}} Host(s):",
+    "appliesCovered": "Überstimmt bei {{count}} Host(s), dort gewinnt eine stärkere Definition:",
+    "appliesMore": "und {{count}} weitere",
+    "appliesNone": "Gilt für keinen Host im Inventar.",
+    "appliesTruncated": "Mehr Hosts als angezeigt; die Liste ist gekürzt.",
     "tabs": "Geöffnete Dateien",
     "empty": "Öffne eine Datei im Dateibaum, um sie hier zu bearbeiten. Mit Cmd/Strg+S speicherst du.",
     "loading": "Datei wird geöffnet …",

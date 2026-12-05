@@ -29,6 +29,7 @@ import { createLanguageServerHost } from '../lsp/setup'
 import { mkdir, writeFile, chmod } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { projectVariables } from '../lsp/variables'
+import { appliesTo } from '@shared/project-model/applies'
 import { encryptedFilesFor, resolveHost } from '@shared/project-model/precedence'
 import { lookup, summarize } from '@shared/project-model/query'
 import { ModelService } from '../model/service'
@@ -433,6 +434,15 @@ export const ipcImplementation: IpcImplementation = {
           status: 'ok' as const,
           resolution: resolveHost(model, inventory.model, host, play),
         }
+      }),
+    appliesTo: ({ path, name }) =>
+      filesCall(async () => {
+        const sources = await inventoryService.sources().catch(() => undefined)
+        const chosen = sources?.preferred ?? sources?.sources[0]
+        const inventory = chosen ? await inventoryService.load(chosen) : undefined
+        if (inventory?.status !== 'ok') return { status: 'none' as const }
+        const result = appliesTo(await modelService.model(), inventory.model, path, name)
+        return result ? { status: 'ok' as const, ...result } : { status: 'none' as const }
       }),
     lookup: ({ name }) => filesCall(async () => lookup(await modelService.model(), name)),
   },

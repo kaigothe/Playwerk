@@ -6,7 +6,12 @@ import type {
   HookStatus,
   SecretsResult,
 } from '../check'
-import type { HostVariablesResult, ModelSummary, VariableInfo } from '../project-model/query'
+import type {
+  AppliesToResult,
+  HostVariablesResult,
+  ModelSummary,
+  VariableInfo,
+} from '../project-model/query'
 import type { HostsResult, ProjectFingerprint, RunEvent, TagsResult } from '../run'
 import type {
   ConnectionTestEvent,
@@ -429,6 +434,10 @@ export const ipcContract = {
           .optional(),
       }),
     ).returns<HostVariablesResult>(),
+    /** The hosts a variable defined in a group_vars or host_vars file applies to, and where it wins. */
+    appliesTo: procedure(
+      z.object({ path: z.string().min(1).max(4096), name: z.string().min(1).max(256) }),
+    ).returns<AppliesToResult>(),
     /** Every definition (file, line, level, scope, certainty) and use of one variable. */
     lookup: procedure(z.object({ name: z.string().min(1).max(256) })).returns<VariableInfo>(),
   },

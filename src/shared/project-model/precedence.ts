@@ -289,7 +289,7 @@ export function encryptedFilesFor(
     .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
 }
 
-function fileAppliesToHost(path: string, host: string, groups: string[]): boolean {
+export function fileAppliesToHost(path: string, host: string, groups: string[]): boolean {
   const group = /(?:^|\/)group_vars\/([^/]+?)(?:\.[^/.]+|\/.+)$/.exec(path)
   if (group) return groups.includes(group[1]!)
   const hostVars = /(?:^|\/)host_vars\/([^/]+?)(?:\.[^/.]+|\/.+)$/.exec(path)
