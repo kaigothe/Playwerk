@@ -6,6 +6,7 @@ import { documentChanged, documentClosed, documentOpened } from '@renderer/edito
 import { getRuntime } from '@renderer/editor/runtime'
 import { IpcCallError, unwrap } from '@renderer/lib/ipc'
 import { useInventoryStore } from './inventory-store'
+import { useCheckStore } from './check-store'
 import { useDocsStore } from './docs-store'
 import { useSecretsStore } from './secrets-store'
 import { useSettingsStore } from './settings-store'
@@ -179,12 +180,14 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     const tab = find(id)
     if (!tab || tab.status !== 'text' || tab.saving) return false
     const { models } = await getRuntime()
-    // The lint complains about spaces at the end of a line; they carry no meaning in these files.
+    // The lint complains about spaces at the end of a line and a missing line break at the end of
+    // the file; neither carries meaning in these files.
     if (
       useSettingsStore.getState().settings?.trimTrailingWhitespace !== false &&
       ['yaml', 'ini', 'shell'].includes(languageFor(tab.path))
     ) {
       models.trimTrailingWhitespace?.(id)
+      models.ensureFinalNewline?.(id)
     }
     patch(id, { saving: true })
     try {
@@ -209,6 +212,11 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       useDocsStore.getState().invalidate()
       // Secrets are looked for in what was just saved; an encrypted file has none in the clear.
       if (tab.vaultId === undefined) void useSecretsStore.getState().scanFile(tab.path)
+      // The findings of a lint of exactly this file are out of date now: look again.
+      const check = useCheckStore.getState()
+      if (tab.vaultId === undefined && check.target.lint === tab.path && !check.running) {
+        void check.lint(tab.path)
+      }
       patch(id, {
         mtimeMs: result.mtimeMs,
         saving: false,

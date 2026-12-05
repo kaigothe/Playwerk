@@ -3,6 +3,7 @@ import type { FileContent } from '@shared/workspace'
 import type { EditorModels } from '@renderer/editor/models'
 import { setRuntimeProvider, type EditorRuntime } from '@renderer/editor/runtime'
 import { useEditorStore } from './editor-store'
+import { useCheckStore } from './check-store'
 import { useSettingsStore } from './settings-store'
 
 /** In-memory stand-in for the Monaco models. */
@@ -35,6 +36,10 @@ function fakeModels() {
     },
     trimTrailingWhitespace: (id) => {
       texts.set(id, (texts.get(id) ?? '').replace(/[ \t]+$/gm, ''))
+    },
+    ensureFinalNewline: (id) => {
+      const text = texts.get(id) ?? ''
+      if (text !== '' && !text.endsWith('\n')) texts.set(id, `${text}\n`)
     },
     isDirty: (id) => texts.get(id) !== saved.get(id),
     getVersion: () => version,
@@ -249,7 +254,7 @@ describe('saving', () => {
     expect(await state().save(id)).toBe(true)
     expect(write).toHaveBeenCalledWith({
       path: 'site.yml',
-      content: 'new',
+      content: 'new\n',
       expectedMtimeMs: 100,
       bom: true,
     })
@@ -261,7 +266,7 @@ describe('saving', () => {
     })
   })
 
-  it('removes spaces at the end of lines in a YAML file when saving, unless switched off', async () => {
+  it('tidies a YAML file when saving (spaces at the end of lines, a line break at the end), unless switched off', async () => {
     mockRead({ 'a.yml': text('x'), 'notes.md': text('x') })
     const write = vi
       .spyOn(window.playwerk.workspace, 'writeFile')
@@ -270,14 +275,14 @@ describe('saving', () => {
     await state().openFile('notes.md')
     const yaml = tabOf('a.yml').id
     const markdown = tabOf('notes.md').id
-    models.type(yaml, 'a: 1  \nb: 2\t\n')
-    models.type(markdown, 'line  \nnext\n')
+    models.type(yaml, 'a: 1  \nb: 2\t')
+    models.type(markdown, 'line  \nnext')
 
     await state().save(yaml)
     await state().save(markdown)
     expect(write.mock.calls[0]![0]).toMatchObject({ content: 'a: 1\nb: 2\n' })
     // Two spaces end a line in Markdown: left alone.
-    expect(write.mock.calls[1]![0]).toMatchObject({ content: 'line  \nnext\n' })
+    expect(write.mock.calls[1]![0]).toMatchObject({ content: 'line  \nnext' })
 
     useSettingsStore.setState({
       settings: {
@@ -287,10 +292,33 @@ describe('saving', () => {
         renderDocBlocks: true,
       },
     })
-    models.type(yaml, 'c: 3  \n')
+    models.type(yaml, 'c: 3  ')
     await state().save(yaml)
-    expect(write.mock.calls[2]![0]).toMatchObject({ content: 'c: 3  \n' })
+    expect(write.mock.calls[2]![0]).toMatchObject({ content: 'c: 3  ' })
     useSettingsStore.setState({ settings: undefined })
+  })
+
+  it('checks a file again after saving it when the last lint was of exactly that file', async () => {
+    mockRead({ 'a.yml': text('x'), 'b.yml': text('x') })
+    vi.spyOn(window.playwerk.workspace, 'writeFile').mockResolvedValue({
+      ok: true,
+      value: { mtimeMs: 200, size: 3 },
+    })
+    const lint = vi.fn().mockResolvedValue(undefined)
+    useCheckStore.setState({
+      target: { lint: 'a.yml', syntax: undefined },
+      running: undefined,
+      lint,
+    })
+    await state().openFile('a.yml')
+    await state().openFile('b.yml')
+    models.type(tabOf('b.yml').id, 'changed')
+    await state().save(tabOf('b.yml').id)
+    expect(lint).not.toHaveBeenCalled()
+    models.type(tabOf('a.yml').id, 'changed')
+    await state().save(tabOf('a.yml').id)
+    expect(lint).toHaveBeenCalledWith('a.yml')
+    useCheckStore.setState(useCheckStore.getInitialState(), true)
   })
 
   it('on a conflict keeps the text, says the file changed, and writes nothing', async () => {
@@ -307,7 +335,7 @@ describe('saving', () => {
       error: 'conflict',
       saving: false,
     })
-    expect(models.getValue(id)).toBe('new')
+    expect(models.getValue(id)).toBe('new\n')
   })
 
   it('overwrite writes without the time, so it wins over the other change', async () => {
