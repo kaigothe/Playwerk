@@ -412,6 +412,7 @@ export function VariablesView() {
       {tab === 'graph' && resolution && host && (
         <Suspense fallback={<Busy label={t('variables.loading')} className="p-4" />}>
           <GraphPanel
+            resolution={resolution}
             host={host}
             graph={graph}
             selected={selected}

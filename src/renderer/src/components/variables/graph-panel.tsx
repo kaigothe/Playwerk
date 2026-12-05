@@ -14,8 +14,10 @@ import {
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import type { GraphSource, ProvenanceGraph } from '@shared/project-model/graph'
+import type { HostResolution } from '@shared/project-model/precedence'
 import { cn } from '@renderer/lib/utils'
 import { layoutGraph, SIZE, type PlacedNode } from './graph-layout'
+import { HostPanel } from './host-panel'
 
 interface SourceData extends Record<string, unknown> {
   source: GraphSource
@@ -69,10 +71,12 @@ function VariableNode({ data }: NodeProps<Node<VariableData>>) {
 }
 
 function HostNode({ data }: NodeProps<Node<HostData>>) {
+  const { t } = useTranslation()
   return (
     <div
-      className="flex h-full items-center justify-center rounded-md border-2 border-primary bg-card px-3 text-sm font-medium"
+      className="flex h-full cursor-pointer items-center justify-center rounded-md border-2 border-primary bg-card px-3 text-sm font-medium"
       data-testid="graph-host"
+      title={t('variables.graph.panel.open')}
     >
       <span className="truncate">{data.host}</span>
       {ends}
@@ -135,6 +139,7 @@ function toFlow(
 }
 
 interface GraphPanelProps {
+  resolution: HostResolution
   host: string
   graph: ProvenanceGraph
   /** A variable the graph is narrowed to, with a way back. */
@@ -150,6 +155,7 @@ interface GraphPanelProps {
  * variables are narrowed down by the filters or by choosing one, one line per variable.
  */
 export function GraphPanel({
+  resolution,
   host,
   graph,
   selected,
@@ -158,6 +164,8 @@ export function GraphPanel({
   onOpenVariable,
 }: GraphPanelProps) {
   const { t } = useTranslation()
+  // The side panel is open for the host that was clicked; another host starts with it closed.
+  const [openFor, setOpenFor] = useState<string>()
   // The layout belongs to the graph it was made for; for another graph there is none yet.
   const [layout, setLayout] = useState<{
     graph: ProvenanceGraph
@@ -223,36 +231,43 @@ export function GraphPanel({
           </button>
         )}
       </div>
-      <div className="min-h-0 flex-1" data-testid="graph-canvas">
-        {failed && (
-          <p role="alert" className="p-4 text-sm text-destructive">
-            {t('variables.graph.failed')}
-          </p>
-        )}
-        {graph.sources.length === 0 && !failed && (
-          <p className="p-4 text-sm text-muted-foreground">{t('variables.none')}</p>
-        )}
-        {flow && graph.sources.length > 0 && (
-          <ReactFlow
-            key={`${host}-${graph.detailed}`}
-            nodes={flow.nodes}
-            edges={flow.edges}
-            nodeTypes={nodeTypes}
-            fitView
-            fitViewOptions={{ padding: 0.15 }}
-            minZoom={0.1}
-            nodesDraggable={false}
-            nodesConnectable={false}
-            elementsSelectable={false}
-            onNodeClick={(_event, node) => {
-              if (node.type === 'source') onOpenSource((node.data as SourceData).source)
-              else if (node.type === 'variable') onOpenVariable((node.data as VariableData).name)
-            }}
-            proOptions={{ hideAttribution: false }}
-          >
-            <Background />
-            <Controls showInteractive={false} position="top-right" />
-          </ReactFlow>
+      <div className="flex min-h-0 flex-1">
+        <div className="min-w-0 flex-1" data-testid="graph-canvas">
+          {failed && (
+            <p role="alert" className="p-4 text-sm text-destructive">
+              {t('variables.graph.failed')}
+            </p>
+          )}
+          {graph.sources.length === 0 && !failed && (
+            <p className="p-4 text-sm text-muted-foreground">{t('variables.none')}</p>
+          )}
+          {flow && graph.sources.length > 0 && (
+            <ReactFlow
+              // A new view when the panel opens or closes, so the graph is fitted to the room that is left.
+              key={`${host}-${graph.detailed}-${openFor === host}`}
+              nodes={flow.nodes}
+              edges={flow.edges}
+              nodeTypes={nodeTypes}
+              fitView
+              fitViewOptions={{ padding: 0.15 }}
+              minZoom={0.1}
+              nodesDraggable={false}
+              nodesConnectable={false}
+              elementsSelectable={false}
+              onNodeClick={(_event, node) => {
+                if (node.type === 'source') onOpenSource((node.data as SourceData).source)
+                else if (node.type === 'variable') onOpenVariable((node.data as VariableData).name)
+                else if (node.type === 'host') setOpenFor(host)
+              }}
+              proOptions={{ hideAttribution: false }}
+            >
+              <Background />
+              <Controls showInteractive={false} position="top-right" />
+            </ReactFlow>
+          )}
+        </div>
+        {openFor === host && (
+          <HostPanel resolution={resolution} onClose={() => setOpenFor(undefined)} />
         )}
       </div>
     </div>
