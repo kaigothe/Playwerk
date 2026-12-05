@@ -3,6 +3,7 @@ import type { FileContent } from '@shared/workspace'
 import type { EditorModels } from '@renderer/editor/models'
 import { setRuntimeProvider, type EditorRuntime } from '@renderer/editor/runtime'
 import { useEditorStore } from './editor-store'
+import { useSettingsStore } from './settings-store'
 
 /** In-memory stand-in for the Monaco models. */
 function fakeModels() {
@@ -31,6 +32,9 @@ function fakeModels() {
     markSaved: (id) => {
       saved.set(id, texts.get(id) ?? '')
       listeners.forEach((listener) => listener(id, false))
+    },
+    trimTrailingWhitespace: (id) => {
+      texts.set(id, (texts.get(id) ?? '').replace(/[ \t]+$/gm, ''))
     },
     isDirty: (id) => texts.get(id) !== saved.get(id),
     getVersion: () => version,
@@ -255,6 +259,33 @@ describe('saving', () => {
       saving: false,
       external: 'none',
     })
+  })
+
+  it('removes spaces at the end of lines in a YAML file when saving, unless switched off', async () => {
+    mockRead({ 'a.yml': text('x'), 'notes.md': text('x') })
+    const write = vi
+      .spyOn(window.playwerk.workspace, 'writeFile')
+      .mockResolvedValue({ ok: true, value: { mtimeMs: 200, size: 3 } })
+    await state().openFile('a.yml')
+    await state().openFile('notes.md')
+    const yaml = tabOf('a.yml').id
+    const markdown = tabOf('notes.md').id
+    models.type(yaml, 'a: 1  \nb: 2\t\n')
+    models.type(markdown, 'line  \nnext\n')
+
+    await state().save(yaml)
+    await state().save(markdown)
+    expect(write.mock.calls[0]![0]).toMatchObject({ content: 'a: 1\nb: 2\n' })
+    // Two spaces end a line in Markdown: left alone.
+    expect(write.mock.calls[1]![0]).toMatchObject({ content: 'line  \nnext\n' })
+
+    useSettingsStore.setState({
+      settings: { theme: 'dark', language: 'de', trimTrailingWhitespace: false },
+    })
+    models.type(yaml, 'c: 3  \n')
+    await state().save(yaml)
+    expect(write.mock.calls[2]![0]).toMatchObject({ content: 'c: 3  \n' })
+    useSettingsStore.setState({ settings: undefined })
   })
 
   it('on a conflict keeps the text, says the file changed, and writes nothing', async () => {

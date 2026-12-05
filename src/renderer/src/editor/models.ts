@@ -11,6 +11,8 @@ export interface EditorModels {
   getValue: (id: string) => string
   /** Replaces the text with what was read from disk; counts as saved. */
   replace: (id: string, content: string) => void
+  /** Removes spaces and tabs at the end of lines, as one edit the user can undo. Optional: not every implementation has it. */
+  trimTrailingWhitespace?: (id: string) => void
   /** The text now is what is on disk. */
   markSaved: (id: string) => void
   isDirty: (id: string) => boolean

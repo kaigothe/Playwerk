@@ -94,6 +94,8 @@ export interface UserSettings {
   language: Language
   /** Folder with ansible, ansible-playbook, ... (a venv's or pipx's `bin`); searched before PATH. */
   ansibleBinDir?: string
+  /** Remove spaces at the end of lines when a YAML, INI or shell file is saved. On unless switched off. */
+  trimTrailingWhitespace: boolean
 }
 
 export const MAX_RECENT_PROJECTS = 10

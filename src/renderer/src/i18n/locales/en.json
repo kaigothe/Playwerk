@@ -165,6 +165,9 @@
       "en": "English"
     },
     "ansiblePath": "Folder with Ansible",
+    "editor": "Editor",
+    "trimTrailing": "Remove trailing spaces when saving",
+    "trimTrailingHint": "Applies to YAML, INI and shell files. ansible-lint reports such spaces as an error.",
     "ansiblePathHint": "Optional. The bin folder of a venv or pipx; Playwerk looks there first. Leave empty to use the normal search path only.",
     "save": "Save",
     "reset": "Reset"

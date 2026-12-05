@@ -8,6 +8,7 @@ import { IpcCallError, unwrap } from '@renderer/lib/ipc'
 import { useInventoryStore } from './inventory-store'
 import { useDocsStore } from './docs-store'
 import { useSecretsStore } from './secrets-store'
+import { useSettingsStore } from './settings-store'
 import { useVaultStore } from './vault-store'
 
 /** `vault`: encrypted, its vault is locked. `vault-wrong`: the password we have does not fit. */
@@ -178,6 +179,13 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     const tab = find(id)
     if (!tab || tab.status !== 'text' || tab.saving) return false
     const { models } = await getRuntime()
+    // The lint complains about spaces at the end of a line; they carry no meaning in these files.
+    if (
+      useSettingsStore.getState().settings?.trimTrailingWhitespace !== false &&
+      ['yaml', 'ini', 'shell'].includes(languageFor(tab.path))
+    ) {
+      models.trimTrailingWhitespace?.(id)
+    }
     patch(id, { saving: true })
     try {
       const expected = withExpectedTime ? { expectedMtimeMs: tab.mtimeMs } : {}
