@@ -22,14 +22,21 @@ function SecretRow({ finding }: { finding: SecretFinding }) {
     action?.path === finding.path && action.line === finding.line ? action.result : undefined
 
   return (
-    <li className="border-b px-3 py-2 text-sm" data-testid="secret" data-rule={finding.rule}>
+    <li
+      className={cn(
+        'rounded-md border px-3 py-2.5 text-sm',
+        finding.severity === 'error'
+          ? 'border-destructive/40 bg-destructive/10'
+          : 'border-warning/30 bg-warning-soft',
+      )}
+      data-testid="secret"
+      data-rule={finding.rule}
+    >
       <div className="flex items-start gap-2">
         <Icon
           className={cn(
             'mt-0.5 size-4 shrink-0',
-            finding.severity === 'error'
-              ? 'text-destructive'
-              : 'text-amber-600 dark:text-amber-400',
+            finding.severity === 'error' ? 'text-destructive' : 'text-warning',
           )}
           aria-hidden
         />
@@ -40,7 +47,7 @@ function SecretRow({ finding }: { finding: SecretFinding }) {
               setSection('editor')
               void openFile(finding.path, { line: finding.line, column: finding.column })
             }}
-            className="text-left outline-none hover:underline focus-visible:ring-[2px] focus-visible:ring-ring/60"
+            className="text-left font-semibold outline-none hover:underline focus-visible:ring-[2px] focus-visible:ring-ring/60"
             data-testid="secret-open"
           >
             {t(`secrets.rule.${finding.rule}`)}
@@ -136,11 +143,11 @@ function HookBlock() {
   if (!hook || hook.status === 'unsupported') return null
   return (
     <div
-      className="flex flex-col gap-1 rounded-md border p-3 text-sm"
+      className="flex flex-col gap-1 rounded-md border bg-card p-3 text-sm"
       data-testid="hook-block"
       data-status={hook.status}
     >
-      <p className="font-medium">{t('secrets.hook.title')}</p>
+      <p className="pw-section-label">{t('secrets.hook.title')}</p>
       <p className="text-xs text-muted-foreground">{t('secrets.hook.text')}</p>
       {hook.status === 'not-git' && (
         <p className="text-xs text-muted-foreground" data-testid="hook-not-git">
@@ -240,7 +247,7 @@ export function SecretsSection() {
             <p className="px-3 py-2 text-sm font-medium" data-testid="secrets-summary">
               {t('secrets.count', { count: findings.length })}
             </p>
-            <ul data-testid="secrets-findings">
+            <ul className="flex flex-col gap-1.5 p-2" data-testid="secrets-findings">
               {findings.map((finding) => (
                 <SecretRow
                   key={`${finding.path}:${finding.line}:${finding.rule}:${finding.column}`}
@@ -265,6 +272,12 @@ export function SecretsSection() {
         )}
       </div>
       <HookBlock />
+      <p
+        className="rounded-md bg-secondary px-3 py-2.5 text-xs text-foreground-soft"
+        data-testid="secrets-detection"
+      >
+        {t('secrets.detection')}
+      </p>
     </section>
   )
 }

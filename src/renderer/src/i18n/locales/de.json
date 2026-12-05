@@ -512,7 +512,12 @@
       "recheck": "Check erneut",
       "type": "Zum Bestätigen den Namen der Umgebung eingeben: {{name}}",
       "cancel": "Abbrechen",
-      "confirm": "Auf geschützten Servern ausführen"
+      "confirm": "Auf geschützten Servern ausführen",
+      "tileHosts": "Hosts",
+      "tileChanges": "Änderungen",
+      "whatHappens": "Was passiert",
+      "fromCheck": "aus Check von {{time}}",
+      "checkCurrent": "Check ist aktuell · keine Dateiänderung seit {{time}}"
     },
     "matrix": {
       "title": "Task × Host",
@@ -601,7 +606,8 @@
         "husky": "Das Projekt benutzt Husky. Playwerk ändert dessen Hooks nicht. Füge diese Zeile hinzu:",
         "pre-commit": "Das Projekt benutzt das pre-commit-Framework. Füge dies in die Konfiguration ein:"
       }
-    }
+    },
+    "detection": "Erkennung: Schlüsselnamen (password, token, key, secret), bekannte Formate (AWS, GitHub, private Schlüssel) und zufällig wirkende Zeichenketten. Ausnahmen stehen in .playwerk/secrets-ignore."
   },
   "variables": {
     "host": "Server",
