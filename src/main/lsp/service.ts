@@ -21,6 +21,7 @@ import { moduleHover, optionHover, type ModuleDocs } from './docs'
 import { definitionFromProject } from './navigate'
 import { pathToUri, uriToPath, type LanguageServerHost, type PublishedDiagnostics } from './host'
 import { findTaskModules } from './tasks'
+import { variableCompletion, type ProjectVariable } from './variables'
 import { validateParameters } from './validate'
 
 /** Whether a file is a playbook or part of a role: only those are Ansible's, other YAML is just YAML. */
@@ -41,6 +42,8 @@ export interface LspServiceDeps {
   docs: ModuleDocs
   /** Whether a path of the project is a file; for finding roles and included files. */
   fileExists: (path: string) => Promise<boolean>
+  /** The variables the project defines, for completion inside `{{ … }}`. */
+  projectVariables?: () => Promise<ProjectVariable[]>
   /** Wait after the last change before the own check runs. Default 400 ms. */
   validationDelayMs?: number
 }
@@ -268,11 +271,14 @@ export class LspService {
   ): Promise<CompletionResult> {
     const rel = normaliseRelative(path)
     const host = await this.ensureHost()
-    if (!host || !this.documents.has(rel) || this.status.state !== 'ready') {
-      return { items: [], isIncomplete: false }
+    if (!this.documents.has(rel)) return { items: [], isIncomplete: false }
+    // The variables of the project do not need the server.
+    if (!host || this.status.state !== 'ready') {
+      return this.withProjectVariables(rel, line, column, { items: [], isIncomplete: false })
     }
+    let result: CompletionResult = { items: [], isIncomplete: false }
     try {
-      return convertCompletion(
+      result = convertCompletion(
         await host.request(
           'textDocument/completion',
           { textDocument: { uri: this.uriFor(rel) }, position: toLspPosition(line, column) },
@@ -281,7 +287,27 @@ export class LspService {
       )
     } catch (error) {
       if (!signal?.aborted) log.warn('Completion from the language server failed', error)
-      return { items: [], isIncomplete: false }
+    }
+    return this.withProjectVariables(rel, line, column, result)
+  }
+
+  /** Adds the variables the project defines when the cursor is in an expression. */
+  private async withProjectVariables(
+    path: string,
+    line: number,
+    column: number,
+    result: CompletionResult,
+  ): Promise<CompletionResult> {
+    const text = this.documents.get(path)?.text.split('\n')[line - 1]
+    if (text === undefined || !this.deps.projectVariables) return result
+    try {
+      const own = variableCompletion(text, column, await this.deps.projectVariables())
+      if (own.length === 0) return result
+      const seen = new Set(result.items.map((item) => item.label))
+      return { ...result, items: [...result.items, ...own.filter((item) => !seen.has(item.label))] }
+    } catch (error) {
+      log.warn('Could not add the variables of the project to the completion', error)
+      return result
     }
   }
 

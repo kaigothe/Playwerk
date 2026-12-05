@@ -27,6 +27,7 @@ import { LspService } from '../lsp/service'
 import { createLanguageServerHost } from '../lsp/setup'
 import { mkdir, writeFile, chmod } from 'node:fs/promises'
 import { dirname } from 'node:path'
+import { projectVariables } from '../lsp/variables'
 import { encryptedFilesFor, resolveHost } from '@shared/project-model/precedence'
 import { lookup, summarize } from '@shared/project-model/query'
 import { ModelService } from '../model/service'
@@ -189,6 +190,7 @@ export const lspService = new LspService({
     controller: getController,
     findAnsibleDoc: () => locateTool('ansible-doc'),
   }),
+  projectVariables: async () => projectVariables(await modelService.model()),
   fileExists: async (path) => {
     try {
       const root = (await (await getProjects()).current())?.path
