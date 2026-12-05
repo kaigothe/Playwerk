@@ -201,6 +201,32 @@ test('typing the start of a module name opens the suggestions without a shortcut
   })
 })
 
+test('the first suggestions of a session come at once, not after the server has read the modules', async ({
+  window: page,
+}) => {
+  const root = await projectWithPlaybook(`- name: Typing test
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Second task
+      
+`)
+  await openPlaybook(page, root)
+  await ready(page)
+  // Time for the warm-up question the app asks once the server is ready.
+  await page.waitForTimeout(4000)
+
+  await page.locator('.monaco-editor .view-line', { hasText: 'Second task' }).click()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('End')
+  const started = Date.now()
+  await page.keyboard.type('a')
+  await expect(page.locator('.suggest-widget.visible')).toContainText('ansible.builtin', {
+    timeout: 15_000,
+  })
+  expect(Date.now() - started).toBeLessThan(1200)
+})
+
 test('inside {{ }} the variables the project defines are suggested', async ({ window: page }) => {
   const root = await repoWith({
     'playbooks/site.yml': `- name: Variables test
