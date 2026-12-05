@@ -443,6 +443,7 @@ export const ipcContract = {
       z.object({
         theme: z.enum(themes).optional(),
         language: z.enum(languages).optional(),
+        trimTrailingWhitespace: z.boolean().optional(),
         ansibleBinDir: z.string().min(1).max(4096).nullable().optional(),
       }),
     ).returns<UserSettings>(),

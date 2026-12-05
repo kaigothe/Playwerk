@@ -18,7 +18,10 @@ function renderView() {
 describe('SettingsView', () => {
   beforeEach(async () => {
     useThemeStore.setState({ theme: 'dark' })
-    useSettingsStore.setState({ settings: { theme: 'dark', language: 'de' }, error: undefined })
+    useSettingsStore.setState({
+      settings: { theme: 'dark', language: 'de', trimTrailingWhitespace: true },
+      error: undefined,
+    })
     await i18n.changeLanguage('de')
   })
 
@@ -41,7 +44,12 @@ describe('SettingsView', () => {
   it('saves a folder with Ansible and checks the environment again', async () => {
     const update = vi.spyOn(window.playwerk.settings, 'update').mockResolvedValue({
       ok: true,
-      value: { theme: 'dark', language: 'de', ansibleBinDir: '/opt/venv/bin' },
+      value: {
+        theme: 'dark',
+        language: 'de',
+        trimTrailingWhitespace: true,
+        ansibleBinDir: '/opt/venv/bin',
+      },
     })
     const detect = vi.spyOn(window.playwerk.environment, 'detect')
     const user = userEvent.setup()
@@ -59,7 +67,12 @@ describe('SettingsView', () => {
 
   it('removes the folder again with an empty field', async () => {
     useSettingsStore.setState({
-      settings: { theme: 'dark', language: 'de', ansibleBinDir: '/opt/venv/bin' },
+      settings: {
+        theme: 'dark',
+        language: 'de',
+        trimTrailingWhitespace: true,
+        ansibleBinDir: '/opt/venv/bin',
+      },
     })
     const update = vi.spyOn(window.playwerk.settings, 'update')
     renderView()

@@ -147,7 +147,7 @@ describe('App', () => {
   it('applies the theme and language saved in the settings', async () => {
     vi.spyOn(window.playwerk.settings, 'get').mockResolvedValue({
       ok: true,
-      value: { theme: 'light', language: 'de' },
+      value: { theme: 'light', language: 'de', trimTrailingWhitespace: true },
     })
     render(<App />)
     await screen.findByText('Was bei jedem Server ankommt – und woher es kommt.')

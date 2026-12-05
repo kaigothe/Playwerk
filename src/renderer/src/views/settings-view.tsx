@@ -46,6 +46,32 @@ function Choice<T extends string>({
   )
 }
 
+function TrimWhitespace() {
+  const { t } = useTranslation()
+  const on = useSettingsStore((state) => state.settings?.trimTrailingWhitespace !== false)
+  const update = useSettingsStore((state) => state.update)
+  return (
+    <div className="flex flex-col gap-2">
+      <h2 className="font-display text-base">{t('settings.editor')}</h2>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={on}
+          onChange={(event) => void update({ trimTrailingWhitespace: event.target.checked })}
+          className="mt-1"
+          data-testid="settings-trim"
+        />
+        <span>
+          {t('settings.trimTrailing')}
+          <span className="block text-xs text-muted-foreground">
+            {t('settings.trimTrailingHint')}
+          </span>
+        </span>
+      </label>
+    </div>
+  )
+}
+
 function AnsiblePath() {
   const { t } = useTranslation()
   const saved = useSettingsStore((state) => state.settings?.ansibleBinDir)
@@ -142,6 +168,8 @@ export function SettingsView() {
           onChange={changeLanguage}
         />
       </div>
+
+      <TrimWhitespace />
 
       <AnsiblePath />
 

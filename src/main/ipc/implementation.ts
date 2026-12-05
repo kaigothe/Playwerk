@@ -55,10 +55,12 @@ function toUserSettings(stored: {
   theme: UserSettings['theme']
   language: UserSettings['language']
   ansibleBinDir?: string | undefined
+  trimTrailingWhitespace: boolean
 }): UserSettings {
   return {
     theme: stored.theme,
     language: stored.language,
+    trimTrailingWhitespace: stored.trimTrailingWhitespace,
     ...(stored.ansibleBinDir && { ansibleBinDir: stored.ansibleBinDir }),
   }
 }
@@ -501,7 +503,7 @@ export const ipcImplementation: IpcImplementation = {
 
   settings: {
     get: async () => toUserSettings((await getSettings()).get()),
-    update: async ({ theme, language, ansibleBinDir }) => {
+    update: async ({ theme, language, ansibleBinDir, trimTrailingWhitespace }) => {
       const settings = await getSettings()
       if (ansibleBinDir) {
         if (!isAbsolute(ansibleBinDir))
@@ -512,6 +514,7 @@ export const ipcImplementation: IpcImplementation = {
       const stored = await settings.update({
         ...(theme !== undefined && { theme }),
         ...(language !== undefined && { language }),
+        ...(trimTrailingWhitespace !== undefined && { trimTrailingWhitespace }),
         // null removes the setting, undefined leaves it alone.
         ...(ansibleBinDir !== undefined && { ansibleBinDir: ansibleBinDir ?? undefined }),
       })

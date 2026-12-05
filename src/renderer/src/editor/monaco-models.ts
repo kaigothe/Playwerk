@@ -1,4 +1,4 @@
-import type { editor } from 'monaco-editor'
+import type { editor, IRange } from 'monaco-editor'
 import type { EditorLanguage } from './languages'
 import type { MonacoApi } from './monaco'
 import type { EditorRuntime } from './runtime'
@@ -56,6 +56,26 @@ export function createMonacoModels(monaco: MonacoApi): EditorRuntime['models'] {
       )
       entry.savedVersion = entry.model.getAlternativeVersionId()
       update(id, entry)
+    },
+    trimTrailingWhitespace(id) {
+      const { model } = get(id)
+      const edits: Array<{ range: IRange; text: string }> = []
+      for (let line = 1; line <= model.getLineCount(); line++) {
+        const last = model.getLineMaxColumn(line)
+        const first = model.getLineLastNonWhitespaceColumn(line)
+        if (first < last) {
+          edits.push({
+            range: {
+              startLineNumber: line,
+              startColumn: first,
+              endLineNumber: line,
+              endColumn: last,
+            },
+            text: '',
+          })
+        }
+      }
+      if (edits.length > 0) model.pushEditOperations([], edits, () => null)
     },
     markSaved(id) {
       const entry = get(id)

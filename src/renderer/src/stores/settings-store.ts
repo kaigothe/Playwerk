@@ -8,6 +8,7 @@ type Patch = {
   language?: UserSettings['language']
   /** null removes the custom Ansible folder. */
   ansibleBinDir?: string | null
+  trimTrailingWhitespace?: boolean
 }
 
 interface SettingsState {
