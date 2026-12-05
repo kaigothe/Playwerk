@@ -455,3 +455,19 @@ test('closing the window with unsaved changes asks first, and "Weiter bearbeiten
   await page.keyboard.press('ControlOrMeta+s')
   await expect(dirtyMarkerOf(page, 'a.yml')).toHaveCount(0)
 })
+
+test('saving a YAML file removes spaces at the end of lines and ends the file with a line break', async ({
+  window: page,
+}) => {
+  const root = await projectWith({ 'tidy.yml': 'a: 1   \nb: 2' })
+  await openProject(page, root)
+  await page.getByTestId('row-tidy.yml').click()
+  await expect(page.locator('.monaco-editor')).toBeVisible()
+  await page.locator('.monaco-editor .view-line', { hasText: 'b: 2' }).click()
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.type(' ')
+  await page.keyboard.press('ControlOrMeta+s')
+  await expect
+    .poll(async () => readFile(join(root, 'tidy.yml'), 'utf8'), { timeout: 15_000 })
+    .toBe('a: 1\nb: 2\n')
+})

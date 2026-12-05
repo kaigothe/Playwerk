@@ -168,8 +168,8 @@
     "editor": "Editor",
     "renderDocs": "Show documentation (#|) rendered",
     "renderDocsHint": "The block appears as formatted text. Clicking into it, or moving the cursor in, shows the raw text for editing.",
-    "trimTrailing": "Remove trailing spaces when saving",
-    "trimTrailingHint": "Applies to YAML, INI and shell files. ansible-lint reports such spaces as an error.",
+    "trimTrailing": "Tidy up when saving: remove trailing spaces, end the file with a line break",
+    "trimTrailingHint": "Applies to YAML, INI and shell files. ansible-lint reports both as errors.",
     "ansiblePathHint": "Optional. The bin folder of a venv or pipx; Playwerk looks there first. Leave empty to use the normal search path only.",
     "save": "Save",
     "reset": "Reset"

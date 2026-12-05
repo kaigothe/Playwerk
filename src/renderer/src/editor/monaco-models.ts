@@ -77,6 +77,27 @@ export function createMonacoModels(monaco: MonacoApi): EditorRuntime['models'] {
       }
       if (edits.length > 0) model.pushEditOperations([], edits, () => null)
     },
+    ensureFinalNewline(id) {
+      const { model } = get(id)
+      const last = model.getLineCount()
+      if (model.getValueLength() === 0 || model.getLineMaxColumn(last) === 1) return
+      const column = model.getLineMaxColumn(last)
+      model.pushEditOperations(
+        [],
+        [
+          {
+            range: {
+              startLineNumber: last,
+              startColumn: column,
+              endLineNumber: last,
+              endColumn: column,
+            },
+            text: model.getEOL(),
+          },
+        ],
+        () => null,
+      )
+    },
     markSaved(id) {
       const entry = get(id)
       entry.savedVersion = entry.model.getAlternativeVersionId()
