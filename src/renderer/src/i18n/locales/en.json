@@ -512,7 +512,12 @@
       "recheck": "Check again",
       "type": "To confirm, type the name of the environment: {{name}}",
       "cancel": "Cancel",
-      "confirm": "Run on protected servers"
+      "confirm": "Run on protected servers",
+      "tileHosts": "Hosts",
+      "tileChanges": "Changes",
+      "whatHappens": "What will happen",
+      "fromCheck": "from check at {{time}}",
+      "checkCurrent": "Check is current · no file changed since {{time}}"
     }
   },
   "environments": {
@@ -593,7 +598,8 @@
         "husky": "The project uses Husky. Playwerk does not change its hooks. Add this line:",
         "pre-commit": "The project uses the pre-commit framework. Add this to its configuration:"
       }
-    }
+    },
+    "detection": "Detection: key names (password, token, key, secret), known formats (AWS, GitHub, private keys) and random-looking strings. Exceptions are kept in .playwerk/secrets-ignore."
   },
   "variables": {
     "host": "Server",
