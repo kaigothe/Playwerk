@@ -230,6 +230,11 @@
     "footerClean": "{{branch}} · no changes"
   },
   "editor": {
+    "appliesEffective": "In effect for {{count}} host(s):",
+    "appliesCovered": "Overridden for {{count}} host(s), where a stronger definition wins:",
+    "appliesMore": "and {{count}} more",
+    "appliesNone": "Applies to no host in the inventory.",
+    "appliesTruncated": "More hosts than shown; the list is cut.",
     "tabs": "Open files",
     "empty": "Open a file in the file tree to edit it here. Save with Cmd/Ctrl+S.",
     "loading": "Opening file …",

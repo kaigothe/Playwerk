@@ -1,3 +1,4 @@
+import type { AppliesTo } from './applies'
 import type { HostResolution } from './precedence'
 import type { ProjectModel, VarDefinition, VarUsage } from './types'
 
@@ -42,6 +43,12 @@ export function lookup(model: ProjectModel, name: string): VariableInfo {
     usages: model.usages.filter((usage) => usage.name === name).slice(0, LIMIT),
   }
 }
+
+/** Which hosts a variable of a `group_vars` or `host_vars` file applies to. */
+export type AppliesToResult =
+  | ({ status: 'ok' } & AppliesTo)
+  /** The file is no such file, or does not define the name; or the project has no usable inventory. */
+  | { status: 'none' }
 
 /** What the window gets when it asks where the variables of a host come from. */
 export type HostVariablesResult =

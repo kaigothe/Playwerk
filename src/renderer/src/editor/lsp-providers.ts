@@ -12,7 +12,7 @@ import {
 import type { MonacoApi } from './monaco'
 
 /** The project path of the file a Monaco model shows; models are named after their tab. */
-function pathOfModel(model: editor.ITextModel): string | undefined {
+export function pathOfModel(model: editor.ITextModel): string | undefined {
   const id = model.uri.path.replace(/^\//, '')
   const tab = useEditorStore.getState().tabs.find((tab) => tab.id === id)
   // Decrypted text is not for the language server.

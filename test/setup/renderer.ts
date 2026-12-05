@@ -82,6 +82,7 @@ const playwerk: IpcClient & PlatformApi = {
       }),
     lookup: () => Promise.resolve({ ok: true, value: { name: '', definitions: [], usages: [] } }),
     host: () => Promise.resolve({ ok: true, value: { status: 'no-inventory' } }),
+    appliesTo: () => Promise.resolve({ ok: true, value: { status: 'none' } }),
   },
   docs: {
     variables: () => Promise.resolve({ ok: true, value: {} }),

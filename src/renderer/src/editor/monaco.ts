@@ -1,5 +1,6 @@
 import type * as Monaco from 'monaco-editor'
 import { jinja2Configuration, jinja2Language } from './jinja2'
+import { registerAppliesHover } from './applies-hover'
 import { registerDocHover } from './doc-hover'
 import { registerLspProviders } from './lsp-providers'
 import { registerVaultLenses } from './vault-lens'
@@ -51,6 +52,7 @@ export function loadMonaco(): Promise<MonacoApi> {
 
     registerLspProviders(monaco as unknown as MonacoApi)
     registerDocHover(monaco as unknown as MonacoApi)
+    registerAppliesHover(monaco as unknown as MonacoApi)
     registerVaultLenses(monaco as unknown as MonacoApi)
 
     monaco.editor.defineTheme(DARK_THEME, darkTheme)
