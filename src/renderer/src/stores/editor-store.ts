@@ -212,11 +212,13 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       useDocsStore.getState().invalidate()
       // Secrets are looked for in what was just saved; an encrypted file has none in the clear.
       if (tab.vaultId === undefined) void useSecretsStore.getState().scanFile(tab.path)
-      // The findings of a lint of exactly this file are out of date now: look again.
+      // The findings of a lint of exactly this file are out of date now: look again (after the
+      // lint that is running, if one is).
       const check = useCheckStore.getState()
-      if (tab.vaultId === undefined && check.target.lint === tab.path && !check.running) {
-        void check.lint(tab.path)
-      }
+      const lintOfThisFile =
+        check.target.lint === tab.path ||
+        (check.running === 'lint' && check.runningTarget === tab.path)
+      if (tab.vaultId === undefined && lintOfThisFile) void check.lint(tab.path)
       patch(id, {
         mtimeMs: result.mtimeMs,
         saving: false,
