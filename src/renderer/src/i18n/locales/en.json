@@ -103,7 +103,10 @@
     "inventory": "Inventory",
     "run": "Test & Run",
     "settings": "Settings",
-    "variables": "Variables"
+    "variables": "Variables",
+    "modules": "Modules",
+    "builder": "Builder",
+    "vault": "Vault"
   },
   "status": {
     "project": "Project: {{name}}",
@@ -669,5 +672,25 @@
     "count": "{{count}} variables, {{undocumented}} without a description",
     "undocumented": "undocumented",
     "pick": "Pick a variable on the left to describe it."
+  },
+  "header": {
+    "target": "Target host:",
+    "check": "Check (--diff)",
+    "run": "Run"
+  },
+  "planned": {
+    "badge": "To be built",
+    "modules": {
+      "text": "This is where all Ansible modules are to be searched and inserted with examples, including a search in your own words.",
+      "plan": "Planned in M3-08 and M3-10."
+    },
+    "builder": {
+      "text": "This is where tasks are to be put together from blocks by clicking, in step with the YAML text.",
+      "plan": "Planned in M4-02 and M4-03."
+    },
+    "vault": {
+      "text": "This is where managing vault values is to live: viewing, encrypting and assigning other vault IDs. Unlocking and encrypting in the editor already exist.",
+      "plan": "No task in the plan yet."
+    }
   }
 }

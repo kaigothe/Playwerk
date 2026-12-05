@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ProjectInfo } from '@shared/project'
 import { App } from './App'
@@ -158,13 +158,38 @@ describe('App', () => {
     it('lists the v0.1 areas', () => {
       render(<App />)
       const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' })
-      for (const name of ['Projekt', 'Editor', 'Inventar', 'Testen & Ausführen', 'Einstellungen']) {
-        expect(nav).toHaveTextContent(name)
+      // An icon rail: the names are the labels of the buttons.
+      for (const name of [
+        'Projekt',
+        'Editor',
+        'Inventar',
+        'Variablen',
+        'Module',
+        'Baukasten',
+        'Testen & Ausführen',
+        'Vault',
+        'Einstellungen',
+      ]) {
+        expect(within(nav).getByRole('button', { name })).toBeInTheDocument()
       }
       expect(screen.getByRole('button', { name: 'Projekt' })).toHaveAttribute(
         'aria-current',
         'page',
       )
+    })
+
+    it('shows a hint for the areas that are not built yet', async () => {
+      const user = userEvent.setup()
+      render(<App />)
+      for (const [name, id] of [
+        ['Module', 'modules'],
+        ['Baukasten', 'builder'],
+        ['Vault', 'vault'],
+      ] as const) {
+        await user.click(screen.getByRole('button', { name }))
+        const view = screen.getByTestId(`planned-${id}`)
+        expect(within(view).getByText('Soll gebaut werden')).toBeInTheDocument()
+      }
     })
 
     it('shows the area that is chosen', async () => {

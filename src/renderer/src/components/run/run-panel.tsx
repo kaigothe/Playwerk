@@ -26,6 +26,7 @@ import {
 } from '@renderer/stores/run-model'
 import { EnvironmentBadge } from '@renderer/components/environments/environment-badge'
 import { useProjectEnvironments } from '@renderer/hooks/use-environments'
+import { useNavigationStore } from '@renderer/stores/navigation-store'
 import { useProjectStore } from '@renderer/stores/project-store'
 import { useRunStore } from '@renderer/stores/run-store'
 import { ProtectedRunDialog } from './run-request'
@@ -75,10 +76,14 @@ function StartForm({ previous }: { previous: RunOptions | undefined }) {
   const [sources, setSources] = useState<string[]>([])
   const [source, setSource] = useState(previous?.source ?? '')
   const [model, setModel] = useState<InventoryModel>()
-  const [limit, setLimit] = useState(previous?.limit ?? '')
+  // The server or group is one value for the header and this form, so it lives in the store.
+  const limit = useNavigationStore((state) => state.target)
+  const setLimit = useNavigationStore((state) => state.setTarget)
+  const requestedMode = useNavigationStore((state) => state.requestedMode)
+  const clearRequestedMode = useNavigationStore((state) => state.clearRequestedMode)
   const [tags, setTags] = useState<string[]>(previous?.tags ?? [])
   const [available, setAvailable] = useState<string[]>([])
-  const [mode, setMode] = useState<'check' | 'run'>(previous?.mode ?? 'check')
+  const [mode, setMode] = useState<'check' | 'run'>(requestedMode ?? previous?.mode ?? 'check')
   const [diff, setDiff] = useState(previous?.diff ?? false)
   const [become, setBecome] = useState(previous?.become ?? false)
   const [verbosity, setVerbosity] = useState(previous?.verbosity ?? 0)
@@ -92,6 +97,15 @@ function StartForm({ previous }: { previous: RunOptions | undefined }) {
   const chosen = playbook !== '' ? playbook : (playbooks[0] ?? '')
   const environments = useProjectEnvironments()
   const setDraftLimit = useRunStore((state) => state.setDraftLimit)
+  // The limit of the previous run is offered again, unless the header already chose a server.
+  useEffect(() => {
+    if (previous?.limit && useNavigationStore.getState().target === '') setLimit(previous.limit)
+  }, [previous, setLimit])
+  // A header button asked for a check or a run: take it over once.
+  if (requestedMode && requestedMode !== mode) setMode(requestedMode)
+  useEffect(() => {
+    if (requestedMode) clearRequestedMode()
+  }, [requestedMode, clearRequestedMode])
   useEffect(() => {
     setDraftLimit(limit || undefined)
     return () => setDraftLimit(undefined)

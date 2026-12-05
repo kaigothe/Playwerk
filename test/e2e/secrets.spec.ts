@@ -29,7 +29,7 @@ test('a secret in the clear is found, encrypted with one click, and an exception
   )
   await openProject(page, root)
 
-  await page.getByRole('button', { name: 'Ausführen' }).click()
+  await page.getByTestId('nav-run').click()
   await page.getByTestId('run-tab-check').click()
   await page.getByTestId('secrets-run').click()
   const finding = page.getByTestId('secret').filter({ hasText: 'inventory/group_vars/dev.yml:3' })
