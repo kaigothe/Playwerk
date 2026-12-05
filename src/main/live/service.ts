@@ -313,7 +313,10 @@ export class LiveService {
       ),
     )
     if (NEEDS_VAULT.test(`${result.stderr}\n${result.stdout}`)) return { status: 'vault-locked' }
-    const facts = parseSetupOutput(result.stdout)
+    // A host that failed still prints `ansible_facts` (just the interpreter it looked for): only a
+    // successful answer holds facts.
+    const succeeded = result.exitCode === 0 && /\|\s*SUCCESS\s*=>/.test(result.stdout)
+    const facts = succeeded ? parseSetupOutput(result.stdout) : undefined
     if (!facts) {
       const message = firstLines(result.stdout || result.stderr)
       return /UNREACHABLE/.test(result.stdout)

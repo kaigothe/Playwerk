@@ -1,7 +1,10 @@
-import { resolve } from 'node:path'
+import { mkdtemp } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { HostTestResult } from '../../src/shared/inventory'
 import type { RunEvent } from '../../src/shared/run'
+import { LiveService } from '../../src/main/live/service'
 import { RunService } from '../../src/main/run/service'
 import { LocalController } from '../../src/main/bridge/local-controller'
 import { testConnection } from '../../src/main/inventory/connection-test'
@@ -149,4 +152,55 @@ describe.runIf(process.env['PLAYWERK_TEST_HOSTS'] === '1')('SSH test hosts', () 
     expect(changed.sort()).toEqual(['th-debian', 'th-rocky'])
     expect(await exists()).toBe(true)
   }, 180_000)
+
+  it('loads the facts of real hosts over SSH, tells a host without Python, and caches them', async () => {
+    const env = process.env as Record<string, string>
+    const controller = new LocalController(env)
+    const cache = await mkdtemp(join(tmpdir(), 'playwerk-facts-'))
+    let clock = new Date('2026-12-05T10:00:00Z')
+    const service = new LiveService({
+      getRoot: () => Promise.resolve(repoRoot),
+      inventory: {
+        sources: () =>
+          Promise.resolve({
+            sources: ['test/hosts/inventory.yml'],
+            preferred: 'test/hosts/inventory.yml',
+          }),
+      },
+      controller: () => Promise.resolve(controller),
+      locateTool: (tool: string) => controller.which(tool),
+      toolEnv: () => Promise.resolve(env),
+      vaultSession: () => Promise.resolve(undefined),
+      cacheDir: () => cache,
+      now: () => clock,
+      // The minimal subset: what the hosts say about themselves, quickly.
+      setupArgs: 'gather_subset=!all,!min,distribution',
+    } as never)
+
+    const debian = await service.facts('th-debian')
+    expect(debian.status === 'ok' ? debian.facts['ansible_distribution'] : debian).toBe('Debian')
+    const rocky = await service.facts('th-rocky')
+    expect(rocky.status === 'ok' ? rocky.facts['ansible_distribution'] : rocky).toBe('Rocky')
+    if (debian.status !== 'ok') return
+    expect(debian.cached).toBe(false)
+    expect(debian.collectedAt).toBe('2026-12-05T10:00:00.000Z')
+
+    // Asked again an hour later: from the cache, with the time of the first collection.
+    clock = new Date('2026-12-05T11:00:00Z')
+    expect(await service.facts('th-debian')).toMatchObject({
+      status: 'ok',
+      cached: true,
+      collectedAt: debian.collectedAt,
+    })
+    expect(await service.facts('th-debian', undefined, true)).toMatchObject({
+      status: 'ok',
+      cached: false,
+      collectedAt: '2026-12-05T11:00:00.000Z',
+    })
+
+    // A host without Python gives no facts, and the answer says so instead of an empty list.
+    const without = await service.facts('th-nopython')
+    expect(without.status).not.toBe('ok')
+    expect(JSON.stringify(without).toLowerCase()).toContain('python')
+  }, 240_000)
 })

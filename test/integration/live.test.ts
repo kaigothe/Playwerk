@@ -223,6 +223,30 @@ describe('values that may come from an encrypted file', () => {
   })
 })
 
+describe('facts of a host that failed', () => {
+  it('are no facts: a failed answer still prints the interpreter it looked for, and is not kept', async () => {
+    const cache = await mkdtemp(join(tmpdir(), 'playwerk-failed-facts-'))
+    const stdout = `nopy | FAILED! => {\n    "ansible_facts": {\n        "discovered_interpreter_python": "/usr/bin/python3"\n    },\n    "msg": "The module interpreter '/usr/bin/python3' was not found."\n}\n`
+    const service = new LiveService({
+      getRoot: () => Promise.resolve('/p'),
+      inventory: { sources: () => Promise.resolve({ sources: ['inv'], preferred: 'inv' }) },
+      controller: () =>
+        Promise.resolve({
+          run: () => Promise.resolve({ exitCode: 2, stdout, stderr: '' }),
+        } as never),
+      locateTool: () => Promise.resolve('/bin/ansible'),
+      toolEnv: () => Promise.resolve({}),
+      vaultSession: () => Promise.resolve(undefined),
+      cacheDir: () => cache,
+    } as never)
+    const result = await service.facts('nopy')
+    expect(result.status).toBe('failed')
+    expect(JSON.stringify(result)).toContain('interpreter')
+    // Nothing was cached: the next ask runs again instead of answering from a file.
+    expect(await readdir(cache).catch(() => [])).toEqual([])
+  })
+})
+
 describe('reading the output of the generated play', () => {
   it('finds the variables in the default callback output', async () => {
     const { parsePlayDump } = await import('../../src/main/live/service')
