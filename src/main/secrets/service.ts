@@ -5,6 +5,7 @@ import {
   applyExceptions,
   formatException,
   MAX_SCANNED_BYTES,
+  SKIPPED_FOLDER_NAMES,
   parseExceptions,
   rules,
   scanText,
@@ -19,15 +20,6 @@ export const IGNORE_FILE = '.playwerk/secrets-ignore'
 
 export class SecretsInputError extends Error {}
 
-const SKIPPED_FOLDERS = new Set([
-  '.git',
-  'node_modules',
-  '.venv',
-  '__pycache__',
-  '.playwerk',
-  '.idea',
-  '.vscode',
-])
 const MAX_FILES = 5000
 
 export interface SecretsDeps {
@@ -79,7 +71,7 @@ export class SecretsService {
         if (depth > 10 || incomplete) return
         const entries = await readdir(join(root, dir), { withFileTypes: true }).catch(() => [])
         for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
-          if (SKIPPED_FOLDERS.has(entry.name)) continue
+          if (SKIPPED_FOLDER_NAMES.has(entry.name)) continue
           const rel = dir === '' ? entry.name : `${dir}/${entry.name}`
           if (entry.isDirectory()) await walk(rel, depth + 1)
           else if (entry.isFile()) {

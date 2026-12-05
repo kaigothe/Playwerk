@@ -219,3 +219,35 @@ playbooks/y.yml  jwt
     )
   })
 })
+
+describe("what is not the project's own configuration", () => {
+  it('leaves installed collections and other tool folders alone', () => {
+    const text = 'password: hunter2hunter2\n'
+    expect(scanText('roles/web/vars/main.yml', text)).toHaveLength(1)
+    expect(scanText('.ansible/collections/ansible_collections/x/y/vars.yml', text)).toEqual([])
+    expect(scanText('collections/ansible_collections/x/y/vars.yml', text)).toEqual([])
+    expect(scanText('.venv/lib/site-packages/x/vars.yml', text)).toEqual([])
+  })
+
+  it('does not read source code or JSON as variables', () => {
+    expect(scanText('plugins/client.py', 'password = str(data["password"])\n')).toEqual([])
+    expect(scanText('plugins/client.py', 'self._auth_configs = auth_configs\n')).toEqual([])
+    expect(
+      scanText('package-lock.json', '"integrity": "sha512-Zk3Qd8Xv7LmN2pRtYw0aBcD9eFgHiJkL"\n'),
+    ).toEqual([])
+    // A secret of a known kind is found in any file.
+    const key = '-----BEGIN RSA PRIVATE KEY-----\n'
+    expect(scanText('plugins/client.py', key).map((f) => f.rule)).toEqual(['private-key'])
+  })
+
+  it('does not take a setting of a word for a secret', () => {
+    expect(scanText('.github/workflows/docs.yml', '    id-token: write\n')).toEqual([])
+    expect(scanText('vars.yml', 'auth: basic\n')).toEqual([])
+    expect(scanText('vars.yml', 'db_password: s3cretValue\n')).toHaveLength(1)
+  })
+
+  it('still reads files of the inventory that have no extension', () => {
+    expect(scanText('inventory/hosts', 'web ansible_password=hunter2hunter2\n').length).toBe(0)
+    expect(scanText('inventory/hosts', 'ansible_password=hunter2hunter2\n')).toHaveLength(1)
+  })
+})

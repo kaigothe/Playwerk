@@ -91,6 +91,45 @@ export const ruleIds = Object.keys(rules) as RuleId[]
 const SECRET_NAME =
   /(^|[_.-])(password|passwd|passphrase|secret|token|api[_-]?key|apikey|private[_-]?key|access[_-]?key|credentials?|auth)([_.-]|$)|_key$/i
 
+/**
+ * Folders that hold other people's code or tool output, never the project's own files: installed
+ * collections (`.ansible`), dependencies, virtual environments, caches.
+ */
+export const SKIPPED_FOLDER_NAMES: ReadonlySet<string> = new Set([
+  '.git',
+  'node_modules',
+  '.venv',
+  'venv',
+  '.tox',
+  '__pycache__',
+  '.mypy_cache',
+  '.pytest_cache',
+  '.cache',
+  '.ansible',
+  'ansible_collections',
+  'site-packages',
+  '.terraform',
+  '.playwerk',
+  '.idea',
+  '.vscode',
+])
+
+/** Whether a path lies in a folder that is left out. */
+export function isSkippedPath(path: string): boolean {
+  return path.split('/').some((part) => SKIPPED_FOLDER_NAMES.has(part))
+}
+
+/**
+ * Files in which `name: value` and `name=value` are variables of a configuration. In source code
+ * (`password = str(…)`) and in JSON (hashes of lock files) the same shape means something else.
+ */
+function isConfigFile(path: string): boolean {
+  const base = path.slice(path.lastIndexOf('/') + 1)
+  const dot = base.lastIndexOf('.')
+  if (dot <= 0) return true // `hosts`, `inventory`: files of the inventory have no extension
+  return /^(ya?ml|ini|cfg|conf|env|properties|toml|j2|jinja2?|tpl)$/i.test(base.slice(dot + 1))
+}
+
 /** A value that is not a secret in the clear: a reference, an expression, an empty or placeholder text. */
 function isReference(value: string): boolean {
   const v = value.trim()
@@ -99,6 +138,11 @@ function isReference(value: string): boolean {
   if (/^(\||>)[+-]?\d*$/.test(v)) return true // the start of a block scalar
   if (/^[<[].*[>\]]$/.test(v)) return true // <your password here>, [list]
   if (/^(change[-_ ]?me|todo|xxx+|\*+|<.*>|none|secret|password|example|your[-_ ].*)$/i.test(v))
+    return true
+  // A setting of a word, not a secret: `id-token: write`, `auth: basic`.
+  if (
+    /^(read|write|read-all|write-all|admin|basic|bearer|digest|always|never|default|auto)$/i.test(v)
+  )
     return true
   return false
 }
@@ -180,7 +224,9 @@ export function scanText(path: string, text: string, options: ScanOptions = {}):
   // An encrypted file is where secrets are meant to be.
   if (text.trimStart().startsWith('$ANSIBLE_VAULT;')) return []
   if (text.length > MAX_SCANNED_BYTES) return []
+  if (isSkippedPath(path)) return []
 
+  const configFile = isConfigFile(path)
   const lines = text.split(/\r?\n/)
   const inVault = vaultBlockLines(lines)
   const findings: SecretFinding[] = []
@@ -212,6 +258,7 @@ export function scanText(path: string, text: string, options: ScanOptions = {}):
     }
 
     // `name: value` (YAML) or `name=value` (INI, `-e`): a secret-looking name with a literal value.
+    if (!configFile) return
     const assignment = /^\s*(?:-\s+)?["']?([A-Za-z_][\w.-]*)["']?\s*[:=]\s*(.*)$/.exec(line)
     if (!assignment) return
     const [, name, rawValue] = assignment

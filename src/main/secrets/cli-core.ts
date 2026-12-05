@@ -4,6 +4,7 @@ import { join, relative, resolve, sep } from 'node:path'
 import { promisify } from 'node:util'
 import {
   applyExceptions,
+  isSkippedPath,
   MAX_SCANNED_BYTES,
   parseExceptions,
   rules,
@@ -56,14 +57,12 @@ function format(findings: SecretFinding[]): string {
   return lines.join('\n')
 }
 
-const SKIPPED = /(^|\/)(\.git|node_modules|\.venv|__pycache__|\.playwerk)(\/|$)/
-
 async function listFolder(root: string, folder: string, found: string[], depth = 0): Promise<void> {
   if (depth > 10 || found.length > 5000) return
   const { readdir } = await import('node:fs/promises')
   for (const entry of await readdir(join(root, folder), { withFileTypes: true }).catch(() => [])) {
     const rel = folder === '' ? entry.name : `${folder}/${entry.name}`
-    if (SKIPPED.test(rel)) continue
+    if (isSkippedPath(rel)) continue
     if (entry.isDirectory()) await listFolder(root, rel, found, depth + 1)
     else if (entry.isFile()) found.push(rel)
   }
@@ -106,7 +105,7 @@ export async function runCli(argv: string[], cwd: string): Promise<CliResult> {
     const names = (await git(root, ['diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z']))
       .toString()
       .split('\0')
-      .filter((name) => name !== '' && !SKIPPED.test(name))
+      .filter((name) => name !== '' && !isSkippedPath(name))
     for (const name of names) {
       const content = await git(root, ['show', `:${name}`]).catch(() => undefined)
       if (!content || content.length > MAX_SCANNED_BYTES || looksBinary(content)) continue
