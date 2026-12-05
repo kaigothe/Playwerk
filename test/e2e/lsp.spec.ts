@@ -227,6 +227,39 @@ test('the first suggestions of a session come at once, not after the server has 
   expect(Date.now() - started).toBeLessThan(1200)
 })
 
+test('Tab takes a module name one part at a time, Shift+Tab all of it', async ({
+  window: page,
+}) => {
+  const root = await projectWithPlaybook(`- name: Typing test
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Second task
+      
+`)
+  await openPlaybook(page, root)
+  await ready(page)
+
+  await page.locator('.monaco-editor .view-line', { hasText: 'Second task' }).click()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('End')
+  // One letter is enough.
+  await page.keyboard.type('a')
+  const widget = page.locator('.suggest-widget.visible')
+  const line = page.locator('.monaco-editor .view-line', { hasText: 'a' }).last()
+  await expect(widget).toContainText('ansible.builtin', { timeout: 20_000 })
+
+  await page.keyboard.press('Tab')
+  await expect(line).toHaveText(/^\s*ansible\.$/)
+  await expect(widget).toContainText('ansible.builtin', { timeout: 20_000 })
+  await page.keyboard.press('Tab')
+  await expect(line).toHaveText(/^\s*ansible\.builtin\.$/)
+  await expect(widget).toBeVisible({ timeout: 20_000 })
+  // The whole of the selected name.
+  await page.keyboard.press('Shift+Tab')
+  await expect(line).toHaveText(/^\s*ansible\.builtin\.\w+:?/)
+})
+
 test('inside {{ }} the variables the project defines are suggested', async ({ window: page }) => {
   const root = await repoWith({
     'playbooks/site.yml': `- name: Variables test
