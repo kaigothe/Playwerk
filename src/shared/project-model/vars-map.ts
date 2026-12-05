@@ -1,7 +1,7 @@
 import type { Node, YAMLMap } from 'yaml'
 import type { PrecedenceId } from './precedence-table'
 import type { Certainty, VarDefinition, VarScope } from './types'
-import { excerptOf, hasJinja, keyName, lineOf, type Parsed } from './yaml-util'
+import { hasJinja, keyName, lineOf, shownValue, type Parsed } from './yaml-util'
 
 export interface DefinitionContext {
   path: string
@@ -28,7 +28,7 @@ export function definitionsOfMap(
     if (name === undefined || name === '') continue
     const value = pair.value as Node | null
     const encrypted = value?.tag === '!vault'
-    const text = encrypted ? '' : excerptOf(parsed, value)
+    const text = encrypted ? '' : shownValue(parsed, value)
     const dynamicName = hasJinja(name)
 
     let certainty: Certainty = context.certainty ?? 'static'

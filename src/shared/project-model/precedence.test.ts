@@ -222,7 +222,7 @@ describe('the context of a play', () => {
 })
 
 describe('what is not certain', () => {
-  it('marks a name a run may set, and everything for a host with an encrypted file', () => {
+  it('marks a name a run may set, and notes an encrypted file once for the host', () => {
     const dynamic = {
       'inventory/group_vars/all.yml': 'v: 1\nplain: 2\n',
       'site.yml': '- hosts: all\n  tasks:\n    - ansible.builtin.set_fact:\n        v: 3\n',
@@ -237,13 +237,13 @@ describe('what is not certain', () => {
     }
     const enc = resolveHost(buildProjectModel(files(encrypted), options), plain, 'h1')
     expect(enc.encryptedFiles).toEqual(['inventory/group_vars/web/vault.yml'])
-    expect(enc.variables[0]!.uncertain).toBe(true)
-    // A host the encrypted file does not belong to is not affected.
+    // The encrypted file is noted once for the host, not on every variable.
+    expect(enc.variables[0]!.uncertain).toBe(false)
+    // A host the encrypted file does not belong to has no such note.
     const other = inventory({ all: { children: ['db'] }, db: { hosts: ['d1'] } })
     expect(
-      resolveHost(buildProjectModel(files(encrypted), options), other, 'd1').variables[0]!
-        .uncertain,
-    ).toBe(false)
+      resolveHost(buildProjectModel(files(encrypted), options), other, 'd1').encryptedFiles,
+    ).toEqual([])
   })
 
   it('keeps an expression as it is, and notes which variables it needs', () => {

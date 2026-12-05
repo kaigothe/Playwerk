@@ -1,6 +1,6 @@
 import { readdir, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import { ProjectIndex, type ProjectModel } from '@shared/project-model'
+import { buildProjectModel, ProjectIndex, type ProjectModel } from '@shared/project-model'
 
 const SKIPPED = new Set(['.git', 'node_modules', '.venv', '__pycache__', '.idea', '.vscode'])
 const MAX_FILES = 5000
@@ -88,5 +88,32 @@ export class ModelService {
 
   async model(): Promise<ProjectModel> {
     return (await this.sync()).model
+  }
+
+  /**
+   * The model with the names from files that are encrypted as a whole, where `namesOf` can read them
+   * (the vault is open). The names come as definitions with an encrypted value, placed by the same
+   * rules as any file of that path; a file whose names are known is no longer "unknown content".
+   * The values are never part of it.
+   */
+  async modelWithVaultNames(
+    namesOf: (path: string) => Promise<string[] | undefined>,
+  ): Promise<ProjectModel> {
+    const base = await this.model()
+    if (base.encryptedFiles.length === 0) return base
+    const files: Array<{ path: string; text: string }> = []
+    for (const path of base.encryptedFiles) {
+      const names = await namesOf(path).catch(() => undefined)
+      if (!names || names.length === 0) continue
+      files.push({ path, text: names.map((n) => `${JSON.stringify(n)}: !vault x\n`).join('') })
+    }
+    if (files.length === 0) return base
+    const named = buildProjectModel(files, { inventorySources: await this.deps.inventorySources() })
+    const placed = new Set(named.definitions.map((definition) => definition.path))
+    return {
+      ...base,
+      definitions: [...base.definitions, ...named.definitions],
+      encryptedFiles: base.encryptedFiles.filter((path) => !placed.has(path)),
+    }
   }
 }

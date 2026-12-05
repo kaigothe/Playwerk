@@ -61,6 +61,28 @@ describe('the model of the test project', () => {
     })
   })
 
+  it('adds the names of an encrypted file when they can be read, never their values', async () => {
+    const file = 'inventory/group_vars/prod/vault.yml'
+    const read = (path: string) =>
+      Promise.resolve(path === file ? ['vault_api_key', 'vault_token'] : undefined)
+    const model = await service.modelWithVaultNames(read)
+    expect(model.encryptedFiles).not.toContain(file)
+    expect(lookup(model, 'vault_api_key').definitions).toEqual([
+      expect.objectContaining({
+        certainty: 'encrypted',
+        value: '',
+        path: file,
+        source: 'inventory-dir-group',
+        scope: { kind: 'group', name: 'prod' },
+      }),
+    ])
+    expect(lookup(model, 'vault_token').definitions).toHaveLength(1)
+    // Locked: nothing is added and the file stays "unknown content".
+    const locked = await service.modelWithVaultNames(() => Promise.resolve(undefined))
+    expect(locked.encryptedFiles).toContain(file)
+    expect(lookup(locked, 'vault_api_key').definitions).toHaveLength(0)
+  })
+
   it('marks what a run decides (set_fact, register, include_vars) as dynamic, with the reason', async () => {
     await writeFile(
       join(root, 'playbooks/dynamic.yml'),

@@ -57,14 +57,18 @@ describe('group_vars and host_vars', () => {
     })
   })
 
-  it('holds the value as written, cut short, and marks an expression', () => {
+  it('holds the value as a person reads it, cut short, and marks an expression', () => {
     const r = model({
-      'group_vars/all.yml': `url: "http://{{ host }}:{{ port }}/path"\nlong: ${'x'.repeat(200)}\n`,
+      'group_vars/all.yml': `url: "http://{{ host }}:{{ port }}/path"\nname: 'plain'\nports:\n  - 80\n  - "443"\n  - web\nnested:\n  - a: 1\nlong: ${'x'.repeat(200)}\n`,
     })
     expect(find(r.definitions, 'url')[0]).toMatchObject({
       isExpression: true,
-      value: '"http://{{ host }}:{{ port }}/path"',
+      value: 'http://{{ host }}:{{ port }}/path',
     })
+    // No quotes around a string, a list of plain values in one line; anything involved as written.
+    expect(find(r.definitions, 'name')[0]!.value).toBe('plain')
+    expect(find(r.definitions, 'ports')[0]!.value).toBe('[80, 443, web]')
+    expect(find(r.definitions, 'nested')[0]!.value).toBe('- a: 1')
     expect(find(r.definitions, 'long')[0]!.value.length).toBeLessThanOrEqual(80)
   })
 })
