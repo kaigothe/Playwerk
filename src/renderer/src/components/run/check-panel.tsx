@@ -98,9 +98,11 @@ function FindingRow({ finding }: { finding: Finding }) {
   )
 }
 
-function Results({ kind }: { kind: CheckKind }) {
+/** The result of a check. With `path`, only the findings of that file (the editor's side panel). */
+export function Results({ kind, path }: { kind: CheckKind; path?: string }) {
   const { t } = useTranslation()
-  const findings = useCheckStore((state) => state.findings[kind])
+  const all = useCheckStore((state) => state.findings[kind])
+  const findings = path === undefined ? all : all.filter((finding) => finding.path === path)
   const problem = useCheckStore((state) => state.problem[kind])
   const ran = useCheckStore((state) => state.ran[kind])
   const ask = useVaultStore((state) => state.ask)

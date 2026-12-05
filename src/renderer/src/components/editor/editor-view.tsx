@@ -1,14 +1,16 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FileCode2, Lock, TriangleAlert, X } from 'lucide-react'
+import { FileCode2, Lock, PanelRightOpen, TriangleAlert, X } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import { Busy } from '@renderer/components/ui/spinner'
 import { errorMessageKey } from '@renderer/lib/ipc'
 import { cn } from '@renderer/lib/utils'
 import { useEditorStore, type EditorTab } from '@renderer/stores/editor-store'
+import { useNavigationStore } from '@renderer/stores/navigation-store'
 import { useVaultStore } from '@renderer/stores/vault-store'
 import { EncryptValueDialog, ShowValueDialog } from '@renderer/components/vault/value-dialogs'
 import { CloseDialog } from './close-dialog'
+import { EditorSidePanel } from './side-panel'
 import { MonacoHost } from './monaco-host'
 
 function TabBar() {
@@ -19,17 +21,19 @@ function TabBar() {
   const requestClose = useEditorStore((state) => state.requestClose)
 
   return (
-    <div role="tablist" aria-label={t('editor.tabs')} className="flex overflow-x-auto border-b">
+    <div
+      role="tablist"
+      aria-label={t('editor.tabs')}
+      className="flex h-9 shrink-0 items-stretch overflow-x-auto border-b bg-rail"
+    >
       {tabs.map((tab) => {
         const active = tab.id === activeId
         return (
           <div
             key={tab.id}
             className={cn(
-              'group flex shrink-0 items-center border-r text-sm',
-              active
-                ? 'bg-accent text-accent-foreground'
-                : 'text-muted-foreground hover:bg-accent/40',
+              'group flex shrink-0 items-center text-[13px]',
+              active ? 'pw-active-tab' : 'text-muted-foreground hover:bg-accent/40',
             )}
           >
             <button
@@ -72,7 +76,28 @@ function TabBar() {
           </div>
         )
       })}
+      <PanelToggle />
     </div>
+  )
+}
+
+/** At the right end of the tab bar: opens the side panel again after it was closed. */
+function PanelToggle() {
+  const { t } = useTranslation()
+  const panel = useNavigationStore((state) => state.editorPanel)
+  const setPanel = useNavigationStore((state) => state.setEditorPanel)
+  if (panel) return null
+  return (
+    <button
+      type="button"
+      onClick={() => setPanel('lint')}
+      aria-label={t('editor.panel.open')}
+      title={t('editor.panel.open')}
+      data-testid="panel-open"
+      className="ml-auto px-3 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[2px] focus-visible:ring-ring/60"
+    >
+      <PanelRightOpen className="size-4" aria-hidden />
+    </button>
   )
 }
 
@@ -178,33 +203,36 @@ export function EditorView() {
   }, [active, save])
 
   return (
-    <section className="flex h-full min-w-0 flex-col" aria-label={t('nav.editor')}>
-      <TabBar />
-      {!active && (
-        <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
-          <h1 className="font-display text-xl">{t('nav.editor')}</h1>
-          <p className="max-w-md text-sm text-muted-foreground">{t('editor.empty')}</p>
-        </div>
-      )}
-      {active && <ExternalBanner tab={active} />}
-      {active && active.status === 'text' && (
-        <MonacoHost
-          key="host"
-          tabId={active.id}
-          path={active.path}
-          onSave={() => void save(active.id)}
-        />
-      )}
-      {active && active.status !== 'text' && <Notice tab={active} />}
-      {active?.status === 'text' && active.error && active.error !== 'conflict' && (
-        <p
-          className="border-t px-3 py-1.5 text-xs text-destructive"
-          role="alert"
-          data-testid="editor-error"
-        >
-          {t(errorMessageKey(active.error))}
-        </p>
-      )}
+    <section className="flex h-full min-w-0" aria-label={t('nav.editor')}>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <TabBar />
+        {!active && (
+          <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
+            <h1 className="font-display text-xl">{t('nav.editor')}</h1>
+            <p className="max-w-md text-sm text-muted-foreground">{t('editor.empty')}</p>
+          </div>
+        )}
+        {active && <ExternalBanner tab={active} />}
+        {active && active.status === 'text' && (
+          <MonacoHost
+            key="host"
+            tabId={active.id}
+            path={active.path}
+            onSave={() => void save(active.id)}
+          />
+        )}
+        {active && active.status !== 'text' && <Notice tab={active} />}
+        {active?.status === 'text' && active.error && active.error !== 'conflict' && (
+          <p
+            className="border-t px-3 py-1.5 text-xs text-destructive"
+            role="alert"
+            data-testid="editor-error"
+          >
+            {t(errorMessageKey(active.error))}
+          </p>
+        )}
+      </div>
+      <EditorSidePanel />
       <CloseDialog />
       <ShowValueDialog />
       <EncryptValueDialog />

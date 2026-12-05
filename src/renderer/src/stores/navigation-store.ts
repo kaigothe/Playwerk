@@ -21,12 +21,16 @@ export function isPlanned(section: Section): section is PlannedSection {
   return (plannedSections as readonly string[]).includes(section)
 }
 
+export type EditorPanel = 'lint' | 'search'
 export type RunTab = 'run' | 'check'
 export type RunMode = 'check' | 'run'
 
 interface NavigationState {
   section: Section
   setSection: (section: Section) => void
+  /** The side panel of the editor: which tab is open, or none. */
+  editorPanel: EditorPanel | undefined
+  setEditorPanel: (panel: EditorPanel | undefined) => void
   /** The tab shown in the Run area. */
   runTab: RunTab
   setRunTab: (tab: RunTab) => void
@@ -43,6 +47,8 @@ interface NavigationState {
 export const useNavigationStore = create<NavigationState>()((set) => ({
   section: 'project',
   setSection: (section) => set({ section }),
+  editorPanel: 'lint',
+  setEditorPanel: (editorPanel) => set({ editorPanel }),
   runTab: 'run',
   setRunTab: (runTab) => set({ runTab }),
   target: '',
