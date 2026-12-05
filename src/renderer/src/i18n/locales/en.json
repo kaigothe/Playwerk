@@ -518,6 +518,14 @@
       "whatHappens": "What will happen",
       "fromCheck": "from check at {{time}}",
       "checkCurrent": "Check is current · no file changed since {{time}}"
+    },
+    "matrix": {
+      "title": "Task × host",
+      "ok": "ok",
+      "wouldChange": "would change",
+      "changed": "changed",
+      "failed": "failed",
+      "skipped": "skipped"
     }
   },
   "environments": {
@@ -696,7 +704,9 @@
   "header": {
     "target": "Target host:",
     "check": "Check (--diff)",
-    "run": "Run"
+    "run": "Run",
+    "runningCheck": "Check mode running",
+    "runningRun": "Run in progress"
   },
   "planned": {
     "badge": "To be built",

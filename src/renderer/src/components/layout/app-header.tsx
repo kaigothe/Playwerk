@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Play } from 'lucide-react'
 import markOnDark from '@assets/logo/playwerk-mark-dark-bg.svg'
@@ -8,6 +8,7 @@ import { useEditorStore } from '@renderer/stores/editor-store'
 import { useInventoryStore } from '@renderer/stores/inventory-store'
 import { useNavigationStore } from '@renderer/stores/navigation-store'
 import { useProjectStore } from '@renderer/stores/project-store'
+import { useRunStore } from '@renderer/stores/run-store'
 import { useThemeStore } from '@renderer/stores/theme-store'
 
 /** Loads the inventory once a project is open, so that the header can offer its servers. */
@@ -18,6 +19,29 @@ function useInventoryForHeader(path: string | undefined): void {
     store.begin(path)
     if (!store.result && !store.loading) void store.init()
   }, [path])
+}
+
+/** While a run is in progress: its mode and how long it has been going, in the warning colour. */
+function RunningIndicator() {
+  const { t } = useTranslation()
+  const startedAt = useRunStore((state) =>
+    state.run?.phase === 'running' ? state.run.startedAt : undefined,
+  )
+  const mode = useRunStore((state) => state.run?.options.mode)
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (startedAt === undefined) return
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [startedAt])
+  if (startedAt === undefined) return null
+  const seconds = Math.max(0, Math.round((now - startedAt) / 1000))
+  const clock = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
+  return (
+    <span className="text-xs text-warning" role="status" data-testid="header-running">
+      ● {t(mode === 'check' ? 'header.runningCheck' : 'header.runningRun')} · {clock}
+    </span>
+  )
 }
 
 /**
@@ -73,6 +97,7 @@ export function AppHeader() {
         </span>
       )}
       <div className="flex-1" />
+      <RunningIndicator />
       {project && (
         <>
           <label className="flex items-center gap-2 text-muted-foreground">

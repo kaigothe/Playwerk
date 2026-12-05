@@ -518,6 +518,14 @@
       "whatHappens": "Was passiert",
       "fromCheck": "aus Check von {{time}}",
       "checkCurrent": "Check ist aktuell · keine Dateiänderung seit {{time}}"
+    },
+    "matrix": {
+      "title": "Task × Host",
+      "ok": "ok",
+      "wouldChange": "würde ändern",
+      "changed": "geändert",
+      "failed": "fehlgeschlagen",
+      "skipped": "übersprungen"
     }
   },
   "environments": {
@@ -696,7 +704,9 @@
   "header": {
     "target": "Ziel-Host:",
     "check": "Check (--diff)",
-    "run": "Ausführen"
+    "run": "Ausführen",
+    "runningCheck": "Check-Modus läuft",
+    "runningRun": "Lauf läuft"
   },
   "planned": {
     "badge": "Soll gebaut werden",
