@@ -179,6 +179,48 @@ describe('RunPanel', () => {
     expect(summary.querySelector('[data-col="changed"]')!.textContent).toBe('1')
   })
 
+  it('explains a connection problem in plain words, and keeps what Ansible said', async () => {
+    const { emit } = setup()
+    render(<RunView />)
+    await vi.waitFor(() =>
+      expect(screen.getByTestId('run-playbook').textContent).toContain('events.yml'),
+    )
+    await userEvent.click(screen.getByTestId('run-start'))
+    emit(ansible({ type: 'play-start', play: 'Event sample' }))
+    emit(ansible({ type: 'task-start', taskId: 't1', task: 'Gathering Facts', isHandler: false }))
+    const fail = (host: string, status: 'unreachable' | 'failed', msg: string) =>
+      emit(
+        ansible({
+          type: 'host-result',
+          taskId: 't1',
+          task: 'Gathering Facts',
+          host,
+          status,
+          ignored: false,
+          msg,
+          result: { msg },
+        }),
+      )
+    fail('a', 'unreachable', 'Failed to connect to the host via ssh: Host key verification failed.')
+    fail('b', 'unreachable', 'WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED! Offending ECDSA key')
+    fail('c', 'unreachable', 'user@c: Permission denied (publickey,password).')
+    fail('d', 'failed', 'Something nobody planned for')
+
+    await screen.findAllByTestId('run-host')
+    const hints = screen.getAllByTestId('run-failure-hint')
+    expect(hints.map((h) => h.getAttribute('data-reason'))).toEqual([
+      'host-key-unknown',
+      'host-key-changed',
+      'auth',
+    ])
+    expect(hints[0]!.textContent).toContain('known_hosts')
+    expect(hints[0]!.textContent).toContain('Host key verification failed')
+    // The unknown failure stays as it was: Ansible's text, no explanation.
+    const rows = screen.getAllByTestId('run-host')
+    expect(within(rows[3]!).queryByTestId('run-failure-hint')).toBeNull()
+    expect(rows[3]!.textContent).toContain('Something nobody planned for')
+  })
+
   it('shows the same run as a log, which can be copied', async () => {
     const { emit } = setup()
     const copy = vi.fn().mockResolvedValue(undefined)
