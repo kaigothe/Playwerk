@@ -643,6 +643,17 @@
     "open": "Open {{path}}, line {{line}} in the editor",
     "uncertain": "uncertain",
     "uncertainHint": "Something that only a run knows (set_fact, register, include_vars) may also apply. Do not rely on this answer alone.",
+    "graph": {
+      "openFile": "Open {{path}} in the editor",
+      "gives": "gives {{count}}",
+      "covers": "covers {{count}}",
+      "modeSummary": "One line per place; the number is how many values it gives. Choose a variable or filter (up to 30) to get one line per variable.",
+      "modeDetail": "One line per variable.",
+      "legendWins": "applies",
+      "legendCovered": "covered",
+      "clearSelection": "Clear the choice \"{{name}}\"",
+      "failed": "The graph could not be calculated."
+    },
     "dependsOn": "Uses",
     "wins": "wins",
     "covered": "covered",
@@ -668,6 +679,7 @@
     "secretHint": "The value shows while the pointer rests on it",
     "tab": {
       "variables": "Variables",
+      "graph": "Graph",
       "facts": "Facts",
       "library": "Library"
     },

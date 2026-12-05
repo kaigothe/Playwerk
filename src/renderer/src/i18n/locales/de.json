@@ -643,6 +643,17 @@
     "open": "{{path}}, Zeile {{line}} im Editor öffnen",
     "uncertain": "unsicher",
     "uncertainHint": "Dazu kann auch etwas gelten, das erst ein Lauf kennt (set_fact, register, include_vars). Verlass dich nicht allein auf diese Antwort.",
+    "graph": {
+      "openFile": "{{path}} im Editor öffnen",
+      "gives": "liefert {{count}}",
+      "covers": "überdeckt {{count}}",
+      "modeSummary": "Eine Linie pro Quelle; die Zahl sagt, wie viele Werte sie liefert. Wähle eine Variable oder filtere (bis 30), dann gibt es eine Linie pro Variable.",
+      "modeDetail": "Eine Linie pro Variable.",
+      "legendWins": "gilt",
+      "legendCovered": "überdeckt",
+      "clearSelection": "Auswahl „{{name}}“ aufheben",
+      "failed": "Der Graph konnte nicht berechnet werden."
+    },
     "dependsOn": "Benutzt",
     "wins": "gewinnt",
     "covered": "überdeckt",
@@ -668,6 +679,7 @@
     "secretHint": "Wert wird sichtbar, solange du mit der Maus darüber bleibst",
     "tab": {
       "variables": "Variablen",
+      "graph": "Graph",
       "facts": "Facts",
       "library": "Bibliothek"
     },

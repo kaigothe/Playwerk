@@ -23,7 +23,7 @@ interface VariablesState {
   factsLoading: boolean
   factsFailed: boolean
   factsSearch: string
-  tab: 'variables' | 'facts' | 'library'
+  tab: 'variables' | 'facts' | 'library' | 'graph'
   /** Vault values the user chose to show, by variable name: the clear text. */
   revealed: Record<string, string>
 
@@ -31,7 +31,7 @@ interface VariablesState {
   loadFacts: (refresh: boolean) => Promise<void>
   reveal: (name: string, ciphertext: string) => Promise<'ok' | 'locked' | 'failed'>
   revealHidden: (name: string) => Promise<'ok' | 'failed'>
-  setTab: (tab: 'variables' | 'facts' | 'library') => void
+  setTab: (tab: 'variables' | 'facts' | 'library' | 'graph') => void
   setFactsSearch: (search: string) => void
   begin: (project: string) => void
   choose: (host: string) => Promise<void>
