@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { expect, test } from './fixtures'
 
 test('app starts and shows the main window', async ({ app, window }) => {
@@ -16,4 +18,18 @@ test('app starts and shows the main window', async ({ app, window }) => {
 test('app uses the isolated userData folder', async ({ app, userDataDir }) => {
   const userData = await app.evaluate(({ app: electronApp }) => electronApp.getPath('userData'))
   expect(userData).toBe(userDataDir)
+})
+
+test('the built app creates its local database in userData', async ({ app, userDataDir }) => {
+  void app
+  const file = join(userDataDir, 'playwerk.db')
+  await expect.poll(() => existsSync(file)).toBe(true)
+  // Readable by SQLite, current schema.
+  const { DatabaseSync } = await import('node:sqlite')
+  const db = new DatabaseSync(file, { readOnly: true })
+  const tables = (
+    db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[]
+  ).map((t) => t.name)
+  db.close()
+  expect(tables).toEqual(expect.arrayContaining(['measurements', 'runs', 'recordings']))
 })
