@@ -12,6 +12,8 @@ interface CheckState {
   /** The last run of each kind finished (a clean result is a result). */
   ran: Record<CheckKind, boolean>
   running: CheckKind | undefined
+  /** What the running check looks at (for a lint: the file, or undefined for the project). */
+  runningTarget: string | undefined
   /** What was checked last, for the heading. */
   target: Record<CheckKind, string | undefined>
   /** The project the results belong to. */
@@ -28,36 +30,54 @@ const initial = {
   problem: { lint: undefined, syntax: undefined },
   ran: { lint: false, syntax: false },
   running: undefined,
+  runningTarget: undefined,
   target: { lint: undefined, syntax: undefined },
   forProject: undefined,
 } satisfies Partial<CheckState>
 
 export const useCheckStore = create<CheckState>()((set, get) => {
+  let pending:
+    { kind: CheckKind; target: string | undefined; call: () => Promise<CheckResult> } | undefined
   const run = async (
     kind: CheckKind,
     target: string | undefined,
     call: () => Promise<CheckResult>,
   ) => {
-    if (get().running) return
-    set({ running: kind })
+    if (get().running) {
+      // Asked for while another check runs (a save during a lint): do it right after, so the
+      // answer is not out of date. Only the newest request is kept.
+      pending = { kind, target, call }
+      return
+    }
+    set({ running: kind, runningTarget: target })
     try {
       const result = await call()
       set((state) => ({
         running: undefined,
+        runningTarget: undefined,
         findings: { ...state.findings, [kind]: result.status === 'ok' ? result.findings : [] },
         problem: { ...state.problem, [kind]: result.status === 'ok' ? undefined : result },
         ran: { ...state.ran, [kind]: true },
         target: { ...state.target, [kind]: target },
       }))
+      runPending()
     } catch (error) {
       console.error(`The ${kind} check could not be run`, error)
       set((state) => ({
         running: undefined,
+        runningTarget: undefined,
         findings: { ...state.findings, [kind]: [] },
         problem: { ...state.problem, [kind]: 'failed-to-run' },
         ran: { ...state.ran, [kind]: true },
       }))
+      runPending()
     }
+  }
+
+  const runPending = () => {
+    const next = pending
+    pending = undefined
+    if (next) void run(next.kind, next.target, next.call)
   }
 
   return {
