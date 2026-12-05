@@ -26,10 +26,10 @@ Die Oberfläche folgt Aufbau, Farben und Schrift der Mockups. Hell und Dunkel bl
 - **Abnahme:** Screenshots vorher/nachher in Hell und Dunkel; alle Tests grün.
 
 ### UI-02 · Fensterleiste im Theme
-- `nativeTheme.themeSource` im Hauptprozess an die Theme-Einstellung koppeln (`light`/`dark`), beim Start und bei jedem Wechsel (neuer IPC-Aufruf mit zod-Schema).
+- `nativeTheme.themeSource` im Hauptprozess an die Theme-Einstellung koppeln (`light`/`dark`), beim Start und bei jedem Wechsel. Kein neuer IPC-Aufruf nötig: der Wechsel läuft schon über `settings.update`.
 - Hintergrundfarbe des Fensters (`backgroundColor`) passend setzen, damit es beim Start nicht blitzt.
 - Prüfen, wie weit die native Leiste je Plattform mitzieht (macOS ja, Windows 11 meist ja, Linux je nach Desktop). Ergebnis in DECISIONS.md.
-- **Abnahme (manuell):** Wechsel Hell/Dunkel ändert die Fensterleiste auf macOS; Windows und Linux nach Möglichkeit.
+- **Abnahme:** E2E-Test für `themeSource` und Hintergrund. Manuell geprüft nur auf macOS; Windows und Linux offen (Kai, 2026-12-05: so festhalten).
 
 ### UI-03 · Shell-Umbau
 - Kopfleiste (40 px): Logo, „Playwerk.", Projekt und Pfad der offenen Datei, Ziel-Host-Auswahl, „Check (--diff)", „▶ Ausführen". Die Knöpfe nutzen die vorhandene Run-Logik und die Run-Bestätigung (M2-08).
