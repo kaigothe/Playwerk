@@ -127,6 +127,28 @@ const liveService = new LiveService({
   },
 })
 
+/**
+ * The names a file that is encrypted as a whole defines, while the vault is open (`undefined` when
+ * it is not). Read again only when the file changed; the values are dropped at once.
+ */
+const vaultNameCache = new Map<string, { mtimeMs: number; size: number; names: string[] }>()
+async function vaultNamesOf(path: string): Promise<string[] | undefined> {
+  if (!(await vaultService.status()).ids.some((id) => id.unlocked)) return undefined
+  const root = (await (await getProjects()).current())?.path
+  const info = root ? await stat(join(root, path)).catch(() => undefined) : undefined
+  const cached = vaultNameCache.get(path)
+  if (info && cached && cached.mtimeMs === info.mtimeMs && cached.size === info.size) {
+    return cached.names
+  }
+  const read = await vaultService.readFile(path)
+  if (read.status !== 'ok') return undefined
+  const parsed: unknown = parseYaml(read.content)
+  const names =
+    parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? Object.keys(parsed) : []
+  vaultNameCache.set(path, { mtimeMs: read.mtimeMs, size: read.size, names })
+  return names
+}
+
 const libraryService = new LibraryService({
   getRoot: async () => (await (await getProjects()).current())?.path,
   model: () => modelService.model(),
@@ -191,7 +213,8 @@ export const lspService = new LspService({
     controller: getController,
     findAnsibleDoc: () => locateTool('ansible-doc'),
   }),
-  projectVariables: async () => projectVariables(await modelService.model()),
+  projectVariables: async () =>
+    projectVariables(await modelService.modelWithVaultNames(vaultNamesOf)),
   fileExists: async (path) => {
     try {
       const root = (await (await getProjects()).current())?.path
@@ -403,7 +426,7 @@ export const ipcImplementation: IpcImplementation = {
           }
         }
         if (!(host in inventory.model.hosts)) return { status: 'unknown-host' as const }
-        const model = await modelService.model()
+        const model = await modelService.modelWithVaultNames(vaultNamesOf)
         return {
           status: 'ok' as const,
           resolution: resolveHost(model, inventory.model, host, play),

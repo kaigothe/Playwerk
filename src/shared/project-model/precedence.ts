@@ -246,10 +246,8 @@ export function resolveHost(
       winner: winner!.definition,
       overridden: covered.map((entry) => entry.definition),
       reasons: covered.map((entry) => explain(winner!, entry)),
-      uncertain:
-        dynamicNames.has(name) ||
-        winner!.definition.certainty === 'dynamic' ||
-        encryptedFiles.length > 0,
+      // A file encrypted as a whole is noted once for the host (`encryptedFiles`), not on every variable.
+      uncertain: dynamicNames.has(name) || winner!.definition.certainty === 'dynamic',
       dependsOn: winner!.definition.isExpression
         ? namesInExpression(stripJinjaDelimiters(winner!.definition.value))
         : [],

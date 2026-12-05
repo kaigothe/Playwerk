@@ -7,6 +7,7 @@ import {
   type Document,
   type Node,
   type Pair,
+  type Scalar,
   type YAMLMap,
 } from 'yaml'
 
@@ -42,6 +43,25 @@ export function excerptOf(parsed: Parsed, node: Node | null | undefined, max = 8
   if (!node?.range) return ''
   const raw = parsed.text.slice(node.range[0], node.range[1]).replace(/\s+/g, ' ').trim()
   return raw.length > max ? `${raw.slice(0, max - 1)}…` : raw
+}
+
+/**
+ * A value as a person reads it, not as the file spells it: a quoted string without its quotes, a
+ * list of plain values as `[a, b, c]`. Anything more involved is the text of the file, as `excerptOf`.
+ */
+export function shownValue(parsed: Parsed, node: Node | null | undefined, max = 80): string {
+  const cut = (text: string) => (text.length > max ? `${text.slice(0, max - 1)}…` : text)
+  const flat = (text: string) => text.replace(/\s+/g, ' ').trim()
+  if (isScalar(node) && typeof node.value === 'string') return cut(flat(node.value))
+  if (isSeq(node) && node.items.length > 0 && node.items.every((item) => isScalar(item))) {
+    const items = node.items.map((item) =>
+      typeof (item as Scalar).value === 'string'
+        ? flat((item as Scalar).value as string)
+        : excerptOf(parsed, item as Node, max),
+    )
+    return cut(`[${items.join(', ')}]`)
+  }
+  return excerptOf(parsed, node, max)
 }
 
 export function keyName(pair: Pair): string | undefined {
