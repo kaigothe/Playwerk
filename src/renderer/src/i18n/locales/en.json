@@ -205,7 +205,8 @@
       "trashTitle": "Move to trash?",
       "trashText": "“{{name}}” will be moved to the trash. You can restore it from there.",
       "trashAction": "Move to trash"
-    }
+    },
+    "vaultBadge": "vault"
   },
   "git": {
     "state": {
@@ -221,7 +222,9 @@
     "branch": "Branch {{branch}}",
     "detached": "Detached at {{commit}}",
     "ahead": "{{count}} commits ahead of the remote",
-    "behind": "{{count}} commits behind the remote"
+    "behind": "{{count}} commits behind the remote",
+    "footerChanged": "{{branch}} · {{count}} changed",
+    "footerClean": "{{branch}} · no changes"
   },
   "editor": {
     "tabs": "Open files",
@@ -262,7 +265,18 @@
     },
     "problems": "{{errors}} errors, {{warnings}} warnings",
     "unlockButton": "Unlock vault",
-    "vaultBadge": "encrypted"
+    "vaultBadge": "encrypted",
+    "panel": {
+      "title": "Side panel",
+      "lint": "Lint",
+      "search": "AI search",
+      "lintRun": "Check file",
+      "noFile": "Open a file to see its lint findings.",
+      "close": "Close side panel",
+      "open": "Open side panel",
+      "searchText": "This is where the AI search is to suggest Ansible modules for the selected text, locally on this computer.",
+      "searchPlan": "Planned in M3-10."
+    }
   },
   "vault": {
     "dialog": {

@@ -41,8 +41,8 @@ Die Oberfläche folgt Aufbau, Farben und Schrift der Mockups. Hell und Dunkel bl
 
 ### UI-04 · Editor und Explorer
 - Tab-Leiste: Türkis-Strich oben am aktiven Tab, Mockup-Abstände.
-- Explorer: Überschrift „PROJEKT", Einrückung, Git-Marke, Vault-Marke, aktive Zeile mit Türkis-Strich. Unten Branch und Änderungen.
-- Rechtes Panel mit Lint (vorhandener Check), KI-Suche als Platzhalter („soll gebaut werden", M3-10).
+- Explorer: Überschrift in Großbuchstaben (Text bleibt „Dateien", damit Beschriftungen und Tests gleich bleiben), Git-Marke, Vault-Marke, aktive Zeile mit Türkis-Strich. Unten Branch und Anzahl der Änderungen. **Nicht umgesetzt:** die Zeile „Collections: …", weil die App die installierten Collections noch nicht kennt.
+- Rechtes Seitenpanel (schließbar): Tab „Lint" zeigt die Befunde der offenen Datei mit Knopf „Datei prüfen" (vorhandener Check), Tab „KI-Suche" als Platzhalter („soll gebaut werden", M3-10).
 - Nicht Teil dieses Schritts: Doku-Block und Gerendert/Roh (M2-05).
 
 ### UI-05 · Ansichten angleichen

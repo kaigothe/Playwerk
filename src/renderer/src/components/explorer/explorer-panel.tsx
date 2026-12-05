@@ -1,6 +1,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FilePlus, FolderPlus, FolderSearch, Pencil, RefreshCw, Trash2 } from 'lucide-react'
+import {
+  FilePlus,
+  FolderPlus,
+  FolderSearch,
+  GitBranch,
+  Pencil,
+  RefreshCw,
+  Trash2,
+} from 'lucide-react'
 import { stateForPath } from '@shared/git-state'
 import { Button } from '@renderer/components/ui/button'
 import { Busy } from '@renderer/components/ui/spinner'
@@ -116,12 +124,12 @@ export function ExplorerPanel() {
 
   return (
     <aside
-      className="flex w-64 shrink-0 flex-col border-r"
+      className="flex w-[248px] shrink-0 flex-col border-r bg-card"
       aria-label={t('explorer.title')}
       data-testid="explorer"
     >
       <div className="flex items-center gap-0.5 border-b px-2 py-1.5">
-        <h2 className="mr-auto px-1 font-display text-sm">{t('explorer.title')}</h2>
+        <h2 className="pw-section-label mr-auto px-1">{t('explorer.title')}</h2>
         <IconButton
           label={t('explorer.newFile')}
           onClick={() => setNameAction({ type: 'create', kind: 'file', dir: targetDir() })}
@@ -183,9 +191,32 @@ export function ExplorerPanel() {
         </ul>
       </div>
 
+      <GitFooter />
+
       <NameDialog action={nameAction} onClose={() => setNameAction(undefined)} />
       <TrashDialog path={trashPath} onClose={() => setTrashPath(undefined)} />
     </aside>
+  )
+}
+
+/** Branch and number of changed files at the foot of the tree, as in the mockup. */
+function GitFooter() {
+  const { t } = useTranslation()
+  const git = useExplorerStore((state) => state.git)
+  if (!git?.isRepo || !git.branch) return null
+  const changed = Object.values(git.files).filter((state) => state !== 'ignored').length
+  return (
+    <div
+      className="flex items-center gap-1.5 border-t px-3.5 py-2.5 text-xs text-muted-foreground"
+      data-testid="explorer-git"
+    >
+      <GitBranch className="size-3.5 shrink-0" aria-hidden />
+      <span className="truncate">
+        {changed > 0
+          ? t('git.footerChanged', { branch: git.branch, count: changed })
+          : t('git.footerClean', { branch: git.branch })}
+      </span>
+    </div>
   )
 }
 

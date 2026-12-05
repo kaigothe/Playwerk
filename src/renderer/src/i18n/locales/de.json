@@ -205,7 +205,8 @@
       "trashTitle": "In den Papierkorb legen?",
       "trashText": "„{{name}}“ wird in den Papierkorb verschoben. Dort kannst du es wiederherstellen.",
       "trashAction": "In den Papierkorb"
-    }
+    },
+    "vaultBadge": "vault"
   },
   "git": {
     "state": {
@@ -221,7 +222,9 @@
     "branch": "Zweig {{branch}}",
     "detached": "Losgelöst bei {{commit}}",
     "ahead": "{{count}} Commits vor dem Remote",
-    "behind": "{{count}} Commits hinter dem Remote"
+    "behind": "{{count}} Commits hinter dem Remote",
+    "footerChanged": "{{branch}} · {{count}} geändert",
+    "footerClean": "{{branch}} · keine Änderungen"
   },
   "editor": {
     "tabs": "Geöffnete Dateien",
@@ -262,7 +265,18 @@
     },
     "problems": "{{errors}} Fehler, {{warnings}} Warnungen",
     "unlockButton": "Vault entsperren",
-    "vaultBadge": "verschlüsselt"
+    "vaultBadge": "verschlüsselt",
+    "panel": {
+      "title": "Seitenpanel",
+      "lint": "Lint",
+      "search": "KI-Suche",
+      "lintRun": "Datei prüfen",
+      "noFile": "Öffne eine Datei, um ihre Lint-Befunde zu sehen.",
+      "close": "Seitenpanel schließen",
+      "open": "Seitenpanel öffnen",
+      "searchText": "Hier soll die KI-Suche zum markierten Text passende Ansible-Module vorschlagen, lokal auf diesem Rechner.",
+      "searchPlan": "Geplant in M3-10."
+    }
   },
   "vault": {
     "dialog": {

@@ -13,10 +13,10 @@ const letters: Record<GitFileState, string> = {
 }
 
 const colours: Record<GitFileState, string> = {
-  modified: 'text-primary',
-  added: 'text-primary',
-  renamed: 'text-primary',
-  untracked: 'text-primary',
+  modified: 'text-warning',
+  added: 'text-success',
+  renamed: 'text-warning',
+  untracked: 'text-success',
   deleted: 'text-destructive',
   conflicted: 'text-destructive',
   ignored: 'text-muted-foreground',
