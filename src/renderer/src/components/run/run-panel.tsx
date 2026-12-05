@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import type { HostStatus } from '@shared/bridge/events'
 import { environmentOfHost, hostsOfPattern } from '@shared/environments'
+import { classifyFailure } from '@shared/failure'
 import type { InventoryModel } from '@shared/inventory'
 import type { RunOptions } from '@shared/run'
 import { Button } from '@renderer/components/ui/button'
@@ -416,8 +417,15 @@ function DiffView({ result }: { result: HostResult }) {
 function HostRow({ result }: { result: HostResult }) {
   const { t } = useTranslation()
   const { icon: Icon, color } = STATUS_STYLE[result.status]
+  // A connection or login problem is explained in plain words, with what to do; Ansible's own text stays below.
+  const failure =
+    (result.status === 'unreachable' || result.status === 'failed') && result.msg
+      ? classifyFailure(result.status, result.msg)
+      : undefined
+  const explained = failure !== undefined && failure !== 'unreachable' && failure !== 'unknown'
   return (
     <details
+      open={explained || undefined}
       className="px-3 py-1 text-sm"
       data-testid="run-host"
       data-host={result.host}
@@ -437,10 +445,22 @@ function HostRow({ result }: { result: HostResult }) {
               result.status === 'skipped' ? 'text-muted-foreground' : 'text-destructive',
             )}
           >
-            {result.msg}
+            {explained ? t(`inventory.test.reason.${failure}`) : result.msg}
           </span>
         )}
       </summary>
+      {explained && (
+        <div
+          className="mt-1 rounded-md border border-destructive/40 bg-destructive/10 p-2 text-xs"
+          data-testid="run-failure-hint"
+          data-reason={failure}
+        >
+          <p>{t(`inventory.test.hint.${failure}`)}</p>
+          <p className="mt-1 text-muted-foreground">
+            {t('inventory.test.original')}: <span className="font-mono">{result.msg}</span>
+          </p>
+        </div>
+      )}
       <DiffView result={result} />
       <pre className="mt-1 max-h-48 overflow-auto rounded-md bg-muted p-2 font-mono text-xs whitespace-pre-wrap">
         {JSON.stringify(result.result, null, 2)}
