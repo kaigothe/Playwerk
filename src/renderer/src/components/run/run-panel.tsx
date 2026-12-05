@@ -653,7 +653,15 @@ export function RunPanel() {
   const run = useRunStore((state) => state.run)
   return (
     <>
-      {run ? <LiveView run={run} /> : <StartForm previous={undefined} />}
+      {run ? (
+        <LiveView run={run} />
+      ) : (
+        // The form scrolls inside the area: on a small window its buttons must not slip under the
+        // status bar.
+        <div className="min-h-0 flex-1 overflow-auto">
+          <StartForm previous={undefined} />
+        </div>
+      )}
       <ProtectedRunDialog />
     </>
   )
