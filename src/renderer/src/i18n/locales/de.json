@@ -513,6 +513,14 @@
       "type": "Zum Bestätigen den Namen der Umgebung eingeben: {{name}}",
       "cancel": "Abbrechen",
       "confirm": "Auf geschützten Servern ausführen"
+    },
+    "matrix": {
+      "title": "Task × Host",
+      "ok": "ok",
+      "wouldChange": "würde ändern",
+      "changed": "geändert",
+      "failed": "fehlgeschlagen",
+      "skipped": "übersprungen"
     }
   },
   "environments": {
@@ -690,7 +698,9 @@
   "header": {
     "target": "Ziel-Host:",
     "check": "Check (--diff)",
-    "run": "Ausführen"
+    "run": "Ausführen",
+    "runningCheck": "Check-Modus läuft",
+    "runningRun": "Lauf läuft"
   },
   "planned": {
     "badge": "Soll gebaut werden",
