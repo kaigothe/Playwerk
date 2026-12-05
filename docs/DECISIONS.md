@@ -21,6 +21,7 @@
 | Markdown im YAML | `#\|`-Kommentare, gerendert wie Xcode-Doku, Ansible ignoriert sie |
 | Projektumfang | Lokale Ordner, Collections, Git; AWX/Semaphore später |
 | Auslastung | Momentwert plus 24-h-Verlauf; Messung alle 5 Min. (288 Werte pro Server), lokal in SQLite |
+| Lokale Datenbank (Spike M3-04.1) | **Entschieden: `node:sqlite`**, kein natives Modul. Gemessen: Electron 45.6.0 (Node 24.23) öffnet eine Datenbank und fragt sie ab, SQLite 3.54.1; in Node 22 gibt es noch eine Warnung "experimental". **Eine Datei für alle Projekte** (`playwerk.db` in den App-Daten), jede Zeile mit einem Projekt-Schlüssel (16 Zeichen vom SHA-256 des Projektordners): kein Eintrag im Projektordner, Verlauf und Messwerte gehen mit dem Projekt nicht ins Git. WAL, Migrationen über `PRAGMA user_version`; eine Datenbank aus einer neueren Version wird nicht angefasst (Fehler); eine beschädigte (`quick_check` schlägt fehl) wird als `playwerk.db.damaged-<zeit>` beiseite gelegt und neu angelegt (Warnung im Log). |
 | Hintergrund (Tray) | App läuft nach dem Schließen als Tray-Symbol weiter: Messung, Drift-Check, Benachrichtigungen. Fenster wird ganz geschlossen; Autostart und Tray-Modus abschaltbar |
 | Molecule | Optional: nur aktiv, wenn Docker gefunden wird |
 | KI-Suche | bekko-embedding a8m über Transformers.js, Standard an, Download beim ersten Start (ca. 125 MB) |

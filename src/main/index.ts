@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, dialog, screen } from 'electron'
 import { ipcImplementation } from './ipc/implementation'
 import { log } from './log'
+import { closeDatabase, getDatabase } from './db/service'
 import { lspService } from './ipc/implementation'
 import { registerIpc } from './ipc/register'
 import { getSettings } from './settings/service'
@@ -115,6 +116,12 @@ void app.whenReady().then(() => {
   // Packaged apps get their icon from the bundle; when run from source the Dock would show Electron's.
   if (process.platform === 'darwin' && !app.isPackaged) app.dock?.setIcon(appIcon)
   applySecurityPolicy(location)
+  // Open (and migrate or repair) the local database at start, so a problem shows up in the log early.
+  try {
+    getDatabase()
+  } catch (error) {
+    log.error('Could not open the local database', error)
+  }
   registerIpc(ipcImplementation, (event) => {
     const url = event.senderFrame?.url
     return url !== undefined && isAppUrl(url, location)
@@ -131,7 +138,10 @@ void app.whenReady().then(() => {
 })
 
 // The language server is a separate process: end it with the app.
-app.on('will-quit', () => void lspService.stop())
+app.on('will-quit', () => {
+  void lspService.stop()
+  closeDatabase()
+})
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()
