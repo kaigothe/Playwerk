@@ -105,8 +105,8 @@ export function TreeRow({
         }}
         onKeyDown={onKeyDown}
         className={cn(
-          'flex w-full items-center gap-1.5 rounded-sm py-1 pr-2 text-left text-sm outline-none focus-visible:ring-[2px] focus-visible:ring-ring/60',
-          selected ? 'bg-accent text-accent-foreground' : 'hover:bg-accent/40',
+          'flex w-full items-center gap-1.5 border-l-2 py-[3px] pr-3 text-left text-[13px] outline-none focus-visible:ring-[2px] focus-visible:ring-ring/60',
+          selected ? 'pw-active-row' : 'border-transparent text-foreground-soft hover:bg-accent/40',
           state === 'ignored' && 'text-muted-foreground',
         )}
         style={{ paddingLeft: `${depth * 0.875 + 0.5}rem` }}
@@ -131,6 +131,11 @@ export function TreeRow({
           {entry.name}
         </span>
         <span className="sr-only">{kindLabel}</span>
+        {entry.kind === 'vault' && !entry.isDirectory && (
+          <span className="pw-badge-warning" aria-hidden>
+            {t('explorer.vaultBadge')}
+          </span>
+        )}
         {entry.isDirectory && dirty && (
           <span
             className="ml-auto size-1.5 shrink-0 rounded-full bg-primary"

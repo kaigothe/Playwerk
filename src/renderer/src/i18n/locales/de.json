@@ -103,7 +103,10 @@
     "inventory": "Inventar",
     "run": "Testen & Ausführen",
     "settings": "Einstellungen",
-    "variables": "Variablen"
+    "variables": "Variablen",
+    "modules": "Module",
+    "builder": "Baukasten",
+    "vault": "Vault"
   },
   "status": {
     "project": "Projekt: {{name}}",
@@ -202,7 +205,8 @@
       "trashTitle": "In den Papierkorb legen?",
       "trashText": "„{{name}}“ wird in den Papierkorb verschoben. Dort kannst du es wiederherstellen.",
       "trashAction": "In den Papierkorb"
-    }
+    },
+    "vaultBadge": "vault"
   },
   "git": {
     "state": {
@@ -218,7 +222,9 @@
     "branch": "Zweig {{branch}}",
     "detached": "Losgelöst bei {{commit}}",
     "ahead": "{{count}} Commits vor dem Remote",
-    "behind": "{{count}} Commits hinter dem Remote"
+    "behind": "{{count}} Commits hinter dem Remote",
+    "footerChanged": "{{branch}} · {{count}} geändert",
+    "footerClean": "{{branch}} · keine Änderungen"
   },
   "editor": {
     "tabs": "Geöffnete Dateien",
@@ -259,7 +265,18 @@
     },
     "problems": "{{errors}} Fehler, {{warnings}} Warnungen",
     "unlockButton": "Vault entsperren",
-    "vaultBadge": "verschlüsselt"
+    "vaultBadge": "verschlüsselt",
+    "panel": {
+      "title": "Seitenpanel",
+      "lint": "Lint",
+      "search": "KI-Suche",
+      "lintRun": "Datei prüfen",
+      "noFile": "Öffne eine Datei, um ihre Lint-Befunde zu sehen.",
+      "close": "Seitenpanel schließen",
+      "open": "Seitenpanel öffnen",
+      "searchText": "Hier soll die KI-Suche zum markierten Text passende Ansible-Module vorschlagen, lokal auf diesem Rechner.",
+      "searchPlan": "Geplant in M3-10."
+    }
   },
   "vault": {
     "dialog": {
@@ -399,6 +416,19 @@
         "unreachable": "Ansible erreicht den Server nicht und nennt keinen genaueren Grund. Die Meldung unten hilft weiter.",
         "unknown": "Der Test ist fehlgeschlagen, ohne dass die Ursache klar ist. Die Meldung unten hilft weiter."
       }
+    },
+    "list": {
+      "state": "Zustand",
+      "server": "Server",
+      "address": "Adresse",
+      "groups": "Gruppen",
+      "untested": "Noch nicht getestet",
+      "noGroup": "keine Gruppe"
+    },
+    "layout": {
+      "label": "Darstellung",
+      "tree": "Baum",
+      "list": "Liste"
     }
   },
   "check": {
@@ -495,7 +525,20 @@
       "recheck": "Check erneut",
       "type": "Zum Bestätigen den Namen der Umgebung eingeben: {{name}}",
       "cancel": "Abbrechen",
-      "confirm": "Auf geschützten Servern ausführen"
+      "confirm": "Auf geschützten Servern ausführen",
+      "tileHosts": "Hosts",
+      "tileChanges": "Änderungen",
+      "whatHappens": "Was passiert",
+      "fromCheck": "aus Check von {{time}}",
+      "checkCurrent": "Check ist aktuell · keine Dateiänderung seit {{time}}"
+    },
+    "matrix": {
+      "title": "Task × Host",
+      "ok": "ok",
+      "wouldChange": "würde ändern",
+      "changed": "geändert",
+      "failed": "fehlgeschlagen",
+      "skipped": "übersprungen"
     }
   },
   "environments": {
@@ -576,7 +619,8 @@
         "husky": "Das Projekt benutzt Husky. Playwerk ändert dessen Hooks nicht. Füge diese Zeile hinzu:",
         "pre-commit": "Das Projekt benutzt das pre-commit-Framework. Füge dies in die Konfiguration ein:"
       }
-    }
+    },
+    "detection": "Erkennung: Schlüsselnamen (password, token, key, secret), bekannte Formate (AWS, GitHub, private Schlüssel) und zufällig wirkende Zeichenketten. Ausnahmen stehen in .playwerk/secrets-ignore."
   },
   "variables": {
     "host": "Server",
@@ -669,5 +713,27 @@
     "count": "{{count}} Variablen, {{undocumented}} ohne Beschreibung",
     "undocumented": "undokumentiert",
     "pick": "Wähle links eine Variable, um sie zu beschreiben."
+  },
+  "header": {
+    "target": "Ziel-Host:",
+    "check": "Check (--diff)",
+    "run": "Ausführen",
+    "runningCheck": "Check-Modus läuft",
+    "runningRun": "Lauf läuft"
+  },
+  "planned": {
+    "badge": "Soll gebaut werden",
+    "modules": {
+      "text": "Hier sollen alle Ansible-Module durchsucht und mit Beispielen eingefügt werden können, auch mit einer Suche in eigenen Worten.",
+      "plan": "Geplant in M3-08 und M3-10."
+    },
+    "builder": {
+      "text": "Hier sollen Tasks per Klick aus Bausteinen zusammengesetzt werden, im Wechsel mit dem YAML-Text.",
+      "plan": "Geplant in M4-02 und M4-03."
+    },
+    "vault": {
+      "text": "Hier soll die Verwaltung der Vault-Werte entstehen: Werte ansehen, verschlüsseln und mit anderen Vault-IDs versehen. Entsperren und Verschlüsseln im Editor gibt es schon.",
+      "plan": "Noch ohne Aufgabe im Plan."
+    }
   }
 }

@@ -103,7 +103,10 @@
     "inventory": "Inventory",
     "run": "Test & Run",
     "settings": "Settings",
-    "variables": "Variables"
+    "variables": "Variables",
+    "modules": "Modules",
+    "builder": "Builder",
+    "vault": "Vault"
   },
   "status": {
     "project": "Project: {{name}}",
@@ -202,7 +205,8 @@
       "trashTitle": "Move to trash?",
       "trashText": "“{{name}}” will be moved to the trash. You can restore it from there.",
       "trashAction": "Move to trash"
-    }
+    },
+    "vaultBadge": "vault"
   },
   "git": {
     "state": {
@@ -218,7 +222,9 @@
     "branch": "Branch {{branch}}",
     "detached": "Detached at {{commit}}",
     "ahead": "{{count}} commits ahead of the remote",
-    "behind": "{{count}} commits behind the remote"
+    "behind": "{{count}} commits behind the remote",
+    "footerChanged": "{{branch}} · {{count}} changed",
+    "footerClean": "{{branch}} · no changes"
   },
   "editor": {
     "tabs": "Open files",
@@ -259,7 +265,18 @@
     },
     "problems": "{{errors}} errors, {{warnings}} warnings",
     "unlockButton": "Unlock vault",
-    "vaultBadge": "encrypted"
+    "vaultBadge": "encrypted",
+    "panel": {
+      "title": "Side panel",
+      "lint": "Lint",
+      "search": "AI search",
+      "lintRun": "Check file",
+      "noFile": "Open a file to see its lint findings.",
+      "close": "Close side panel",
+      "open": "Open side panel",
+      "searchText": "This is where the AI search is to suggest Ansible modules for the selected text, locally on this computer.",
+      "searchPlan": "Planned in M3-10."
+    }
   },
   "vault": {
     "dialog": {
@@ -399,6 +416,19 @@
         "unreachable": "Ansible does not reach the server and gives no closer reason. The message below may help.",
         "unknown": "The test failed and the cause is not clear. The message below may help."
       }
+    },
+    "list": {
+      "state": "State",
+      "server": "Server",
+      "address": "Address",
+      "groups": "Groups",
+      "untested": "Not tested yet",
+      "noGroup": "no group"
+    },
+    "layout": {
+      "label": "Layout",
+      "tree": "Tree",
+      "list": "List"
     }
   },
   "check": {
@@ -495,7 +525,20 @@
       "recheck": "Check again",
       "type": "To confirm, type the name of the environment: {{name}}",
       "cancel": "Cancel",
-      "confirm": "Run on protected servers"
+      "confirm": "Run on protected servers",
+      "tileHosts": "Hosts",
+      "tileChanges": "Changes",
+      "whatHappens": "What will happen",
+      "fromCheck": "from check at {{time}}",
+      "checkCurrent": "Check is current · no file changed since {{time}}"
+    },
+    "matrix": {
+      "title": "Task × host",
+      "ok": "ok",
+      "wouldChange": "would change",
+      "changed": "changed",
+      "failed": "failed",
+      "skipped": "skipped"
     }
   },
   "environments": {
@@ -576,7 +619,8 @@
         "husky": "The project uses Husky. Playwerk does not change its hooks. Add this line:",
         "pre-commit": "The project uses the pre-commit framework. Add this to its configuration:"
       }
-    }
+    },
+    "detection": "Detection: key names (password, token, key, secret), known formats (AWS, GitHub, private keys) and random-looking strings. Exceptions are kept in .playwerk/secrets-ignore."
   },
   "variables": {
     "host": "Server",
@@ -669,5 +713,27 @@
     "count": "{{count}} variables, {{undocumented}} without a description",
     "undocumented": "undocumented",
     "pick": "Pick a variable on the left to describe it."
+  },
+  "header": {
+    "target": "Target host:",
+    "check": "Check (--diff)",
+    "run": "Run",
+    "runningCheck": "Check mode running",
+    "runningRun": "Run in progress"
+  },
+  "planned": {
+    "badge": "To be built",
+    "modules": {
+      "text": "This is where all Ansible modules are to be searched and inserted with examples, including a search in your own words.",
+      "plan": "Planned in M3-08 and M3-10."
+    },
+    "builder": {
+      "text": "This is where tasks are to be put together from blocks by clicking, in step with the YAML text.",
+      "plan": "Planned in M4-02 and M4-03."
+    },
+    "vault": {
+      "text": "This is where managing vault values is to live: viewing, encrypting and assigning other vault IDs. Unlocking and encrypting in the editor already exist.",
+      "plan": "No task in the plan yet."
+    }
   }
 }

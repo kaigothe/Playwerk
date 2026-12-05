@@ -37,7 +37,7 @@ function commit(cwd: string, message: string): { ok: boolean; output: string } {
 
 async function openChecks(page: Page, root: string) {
   await openProject(page, root)
-  await page.getByRole('button', { name: 'Ausführen' }).click()
+  await page.getByTestId('nav-run').click()
   await page.getByTestId('run-tab-check').click()
 }
 

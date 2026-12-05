@@ -26,13 +26,16 @@ import {
 } from '@renderer/stores/run-model'
 import { EnvironmentBadge } from '@renderer/components/environments/environment-badge'
 import { useProjectEnvironments } from '@renderer/hooks/use-environments'
+import { useNavigationStore } from '@renderer/stores/navigation-store'
 import { useProjectStore } from '@renderer/stores/project-store'
 import { useRunStore } from '@renderer/stores/run-store'
 import { ProtectedRunDialog } from './run-request'
+import { TaskHostMatrix } from './task-host-matrix'
 import { useRunRequest } from './use-run-request'
 
 const field =
-  'rounded-md border bg-background px-2 py-1.5 text-sm outline-none focus-visible:ring-[2px] focus-visible:ring-ring/60'
+  'rounded-md border bg-background px-2.5 py-1.5 text-[13px] text-foreground outline-none focus-visible:ring-[2px] focus-visible:ring-ring/60'
+const fieldLabel = 'flex flex-col gap-1 text-xs text-muted-foreground'
 
 /** Playbooks of the project: at the top and in `playbooks/`, as the explorer shows them. */
 function useProjectPlaybooks(): string[] {
@@ -75,10 +78,14 @@ function StartForm({ previous }: { previous: RunOptions | undefined }) {
   const [sources, setSources] = useState<string[]>([])
   const [source, setSource] = useState(previous?.source ?? '')
   const [model, setModel] = useState<InventoryModel>()
-  const [limit, setLimit] = useState(previous?.limit ?? '')
+  // The server or group is one value for the header and this form, so it lives in the store.
+  const limit = useNavigationStore((state) => state.target)
+  const setLimit = useNavigationStore((state) => state.setTarget)
+  const requestedMode = useNavigationStore((state) => state.requestedMode)
+  const clearRequestedMode = useNavigationStore((state) => state.clearRequestedMode)
   const [tags, setTags] = useState<string[]>(previous?.tags ?? [])
   const [available, setAvailable] = useState<string[]>([])
-  const [mode, setMode] = useState<'check' | 'run'>(previous?.mode ?? 'check')
+  const [mode, setMode] = useState<'check' | 'run'>(requestedMode ?? previous?.mode ?? 'check')
   const [diff, setDiff] = useState(previous?.diff ?? false)
   const [become, setBecome] = useState(previous?.become ?? false)
   const [verbosity, setVerbosity] = useState(previous?.verbosity ?? 0)
@@ -92,6 +99,15 @@ function StartForm({ previous }: { previous: RunOptions | undefined }) {
   const chosen = playbook !== '' ? playbook : (playbooks[0] ?? '')
   const environments = useProjectEnvironments()
   const setDraftLimit = useRunStore((state) => state.setDraftLimit)
+  // The limit of the previous run is offered again, unless the header already chose a server.
+  useEffect(() => {
+    if (previous?.limit && useNavigationStore.getState().target === '') setLimit(previous.limit)
+  }, [previous, setLimit])
+  // A header button asked for a check or a run: take it over once.
+  if (requestedMode && requestedMode !== mode) setMode(requestedMode)
+  useEffect(() => {
+    if (requestedMode) clearRequestedMode()
+  }, [requestedMode, clearRequestedMode])
   useEffect(() => {
     setDraftLimit(limit || undefined)
     return () => setDraftLimit(undefined)
@@ -177,14 +193,14 @@ function StartForm({ previous }: { previous: RunOptions | undefined }) {
 
   return (
     <form
-      className="flex max-w-2xl flex-col gap-4 p-4"
+      className="flex flex-wrap items-end gap-x-3 gap-y-3 border-b bg-card px-5 py-3"
       onSubmit={(event) => {
         event.preventDefault()
         submit()
       }}
       data-testid="run-form"
     >
-      <label className="flex flex-col gap-1 text-sm">
+      <label className={fieldLabel}>
         {t('run.form.playbook')}
         <select
           value={chosen}
@@ -200,8 +216,8 @@ function StartForm({ previous }: { previous: RunOptions | undefined }) {
           ))}
         </select>
       </label>
-      <div className="grid grid-cols-2 gap-3">
-        <label className="flex flex-col gap-1 text-sm">
+      <>
+        <label className={fieldLabel}>
           {t('run.form.inventory')}
           <select
             value={source}
@@ -217,7 +233,7 @@ function StartForm({ previous }: { previous: RunOptions | undefined }) {
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-sm">
+        <label className={fieldLabel}>
           {t('run.form.limit')}
           <select
             value={limit}
@@ -233,11 +249,11 @@ function StartForm({ previous }: { previous: RunOptions | undefined }) {
             ))}
           </select>
         </label>
-      </div>
+      </>
       {available.length > 0 && (
-        <fieldset className="flex flex-col gap-1 text-sm">
+        <fieldset className="flex flex-col gap-1 text-xs text-muted-foreground">
           <legend className="mb-1">{t('run.form.tags')}</legend>
-          <div className="flex flex-wrap gap-x-4 gap-y-1">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 py-1 text-[13px] text-foreground">
             {available.map((tag) => (
               <label key={tag} className="flex items-center gap-1.5">
                 <input
@@ -255,37 +271,42 @@ function StartForm({ previous }: { previous: RunOptions | undefined }) {
         </fieldset>
       )}
       {targets.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 text-sm" data-testid="run-environments">
+        <div
+          className="flex flex-wrap items-center gap-3 pb-1.5 text-[13px]"
+          data-testid="run-environments"
+        >
           <span className="text-muted-foreground">{t('run.form.targets')}</span>
           {targets.map((target, index) => (
             <EnvironmentBadge key={index} value={target} />
           ))}
         </div>
       )}
-      <fieldset className="flex flex-col gap-1 text-sm">
+      <fieldset className="flex flex-col gap-1 text-xs text-muted-foreground">
         <legend className="mb-1">{t('run.form.mode')}</legend>
-        <label className="flex items-center gap-2">
-          <input
-            type="radio"
-            name="mode"
-            checked={mode === 'check'}
-            onChange={() => setMode('check')}
-            data-testid="run-mode-check"
-          />
-          {t('run.form.check')}
-        </label>
-        <label className="flex items-center gap-2">
-          <input
-            type="radio"
-            name="mode"
-            checked={mode === 'run'}
-            onChange={() => setMode('run')}
-            data-testid="run-mode-run"
-          />
-          {t('run.form.run')}
-        </label>
+        <div className="flex gap-4 py-1 text-[13px] text-foreground">
+          <label className="flex items-center gap-2">
+            <input
+              type="radio"
+              name="mode"
+              checked={mode === 'check'}
+              onChange={() => setMode('check')}
+              data-testid="run-mode-check"
+            />
+            {t('run.form.check')}
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="radio"
+              name="mode"
+              checked={mode === 'run'}
+              onChange={() => setMode('run')}
+              data-testid="run-mode-run"
+            />
+            {t('run.form.run')}
+          </label>
+        </div>
       </fieldset>
-      <div className="flex flex-wrap items-center gap-4 text-sm">
+      <div className="flex flex-wrap items-center gap-4 pb-1.5 text-[13px]">
         <label className="flex items-center gap-2">
           <input
             type="checkbox"
@@ -319,20 +340,25 @@ function StartForm({ previous }: { previous: RunOptions | undefined }) {
           </select>
         </label>
       </div>
-      <label className="flex flex-col gap-1 text-sm">
+      <label className={cn(fieldLabel, 'w-full')}>
         {t('run.form.extra')}
         <textarea
-          rows={3}
+          rows={2}
           value={extra}
           onChange={(event) => setExtra(event.target.value)}
           placeholder="name=wert"
           className={cn(field, 'font-mono text-xs')}
           data-testid="run-extra"
         />
-        <span className="text-xs text-muted-foreground">{t('run.form.extraHint')}</span>
+        <span>{t('run.form.extraHint')}</span>
       </label>
-      <div>
-        <Button type="submit" disabled={!chosen} data-testid="run-start">
+      <div className="ml-auto">
+        <Button
+          type="submit"
+          disabled={!chosen}
+          variant={mode === 'run' ? 'destructive' : 'default'}
+          data-testid="run-start"
+        >
           <Play aria-hidden />
           {t(mode === 'check' ? 'run.form.startCheck' : 'run.form.startRun')}
         </Button>
@@ -342,8 +368,8 @@ function StartForm({ previous }: { previous: RunOptions | undefined }) {
 }
 
 const STATUS_STYLE: Record<HostStatus, { icon: typeof CircleCheck; color: string }> = {
-  ok: { icon: CircleCheck, color: 'text-primary' },
-  changed: { icon: CircleAlert, color: 'text-amber-600 dark:text-amber-400' },
+  ok: { icon: CircleCheck, color: 'text-success' },
+  changed: { icon: CircleAlert, color: 'text-warning' },
   failed: { icon: CircleX, color: 'text-destructive' },
   unreachable: { icon: WifiOff, color: 'text-destructive' },
   skipped: { icon: SkipForward, color: 'text-muted-foreground' },
@@ -610,6 +636,7 @@ function LiveView({ run }: { run: RunState }) {
               {run.log.slice(-12).join('\n')}
             </pre>
           )}
+          <TaskHostMatrix run={run} />
           {run.plays.map((play, index) => (
             <section key={index} data-testid="run-play">
               {play.name && (
@@ -639,7 +666,15 @@ export function RunPanel() {
   const run = useRunStore((state) => state.run)
   return (
     <>
-      {run ? <LiveView run={run} /> : <StartForm previous={undefined} />}
+      {run ? (
+        <LiveView run={run} />
+      ) : (
+        // The form scrolls inside the area: on a small window its buttons must not slip under the
+        // status bar.
+        <div className="min-h-0 flex-1 overflow-auto">
+          <StartForm previous={undefined} />
+        </div>
+      )}
       <ProtectedRunDialog />
     </>
   )

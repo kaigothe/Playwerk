@@ -17,6 +17,7 @@ import {
   Users,
 } from 'lucide-react'
 import { isEncryptedValue, type InventoryModel } from '@shared/inventory'
+import { HostTable } from '@renderer/components/inventory/host-table'
 import { Button } from '@renderer/components/ui/button'
 import { Busy } from '@renderer/components/ui/spinner'
 import { InventoryFormDialog, ReviewDialog } from '@renderer/components/inventory/edit-dialogs'
@@ -280,7 +281,7 @@ function TestDot({ host }: { host: string }) {
   const Icon = ok ? CircleCheck : CircleX
   return (
     <Icon
-      className={cn('ml-auto size-3.5', ok ? 'text-primary' : 'text-destructive')}
+      className={cn('ml-auto size-3.5', ok ? 'text-success' : 'text-destructive')}
       aria-label={t(ok ? 'inventory.test.reachable' : 'inventory.test.failedShort')}
       data-testid={`test-dot-${host}`}
       data-outcome={result.outcome}
@@ -531,6 +532,7 @@ function Body() {
   const sources = useInventoryStore((state) => state.sources)
   const vaultIds = useVaultStore((state) => state.status?.ids)
   const ask = useVaultStore((state) => state.ask)
+  const layout = useInventoryStore((state) => state.layout)
   const openFile = useEditorStore((state) => state.openFile)
   const setSection = useNavigationStore((state) => state.setSection)
 
@@ -595,9 +597,20 @@ function Body() {
           <ReadOnlyNotice />
           <InventoryFormDialog model={result.model} />
           <ReviewDialog />
-          <div className="grid min-h-0 flex-1 grid-cols-[minmax(14rem,20rem)_1fr]">
+          <div
+            className={cn(
+              'grid min-h-0 flex-1',
+              layout === 'list'
+                ? 'grid-cols-[minmax(24rem,1.4fr)_1fr]'
+                : 'grid-cols-[minmax(14rem,20rem)_1fr]',
+            )}
+          >
             <div className="min-h-0 overflow-auto border-r" data-testid="inventory-tree">
-              <Tree model={result.model} />
+              {layout === 'list' ? (
+                <HostTable model={result.model} />
+              ) : (
+                <Tree model={result.model} />
+              )}
             </div>
             <div className="min-h-0 overflow-auto">
               <Detail model={result.model} />
@@ -620,7 +633,9 @@ export function InventoryView() {
   const testing = useInventoryStore((state) => state.testing)
   const testConnection = useInventoryStore((state) => state.testConnection)
   const cancelTest = useInventoryStore((state) => state.cancelTest)
-  const { init, choose, reload, setSearch, begin, openForm } = useInventoryStore.getState()
+  const layout = useInventoryStore((state) => state.layout)
+  const { init, choose, reload, setSearch, begin, openForm, setLayout } =
+    useInventoryStore.getState()
 
   // Look again for inventories whenever the project changes, and when the window gets the focus
   // back (files may have changed in another program).
@@ -643,14 +658,29 @@ export function InventoryView() {
 
   return (
     <section className="flex h-full min-w-0 flex-col" aria-label={t('nav.inventory')}>
-      <div className="flex flex-wrap items-center gap-3 border-b px-3 py-2">
-        <h1 className="font-display text-lg">{t('nav.inventory')}</h1>
+      <div className="flex flex-wrap items-center gap-2.5 border-b bg-card px-5 py-3">
+        <h1 className="sr-only">{t('nav.inventory')}</h1>
+        <label className="relative">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={t('inventory.search')}
+            aria-label={t('inventory.search')}
+            className="w-60 rounded-md border bg-background py-1.5 pr-2.5 pl-8 text-[13px] outline-none focus-visible:ring-[2px] focus-visible:ring-ring/60"
+            data-testid="inventory-search"
+          />
+        </label>
         {sources.length > 0 && (
           <select
             value={source ?? ''}
             onChange={(event) => void choose(event.target.value)}
             aria-label={t('inventory.source')}
-            className="rounded-md border bg-background px-2 py-1 text-sm"
+            className="rounded-md border bg-background px-2 py-1.5 text-[13px]"
             data-testid="inventory-source"
           >
             {sources.map((entry) => (
@@ -660,21 +690,30 @@ export function InventoryView() {
             ))}
           </select>
         )}
-        <label className="relative ml-auto">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={t('inventory.search')}
-            aria-label={t('inventory.search')}
-            className="rounded-md border bg-background py-1 pr-2 pl-7 text-sm outline-none focus-visible:ring-[2px] focus-visible:ring-ring/60"
-            data-testid="inventory-search"
-          />
-        </label>
+        <div
+          role="group"
+          aria-label={t('inventory.layout.label')}
+          className="flex overflow-hidden rounded-md border text-[13px]"
+        >
+          {(['tree', 'list'] as const).map((id) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={layout === id}
+              onClick={() => setLayout(id)}
+              data-testid={`inventory-layout-${id}`}
+              className={cn(
+                'px-2.5 py-1.5 outline-none focus-visible:ring-[2px] focus-visible:ring-ring/60',
+                layout === id
+                  ? 'bg-accent font-medium'
+                  : 'text-muted-foreground hover:bg-accent/40',
+              )}
+            >
+              {t(`inventory.layout.${id}`)}
+            </button>
+          ))}
+        </div>
+        <div className="flex-1" />
         {isEditable(source) && sources.length > 0 && (
           <>
             <Button

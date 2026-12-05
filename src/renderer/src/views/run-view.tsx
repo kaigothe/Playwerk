@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckPanel } from '@renderer/components/run/check-panel'
 import { RunPanel } from '@renderer/components/run/run-panel'
@@ -6,6 +6,7 @@ import { cn } from '@renderer/lib/utils'
 import { useRunStore } from '@renderer/stores/run-store'
 import { useSecretsStore } from '@renderer/stores/secrets-store'
 import { useCheckStore } from '@renderer/stores/check-store'
+import { useNavigationStore } from '@renderer/stores/navigation-store'
 import { useProjectStore } from '@renderer/stores/project-store'
 
 /** The Run area: checks of the project now; trial runs and runs follow with the next task. */
@@ -16,7 +17,8 @@ export function RunView() {
   const beginRun = useRunStore((state) => state.begin)
   const beginSecrets = useSecretsStore((state) => state.begin)
   const running = useRunStore((state) => state.run?.phase === 'running')
-  const [tab, setTab] = useState<'run' | 'check'>('run')
+  const tab = useNavigationStore((state) => state.runTab)
+  const setTab = useNavigationStore((state) => state.setRunTab)
 
   useEffect(() => {
     if (path) {

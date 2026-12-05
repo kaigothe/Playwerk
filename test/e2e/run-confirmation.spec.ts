@@ -57,7 +57,7 @@ async function setup(page: Page) {
   await page.getByTestId('vault-submit').click()
   await expect(page.getByTestId('inv-group-dev')).toBeVisible()
 
-  await page.getByRole('button', { name: 'Ausführen' }).click()
+  await page.getByTestId('nav-run').click()
   await page.getByTestId('run-playbook').selectOption('playbooks/marker.yml')
   await page.getByTestId('run-mode-run').check()
   return root

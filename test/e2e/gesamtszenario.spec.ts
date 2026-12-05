@@ -105,7 +105,7 @@ test('v0.1 end to end: edit, vault, new host, connection test, lint, check and r
   })
 
   // 6. Lint the project.
-  await page.getByRole('button', { name: 'Ausführen' }).click()
+  await page.getByTestId('nav-run').click()
   await page.getByTestId('run-tab-check').click()
   await page.getByTestId('lint-run').click()
   await expect(page.getByTestId('lint-summary').or(page.getByTestId('lint-clean'))).toBeVisible({

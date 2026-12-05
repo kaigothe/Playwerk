@@ -1,10 +1,19 @@
 import { useTranslation } from 'react-i18next'
-import { FileCode2, FolderOpen, Moon, Play, Server, Settings, Sun, Variable } from 'lucide-react'
-import markOnDark from '@assets/logo/playwerk-mark-dark-bg.svg'
-import markOnLight from '@assets/logo/playwerk-mark-light-bg.svg'
-import { Button } from '@renderer/components/ui/button'
+import {
+  Blocks,
+  FileCode2,
+  FolderOpen,
+  Lock,
+  Moon,
+  Package,
+  Play,
+  Server,
+  Settings,
+  Sun,
+  Variable,
+} from 'lucide-react'
 import { cn } from '@renderer/lib/utils'
-import { useNavigationStore, type Section } from '@renderer/stores/navigation-store'
+import { isPlanned, useNavigationStore, type Section } from '@renderer/stores/navigation-store'
 import { useSettingsStore } from '@renderer/stores/settings-store'
 import { useThemeStore } from '@renderer/stores/theme-store'
 
@@ -13,35 +22,60 @@ const icons: Record<Section, typeof FolderOpen> = {
   editor: FileCode2,
   inventory: Server,
   variables: Variable,
+  modules: Package,
+  builder: Blocks,
   run: Play,
+  vault: Lock,
   settings: Settings,
 }
 
-const mainSections: Section[] = ['project', 'editor', 'inventory', 'variables', 'run']
+/** The order of the mockups (Editor, Inventar, Variablen, Module, Baukasten, Run, Vault). */
+const mainSections: Section[] = [
+  'project',
+  'editor',
+  'inventory',
+  'variables',
+  'modules',
+  'builder',
+  'run',
+  'vault',
+]
+
+const button =
+  'relative flex size-10 items-center justify-center rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50'
 
 function NavButton({ section }: { section: Section }) {
   const { t } = useTranslation()
   const active = useNavigationStore((state) => state.section === section)
   const setSection = useNavigationStore((state) => state.setSection)
   const Icon = icons[section]
+  const planned = isPlanned(section)
+  const label = t(`nav.${section}`)
 
   return (
     <button
       type="button"
       onClick={() => setSection(section)}
       aria-current={active ? 'page' : undefined}
+      aria-label={label}
+      title={planned ? `${label} · ${t('planned.badge')}` : label}
+      data-testid={`nav-${section}`}
+      data-planned={planned || undefined}
       className={cn(
-        'flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+        button,
         active ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-accent/50',
+        planned && !active && 'opacity-60',
       )}
     >
-      <Icon className="size-4 shrink-0" aria-hidden />
-      {t(`nav.${section}`)}
+      <Icon className="size-5 shrink-0" aria-hidden />
+      {planned && (
+        <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-warning" aria-hidden />
+      )}
     </button>
   )
 }
 
-/** Navigation between the v0.1 areas, and the light/dark switch. */
+/** Icon rail between the areas of the app, with settings and the light/dark switch at the bottom. */
 export function Sidebar() {
   const { t } = useTranslation()
   const theme = useThemeStore((state) => state.theme)
@@ -58,37 +92,28 @@ export function Sidebar() {
   return (
     <nav
       aria-label={t('nav.label')}
-      className="flex w-56 shrink-0 flex-col gap-1 border-r p-3"
+      className="flex w-[52px] shrink-0 flex-col items-center gap-1.5 border-r bg-rail pt-2.5 pb-2.5"
       data-testid="sidebar"
     >
-      <div className="mb-3 flex items-center gap-2 px-2 py-1">
-        <img
-          src={theme === 'dark' ? markOnDark : markOnLight}
-          alt=""
-          width={24}
-          height={24}
-          draggable={false}
-        />
-        <span className="font-display text-base">{t('app.name')}</span>
-      </div>
-
       {mainSections.map((section) => (
         <NavButton key={section} section={section} />
       ))}
 
-      <div className="mt-auto flex flex-col gap-1">
+      <div className="mt-auto flex flex-col items-center gap-1.5">
         <NavButton section="settings" />
-        <Button
-          variant="ghost"
-          size="sm"
-          className="justify-start gap-3 px-3 text-muted-foreground"
+        <button
+          type="button"
           onClick={toggleTheme}
           aria-label={themeLabel}
           title={themeLabel}
+          className={cn(button, 'text-muted-foreground hover:bg-accent/50')}
         >
-          {theme === 'dark' ? <Sun aria-hidden /> : <Moon aria-hidden />}
-          {theme === 'dark' ? t('theme.light') : t('theme.dark')}
-        </Button>
+          {theme === 'dark' ? (
+            <Sun className="size-5" aria-hidden />
+          ) : (
+            <Moon className="size-5" aria-hidden />
+          )}
+        </button>
       </div>
     </nav>
   )
