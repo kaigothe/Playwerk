@@ -2,7 +2,7 @@
 
 Alle wichtigen Änderungen an Playwerk. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
-## [0.2.0] – noch nicht veröffentlicht
+## [0.2.0] – noch nicht veröffentlicht (Tag folgt nach Kais Handprüfung)
 
 „Woher kommt was“: für jeden Server sehen, welcher Wert gilt und aus welcher Datei er kommt.
 
@@ -15,21 +15,28 @@ Alle wichtigen Änderungen an Playwerk. Format nach [Keep a Changelog](https://k
 - **Doku im Text:** `#|`-Kommentare über einer Variable sind Markdown-Doku und erscheinen im Hover.
 - **Umgebungen:** Farbe und Schutzstufe je Umgebung (`.playwerk/project.json`), überall sichtbar, wo man mit dem Server arbeitet; ein echter Lauf auf eine geschützte Umgebung verlangt, ihren Namen einzutippen, und zeigt vorher, was ein Check ändern würde.
 - **Secret-Scanner:** findet Geheimnisse im Klartext, verschlüsselt sie mit einem Klick oder legt begründete Ausnahmen an; ein Git-Hook (`pre-commit`) hält Commits mit Geheimnissen auf.
+- **Graph der Herkunft:** Reiter „Graph“ im Bereich Variablen: links die Quellen (Datei und Ebene in Ansibles Reihenfolge), rechts der Server; bei wenigen Variablen ein Knoten je Variable, durchgezogen von der Definition, die gilt, gestrichelt von den überdeckten. Klick auf den Server öffnet ein Seitenfenster mit Gruppen, Verbindung und allen Variablen samt Werten (Geheimnisse als Punkte, beim Überfahren sichtbar, solange der Vault entsperrt ist).
+- **Editor:** Hover „gilt für diese Hosts“ bei Variablen in `group_vars` und `host_vars`; `#|`-Blöcke erscheinen gerendert (Rohtext beim Bearbeiten, abschaltbar); Vorschläge schon ab dem ersten Buchstaben, Variablen des Projekts in `{{ }}`, Tab übernimmt einen Modulnamen Stück für Stück (Shift+Tab ganz); beim Speichern Leerzeichen am Zeilenende entfernen und Zeilenumbruch am Dateiende ergänzen (abschaltbar).
+- **Lauf-Bereich:** Verbindungsfehler (Host-Schlüssel unbekannt oder geändert, Anmeldung, Python, become, DNS, Zeitüberschreitung) erklärt mit Handlungsanweisung; Ansibles Meldung bleibt darunter sichtbar.
+- **Lint:** Nach dem Speichern wird die zuletzt geprüfte Datei neu geprüft.
+- **Variablen:** Werte aus verschlüsselten Dateien als Punkte, beim Überfahren sichtbar; bei entsperrtem Vault erscheinen auch die Namen aus ganz verschlüsselten Dateien (in der Liste und in den Vorschlägen); Werte ohne YAML-Anführungszeichen, Listen in einer Zeile.
 - **App-Icon** im Fenster und im Dock.
 
 ### Geändert
 
+- **Secret-Scanner** sieht nur eigene Konfigurationsdateien, keine fremden Sammlungen (`.ansible/collections`, `node_modules`, …) und keine Quelltexte; weniger Fehlalarme bei einzelnen Einstellungswörtern.
 - **Speicherziel** für alle Prozesse von 1 GB auf 1,5 GB angehoben (Entscheidung von Kai).
 
 ### Bekannt
 
-- Kein Graph der Herkunft und kein Hover „gilt für diese Hosts“ im Editor; `#|`-Blöcke erscheinen als Rohtext, gerendert nur im Hover.
+- Der Hover „gilt für diese Hosts“ gilt nur für `group_vars` und `host_vars`; Rollen- und Play-Variablen gehören zu einem Lauf, nicht zu Servern.
+- Ob Zoomen und Verschieben im Graph bei sehr vielen Knoten flüssig bleibt, ist nur von Hand zu beurteilen.
 - Live-Werte im Play-Kontext laden die Rollen des Plays nicht (würde Aufgaben ausführen); die Oberfläche bietet noch keine Play-Auswahl.
-- Werte aus Vault-Dateien, die Ansible 2.22 als `$REDACTED$` meldet, lassen sich nicht anzeigen.
+- Werte aus Vault-Dateien erscheinen nur bei entsperrtem Vault; ohne ihn steht dort „verschlüsselt“.
 - Ein voller Facts-Lauf dauert auf macOS rund 36 s.
 - Windows/WSL2 weiterhin nicht auf echter Hardware geprüft; siehe 0.1.0.
 
-## [0.1.0] – noch nicht veröffentlicht
+## [0.1.0] – 2026-12-05 (Tag `v0.1.0`)
 
 Der erste arbeitsfähige Stand: Ein Ansible-Projekt öffnen, bearbeiten, prüfen und ausführen, ohne das Terminal.
 
