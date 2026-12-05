@@ -3,6 +3,7 @@ import type { editor } from 'monaco-editor'
 import i18n from '@renderer/i18n'
 import { languageLabels, languageFor } from '@renderer/editor/languages'
 import { themeName } from '@renderer/editor/monaco'
+import { registerPartialAccept } from '@renderer/editor/partial-accept'
 import { getRuntime, type EditorRuntime } from '@renderer/editor/runtime'
 import { useEditorStore } from '@renderer/stores/editor-store'
 import { useThemeStore } from '@renderer/stores/theme-store'
@@ -68,6 +69,7 @@ export function MonacoHost({ tabId, path, onSave }: MonacoHostProps) {
     })
     editorRef.current = instance
     instance.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => saveRef.current())
+    registerPartialAccept(monaco, instance)
     instance.addAction({
       id: 'playwerk.vault.encryptSelection',
       label: i18n.t('vault.encrypt.action'),
