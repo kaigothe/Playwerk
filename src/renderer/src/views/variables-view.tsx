@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { lazy, Suspense, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CircleHelp, Lock, RefreshCw, Search, Zap } from 'lucide-react'
 import { compareValue, isMagicVariable, type Comparison } from '@shared/live'
@@ -11,11 +11,17 @@ import { LibraryPanel } from '@renderer/components/variables/library-panel'
 import { ComparisonBadge, FactsPanel, LiveValue } from '@renderer/components/variables/live-parts'
 import { cn } from '@renderer/lib/utils'
 import { useEditorStore } from '@renderer/stores/editor-store'
+import { buildProvenanceGraph } from '@shared/project-model/graph'
 import { useInventoryStore } from '@renderer/stores/inventory-store'
 import { useNavigationStore } from '@renderer/stores/navigation-store'
 import { useProjectStore } from '@renderer/stores/project-store'
 import { resolutionOf, useVariablesStore } from '@renderer/stores/variables-store'
 import { useVaultStore } from '@renderer/stores/vault-store'
+
+// The graph (React Flow, ELK) is loaded when the tab is first opened, not with the window.
+const GraphPanel = lazy(() =>
+  import('@renderer/components/variables/graph-panel').then((m) => ({ default: m.GraphPanel })),
+)
 
 function valueText(definition: VarDefinition, encrypted: string): string {
   return definition.certainty === 'encrypted' ? encrypted : definition.value
@@ -226,6 +232,15 @@ export function VariablesView() {
     )
   }, [resolution, search, onlyOverridden, onlyUncertain])
   const current = resolution?.variables.find((variable) => variable.name === selected)
+  // The graph shows the chosen variable, or the filtered ones, or all of them (then one line per place).
+  const filtered = search.trim() !== '' || onlyOverridden || onlyUncertain
+  const graph = useMemo(
+    () =>
+      resolution
+        ? buildProvenanceGraph(resolution, current ? [current] : filtered ? shown : undefined)
+        : { host: '', sources: [], variables: [], edges: [], detailed: false },
+    [resolution, current, filtered, shown],
+  )
   const liveVars = live?.status === 'ok' ? live.live.vars : undefined
   // What only Ansible knows: variables it reports that no file of the project explains.
   const liveOnly = useMemo(() => {
@@ -309,7 +324,7 @@ export function VariablesView() {
           </>
         )}
         <div role="tablist" className="flex rounded-md border text-sm">
-          {(['variables', 'facts', 'library'] as const).map((id) => (
+          {(['variables', 'graph', 'facts', 'library'] as const).map((id) => (
             <button
               key={id}
               type="button"
@@ -393,6 +408,24 @@ export function VariablesView() {
             time: new Date(live.loadedAt).toLocaleTimeString(),
           })}
         </p>
+      )}
+      {tab === 'graph' && resolution && host && (
+        <Suspense fallback={<Busy label={t('variables.loading')} className="p-4" />}>
+          <GraphPanel
+            host={host}
+            graph={graph}
+            selected={selected}
+            onClearSelection={() => select(undefined)}
+            onOpenSource={(source) => {
+              useNavigationStore.getState().setSection('editor')
+              void useEditorStore.getState().openFile(source.path, { line: source.line })
+            }}
+            onOpenVariable={(name) => {
+              select(name)
+              setTab('variables')
+            }}
+          />
+        </Suspense>
       )}
       {tab === 'facts' && <FactsPanel />}
       {tab === 'library' && <LibraryPanel />}
