@@ -1,0 +1,67 @@
+# UI · Oberfläche an die Mockups angleichen
+
+Zurück zur [Übersicht](README.md) · Mockups: [docs/mockups](../mockups/README.md)
+
+Stand: 2026-12-05 · Branch: `feature/ui-mockup-angleichung` (von `dev`)
+
+## Ziel
+
+Die Oberfläche folgt Aufbau, Farben und Schrift der Mockups. Hell und Dunkel bleiben beide erhalten. Das Mockup ist nur dunkel gezeichnet, das helle Theme leitet seine Werte daraus ab. Es kommt keine neue Funktionalität dazu, nur Optik und Aufbau. Ansichten, die erst in M3/M4 entstehen, bekommen Icon, Menüpunkt und einen Hinweis „soll gebaut werden".
+
+## Entscheidungen (Kai, 2026-12-05)
+
+- Alle Änderungen landen auf einem Branch `feature/ui-mockup-angleichung`, abgezweigt vom aktuellen `dev`.
+- Hell/Dunkel-Theme bleibt.
+- Icons und Menüs für noch nicht gebaute Ansichten werden angelegt, mit Hinweis „soll gebaut werden" in der Ansicht und im Tooltip.
+- Normale Fensterleiste (keine eigene Titelleiste), aber passend zum Theme hell/dunkel.
+- Reihenfolge: Fundament → Shell → Editor/Explorer → Ansichten.
+- Jeder große Schritt (UI-01 bis UI-05) läuft über einen eigenen Pull Request, der immer auf `feature/ui-mockup-angleichung` zielt, nicht auf `dev`. Jeder Schritt bekommt dafür einen Arbeitsbranch `task/UI-0x-<kurzname>`, abgezweigt vom Redesign-Branch.
+
+## Schritte
+
+### UI-01 · Design-Fundament
+- Tokens in `globals.css` an die Mockup-Werte angleichen (Dunkel: Hintergrund `#0f1115`, Leiste `#0b0d10`, Panel `#161a21`, Rahmen `#262c36`, Muted `#8b93a1`, Aktiv `#23303a`). Helle Werte daraus ableiten.
+- Inter und JetBrains Mono lokal einbinden (offline, kein Google-Fonts-Aufruf). Monaco auf JetBrains Mono.
+- Gemeinsame Bausteine: Aktiv-Zustand mit Türkis-Strich, Fokus, Abstände, Radien, kleine Marken (Badge).
+- **Abnahme:** Screenshots vorher/nachher in Hell und Dunkel; alle Tests grün.
+
+### UI-02 · Fensterleiste im Theme
+- `nativeTheme.themeSource` im Hauptprozess an die Theme-Einstellung koppeln (`light`/`dark`), beim Start und bei jedem Wechsel (neuer IPC-Aufruf mit zod-Schema).
+- Hintergrundfarbe des Fensters (`backgroundColor`) passend setzen, damit es beim Start nicht blitzt.
+- Prüfen, wie weit die native Leiste je Plattform mitzieht (macOS ja, Windows 11 meist ja, Linux je nach Desktop). Ergebnis in DECISIONS.md.
+- **Abnahme (manuell):** Wechsel Hell/Dunkel ändert die Fensterleiste auf macOS; Windows und Linux nach Möglichkeit.
+
+### UI-03 · Shell-Umbau
+- Kopfleiste (40 px): Logo, „Playwerk.", Projekt und Pfad der offenen Datei, Ziel-Host-Auswahl, „Check (--diff)", „▶ Ausführen". Die Knöpfe nutzen die vorhandene Run-Logik und die Run-Bestätigung (M2-08).
+- Sidebar als Icon-Leiste (52 px) mit Tooltips und `aria-label`. Einstellungen und Theme-Umschalter unten.
+- Abschnitt „Projekt" entfällt als eigene Ansicht. „Öffnen/Neu" liegt in der Kopfleiste und im Leerzustand des Explorers.
+- Icons für noch nicht gebaute Ansichten (Host-Explorer, Module, Baukasten, Vault): Menüpunkt vorhanden, Ansicht zeigt einen Platzhalter mit Text „Soll gebaut werden" und Verweis auf den Plan (M2-03/04, M3-08, M4-02, M1-09). Ein gemeinsames `PlannedView`-Bauteil.
+- Navigation-Store um die neuen Abschnitte erweitern; E2E-Selektoren über `data-testid` anpassen.
+- **Abnahme:** Alle Ansichten erreichbar, Tastatur und Screenreader-Beschriftung geprüft, Tests grün.
+
+### UI-04 · Editor und Explorer
+- Tab-Leiste: Türkis-Strich oben am aktiven Tab, Mockup-Abstände.
+- Explorer: Überschrift „PROJEKT", Einrückung, Git-Marke, Vault-Marke, aktive Zeile mit Türkis-Strich. Unten Branch und Änderungen.
+- Rechtes Panel mit Lint (vorhandener Check), KI-Suche als Platzhalter („soll gebaut werden", M3-10).
+- Nicht Teil dieses Schritts: Doku-Block und Gerendert/Roh (M2-05).
+
+### UI-05 · Ansichten angleichen
+Je ein Commit-Block pro Ansicht, jeweils Mockup gegen Ist-Stand:
+1. Run: Run.dc, RunBestaetigen.dc, SecretScanner.dc
+2. Inventar: Inventar.dc
+3. Variablen: Variablen.dc
+4. Einstellungen und Dialoge
+
+## Absicherung
+- Playwright-Screenshots je Schritt, Hell und Dunkel, in der PR-Beschreibung.
+- `npm run typecheck`, `npm run lint`, `npm test` und E2E grün.
+- Neue Texte nur über i18n (de.json, en.json).
+
+## Ablauf je Schritt
+1. `task/UI-0x-<kurzname>` vom aktuellen `feature/ui-mockup-angleichung` abzweigen.
+2. Umsetzen, Tests und Screenshots (Hell/Dunkel) erstellen.
+3. Pull Request mit Ziel `feature/ui-mockup-angleichung`; Merge erst bei grüner CI.
+4. Nächster Schritt startet vom aktualisierten Redesign-Branch.
+
+## Abschluss
+Sind alle Schritte im Redesign-Branch, wird er in einem abschließenden PR nach `dev` geführt. Dieser PR wird von Kai freigegeben, nach manueller Durchsicht der laufenden App.
