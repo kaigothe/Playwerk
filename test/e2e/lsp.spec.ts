@@ -201,6 +201,31 @@ test('typing the start of a module name opens the suggestions without a shortcut
   })
 })
 
+test('inside {{ }} the variables the project defines are suggested', async ({ window: page }) => {
+  const root = await repoWith({
+    'playbooks/site.yml': `- name: Variables test
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Say it
+      ansible.builtin.debug:
+        msg: "{{ "
+`,
+    'inventory/hosts.yml': 'all:\n  hosts:\n    web-1:\n',
+    'inventory/group_vars/all.yml': 'zz_maintenance_window: "Sunday 04:00"\n',
+  })
+  await openPlaybook(page, root)
+  await ready(page)
+
+  await page.locator('.monaco-editor .view-line', { hasText: 'msg:' }).click()
+  await page.keyboard.press('End')
+  await page.keyboard.press('ArrowLeft') // before the closing quote
+  await page.keyboard.type('zz_main')
+  await expect(page.locator('.suggest-widget.visible')).toContainText('zz_maintenance_window', {
+    timeout: 20_000,
+  })
+})
+
 test('no CSP violation, with the server, its hover, markers and completion', async ({
   window: page,
 }) => {
