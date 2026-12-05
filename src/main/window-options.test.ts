@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mainWindowOptions } from './window-options'
+import { DAY, NIGHT, mainWindowOptions, windowBackground } from './window-options'
 
 describe('mainWindowOptions', () => {
   const options = mainWindowOptions('/app/preload/index.cjs')
@@ -30,5 +30,14 @@ describe('window icon', () => {
   it('is set when given, and left out otherwise', () => {
     expect(mainWindowOptions('/p').icon).toBeUndefined()
     expect(mainWindowOptions('/p', '/app/icon.png').icon).toBe('/app/icon.png')
+  })
+})
+
+describe('window background', () => {
+  it('follows the theme and defaults to dark', () => {
+    expect(windowBackground('dark')).toBe(NIGHT)
+    expect(windowBackground('light')).toBe(DAY)
+    expect(mainWindowOptions('/p').backgroundColor).toBe(NIGHT)
+    expect(mainWindowOptions('/p', undefined, 'light').backgroundColor).toBe(DAY)
   })
 })

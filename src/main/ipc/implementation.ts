@@ -2,6 +2,7 @@ import { parse as parseYaml } from 'yaml'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { stat } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
+import { applyNativeTheme } from '../native-theme'
 import { app, BrowserWindow, dialog, Notification, shell } from 'electron'
 import type { IpcImplementation } from '@shared/ipc/contract'
 import type { UserSettings } from '@shared/project'
@@ -485,14 +486,15 @@ export const ipcImplementation: IpcImplementation = {
         if (!(await isDirectory(ansibleBinDir)))
           throw new IpcFailure('not-found', 'The folder does not exist.')
       }
-      return toUserSettings(
-        await settings.update({
-          ...(theme !== undefined && { theme }),
-          ...(language !== undefined && { language }),
-          // null removes the setting, undefined leaves it alone.
-          ...(ansibleBinDir !== undefined && { ansibleBinDir: ansibleBinDir ?? undefined }),
-        }),
-      )
+      const stored = await settings.update({
+        ...(theme !== undefined && { theme }),
+        ...(language !== undefined && { language }),
+        // null removes the setting, undefined leaves it alone.
+        ...(ansibleBinDir !== undefined && { ansibleBinDir: ansibleBinDir ?? undefined }),
+      })
+      // The window frame follows the app theme, not the system one.
+      if (theme !== undefined) applyNativeTheme(stored.theme)
+      return toUserSettings(stored)
     },
   },
 

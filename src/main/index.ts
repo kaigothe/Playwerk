@@ -10,6 +10,7 @@ import type { WindowBounds } from './settings/store'
 import { restoreBounds } from './window-state'
 import { applySecurityPolicy, enableGlobalSandbox } from './security'
 import { isAppUrl, type AppLocation } from './security/urls'
+import { applyNativeTheme } from './native-theme'
 import { mainWindowOptions } from './window-options'
 import appIcon from '../../build/icon.png?asset'
 
@@ -59,7 +60,9 @@ async function createMainWindow(): Promise<BrowserWindow> {
     log.error('Could not read the settings', error)
     return undefined
   })
-  const options = mainWindowOptions(join(__dirname, '../preload/index.cjs'), appIcon)
+  const theme = settings?.get().theme ?? 'dark'
+  applyNativeTheme(theme)
+  const options = mainWindowOptions(join(__dirname, '../preload/index.cjs'), appIcon, theme)
   const bounds = restoreBounds(
     settings?.get().windowBounds,
     screen.getAllDisplays().map((display) => display.workArea),
