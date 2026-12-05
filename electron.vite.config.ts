@@ -48,6 +48,11 @@ export default defineConfig({
       },
     },
     plugins: [react(), tailwindcss(), cspPlugin()],
-    build: { minify: true },
+    build: {
+      minify: true,
+      // The CSP allows fonts only from 'self' (font-src), so small font files must not be
+      // inlined as data: URIs. Everything else keeps Vite's default.
+      assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
+    },
   },
 })
