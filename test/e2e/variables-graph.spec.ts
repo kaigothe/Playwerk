@@ -1,6 +1,10 @@
 import { execFileSync } from 'node:child_process'
+import { cp, readFile } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
 import { expect, openProject, test } from './fixtures'
-import { repoWith } from './git'
+import { repoWith, tempDir } from './git'
+
+const fixture = resolve(import.meta.dirname, '../fixtures/projekt-basis')
 
 const hasInventory = (() => {
   try {
@@ -56,4 +60,48 @@ test('the graph shows where the values of a host come from, also with 300 variab
   await page.getByTestId('variables-tab-graph').click()
   await page.getByTestId('graph-source').filter({ hasText: 'group_vars/all.yml' }).first().click()
   await expect(page.getByTestId('tab-inventory/group_vars/all.yml')).toBeVisible()
+})
+
+test('a click on the server opens its properties and every variable with its value, secrets behind dots', async ({
+  window: page,
+}) => {
+  const password = (await readFile(join(fixture, '.vault-pass-test'), 'utf8')).trim()
+  const root = await tempDir('graph-host')
+  await cp(fixture, root, { recursive: true })
+  await openProject(page, root)
+  // Unlock the vault the way the inventory asks for it.
+  await page.getByRole('button', { name: 'Inventar' }).click()
+  await page.getByTestId('inventory-unlock').click()
+  await page.getByTestId('vault-password').fill(password)
+  if ((await page.getByTestId('vault-remember').count()) > 0) {
+    await page.getByTestId('vault-remember').uncheck()
+  }
+  await page.getByTestId('vault-submit').click()
+
+  await page.getByRole('button', { name: 'Variablen' }).click()
+  await page.getByTestId('variables-host').selectOption('prod-web-01')
+  await page.getByTestId('variables-tab-graph').click()
+  await expect(page.getByTestId('graph-host')).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByTestId('host-panel')).toHaveCount(0)
+
+  await page.getByTestId('graph-host').click()
+  const panel = page.getByTestId('host-panel')
+  await expect(panel).toBeVisible()
+  await expect(page.getByTestId('host-panel-name')).toHaveText('prod-web-01')
+  await expect(page.getByTestId('host-panel-groups')).toContainText('prod')
+
+  // The values are Ansible's own once loaded: http_port of this host is 443.
+  const port = panel.locator('[data-testid="host-panel-variable"][data-name="http_port"]')
+  await expect(port).toContainText('443', { timeout: 60_000 })
+
+  // A secret is dots, and its clear text appears only while the pointer rests on it.
+  const secret = panel.locator('[data-testid="host-panel-variable"][data-name="db_password"]')
+  await expect(secret.getByTestId('live-dots')).toBeVisible()
+  await expect(secret.getByTestId('live-value')).toHaveCount(0)
+  await secret.getByTestId('live-vault').hover()
+  await expect(secret.getByTestId('live-value')).toBeVisible({ timeout: 15_000 })
+  await expect(secret.getByTestId('live-value')).not.toHaveText('')
+
+  await page.getByTestId('host-panel-close').click()
+  await expect(panel).toHaveCount(0)
 })

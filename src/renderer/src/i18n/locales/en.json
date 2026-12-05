@@ -644,6 +644,18 @@
     "uncertain": "uncertain",
     "uncertainHint": "Something that only a run knows (set_fact, register, include_vars) may also apply. Do not rely on this answer alone.",
     "graph": {
+      "panel": {
+        "open": "Click the server: properties and variables with values",
+        "title": "Server {{host}}",
+        "close": "Close",
+        "properties": "Properties",
+        "groups": "Groups",
+        "variables": "Variables ({{count}})",
+        "search": "Search variable",
+        "loadingLive": "Loading the values from Ansible …",
+        "liveFailed": "The values from Ansible could not be loaded; the values from the files are shown.",
+        "liveUnavailable": "Ansible values are not available (vault locked or no Ansible); the values from the files are shown."
+      },
       "openFile": "Open {{path}} in the editor",
       "gives": "gives {{count}}",
       "covers": "covers {{count}}",

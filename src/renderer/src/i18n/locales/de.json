@@ -644,6 +644,18 @@
     "uncertain": "unsicher",
     "uncertainHint": "Dazu kann auch etwas gelten, das erst ein Lauf kennt (set_fact, register, include_vars). Verlass dich nicht allein auf diese Antwort.",
     "graph": {
+      "panel": {
+        "open": "Server anklicken: Eigenschaften und Variablen mit Werten",
+        "title": "Server {{host}}",
+        "close": "Schließen",
+        "properties": "Eigenschaften",
+        "groups": "Gruppen",
+        "variables": "Variablen ({{count}})",
+        "search": "Variable suchen",
+        "loadingLive": "Werte von Ansible werden geladen …",
+        "liveFailed": "Die Werte von Ansible konnten nicht geladen werden; es stehen die Werte aus den Dateien da.",
+        "liveUnavailable": "Ansible-Werte sind nicht verfügbar (Vault gesperrt oder kein Ansible); es stehen die Werte aus den Dateien da."
+      },
       "openFile": "{{path}} im Editor öffnen",
       "gives": "liefert {{count}}",
       "covers": "überdeckt {{count}}",
