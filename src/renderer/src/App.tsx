@@ -1,6 +1,7 @@
 import { useEffect, useState, type DragEvent } from 'react'
 import { EnvironmentProvider } from '@renderer/components/environment-context'
 import { ExplorerPanel } from '@renderer/components/explorer/explorer-panel'
+import { AppHeader } from '@renderer/components/layout/app-header'
 import { Sidebar } from '@renderer/components/layout/sidebar'
 import { StatusBar } from '@renderer/components/layout/status-bar'
 import { useBootstrap } from '@renderer/hooks/use-bootstrap'
@@ -16,6 +17,7 @@ import { UnlockDialog } from '@renderer/components/vault/unlock-dialog'
 import { EditorView } from '@renderer/components/editor/editor-view'
 import { InventoryView } from '@renderer/views/inventory-view'
 import { ProjectView } from '@renderer/views/project-view'
+import { PlannedView } from '@renderer/views/planned-view'
 import { VariablesView } from '@renderer/views/variables-view'
 import { RunView } from '@renderer/views/run-view'
 import { SettingsView } from '@renderer/views/settings-view'
@@ -33,6 +35,10 @@ function CurrentView() {
       return <VariablesView />
     case 'run':
       return <RunView />
+    case 'modules':
+    case 'builder':
+    case 'vault':
+      return <PlannedView section={section} />
     case 'settings':
       return <SettingsView />
   }
@@ -69,7 +75,7 @@ function Shell() {
 
   return (
     <div
-      className="flex h-full"
+      className="flex h-full flex-col"
       onDragOver={(event) => {
         if (event.dataTransfer.types.includes('Files')) {
           event.preventDefault()
@@ -82,13 +88,16 @@ function Shell() {
       onDrop={onDrop}
       data-dragging={dragging || undefined}
     >
-      <Sidebar />
-      {hasProject && section !== 'settings' && <ExplorerPanel />}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <main className="min-h-0 flex-1">
-          <CurrentView />
-        </main>
-        <StatusBar />
+      <AppHeader />
+      <div className="flex min-h-0 flex-1">
+        <Sidebar />
+        {hasProject && section !== 'settings' && <ExplorerPanel />}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <main className="min-h-0 flex-1">
+            <CurrentView />
+          </main>
+          <StatusBar />
+        </div>
       </div>
       <UnlockDialog />
       <EnvironmentFrame />

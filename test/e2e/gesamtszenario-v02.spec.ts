@@ -111,7 +111,7 @@ test('v0.2 end to end: origin of a value, change, live value, protected run, des
   await expect(page.getByTestId('variable-db_password').getByTestId('live-value')).toHaveCount(0)
 
   // 5. A real run on prod asks for the name of the environment first.
-  await page.getByRole('button', { name: 'Ausführen' }).click()
+  await page.getByTestId('nav-run').click()
   await page.getByTestId('run-playbook').selectOption('playbooks/marker.yml')
   await page.getByTestId('run-mode-run').check()
   await page.getByTestId('run-limit').selectOption('prod-web-01')

@@ -24,7 +24,7 @@ test('a check shows the diff and changes nothing; the same run can then be start
   await cp(fixture, root, { recursive: true })
   const target = join(root, 'target.txt')
   await openProject(page, root)
-  await page.getByRole('button', { name: 'Ausführen' }).click()
+  await page.getByTestId('nav-run').click()
 
   await page.getByTestId('run-playbook').selectOption('playbooks/events.yml')
   await page.getByTestId('run-extra').fill(`playwerk_target=${target}`)
@@ -70,7 +70,7 @@ test('a check shows the diff and changes nothing; the same run can then be start
 test('a running playbook can be cancelled, after a question', async ({ window: page }) => {
   test.setTimeout(120_000)
   await openProject(page, fixture)
-  await page.getByRole('button', { name: 'Ausführen' }).click()
+  await page.getByTestId('nav-run').click()
   await page.getByTestId('run-playbook').selectOption('playbooks/langsam.yml')
   // A check would skip the command: this one has to run for real.
   await page.getByTestId('run-mode-run').check()
