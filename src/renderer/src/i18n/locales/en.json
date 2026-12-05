@@ -416,6 +416,19 @@
         "unreachable": "Ansible does not reach the server and gives no closer reason. The message below may help.",
         "unknown": "The test failed and the cause is not clear. The message below may help."
       }
+    },
+    "list": {
+      "state": "State",
+      "server": "Server",
+      "address": "Address",
+      "groups": "Groups",
+      "untested": "Not tested yet",
+      "noGroup": "no group"
+    },
+    "layout": {
+      "label": "Layout",
+      "tree": "Tree",
+      "list": "List"
     }
   },
   "check": {

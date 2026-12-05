@@ -24,7 +24,12 @@ export interface InventoryReview {
   error: string | undefined
 }
 
+/** How the servers are shown: the groups as a tree, or all servers as one table. */
+export type InventoryLayout = 'tree' | 'list'
+
 interface InventoryState {
+  layout: InventoryLayout
+  setLayout: (layout: InventoryLayout) => void
   sources: string[]
   /** The inventory being shown (project-relative). */
   source: string | undefined
@@ -139,6 +144,8 @@ export const useInventoryStore = create<InventoryState>()((set, get) => {
 
   return {
     ...initial,
+    layout: 'tree',
+    setLayout: (layout) => set({ layout }),
 
     begin(project) {
       if (get().forProject !== project) {

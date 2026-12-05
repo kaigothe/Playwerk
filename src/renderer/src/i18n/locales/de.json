@@ -416,6 +416,19 @@
         "unreachable": "Ansible erreicht den Server nicht und nennt keinen genaueren Grund. Die Meldung unten hilft weiter.",
         "unknown": "Der Test ist fehlgeschlagen, ohne dass die Ursache klar ist. Die Meldung unten hilft weiter."
       }
+    },
+    "list": {
+      "state": "Zustand",
+      "server": "Server",
+      "address": "Adresse",
+      "groups": "Gruppen",
+      "untested": "Noch nicht getestet",
+      "noGroup": "keine Gruppe"
+    },
+    "layout": {
+      "label": "Darstellung",
+      "tree": "Baum",
+      "list": "Liste"
     }
   },
   "check": {
