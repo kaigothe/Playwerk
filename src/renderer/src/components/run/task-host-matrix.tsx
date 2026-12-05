@@ -76,7 +76,9 @@ export function TaskHostMatrix({ run }: { run: RunState }) {
       </div>
       <div
         className="grid gap-1 text-xs"
-        style={{ gridTemplateColumns: `minmax(0, 1fr) repeat(${hosts.length}, minmax(84px, 120px))` }}
+        style={{
+          gridTemplateColumns: `minmax(0, 1fr) repeat(${hosts.length}, minmax(84px, 120px))`,
+        }}
         role="table"
         aria-label={t('run.matrix.title')}
       >
