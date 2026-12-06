@@ -116,6 +116,13 @@ export interface SshSession {
   readonly connection: SshConnection
   exec(command: string): Promise<{ stdout: string; stderr: string; code: number | null }>
   shell(options: { rows: number; cols: number; term?: string }): Promise<ClientChannel>
+  /** A command with a terminal (pty), for the interactive shell. */
+  terminal(options: {
+    rows: number
+    cols: number
+    command: string
+    term?: string
+  }): Promise<ClientChannel>
   close(): void
   onClose(listener: () => void): void
 }
@@ -234,6 +241,8 @@ export async function connect(conn: SshConnection, deps: SshDeps): Promise<SshSe
       const hop = mergeConnection(jump.host, {}, config, deps.defaultUser)
       if (jump.user) hop.user = jump.user
       if (jump.port) hop.port = jump.port
+      // A jump host without a key of its own is tried with the key of the target (the usual setup); a password is never passed on.
+      if (hop.identityFiles.length === 0) hop.identityFiles = conn.identityFiles
       previous = await open(hop, deps, previous)
       clients.push(previous)
     }
@@ -274,6 +283,12 @@ function wrap(conn: SshConnection, client: Client, all: Client[]): SshSession {
           error ? reject(error) : resolve(stream),
         )
       }),
+    terminal: ({ rows, cols, command, term = 'xterm-256color' }) =>
+      new Promise((resolve, reject) => {
+        client.exec(command, { pty: { term, rows, cols, height: 0, width: 0 } }, (error, stream) =>
+          error ? reject(error) : resolve(stream),
+        )
+      }),
     close: () => {
       for (const c of [...all].reverse()) c.end()
     },
@@ -291,11 +306,15 @@ export class SshPool {
     return `${conn.user}@${conn.host}:${conn.port}`
   }
 
-  acquire(conn: SshConnection): Promise<SshSession> {
+  /** `answers` replaces the prompts for this connection only (the one that asked for it). */
+  acquire(
+    conn: SshConnection,
+    answers?: Pick<SshDeps, 'confirmHostKey' | 'askPassphrase'>,
+  ): Promise<SshSession> {
     const key = SshPool.key(conn)
     let session = this.sessions.get(key)
     if (!session) {
-      session = connect(conn, this.deps)
+      session = connect(conn, answers ? { ...this.deps, ...answers } : this.deps)
       this.sessions.set(key, session)
       session.then(
         (s) => s.onClose(() => this.sessions.delete(key)),

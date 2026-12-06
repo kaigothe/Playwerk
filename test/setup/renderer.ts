@@ -38,6 +38,15 @@ const playwerk: IpcClient & PlatformApi = {
     stat: () => Promise.resolve({ ok: true, value: {} }),
     watch: () => () => undefined,
   },
+  terminal: {
+    open: () => () => undefined,
+    write: () => Promise.resolve({ ok: true, value: undefined }),
+    resize: () => Promise.resolve({ ok: true, value: undefined }),
+    answer: () => Promise.resolve({ ok: true, value: undefined }),
+    connection: () => Promise.resolve({ ok: true, value: { status: 'no-inventory' } }),
+    connected: () => Promise.resolve({ ok: true, value: [] }),
+    disconnect: () => Promise.resolve({ ok: true, value: undefined }),
+  },
   git: {
     status: () => Promise.resolve({ ok: true, value: { isRepo: false, files: {}, dirtyDirs: [] } }),
   },

@@ -40,6 +40,7 @@ import { RunInputError, RunService } from '../run/service'
 import { CheckInputError, CheckService } from '../check/service'
 import { testConnection } from '../inventory/connection-test'
 import { LiveInputError, LiveService } from '../live/service'
+import { TerminalService } from '../ssh/terminal-service'
 import { LibraryInputError, LibraryService } from '../library/service'
 import { InventoryEditor } from '../inventory/editor'
 import { InventoryInputError, InventoryService } from '../inventory/service'
@@ -130,6 +131,10 @@ const liveService = new LiveService({
     }
     return merged
   },
+})
+
+export const terminalService = new TerminalService({
+  connectionVars: (host, source) => liveService.connectionVars(host, source),
 })
 
 /**
@@ -377,6 +382,21 @@ export const ipcImplementation: IpcImplementation = {
       filesCall(() => workspace.writeFile(path, content, { expectedMtimeMs, bom })),
     stat: ({ paths }) => filesCall(() => workspace.stat(paths)),
     watch: (_input, sink, signal) => workspace.watch(sink.next, signal),
+  },
+
+  terminal: {
+    open: ({ host, source, cols, rows }, sink, signal) =>
+      terminalService.open(host, source, { cols, rows }, sink.next, signal),
+    write: ({ id, data }) => terminalService.write(id, data),
+    resize: ({ id, cols, rows }) => terminalService.resize(id, cols, rows),
+    answer: ({ promptId, accept, text }) =>
+      terminalService.answer(promptId, {
+        ...(accept !== undefined && { accept }),
+        ...(text !== undefined && { text }),
+      }),
+    connection: ({ host, source }) => filesCall(() => terminalService.connection(host, source)),
+    connected: () => terminalService.connected(),
+    disconnect: ({ host }) => terminalService.disconnect(host),
   },
 
   git: {

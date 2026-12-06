@@ -4,6 +4,8 @@ import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { HostTestResult } from '../../src/shared/inventory'
 import type { RunEvent } from '../../src/shared/run'
+import type { TerminalEvent } from '../../src/shared/terminal'
+import { TerminalService } from '../../src/main/ssh/terminal-service'
 import { LiveService } from '../../src/main/live/service'
 import { RunService } from '../../src/main/run/service'
 import { LocalController } from '../../src/main/bridge/local-controller'
@@ -203,4 +205,81 @@ describe.runIf(process.env['PLAYWERK_TEST_HOSTS'] === '1')('SSH test hosts', () 
     expect(without.status).not.toBe('ok')
     expect(JSON.stringify(without).toLowerCase()).toContain('python')
   }, 240_000)
+
+  describe('terminal over SSH', () => {
+    const keyFile = resolve(repoRoot, 'test/hosts/.keys/id_ed25519')
+
+    async function session(vars: Record<string, unknown>, size = { cols: 100, rows: 30 }) {
+      const dir = await mkdtemp(join(tmpdir(), 'playwerk-term-'))
+      const svc = new TerminalService({
+        connectionVars: async () => ({
+          status: 'ok' as const,
+          vars: { ansible_user: 'playwerk', ansible_ssh_private_key_file: keyFile, ...vars },
+        }),
+        ssh: { knownHostsFile: join(dir, 'known_hosts'), readSshConfig: async () => '' },
+      })
+      let output = ''
+      let id = ''
+      let wizardAnswered = false
+      const controller = new AbortController()
+      const emit = (event: TerminalEvent) => {
+        if (event.type === 'prompt') svc.answer(event.promptId, { accept: true })
+        if (event.type === 'ready') id = event.id
+        if (event.type === 'data') {
+          output += event.data
+          // A user without any zsh files gets zsh's set-up wizard: leave it (q = do nothing).
+          if (/\(q\) {2}Quit and do nothing/.test(output) && !wizardAnswered) {
+            wizardAnswered = true
+            svc.write(id, 'q')
+          }
+        }
+        if (event.type === 'error') output += `[error ${event.code}: ${event.message}]`
+      }
+      const done = svc.open('th', undefined, size, emit, controller.signal)
+      const until = async (text: RegExp) => {
+        for (let i = 0; i < 300; i++) {
+          if (text.test(output)) return
+          await new Promise((r) => setTimeout(r, 100))
+        }
+        throw new Error(`Not seen ${text}; output so far: ${output}`)
+      }
+      return {
+        svc,
+        controller,
+        done,
+        until,
+        send: (data: string) => svc.write(id, data),
+        resize: (c: number, r: number) => svc.resize(id, c, r),
+      }
+    }
+
+    it('runs a command in zsh and passes the window size, also after a resize', async () => {
+      const t = await session({ ansible_host: '127.0.0.1', ansible_port: 2221 })
+      await t.until(/\$|%|#/)
+      t.send('echo $ZSH_VERSION-marker; stty size\n')
+      await t.until(/\d+\.\d+(\.\d+)?-marker/)
+      await t.until(/30 100/)
+      t.resize(80, 20)
+      t.send('stty size\n')
+      await t.until(/20 80/)
+      t.controller.abort()
+      await t.done
+      await t.svc.disconnect()
+    }, 60_000)
+
+    it('reaches a host through a jump host (the other test host, by its compose name)', async () => {
+      const t = await session({
+        ansible_host: 'rocky',
+        ansible_port: 22,
+        ansible_ssh_common_args: '-J playwerk@127.0.0.1:2221',
+        ansible_ssh_private_key_file: keyFile,
+      })
+      await t.until(/\$|%|#/)
+      t.send('. /etc/os-release; echo "on $ID-marker"\n')
+      await t.until(/on rocky-marker/)
+      t.controller.abort()
+      await t.done
+      await t.svc.disconnect()
+    }, 60_000)
+  })
 })
