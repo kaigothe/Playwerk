@@ -9,6 +9,7 @@ import { useEditorStore } from '@renderer/stores/editor-store'
 import { useThemeStore } from '@renderer/stores/theme-store'
 import { useVaultStore } from '@renderer/stores/vault-store'
 import { docCommentLines } from '@shared/doc-comments'
+import { styleDocLines } from '@shared/doc-markdown-style'
 import { attachDocBlocks } from '@renderer/editor/doc-render'
 import { useSettingsStore } from '@renderer/stores/settings-store'
 import { LspStatusLine } from './lsp-status-line'
@@ -92,10 +93,25 @@ export function MonacoHost({ tabId, path, onSave }: MonacoHostProps) {
     })
     // Lines of `#|` documentation are shown quieter than code and ordinary comments.
     const docLines = instance.createDecorationsCollection()
+    // ... and their Markdown is styled like Xcode does: signs in the accent colour, bold headings.
+    const docStyle = instance.createDecorationsCollection()
     const markDocLines = () => {
       const model = instance.getModel()
       const lines =
         model && model.getLanguageId() === 'yaml' ? docCommentLines(model.getValue()) : []
+      docStyle.set(
+        model && model.getLanguageId() === 'yaml'
+          ? styleDocLines(model.getValue()).map((range) => ({
+              range: {
+                startLineNumber: range.line,
+                startColumn: range.startColumn,
+                endLineNumber: range.line,
+                endColumn: range.endColumn,
+              },
+              options: { inlineClassName: range.className },
+            }))
+          : [],
+      )
       docLines.set(
         lines.map((line) => ({
           range: { startLineNumber: line, startColumn: 1, endLineNumber: line, endColumn: 1 },

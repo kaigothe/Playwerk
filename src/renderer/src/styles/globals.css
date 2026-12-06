@@ -141,6 +141,44 @@
 }
 
 /*
+ * The Markdown of a `#|` block while it is text, as Xcode shows Markdown in a comment: signs in
+ * the accent colour, headings and bold in bold, italic in italic, code and links set apart.
+ * The editor's comment colour and italics come from the token of the line, so these must win
+ * over it (`!important`).
+ */
+.pw-md-marker {
+  color: #ff6b9d !important;
+  font-style: normal !important;
+}
+.pw-md-h1,
+.pw-md-h2,
+.pw-md-h3,
+.pw-md-bold {
+  color: var(--foreground) !important;
+  font-style: normal !important;
+  font-weight: 700;
+}
+.pw-md-italic {
+  color: var(--foreground-soft) !important;
+  font-style: italic !important;
+}
+.pw-md-code {
+  color: #b8a1d6 !important;
+  font-style: normal !important;
+}
+.pw-md-link {
+  color: var(--primary) !important;
+  font-style: normal !important;
+  text-decoration: underline;
+}
+:root:not(.dark) .pw-md-marker {
+  color: #d6336c !important;
+}
+:root:not(.dark) .pw-md-code {
+  color: #6f42c1 !important;
+}
+
+/*
  * Shared building blocks of the mockups (docs/mockups). Used by the shell, explorer, tabs and
  * lists so that "active" always looks the same: soft background plus a teal edge.
  */

@@ -91,3 +91,31 @@ test('a documentation block shows as rendered text, and its raw text opens for e
     await page.evaluate(() => (window as unknown as { __pwned?: boolean }).__pwned),
   ).toBeUndefined()
 })
+
+test('the Markdown of a documentation block is styled like in Xcode while it is text', async ({
+  window: page,
+}) => {
+  const root = await repoWith({
+    'vars.yml': [
+      '#| # An h1 header',
+      '#| Some *italic*, **bold** and `code`.',
+      '#|  * this one',
+      '#| > quoted',
+      'name: demo',
+      '',
+    ].join('\n'),
+  })
+  await openProject(page, root)
+  await page.getByTestId('row-vars.yml').click()
+  await expect(page.locator('.monaco-editor')).toBeVisible()
+  // The cursor starts on line 1, in the block: its text is shown, not the rendered block.
+
+  const view = page.locator('.monaco-editor .view-lines')
+  await expect(view.locator('.pw-md-h1')).toHaveText('An h1 header')
+  await expect(view.locator('.pw-md-bold')).toHaveText('bold')
+  await expect(view.locator('.pw-md-italic')).toHaveText('italic')
+  await expect(view.locator('.pw-md-code')).toHaveText('code')
+  // Monaco draws a line again now and then: check with retries, not once.
+  await expect.poll(() => view.locator('.pw-md-marker').count()).toBeGreaterThanOrEqual(8)
+  await expect(view.locator('.pw-md-h1')).toHaveCSS('font-weight', '700')
+})
