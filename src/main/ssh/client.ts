@@ -351,11 +351,39 @@ function wrap(conn: SshConnection, client: SshClient, all: SshClient[]): SshSess
 /** One connection per host and user, shared by all channels; closed per host or all at once. */
 export class SshPool {
   private readonly sessions = new Map<string, Promise<SshSession>>()
+  /** The hosts of the connections that are open now (not the ones still being made). */
+  private readonly open = new Map<string, string>()
+  private readonly listeners = new Set<(hosts: string[]) => void>()
 
   constructor(private readonly deps: SshDeps) {}
 
   private static key(conn: SshConnection) {
     return `${conn.user}@${conn.host}:${conn.port}`
+  }
+
+  /** Called with the hosts that are connected, whenever that changes. Returns a function to stop. */
+  onChange(listener: (hosts: string[]) => void): () => void {
+    this.listeners.add(listener)
+    return () => void this.listeners.delete(listener)
+  }
+
+  private changed(): void {
+    const hosts = this.hosts()
+    for (const listener of this.listeners) listener(hosts)
+  }
+
+  private hosts(): string[] {
+    return [...new Set(this.open.values())].sort()
+  }
+
+  /**
+   * Drops a connection from the pool. `only` guards against a late close event of an old
+   * connection removing the newer one that took its place.
+   */
+  private forget(key: string, only?: Promise<SshSession>): void {
+    if (only !== undefined && this.sessions.get(key) !== only) return
+    this.sessions.delete(key)
+    if (this.open.delete(key)) this.changed()
   }
 
   /** `answers` replaces the prompts for this connection only (the one that asked for it). */
@@ -369,39 +397,34 @@ export class SshPool {
       session = connect(conn, answers ? { ...this.deps, ...answers } : this.deps)
       this.sessions.set(key, session)
       session.then(
-        (s) => s.onClose(() => this.sessions.delete(key)),
+        (s) => {
+          this.open.set(key, s.connection.name)
+          this.changed()
+          s.onClose(() => this.forget(key, session))
+        },
         () => this.sessions.delete(key),
       )
     }
     return session
   }
 
-  /** Names of the hosts with an open (or opening) connection. */
+  /** Names of the hosts with an open connection. */
   async connected(): Promise<string[]> {
-    const names: string[] = []
-    for (const session of this.sessions.values()) {
-      try {
-        names.push((await session).connection.name)
-      } catch {
-        /* failed connections are dropped from the map */
-      }
-    }
-    return names
+    return this.hosts()
   }
 
   async disconnect(name: string): Promise<void> {
     for (const [key, session] of [...this.sessions]) {
+      if (this.open.get(key) !== name) continue
       const s = await session.catch(() => undefined)
-      if (s?.connection.name === name) {
-        this.sessions.delete(key)
-        s.close()
-      }
+      this.forget(key)
+      s?.close()
     }
   }
 
   async disconnectAll(): Promise<void> {
-    const all = [...this.sessions.values()]
-    this.sessions.clear()
-    for (const session of all) (await session.catch(() => undefined))?.close()
+    const all = [...this.sessions.entries()]
+    for (const [key] of all) this.forget(key)
+    for (const [, session] of all) (await session.catch(() => undefined))?.close()
   }
 }

@@ -493,6 +493,8 @@ export const ipcContract = {
     ).returns<ConnectionResult>(),
     /** The servers with an open connection. */
     connected: procedure(z.undefined()).returns<string[]>(),
+    /** The servers with an open connection, now and each time it changes. */
+    connections: stream(z.undefined()).emits<string[]>(),
     /** Ends the connection to one server, or to all when no host is given. */
     disconnect: procedure(
       z.object({ host: z.string().min(1).max(255).optional() }),

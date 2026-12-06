@@ -52,6 +52,7 @@ const playwerk: IpcClient & PlatformApi = {
     answer: () => Promise.resolve({ ok: true, value: undefined }),
     connection: () => Promise.resolve({ ok: true, value: { status: 'no-inventory' } }),
     connected: () => Promise.resolve({ ok: true, value: [] }),
+    connections: () => () => undefined,
     disconnect: () => Promise.resolve({ ok: true, value: undefined }),
   },
   git: {
