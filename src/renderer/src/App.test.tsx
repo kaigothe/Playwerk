@@ -154,6 +154,7 @@ describe('App', () => {
         renderDocBlocks: true,
         runInTray: true,
         autostart: false,
+        monitorAlerts: true,
         recordingRetentionDays: 90,
       },
     })

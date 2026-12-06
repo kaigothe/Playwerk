@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest'
 import type { HostTestResult } from '../../src/shared/inventory'
 import type { RunEvent } from '../../src/shared/run'
 import type { TerminalEvent } from '../../src/shared/terminal'
+import { openDatabase } from '../../src/main/db/database'
+import { MonitorService } from '../../src/main/monitor/service'
 import { SYSTEM_SAMPLE_COMMAND, parseSystemSample } from '../../src/shared/system-info'
 import { TerminalService } from '../../src/main/ssh/terminal-service'
 import { LiveService } from '../../src/main/live/service'
@@ -263,6 +265,72 @@ describe.runIf(process.env['PLAYWERK_TEST_HOSTS'] === '1')('SSH test hosts', () 
       },
       60_000,
     )
+  })
+
+  describe('load history over SSH', () => {
+    it('measures a test host twice and keeps both readings as a series', async () => {
+      const keyFile = resolve(repoRoot, 'test/hosts/.keys/id_ed25519')
+      const dir = await mkdtemp(join(tmpdir(), 'playwerk-mon-'))
+      const svc = new TerminalService({
+        connectionVars: async () => ({
+          status: 'ok' as const,
+          vars: {
+            ansible_host: '127.0.0.1',
+            ansible_port: 2221,
+            ansible_user: 'playwerk',
+            ansible_ssh_private_key_file: keyFile,
+          },
+        }),
+        ssh: {
+          knownHostsFile: join(dir, 'known_hosts'),
+          readSshConfig: async () => '',
+          // The container's key is new every time: trust it for this test.
+          confirmHostKey: async () => true,
+        },
+      })
+      // Trust the key once, in a terminal, as a user would.
+      let ready = false
+      const abort = new AbortController()
+      const open = svc.open(
+        'th-debian',
+        undefined,
+        { cols: 80, rows: 24 },
+        (event) => {
+          if (event.type === 'prompt') svc.answer(event.promptId, { accept: true })
+          if (event.type === 'ready') ready = true
+        },
+        abort.signal,
+      )
+      for (let i = 0; i < 100 && !ready; i++) await new Promise((r) => setTimeout(r, 100))
+      expect(ready).toBe(true)
+
+      const { db } = openDatabase(':memory:')
+      let now = 1_700_000_000_000
+      const monitor = new MonitorService({
+        db: () => db,
+        project: async () => ({ key: 'p', hosts: ['th-debian'] }),
+        sample: async (host) => {
+          const run = await svc.exec(host, undefined, SYSTEM_SAMPLE_COMMAND)
+          return run.status === 'ok' ? parseSystemSample(run.stdout) : undefined
+        },
+        alertsEnabled: async () => false,
+        alert: () => undefined,
+        now: () => now,
+      })
+      await monitor.tick()
+      now += 5 * 60_000
+      await monitor.tick()
+      const series = await monitor.series('th-debian')
+      expect(series.points).toHaveLength(2)
+      for (const point of series.points) {
+        expect(point.cpu).toBeGreaterThanOrEqual(0)
+        expect(point.mem).toBeGreaterThan(0)
+        expect(point.disk).toBeGreaterThan(0)
+      }
+      abort.abort()
+      await svc.disconnect()
+      await open
+    }, 60_000)
   })
 
   describe('terminal over SSH', () => {

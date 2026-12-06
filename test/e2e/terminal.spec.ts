@@ -391,3 +391,48 @@ test('shows the current values of a server in its detail, over SSH', async ({ us
     server.close()
   }
 })
+
+test('measures a server on request and shows its history, choosing it in project.json', async ({
+  userDataDir,
+}) => {
+  const { server, port } = await startShellServer()
+  const sshDir = await mkdtemp(join(tmpdir(), 'playwerk-e2e-ssh-'))
+  const app = await launchApp(userDataDir, { PLAYWERK_TEST_SSH_DIR: sshDir })
+  try {
+    const page = await app.firstWindow()
+    await page.waitForLoadState('domcontentloaded')
+    const root = await terminalProject(port)
+    await openProject(page, root)
+    await page.getByRole('button', { name: 'Inventar' }).click()
+    await page.getByTestId('inv-host-dev-dev-box').click()
+
+    // The key has to be confirmed once, in a terminal.
+    await page.getByTestId('open-terminal').click()
+    await page.getByTestId('host-key-accept').click()
+    await expect(page.getByTestId('terminal-tab-dev-box')).toHaveAttribute('data-state', 'open')
+    await page.getByRole('button', { name: 'Inventar' }).click()
+    await page.getByTestId('inv-host-dev-dev-box').click()
+
+    await expect(page.getByTestId('monitor-charts')).toHaveCount(0)
+    await page.getByTestId('monitor-toggle').check()
+    await expect(page.getByTestId('monitor-empty')).toBeVisible()
+    await page.getByTestId('monitor-now').click()
+
+    // load 0.52 on 4 cores = 13 %, memory 50 %, disk 50 %.
+    await expect(page.getByTestId('chart-cpu-last')).toHaveText('13%', { timeout: 30_000 })
+    await expect(page.getByTestId('chart-mem-last')).toHaveText('50%')
+    await expect(page.getByTestId('chart-disk-last')).toHaveText('50%')
+
+    // The choice is in the project file; the rest of it stays.
+    const { readFile } = await import('node:fs/promises')
+    const config = JSON.parse(await readFile(join(root, '.playwerk', 'project.json'), 'utf8'))
+    expect(config.monitoredHosts).toEqual(['dev-box'])
+    expect(config.environments).toHaveLength(2)
+
+    await page.getByTestId('monitor-toggle').uncheck()
+    await expect(page.getByTestId('monitor-now')).toHaveCount(0)
+  } finally {
+    await app.close()
+    server.close()
+  }
+})

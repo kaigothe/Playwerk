@@ -41,6 +41,8 @@ import { RunInputError, RunService } from '../run/service'
 import { CheckInputError, CheckService } from '../check/service'
 import { testConnection } from '../inventory/connection-test'
 import { LiveInputError, LiveService } from '../live/service'
+import { DISK_ALERT_PERCENT } from '@shared/monitor'
+import { MonitorService } from '../monitor/service'
 import { SYSTEM_SAMPLE_COMMAND, parseSystemSample } from '@shared/system-info'
 import { TerminalService } from '../ssh/terminal-service'
 import { RecordingService } from '../ssh/recording'
@@ -65,6 +67,7 @@ function toUserSettings(stored: {
   renderDocBlocks: boolean
   runInTray: boolean
   autostart: boolean
+  monitorAlerts: boolean
   recordingRetentionDays: number
 }): UserSettings {
   return {
@@ -74,6 +77,7 @@ function toUserSettings(stored: {
     renderDocBlocks: stored.renderDocBlocks,
     runInTray: stored.runInTray,
     autostart: stored.autostart,
+    monitorAlerts: stored.monitorAlerts,
     recordingRetentionDays: stored.recordingRetentionDays,
     ...(stored.ansibleBinDir && { ansibleBinDir: stored.ansibleBinDir }),
   }
@@ -140,6 +144,37 @@ const liveService = new LiveService({
         Object.assign(merged, parsed)
     }
     return merged
+  },
+})
+
+export const monitorService = new MonitorService({
+  db: () => getDatabase(),
+  project: async () => {
+    const info = (await (await getProjects()).current()) ?? undefined
+    if (!info) return undefined
+    const config = info.config?.status === 'ok' ? info.config.config : undefined
+    return {
+      key: projectKey(info.path),
+      hosts: config?.monitoredHosts ?? [],
+      ...(config?.inventory && { source: config.inventory }),
+    }
+  },
+  sample: async (host, source) => {
+    const run = await terminalService.exec(host, source, SYSTEM_SAMPLE_COMMAND)
+    return run.status === 'ok' ? parseSystemSample(run.stdout) : undefined
+  },
+  alertsEnabled: async () => (await getSettings()).get().monitorAlerts,
+  alert: (host, percent) => {
+    if (!Notification.isSupported()) return
+    void (async () => {
+      const german = (await getSettings()).get().language === 'de'
+      new Notification({
+        title: german ? `Festplatte fast voll: ${host}` : `Disk almost full: ${host}`,
+        body: german
+          ? `${percent} % belegt (Grenze ${DISK_ALERT_PERCENT} %).`
+          : `${percent}% used (limit ${DISK_ALERT_PERCENT}%).`,
+      }).show()
+    })()
   },
 })
 
@@ -420,6 +455,8 @@ export const ipcImplementation: IpcImplementation = {
     create: (input) => createAndOpenProject(input),
     close: async () => (await getProjects()).close(),
     recent: async () => (await getProjects()).recent(),
+    saveMonitoredHosts: ({ hosts }) =>
+      filesCall(async () => (await getProjects()).saveMonitoredHosts(hosts)),
     saveEnvironments: ({ environments }) =>
       filesCall(async () => (await getProjects()).saveEnvironments(environments)),
   },
@@ -468,6 +505,11 @@ export const ipcImplementation: IpcImplementation = {
         const run = await terminalService.exec(host, source, SYSTEM_SAMPLE_COMMAND)
         return run.status === 'ok' ? parseSystemSample(run.stdout) : run
       }),
+  },
+
+  monitor: {
+    series: ({ host }) => filesCall(() => monitorService.series(host)),
+    measureNow: () => monitorService.tick(),
   },
 
   recordings: {
@@ -634,6 +676,7 @@ export const ipcImplementation: IpcImplementation = {
       renderDocBlocks,
       runInTray,
       autostart,
+      monitorAlerts,
       recordingRetentionDays,
     }) => {
       const settings = await getSettings()
@@ -650,6 +693,7 @@ export const ipcImplementation: IpcImplementation = {
         ...(renderDocBlocks !== undefined && { renderDocBlocks }),
         ...(runInTray !== undefined && { runInTray }),
         ...(autostart !== undefined && { autostart }),
+        ...(monitorAlerts !== undefined && { monitorAlerts }),
         ...(recordingRetentionDays !== undefined && { recordingRetentionDays }),
         // null removes the setting, undefined leaves it alone.
         ...(ansibleBinDir !== undefined && { ansibleBinDir: ansibleBinDir ?? undefined }),

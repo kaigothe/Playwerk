@@ -18,6 +18,9 @@ interface Task {
   name: string
   intervalMs: number
   run: () => Promise<void>
+  /** Run once when the task is first armed, not only after the first interval. */
+  runAtStart: boolean
+  started: boolean
   running: boolean
   handle?: unknown
 }
@@ -34,9 +37,21 @@ export class BackgroundScheduler {
   ) {}
 
   /** Adds a task; with the scheduler started and not paused it begins to run at once. */
-  register(name: string, intervalMs: number, run: () => Promise<void>): void {
+  register(
+    name: string,
+    intervalMs: number,
+    run: () => Promise<void>,
+    options: { runAtStart?: boolean } = {},
+  ): void {
     if (this.tasks.has(name)) throw new Error(`The task ${name} is already registered.`)
-    const task: Task = { name, intervalMs, run, running: false }
+    const task: Task = {
+      name,
+      intervalMs,
+      run,
+      runAtStart: options.runAtStart === true,
+      started: false,
+      running: false,
+    }
     this.tasks.set(name, task)
     if (this.active) this.arm(task)
   }
@@ -52,6 +67,8 @@ export class BackgroundScheduler {
   private arm(task: Task): void {
     if (task.handle !== undefined) return
     task.handle = this.timers.setInterval(() => void this.tick(task), task.intervalMs)
+    if (task.runAtStart && !task.started) void this.tick(task)
+    task.started = true
   }
 
   private disarm(task: Task): void {

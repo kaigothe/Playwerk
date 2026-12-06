@@ -45,12 +45,18 @@ const environmentsSchema = z
     'names must be different',
   )
 
+export const MAX_MONITORED_HOSTS = 200
+const monitoredHostsSchema = z
+  .array(z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,254}$/, 'is not a host name'))
+  .max(MAX_MONITORED_HOSTS)
+
 // Unknown keys are kept out of the result but do not fail: a newer app may write more.
 const configSchema = z.object({
   version: z.literal(1),
   inventory: relativeInsideProject.optional(),
   vaultIds: z.array(vaultId).default([]),
   environments: environmentsSchema.default([]),
+  monitoredHosts: monitoredHostsSchema.default([]),
 })
 
 /**
@@ -100,6 +106,9 @@ export function parseProjectConfig(text: string): ProjectConfigState {
       ...(parsed.data.inventory !== undefined && { inventory: parsed.data.inventory }),
       vaultIds: parsed.data.vaultIds,
       environments: parsed.data.environments,
+      ...(parsed.data.monitoredHosts.length > 0 && {
+        monitoredHosts: parsed.data.monitoredHosts,
+      }),
     },
   }
 }
@@ -129,11 +138,25 @@ export async function readProjectConfig(folder: string): Promise<ProjectConfigSt
 
 export class ConfigWriteError extends Error {
   constructor(
-    readonly reason: 'invalid-environments' | 'invalid-config-file',
+    readonly reason: 'invalid-environments' | 'invalid-hosts' | 'invalid-config-file',
     message: string,
   ) {
     super(message)
   }
+}
+
+function configObject(existing: string | undefined): Record<string, unknown> {
+  if (existing === undefined || existing.trim() === '') return { version: 1 }
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(existing)
+  } catch {
+    throw new ConfigWriteError('invalid-config-file', 'the file is not valid JSON')
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    throw new ConfigWriteError('invalid-config-file', 'the file must contain a JSON object')
+  }
+  return parsed as Record<string, unknown>
 }
 
 /**
@@ -151,20 +174,17 @@ export function withEnvironments(
       checked.error.issues[0]?.message ?? 'invalid',
     )
   }
-  let object: Record<string, unknown> = { version: 1 }
-  if (existing !== undefined && existing.trim() !== '') {
-    let parsed: unknown
-    try {
-      parsed = JSON.parse(existing)
-    } catch {
-      throw new ConfigWriteError('invalid-config-file', 'the file is not valid JSON')
-    }
-    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-      throw new ConfigWriteError('invalid-config-file', 'the file must contain a JSON object')
-    }
-    object = parsed as Record<string, unknown>
-  }
-  const next = { ...object, version: 1, environments: checked.data }
+  const next = { ...configObject(existing), version: 1, environments: checked.data }
   if (checked.data.length === 0) delete (next as Record<string, unknown>)['environments']
+  return `${JSON.stringify(next, null, 2)}\n`
+}
+
+/** The same for the servers whose load is measured; an empty list removes the key. */
+export function withMonitoredHosts(existing: string | undefined, hosts: string[]): string {
+  const checked = monitoredHostsSchema.safeParse([...new Set(hosts)])
+  if (!checked.success)
+    throw new ConfigWriteError('invalid-hosts', checked.error.issues[0]?.message ?? 'invalid')
+  const next = { ...configObject(existing), version: 1, monitoredHosts: checked.data }
+  if (checked.data.length === 0) delete (next as Record<string, unknown>)['monitoredHosts']
   return `${JSON.stringify(next, null, 2)}\n`
 }

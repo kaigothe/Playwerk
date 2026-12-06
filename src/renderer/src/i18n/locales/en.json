@@ -181,7 +181,10 @@
     "autostartHint": "Starts Playwerk at login into the tray, without a window. Works in the installed app only.",
     "terminal": "Terminal",
     "retention": "Days recordings are kept",
-    "retentionHint": "Older recordings are deleted when the app starts."
+    "retentionHint": "Older recordings are deleted when the app starts.",
+    "monitor": "Load",
+    "monitorAlerts": "Notify when a disk is almost full",
+    "monitorAlertsHint": "At 90% or more, once per crossing, for measured servers only."
   },
   "explorer": {
     "title": "Files",
@@ -892,5 +895,20 @@
     "factsMissing": "The fixed data (Ansible) could not be read; the current values still come over SSH.",
     "unsupported": "Not supported: {{system}}. Current values exist for Linux only.",
     "unreadable": "The server's answer could not be read."
+  },
+  "monitor": {
+    "measure": "Measure the load every 5 minutes",
+    "now": "Now",
+    "hint": "Measured in the background while Playwerk runs (also in the tray), over SSH. The last 24 hours stay on this computer. The choice is kept in .playwerk/project.json.",
+    "empty": "No measurements yet. The first comes soon; \"Now\" measures at once. A server whose key you never confirmed is not measured: open a terminal on it once.",
+    "saveFailed": "The choice could not be saved.",
+    "metric": {
+      "cpu": "Processor (load per core)",
+      "mem": "Memory",
+      "disk": "Disk (the fullest)"
+    },
+    "chartLabel": "History of {{metric}}, 24 hours",
+    "hoursAgo": "{{hours}} h ago",
+    "nowLabel": "now"
   }
 }

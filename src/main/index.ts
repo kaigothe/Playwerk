@@ -3,11 +3,13 @@ import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, dialog, Menu, powerMonitor, screen } from 'electron'
 import {
   ipcImplementation,
+  monitorService,
   onSettingsChanged,
   recordingService,
   terminalService,
 } from './ipc/implementation'
 import { appMenuLabels, appMenuTemplate, terminalMenu } from './app-menu'
+import { MEASURE_INTERVAL_MS } from '@shared/monitor'
 import { BackgroundScheduler } from './background/scheduler'
 import { createTray, trayLabels, type TrayController } from './background/tray'
 import { applyAutostart } from './background/autostart-apply'
@@ -209,6 +211,10 @@ void app.whenReady().then(() => {
       menuLanguage = store.get().language
       applyBackgroundSettings(store.get())
       onSettingsChanged(applyBackgroundSettings)
+      // Every 5 minutes (and once at the start) the chosen servers are read for the load history.
+      scheduler.register('monitor', MEASURE_INTERVAL_MS, () => monitorService.tick(), {
+        runAtStart: true,
+      })
       scheduler.start()
     })
     .catch((error: unknown) => log.error('Could not start background mode', error))

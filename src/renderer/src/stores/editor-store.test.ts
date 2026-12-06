@@ -292,6 +292,7 @@ describe('saving', () => {
         renderDocBlocks: true,
         runInTray: true,
         autostart: false,
+        monitorAlerts: true,
         recordingRetentionDays: 90,
       },
     })

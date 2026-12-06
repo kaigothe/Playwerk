@@ -181,7 +181,10 @@
     "autostartHint": "Startet Playwerk beim Anmelden im Tray, ohne Fenster. Wirkt nur in der installierten App.",
     "terminal": "Terminal",
     "retention": "Tage, die Aufzeichnungen aufbewahrt werden",
-    "retentionHint": "Ältere Aufzeichnungen werden beim Start der App gelöscht."
+    "retentionHint": "Ältere Aufzeichnungen werden beim Start der App gelöscht.",
+    "monitor": "Auslastung",
+    "monitorAlerts": "Benachrichtigen, wenn eine Festplatte fast voll ist",
+    "monitorAlertsHint": "Bei mindestens 90 % einmal je Überschreitung, nur für gemessene Server."
   },
   "explorer": {
     "title": "Dateien",
@@ -892,5 +895,20 @@
     "factsMissing": "Die festen Daten (Ansible) konnten nicht gelesen werden; die aktuellen Werte kommen trotzdem über SSH.",
     "unsupported": "Nicht unterstützt: {{system}}. Die aktuellen Werte gibt es nur für Linux.",
     "unreadable": "Die Antwort des Servers konnte nicht gelesen werden."
+  },
+  "monitor": {
+    "measure": "Auslastung alle 5 Minuten messen",
+    "now": "Jetzt",
+    "hint": "Gemessen wird im Hintergrund, solange Playwerk läuft (auch im Tray), über SSH. Der Verlauf der letzten 24 Stunden bleibt auf diesem Rechner. Die Auswahl steht in .playwerk/project.json.",
+    "empty": "Noch keine Messwerte. Der erste kommt gleich; „Jetzt“ misst sofort. Ein Server, dessen Schlüssel du noch nie bestätigt hast, wird nicht gemessen: öffne einmal ein Terminal darauf.",
+    "saveFailed": "Die Auswahl konnte nicht gespeichert werden.",
+    "metric": {
+      "cpu": "Prozessor (Last je Kern)",
+      "mem": "Arbeitsspeicher",
+      "disk": "Festplatte (die vollste)"
+    },
+    "chartLabel": "Verlauf {{metric}}, 24 Stunden",
+    "hoursAgo": "vor {{hours}} Std",
+    "nowLabel": "jetzt"
   }
 }

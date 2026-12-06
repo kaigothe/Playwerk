@@ -108,4 +108,18 @@ describe('BackgroundScheduler', () => {
     scheduler.stop()
     expect(intervals.size).toBe(0)
   })
+
+  it('runs a task at once when asked to, only the first time it is armed', async () => {
+    const { timers } = fakeTimers()
+    const scheduler = new BackgroundScheduler(timers)
+    let runs = 0
+    scheduler.register('now', 1000, async () => void runs++, { runAtStart: true })
+    scheduler.start()
+    await flush()
+    expect(runs).toBe(1)
+    scheduler.setPaused(true)
+    scheduler.setPaused(false)
+    await flush()
+    expect(runs).toBe(1)
+  })
 })
