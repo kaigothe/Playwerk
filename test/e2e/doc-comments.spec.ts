@@ -115,7 +115,7 @@ test('the Markdown of a documentation block is styled like in Xcode while it is 
   await expect(view.locator('.pw-md-bold')).toHaveText('bold')
   await expect(view.locator('.pw-md-italic')).toHaveText('italic')
   await expect(view.locator('.pw-md-code')).toHaveText('code')
-  expect(await view.locator('.pw-md-marker').count()).toBeGreaterThanOrEqual(8)
-  const weight = await view.locator('.pw-md-h1').evaluate((e) => getComputedStyle(e).fontWeight)
-  expect(Number(weight)).toBeGreaterThanOrEqual(700)
+  // Monaco draws a line again now and then: check with retries, not once.
+  await expect.poll(() => view.locator('.pw-md-marker').count()).toBeGreaterThanOrEqual(8)
+  await expect(view.locator('.pw-md-h1')).toHaveCSS('font-weight', '700')
 })
