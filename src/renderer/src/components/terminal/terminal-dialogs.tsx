@@ -15,13 +15,15 @@ import { useTerminalStore, type TerminalTab } from '@renderer/stores/terminal-st
 export function PromptDialog({ tab }: { tab: TerminalTab }) {
   const { t } = useTranslation()
   const [passphrase, setPassphrase] = useState('')
+  const [remember, setRemember] = useState(false)
   const prompt = tab.prompt
   if (!prompt) return null
 
-  const answer = (reply: { accept?: boolean; text?: string }) => {
+  const answer = (reply: { accept?: boolean; text?: string; remember?: boolean }) => {
     void window.playwerk.terminal.answer({ promptId: prompt.promptId, ...reply })
     useTerminalStore.getState().patch(tab.key, { prompt: undefined })
     setPassphrase('')
+    setRemember(false)
   }
 
   if (prompt.prompt.kind === 'host-key') {
@@ -66,11 +68,16 @@ export function PromptDialog({ tab }: { tab: TerminalTab }) {
         <DialogDescription>
           {t('terminal.passphrase.text', { file: info.keyFile })}
         </DialogDescription>
+        {info.retry && (
+          <p className="text-sm text-destructive" role="alert" data-testid="passphrase-retry">
+            {t('terminal.passphrase.retry')}
+          </p>
+        )}
         <form
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault()
-            answer({ text: passphrase })
+            answer({ text: passphrase, remember: info.canRemember && remember })
           }}
         >
           <input
@@ -83,6 +90,17 @@ export function PromptDialog({ tab }: { tab: TerminalTab }) {
             className="h-9 rounded-md border bg-background px-3 text-sm"
             data-testid="passphrase-input"
           />
+          {info.canRemember && (
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(event) => setRemember(event.target.checked)}
+                data-testid="passphrase-remember"
+              />
+              {t('terminal.passphrase.remember')}
+            </label>
+          )}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => answer({})}>
               {t('terminal.passphrase.skip')}

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import ssh2 from 'ssh2'
 import { expect, launchApp, openProject, test } from './fixtures'
+import { generateKey } from './ssh-keys'
 
 /*
  * The terminal on a server, end to end: an SSH server inside the test (a tiny shell that echoes
@@ -26,14 +27,18 @@ test.skip(!hasInventory && !process.env['CI'], 'ansible-inventory is not install
 
 const PASSWORD = ['t', 'e', 's', 't', '-', 'pw'].join('')
 
-function startShellServer(): Promise<{ server: InstanceType<typeof Server>; port: number }> {
-  const key = (utils.generateKeyPairSync('ed25519') as unknown as { private: string }).private
+function startShellServer(
+  loginKey?: Buffer,
+): Promise<{ server: InstanceType<typeof Server>; port: number }> {
+  const key = (generateKey('ed25519') as unknown as { private: string }).private
   const server = new Server({ hostKeys: [key] }, (client) => {
     client.on('error', () => undefined)
     client.on('authentication', (ctx) =>
       ctx.method === 'password' && ctx.password === PASSWORD
         ? ctx.accept()
-        : ctx.reject(['password']),
+        : ctx.method === 'publickey' && loginKey && ctx.key.data.equals(loginKey)
+          ? ctx.accept()
+          : ctx.reject(['password', 'publickey']),
     )
     client.on('ready', () => {
       client.on('session', (accept) => {
@@ -66,7 +71,7 @@ function startShellServer(): Promise<{ server: InstanceType<typeof Server>; port
   )
 }
 
-async function terminalProject(port: number): Promise<string> {
+async function terminalProject(port: number, authLines?: string[]): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), 'playwerk-e2e-terminal-'))
   await mkdir(join(root, '.playwerk'))
   await mkdir(join(root, 'inventory'))
@@ -91,7 +96,7 @@ async function terminalProject(port: number): Promise<string> {
       '    ansible_host: 127.0.0.1',
       `    ansible_port: ${port}`,
       '    ansible_user: tester',
-      `    ansible_password: ${PASSWORD}`,
+      ...(authLines ?? [`    ansible_password: ${PASSWORD}`]),
       '  children:',
       '    dev:',
       '      hosts:',
@@ -229,6 +234,54 @@ test('a recorded session is listed, plays back its commands and stays out of the
     await page.getByTestId('recording-delete-dev-box').first().click()
     await expect(page.getByTestId('recordings-empty')).toBeVisible()
     expect(files(join(userDataDir, 'recordings'))).toEqual([])
+  } finally {
+    await app.close()
+    server.close()
+  }
+})
+
+test('asks for the passphrase of a key file, again when it is wrong, then opens the shell', async ({
+  userDataDir,
+}) => {
+  const passphrase = ['k', 'e', 'y', '-', 'p', 'h', 'r', 'a', 's', 'e'].join('')
+  const login = generateKey('ed25519', {
+    passphrase,
+    cipher: 'aes256-ctr',
+    rounds: 16,
+  }) as unknown as { private: string; public: string }
+  const blob = Buffer.from(
+    (utils.parseKey(login.public) as { getPublicSSH(): Buffer }).getPublicSSH(),
+  )
+  const keyDir = await mkdtemp(join(tmpdir(), 'playwerk-e2e-key-'))
+  const keyFile = join(keyDir, 'id_test')
+  await writeFile(keyFile, login.private, { mode: 0o600 })
+
+  const { server, port } = await startShellServer(blob)
+  const sshDir = await mkdtemp(join(tmpdir(), 'playwerk-e2e-ssh-'))
+  const app = await launchApp(userDataDir, { PLAYWERK_TEST_SSH_DIR: sshDir })
+  try {
+    const page = await app.firstWindow()
+    await page.waitForLoadState('domcontentloaded')
+    await openProject(
+      page,
+      await terminalProject(port, [`    ansible_ssh_private_key_file: ${keyFile}`]),
+    )
+    await page.getByRole('button', { name: 'Inventar' }).click()
+    await page.getByTestId('inv-host-dev-dev-box').click()
+    await page.getByTestId('open-terminal').click()
+
+    // The key is read before the connection is made, so its passphrase comes first, then the host key.
+    await expect(page.getByTestId('passphrase-dialog')).toBeVisible()
+    await expect(page.getByTestId('passphrase-retry')).toHaveCount(0)
+    await page.getByTestId('passphrase-input').fill('wrong')
+    await page.getByTestId('passphrase-submit').click()
+    await expect(page.getByTestId('passphrase-retry')).toBeVisible()
+    await page.getByTestId('passphrase-input').fill(passphrase)
+    await page.getByTestId('passphrase-submit').click()
+    await page.getByTestId('host-key-accept').click()
+
+    await expect(page.getByTestId('terminal-tab-dev-box')).toHaveAttribute('data-state', 'open')
+    await expect(page.getByTestId('terminal-view')).toContainText('welcome to the test server')
   } finally {
     await app.close()
     server.close()
