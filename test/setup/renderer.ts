@@ -20,6 +20,8 @@ const playwerk: IpcClient & PlatformApi = {
       Promise.resolve({ ok: false, error: { code: 'not-found', message: 'not mocked' } }),
     close: () => Promise.resolve({ ok: true, value: undefined }),
     recent: () => Promise.resolve({ ok: true, value: [] }),
+    saveMonitoredHosts: () =>
+      Promise.resolve({ ok: false, error: { code: 'not-found', message: 'not mocked' } }),
     saveEnvironments: () =>
       Promise.resolve({ ok: false, error: { code: 'not-found', message: 'not mocked' } }),
   },
@@ -37,6 +39,14 @@ const playwerk: IpcClient & PlatformApi = {
     writeFile: () => Promise.resolve({ ok: true, value: { mtimeMs: 2, size: 0 } }),
     stat: () => Promise.resolve({ ok: true, value: {} }),
     watch: () => () => undefined,
+  },
+  monitor: {
+    series: () =>
+      Promise.resolve({
+        ok: true,
+        value: { host: '', from: 0, to: 0, intervalMs: 300000, points: [] },
+      }),
+    measureNow: () => Promise.resolve({ ok: true, value: undefined }),
   },
   system: {
     sample: () => Promise.resolve({ ok: true, value: { status: 'unreadable' } }),
@@ -149,6 +159,7 @@ const playwerk: IpcClient & PlatformApi = {
           renderDocBlocks: true,
           runInTray: true,
           autostart: false,
+          monitorAlerts: true,
           recordingRetentionDays: 90,
         },
       }),
@@ -162,6 +173,7 @@ const playwerk: IpcClient & PlatformApi = {
           renderDocBlocks: true,
           runInTray: true,
           autostart: false,
+          monitorAlerts: true,
           recordingRetentionDays: 90,
         },
       }),

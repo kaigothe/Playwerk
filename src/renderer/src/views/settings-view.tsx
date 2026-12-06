@@ -157,6 +157,32 @@ function TerminalSettings() {
   )
 }
 
+function MonitorSettings() {
+  const { t } = useTranslation()
+  const alerts = useSettingsStore((state) => state.settings?.monitorAlerts !== false)
+  const update = useSettingsStore((state) => state.update)
+  return (
+    <div className="flex flex-col gap-2">
+      <h2 className="font-display text-base">{t('settings.monitor')}</h2>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={alerts}
+          onChange={(event) => void update({ monitorAlerts: event.target.checked })}
+          className="mt-1"
+          data-testid="settings-monitor-alerts"
+        />
+        <span>
+          {t('settings.monitorAlerts')}
+          <span className="block text-xs text-muted-foreground">
+            {t('settings.monitorAlertsHint')}
+          </span>
+        </span>
+      </label>
+    </div>
+  )
+}
+
 function AnsiblePath() {
   const { t } = useTranslation()
   const saved = useSettingsStore((state) => state.settings?.ansibleBinDir)
@@ -257,6 +283,7 @@ export function SettingsView() {
       <EditorSettings />
       <BackgroundSettings />
       <TerminalSettings />
+      <MonitorSettings />
 
       <AnsiblePath />
 

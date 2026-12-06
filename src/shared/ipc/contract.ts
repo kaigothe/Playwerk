@@ -33,6 +33,7 @@ import type { LiveFactsResult, LiveHostResult, LiveRevealResult } from '../live'
 import type { LibraryResult, SetDescriptionResult } from '../var-library'
 import type { AppInfo } from '../app-info'
 import type { ConnectionResult, TerminalEvent } from '../terminal'
+import type { Series } from '../monitor'
 import type { SystemSampleReply } from '../system-info'
 import type { RecordingExportResult, RecordingInfo, RecordingReadResult } from '../recording'
 import type { EnvironmentReport } from '../bridge/environment'
@@ -179,6 +180,10 @@ export const ipcContract = {
     ).returns<ProjectInfo>(),
     close: procedure(z.undefined()).returns<void>(),
     recent: procedure(z.undefined()).returns<RecentProject[]>(),
+    /** Saves which servers have their load measured, in `.playwerk/project.json`. */
+    saveMonitoredHosts: procedure(
+      z.object({ hosts: z.array(z.string().min(1).max(255)).max(200) }),
+    ).returns<ProjectInfo>(),
     /** Saves the environments (colour and protection of groups of servers) in `.playwerk/project.json`. */
     saveEnvironments: procedure(
       z.object({
@@ -510,6 +515,12 @@ export const ipcContract = {
       }),
     ).returns<SystemSampleReply>(),
   },
+  monitor: {
+    /** The measured load of one server over the last 24 hours (percent of cpu, memory, disk). */
+    series: procedure(z.object({ host: z.string().min(1).max(255) })).returns<Series>(),
+    /** Reads the chosen servers now, outside the 5-minute rhythm. */
+    measureNow: procedure(z.undefined()).returns<void>(),
+  },
   recordings: {
     /** The recordings of the open project, newest first; of one server when `host` is given. */
     list: procedure(z.object({ host: z.string().min(1).max(255).optional() })).returns<
@@ -536,6 +547,7 @@ export const ipcContract = {
         renderDocBlocks: z.boolean().optional(),
         runInTray: z.boolean().optional(),
         autostart: z.boolean().optional(),
+        monitorAlerts: z.boolean().optional(),
         recordingRetentionDays: z.int().min(1).max(3650).optional(),
         ansibleBinDir: z.string().min(1).max(4096).nullable().optional(),
       }),

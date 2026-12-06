@@ -47,6 +47,8 @@ export interface ProjectConfig {
   /** Vault IDs the project uses; the app offers to unlock each. */
   vaultIds: string[]
   environments: ProjectEnvironment[]
+  /** Servers whose load is measured every 5 minutes (names from the inventory). */
+  monitoredHosts?: string[]
 }
 
 export type ProjectConfigError =
@@ -104,6 +106,8 @@ export interface UserSettings {
   autostart: boolean
   /** Days terminal recordings are kept before they are deleted. */
   recordingRetentionDays: number
+  /** Tell the user (a system notification) when a measured server's disk is almost full. On unless switched off. */
+  monitorAlerts: boolean
 }
 
 export const MAX_RECENT_PROJECTS = 10

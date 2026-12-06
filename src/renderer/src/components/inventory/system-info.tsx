@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RefreshCw } from 'lucide-react'
 import type { LiveFactsResult } from '@shared/live'
@@ -10,8 +10,11 @@ import {
 } from '@shared/system-info'
 import { Button } from '@renderer/components/ui/button'
 import { Busy } from '@renderer/components/ui/spinner'
+import { METRICS, type Series } from '@shared/monitor'
 import { cn } from '@renderer/lib/utils'
 import { useInventoryStore } from '@renderer/stores/inventory-store'
+import { useProjectStore } from '@renderer/stores/project-store'
+import { LoadChart } from './load-chart'
 
 const gb = (kb: number) => `${(kb / 1024 / 1024).toFixed(1)} GB`
 
@@ -111,6 +114,89 @@ function Facts({ facts }: { facts: Record<string, unknown> }) {
   )
 }
 
+/** Measure this server every 5 minutes, and its history of the last 24 hours. */
+function History({ host }: { host: string }) {
+  const { t } = useTranslation()
+  const project = useProjectStore((state) => state.project)
+  const setProject = useProjectStore((state) => state.setProject)
+  const monitored =
+    project?.config?.status === 'ok' ? (project.config.config.monitoredHosts ?? []) : []
+  const saved = monitored.includes(host)
+  // The box answers at once; the file is written a moment later.
+  const [choice, setChoice] = useState<boolean>()
+  const on = choice ?? saved
+  const [series, setSeries] = useState<Series>()
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  const read = () => {
+    void window.playwerk.monitor.series({ host }).then((reply) => {
+      if (reply.ok) setSeries(reply.value)
+    })
+  }
+  // The history is read when the server is shown (and after a measurement).
+  useEffect(read, [host])
+
+  const toggle = async (next: boolean) => {
+    setFailed(false)
+    setChoice(next)
+    const hosts = next ? [...monitored, host] : monitored.filter((name) => name !== host)
+    const result = await window.playwerk.project.saveMonitoredHosts({ hosts })
+    if (result.ok) setProject(result.value)
+    else setFailed(true)
+    setChoice(undefined)
+  }
+
+  const measure = async () => {
+    setBusy(true)
+    await window.playwerk.monitor.measureNow()
+    setBusy(false)
+    read()
+  }
+
+  const hasData = (series?.points.length ?? 0) > 0
+  return (
+    <div className="mt-3 flex flex-col gap-2" data-testid="monitor">
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={on}
+            onChange={(event) => void toggle(event.target.checked)}
+            data-testid="monitor-toggle"
+          />
+          {t('monitor.measure')}
+        </label>
+        {on && (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={busy}
+            onClick={() => void measure()}
+            data-testid="monitor-now"
+          >
+            {t('monitor.now')}
+          </Button>
+        )}
+      </div>
+      {failed && <p className="text-xs text-destructive">{t('monitor.saveFailed')}</p>}
+      {on && <p className="text-xs text-muted-foreground">{t('monitor.hint')}</p>}
+      {on && !hasData && (
+        <p className="text-xs text-muted-foreground" data-testid="monitor-empty">
+          {t('monitor.empty')}
+        </p>
+      )}
+      {hasData && series && (
+        <div className="flex flex-col gap-2" data-testid="monitor-charts">
+          {METRICS.map((metric) => (
+            <LoadChart key={metric} series={series} metric={metric} />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 /** What a server is: the facts that stay the same, and its load, memory and disks right now. */
 export function SystemInfo({ host }: { host: string }) {
   const { t } = useTranslation()
@@ -190,6 +276,7 @@ export function SystemInfo({ host }: { host: string }) {
       {sample?.status === 'unreadable' && (
         <p className="text-sm text-muted-foreground">{t('system.unreadable')}</p>
       )}
+      <History host={host} />
       {sample?.status === 'error' && (
         <p className="text-sm text-destructive" data-testid="system-error">
           {sample.message}
