@@ -44,7 +44,7 @@ export type TerminalErrorCode =
 
 export type TerminalEvent =
   | { type: 'prompt'; promptId: string; prompt: TerminalPrompt }
-  | { type: 'ready'; id: string; connection: ConnectionSummary }
+  | { type: 'ready'; id: string; connection: ConnectionSummary; recording: boolean }
   | { type: 'data'; data: string }
   | { type: 'closed' }
   | { type: 'error'; code: TerminalErrorCode; message: string }

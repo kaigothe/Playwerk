@@ -10,6 +10,7 @@ import {
   type TerminalPrompt,
 } from '@shared/terminal'
 import type { LiveHostResult } from '@shared/live'
+import type { Recorder, RecordingService } from './recording'
 import { SshError, SshPool, defaultDeps, type SshDeps } from './client'
 import { mergeConnection, type InventoryConnectionVars, type SshConnection } from './connection'
 
@@ -21,6 +22,8 @@ export interface TerminalDeps {
   ) => Promise<
     { status: 'ok'; vars: Record<string, unknown> } | Exclude<LiveHostResult, { status: 'ok' }>
   >
+  /** Where recordings go; without it nothing can be recorded. */
+  recordings?: Pick<RecordingService, 'start'>
   /** Overrides for tests. */
   ssh?: Partial<SshDeps>
 }
@@ -28,6 +31,8 @@ export interface TerminalDeps {
 interface Open {
   channel: ClientChannel
   host: string
+  size: { cols: number; rows: number }
+  recorder?: Recorder | undefined
 }
 
 export const summarize = (conn: SshConnection): ConnectionSummary => ({
@@ -119,6 +124,7 @@ export class TerminalService {
     size: { cols: number; rows: number },
     emit: (event: TerminalEvent) => void,
     signal: AbortSignal,
+    record = false,
   ): Promise<void> {
     const pending = new Set<string>()
     const ask = <T>(
@@ -165,23 +171,36 @@ export class TerminalService {
       if (signal.aborted) return
       const channel = await session.terminal({ ...size, command: SHELL_COMMAND })
       const id = randomUUID()
-      this.terminals.set(id, { channel, host })
+      const entry: Open = { channel, host, size: { ...size } }
+      if (record) entry.recorder = await this.options.recordings?.start(host, size)
+      this.terminals.set(id, entry)
       const decoder = new StringDecoder('utf8')
       const finished = new Promise<void>((resolve) => {
         channel.on('data', (chunk: Buffer) => {
           const data = decoder.write(chunk)
-          if (data) emit({ type: 'data', data })
+          if (data) {
+            entry.recorder?.output(data)
+            emit({ type: 'data', data })
+          }
         })
-        channel.stderr.on('data', (chunk: Buffer) =>
-          emit({ type: 'data', data: decoder.write(chunk) }),
-        )
+        channel.stderr.on('data', (chunk: Buffer) => {
+          const data = decoder.write(chunk)
+          entry.recorder?.output(data)
+          emit({ type: 'data', data })
+        })
         channel.once('close', resolve)
         signal.addEventListener('abort', () => channel.close(), { once: true })
         session.onClose(resolve)
       })
-      emit({ type: 'ready', id, connection: summarize(conn) })
+      emit({
+        type: 'ready',
+        id,
+        connection: summarize(conn),
+        recording: entry.recorder !== undefined,
+      })
       await finished
       this.terminals.delete(id)
+      await entry.recorder?.stop()
       if (!signal.aborted) emit({ type: 'closed' })
     } catch (error) {
       if (signal.aborted) return
@@ -197,7 +216,25 @@ export class TerminalService {
   }
 
   resize(id: string, cols: number, rows: number): void {
-    this.terminals.get(id)?.channel.setWindow(rows, cols, 0, 0)
+    const open = this.terminals.get(id)
+    if (!open) return
+    open.size = { cols, rows }
+    open.channel.setWindow(rows, cols, 0, 0)
+    open.recorder?.resize(cols, rows)
+  }
+
+  /** Starts or stops the recording of a running terminal; returns whether it is recorded now. */
+  async setRecording(id: string, on: boolean): Promise<boolean> {
+    const open = this.terminals.get(id)
+    if (!open) return false
+    if (on && !open.recorder)
+      open.recorder = await this.options.recordings?.start(open.host, open.size)
+    if (!on && open.recorder) {
+      const recorder = open.recorder
+      open.recorder = undefined
+      await recorder.stop()
+    }
+    return open.recorder !== undefined
   }
 
   close(id: string): void {

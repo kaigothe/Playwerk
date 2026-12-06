@@ -38,8 +38,15 @@ const playwerk: IpcClient & PlatformApi = {
     stat: () => Promise.resolve({ ok: true, value: {} }),
     watch: () => () => undefined,
   },
+  recordings: {
+    list: () => Promise.resolve({ ok: true, value: [] }),
+    read: () => Promise.resolve({ ok: true, value: { status: 'gone' } }),
+    remove: () => Promise.resolve({ ok: true, value: undefined }),
+    export: () => Promise.resolve({ ok: true, value: { status: 'gone' } }),
+  },
   terminal: {
     open: () => () => undefined,
+    record: () => Promise.resolve({ ok: true, value: false }),
     write: () => Promise.resolve({ ok: true, value: undefined }),
     resize: () => Promise.resolve({ ok: true, value: undefined }),
     answer: () => Promise.resolve({ ok: true, value: undefined }),
@@ -136,6 +143,7 @@ const playwerk: IpcClient & PlatformApi = {
           language: 'de',
           trimTrailingWhitespace: true,
           renderDocBlocks: true,
+          recordingRetentionDays: 90,
         },
       }),
     update: () =>
@@ -146,6 +154,7 @@ const playwerk: IpcClient & PlatformApi = {
           language: 'de',
           trimTrailingWhitespace: true,
           renderDocBlocks: true,
+          recordingRetentionDays: 90,
         },
       }),
   },

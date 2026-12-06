@@ -173,7 +173,10 @@
     "trimTrailingHint": "Gilt für YAML-, INI- und Shell-Dateien. ansible-lint meldet beides als Fehler.",
     "ansiblePathHint": "Optional. Der bin-Ordner eines venv oder von pipx; Playwerk sucht dort zuerst. Leer lassen, um nur den normalen Suchpfad zu nutzen.",
     "save": "Speichern",
-    "reset": "Zurücksetzen"
+    "reset": "Zurücksetzen",
+    "terminal": "Terminal",
+    "retention": "Tage, die Aufzeichnungen aufbewahrt werden",
+    "retentionHint": "Ältere Aufzeichnungen werden beim Start der App gelöscht."
   },
   "explorer": {
     "title": "Dateien",
@@ -832,6 +835,30 @@
         "ssh-config": "~/.ssh/config",
         "default": "Standard"
       }
+    },
+    "recordNext": "Aufzeichnen",
+    "panel": {
+      "terminals": "Terminals",
+      "recordings": "Aufzeichnungen"
+    },
+    "rec": {
+      "on": "Aufnahme läuft",
+      "off": "Nicht aufgezeichnet",
+      "toggleHint": "Aufzeichnung ein- oder ausschalten. Aufgezeichnet wird, was der Server sendet; die Ausgabe kann Geheimnisse enthalten.",
+      "hint": "Aufgezeichnet wird nur die Ausgabe des Servers, nie, was du tippst. Ein Passwort, das du bei einer Abfrage eingibst, steht deshalb nicht in der Datei. Die Ausgabe selbst kann Geheimnisse enthalten (etwa nach einem cat). Die Dateien liegen nur auf diesem Rechner, nie im Projekt.",
+      "empty": "Noch keine Aufzeichnungen.",
+      "filter": "Server",
+      "allHosts": "Alle Server",
+      "play": "Abspielen",
+      "pause": "Pause",
+      "restart": "Von vorn",
+      "speed": "Geschwindigkeit",
+      "progress": "Fortschritt",
+      "export": "Exportieren",
+      "delete": "Löschen",
+      "gone": "Die Aufzeichnung gibt es nicht mehr.",
+      "bad": "Die Datei ist keine gültige Aufzeichnung (asciicast v2).",
+      "large": "Die Aufzeichnung ist zu groß zum Abspielen. Exportiere sie und spiele sie mit asciinema ab."
     }
   }
 }

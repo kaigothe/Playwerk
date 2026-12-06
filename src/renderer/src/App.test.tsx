@@ -152,6 +152,7 @@ describe('App', () => {
         language: 'de',
         trimTrailingWhitespace: true,
         renderDocBlocks: true,
+        recordingRetentionDays: 90,
       },
     })
     render(<App />)

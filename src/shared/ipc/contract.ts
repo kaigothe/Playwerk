@@ -33,6 +33,7 @@ import type { LiveFactsResult, LiveHostResult, LiveRevealResult } from '../live'
 import type { LibraryResult, SetDescriptionResult } from '../var-library'
 import type { AppInfo } from '../app-info'
 import type { ConnectionResult, TerminalEvent } from '../terminal'
+import type { RecordingExportResult, RecordingInfo, RecordingReadResult } from '../recording'
 import type { EnvironmentReport } from '../bridge/environment'
 import {
   environmentColors,
@@ -454,8 +455,14 @@ export const ipcContract = {
         source: z.string().min(1).max(4096).optional(),
         cols: z.int().min(2).max(1000),
         rows: z.int().min(1).max(1000),
+        /** Record the session (asciicast, in the app data). */
+        record: z.boolean().optional(),
       }),
     ).emits<TerminalEvent>(),
+    /** Starts or stops the recording of a running terminal; answers whether it is recorded now. */
+    record: procedure(
+      z.object({ id: z.string().min(1).max(100), on: z.boolean() }),
+    ).returns<boolean>(),
     /** Keystrokes and pasted text for a terminal. */
     write: procedure(
       z.object({ id: z.string().min(1).max(100), data: z.string().max(1_000_000) }),
@@ -489,6 +496,17 @@ export const ipcContract = {
       z.object({ host: z.string().min(1).max(255).optional() }),
     ).returns<void>(),
   },
+  recordings: {
+    /** The recordings of the open project, newest first; of one server when `host` is given. */
+    list: procedure(z.object({ host: z.string().min(1).max(255).optional() })).returns<
+      RecordingInfo[]
+    >(),
+    /** The text of a recording (asciicast v2) for the player. */
+    read: procedure(z.object({ id: z.int().min(1) })).returns<RecordingReadResult>(),
+    remove: procedure(z.object({ id: z.int().min(1) })).returns<void>(),
+    /** Asks where to save, then copies the file there. */
+    export: procedure(z.object({ id: z.int().min(1) })).returns<RecordingExportResult>(),
+  },
   git: {
     /** Branch and state of each file; `isRepo: false` outside a repository, never an error. */
     status: procedure(z.undefined()).returns<GitStatus>(),
@@ -502,6 +520,7 @@ export const ipcContract = {
         language: z.enum(languages).optional(),
         trimTrailingWhitespace: z.boolean().optional(),
         renderDocBlocks: z.boolean().optional(),
+        recordingRetentionDays: z.int().min(1).max(3650).optional(),
         ansibleBinDir: z.string().min(1).max(4096).nullable().optional(),
       }),
     ).returns<UserSettings>(),

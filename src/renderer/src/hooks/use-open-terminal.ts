@@ -14,8 +14,11 @@ export function useOpenTerminal(): (host: string) => void {
       setSection('terminal')
       const store = useTerminalStore.getState()
       const src = source || undefined
-      if (environments[host]?.environment?.protection === 'high') store.askConfirmation(host, src)
-      else store.open(host, src)
+      const protectedHost = environments[host]?.environment?.protection === 'high'
+      // Protected servers are recorded unless the user switches it off in the tab.
+      const record = protectedHost || store.recordNext
+      if (protectedHost) store.askConfirmation(host, src, record)
+      else store.open(host, src, record)
     },
     [environments, source, setSection],
   )

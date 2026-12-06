@@ -105,6 +105,8 @@ export function TerminalPane({ tab, active }: { tab: TerminalTab; active: boolea
         ...(tab.source && { source: tab.source }),
         cols: Math.max(terminal.cols, 2),
         rows: Math.max(terminal.rows, 1),
+        record:
+          useTerminalStore.getState().tabs.find((t) => t.key === tab.key)?.wantRecording === true,
       },
       {
         onData: (event) => {
@@ -116,6 +118,8 @@ export function TerminalPane({ tab, active }: { tab: TerminalTab; active: boolea
               sessionId.current = event.id
               store.patch(tab.key, {
                 state: 'open',
+                sessionId: event.id,
+                recording: event.recording,
                 connection: event.connection,
                 prompt: undefined,
               })
@@ -132,13 +136,14 @@ export function TerminalPane({ tab, active }: { tab: TerminalTab; active: boolea
               break
             case 'closed':
               sessionId.current = ''
-              store.patch(tab.key, { state: 'closed' })
+              store.patch(tab.key, { state: 'closed', recording: false })
               void store.refreshConnected()
               break
             case 'error':
               sessionId.current = ''
               store.patch(tab.key, {
                 state: 'error',
+                recording: false,
                 error: { code: event.code, message: event.message },
                 prompt: undefined,
               })

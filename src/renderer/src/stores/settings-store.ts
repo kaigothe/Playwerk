@@ -10,6 +10,7 @@ type Patch = {
   ansibleBinDir?: string | null
   trimTrailingWhitespace?: boolean
   renderDocBlocks?: boolean
+  recordingRetentionDays?: number
 }
 
 interface SettingsState {
