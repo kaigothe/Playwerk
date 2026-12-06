@@ -1,12 +1,13 @@
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { app, BrowserWindow, dialog, powerMonitor, screen } from 'electron'
+import { app, BrowserWindow, dialog, Menu, powerMonitor, screen } from 'electron'
 import {
   ipcImplementation,
   onSettingsChanged,
   recordingService,
   terminalService,
 } from './ipc/implementation'
+import { appMenuLabels, appMenuTemplate, terminalMenu } from './app-menu'
 import { BackgroundScheduler } from './background/scheduler'
 import { createTray, trayLabels, type TrayController } from './background/tray'
 import { applyAutostart } from './background/autostart-apply'
@@ -60,6 +61,17 @@ function showMainWindow(): void {
   void createMainWindow().catch((error: unknown) => log.error('Could not create the window', error))
 }
 
+let connectedHosts: string[] = []
+let menuLanguage: 'de' | 'en' = 'de'
+
+/** The application menu with the Terminal menu: rebuilt when the connections or the language change. */
+function buildAppMenu(): void {
+  const terminal = terminalMenu(appMenuLabels(menuLanguage), connectedHosts, (host) => {
+    void terminalService.disconnect(host)
+  })
+  Menu.setApplicationMenu(Menu.buildFromTemplate(appMenuTemplate(process.platform, terminal)))
+}
+
 function applyBackgroundSettings(settings: StoredSettings): void {
   if (settings.runInTray && !tray) {
     tray = createTray(join(__dirname, '../../build/icon.png'), trayLabels(settings.language), {
@@ -76,6 +88,10 @@ function applyBackgroundSettings(settings: StoredSettings): void {
     scheduler.setPaused(false)
   }
   tray?.setLabels(trayLabels(settings.language))
+  if (menuLanguage !== settings.language) {
+    menuLanguage = settings.language
+    buildAppMenu()
+  }
   applyAutostart(settings.autostart && settings.runInTray)
 }
 
@@ -190,6 +206,7 @@ void app.whenReady().then(() => {
   })
   void getSettings()
     .then((store) => {
+      menuLanguage = store.get().language
       applyBackgroundSettings(store.get())
       onSettingsChanged(applyBackgroundSettings)
       scheduler.start()
@@ -200,6 +217,11 @@ void app.whenReady().then(() => {
         log.error('Could not create the window', error),
       )
     })
+  buildAppMenu()
+  terminalService.onConnectionsChange((hosts) => {
+    connectedHosts = hosts
+    buildAppMenu()
+  })
   powerMonitor.on('suspend', () => scheduler.setAsleep(true))
   powerMonitor.on('resume', () => scheduler.setAsleep(false))
 

@@ -287,3 +287,44 @@ test('asks for the passphrase of a key file, again when it is wrong, then opens 
     server.close()
   }
 })
+
+test('the status bar shows the connections and can end one or all of them', async ({
+  userDataDir,
+}) => {
+  const { server, port } = await startShellServer()
+  const sshDir = await mkdtemp(join(tmpdir(), 'playwerk-e2e-ssh-'))
+  const app = await launchApp(userDataDir, { PLAYWERK_TEST_SSH_DIR: sshDir })
+  try {
+    const page = await app.firstWindow()
+    await page.waitForLoadState('domcontentloaded')
+    await openProject(page, await terminalProject(port))
+    await expect(page.getByTestId('status-connections')).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Inventar' }).click()
+    await page.getByTestId('inv-host-dev-dev-box').click()
+    await page.getByTestId('open-terminal').click()
+    await page.getByTestId('host-key-accept').click()
+    await expect(page.getByTestId('terminal-tab-dev-box')).toHaveAttribute('data-state', 'open')
+
+    // The count shows up by itself, in any area of the app.
+    await page.getByTestId('nav-project').click()
+    await expect(page.getByTestId('status-connections-toggle')).toContainText('1 Verbindung')
+    await page.getByTestId('status-connections-toggle').click()
+    await page.getByTestId('status-disconnect-dev-box').click()
+    await expect(page.getByTestId('status-connections')).toHaveCount(0)
+
+    // The terminal noticed that its connection ended.
+    await page.getByTestId('nav-terminal').click()
+    await expect(page.getByTestId('terminal-tab-dev-box')).toHaveAttribute('data-state', 'closed')
+
+    // The application menu has a Terminal menu with the same entries.
+    const items = await app.evaluate(({ Menu }) => {
+      const menu = Menu.getApplicationMenu()?.items.find((item) => item.label === 'Terminal')
+      return menu?.submenu?.items.map((item) => ({ label: item.label, enabled: item.enabled }))
+    })
+    expect(items?.at(-1)).toEqual({ label: 'Alle Verbindungen trennen', enabled: false })
+  } finally {
+    await app.close()
+    server.close()
+  }
+})
