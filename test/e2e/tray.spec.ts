@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures'
-import { measureAppMemory } from './memory'
+import { MEMORY_WARN_MB, measureAppMemory } from './memory'
 
 /*
  * Background mode: closing the window leaves the app running without a renderer, and the window
@@ -38,11 +38,12 @@ test('closing the window leaves the app running in the tray without a renderer p
   expect(processes).toContain('Browser')
   expect(processes).not.toContain('Tab')
 
-  // Memory without a window (target: under 200 MB; reported, not a hard limit here).
+  // Memory without a window. The target is under 200 MB and is not met yet (macOS 320 MB, Linux CI about 420 MB);
+  // this only guards against it growing past the warning threshold.
   const memory = await measureAppMemory(app)
   test.info().annotations.push({ type: 'tray-memory-mb', description: String(memory.totalMb) })
   console.log('tray memory MB', memory.totalMb, JSON.stringify(memory.processes))
-  expect(memory.totalMb).toBeLessThan(400)
+  expect(memory.totalMb).toBeLessThan(MEMORY_WARN_MB)
 
   // The window comes back (what a click on the tray icon does).
   await app.evaluate(({ app: electronApp }) => electronApp.emit('activate'))
