@@ -2,7 +2,14 @@ import { mkdirSync, renameSync, writeFileSync } from 'node:fs'
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { z } from 'zod'
-import { languages, MAX_RECENT_PROJECTS, themes } from '@shared/project'
+import {
+  AUTO_SAVE_DELAY_MAX_MS,
+  AUTO_SAVE_DELAY_MIN_MS,
+  autoSaveModes,
+  languages,
+  MAX_RECENT_PROJECTS,
+  themes,
+} from '@shared/project'
 
 /** Version of the file format. Raise it, and add a step to `migrate`, when the format changes. */
 export const SETTINGS_SCHEMA_VERSION = 1
@@ -23,6 +30,8 @@ const settingsSchema = z.object({
   ansibleBinDir: z.string().optional(),
   trimTrailingWhitespace: z.boolean().default(true),
   renderDocBlocks: z.boolean().default(true),
+  autoSave: z.enum(autoSaveModes).default('off'),
+  autoSaveDelayMs: z.int().min(AUTO_SAVE_DELAY_MIN_MS).max(AUTO_SAVE_DELAY_MAX_MS).default(1000),
   runInTray: z.boolean().default(true),
   autostart: z.boolean().default(false),
   monitorAlerts: z.boolean().default(true),

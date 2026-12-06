@@ -100,6 +100,10 @@ export interface UserSettings {
   trimTrailingWhitespace: boolean
   /** Show `#|` documentation blocks rendered; the raw text opens when the cursor enters the block. On unless switched off. */
   renderDocBlocks: boolean
+  /** Save changed files by themselves: after a pause, when another file is chosen, or when the window loses focus. Off unless chosen. */
+  autoSave: AutoSaveMode
+  /** The pause for `afterDelay`, in milliseconds. */
+  autoSaveDelayMs: number
   /** Keep running in the tray after the last window is closed. On unless switched off. */
   runInTray: boolean
   /** Start Playwerk when the user logs in (into the tray). Off unless switched on. */
@@ -109,5 +113,11 @@ export interface UserSettings {
   /** Tell the user (a system notification) when a measured server's disk is almost full. On unless switched off. */
   monitorAlerts: boolean
 }
+
+/** When a changed file is saved without the user asking (like VS Code's `files.autoSave`). */
+export const autoSaveModes = ['off', 'afterDelay', 'onFocusChange', 'onWindowChange'] as const
+export type AutoSaveMode = (typeof autoSaveModes)[number]
+export const AUTO_SAVE_DELAY_MIN_MS = 200
+export const AUTO_SAVE_DELAY_MAX_MS = 60_000
 
 export const MAX_RECENT_PROJECTS = 10

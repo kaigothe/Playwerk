@@ -1,7 +1,16 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18n from '@renderer/i18n'
-import { languages, themes, type Language, type Theme } from '@shared/project'
+import {
+  AUTO_SAVE_DELAY_MAX_MS,
+  AUTO_SAVE_DELAY_MIN_MS,
+  autoSaveModes,
+  languages,
+  themes,
+  type Language,
+  type Theme,
+  type UserSettings,
+} from '@shared/project'
 import { useEnvironmentContext } from '@renderer/hooks/use-environment-context'
 import { EnvironmentView } from '@renderer/components/environment-view'
 import { Button } from '@renderer/components/ui/button'
@@ -50,6 +59,8 @@ function EditorSettings() {
   const { t } = useTranslation()
   const on = useSettingsStore((state) => state.settings?.trimTrailingWhitespace !== false)
   const renderBlocks = useSettingsStore((state) => state.settings?.renderDocBlocks !== false)
+  const autoSave = useSettingsStore((state) => state.settings?.autoSave ?? 'off')
+  const delay = useSettingsStore((state) => state.settings?.autoSaveDelayMs ?? 1000)
   const update = useSettingsStore((state) => state.update)
   return (
     <div className="flex flex-col gap-2">
@@ -69,6 +80,49 @@ function EditorSettings() {
           </span>
         </span>
       </label>
+      <div className="flex flex-col gap-1 text-sm">
+        <label className="flex items-center gap-2">
+          <span>{t('settings.autoSave')}</span>
+          <select
+            value={autoSave}
+            onChange={(event) =>
+              void update({ autoSave: event.target.value as UserSettings['autoSave'] })
+            }
+            className="h-8 rounded-md border bg-background px-2"
+            data-testid="settings-autosave"
+          >
+            {autoSaveModes.map((mode) => (
+              <option key={mode} value={mode}>
+                {t(`settings.autoSaveMode.${mode}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        {autoSave === 'afterDelay' && (
+          <label className="flex items-center gap-2">
+            <input
+              type="number"
+              min={AUTO_SAVE_DELAY_MIN_MS}
+              max={AUTO_SAVE_DELAY_MAX_MS}
+              step={100}
+              value={delay}
+              onChange={(event) => {
+                const value = Number(event.target.value)
+                if (
+                  Number.isInteger(value) &&
+                  value >= AUTO_SAVE_DELAY_MIN_MS &&
+                  value <= AUTO_SAVE_DELAY_MAX_MS
+                )
+                  void update({ autoSaveDelayMs: value })
+              }}
+              className="h-8 w-24 rounded-md border bg-background px-2"
+              data-testid="settings-autosave-delay"
+            />
+            <span>{t('settings.autoSaveDelay')}</span>
+          </label>
+        )}
+        <span className="text-xs text-muted-foreground">{t('settings.autoSaveHint')}</span>
+      </div>
       <label className="flex items-start gap-2 text-sm">
         <input
           type="checkbox"

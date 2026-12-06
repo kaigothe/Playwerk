@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { FileContent } from '@shared/workspace'
 import type { EditorModels } from '@renderer/editor/models'
 import { setRuntimeProvider, type EditorRuntime } from '@renderer/editor/runtime'
@@ -290,6 +290,8 @@ describe('saving', () => {
         language: 'de',
         trimTrailingWhitespace: false,
         renderDocBlocks: true,
+        autoSave: 'off',
+        autoSaveDelayMs: 1000,
         runInTray: true,
         autostart: false,
         monitorAlerts: true,
@@ -656,5 +658,118 @@ describe('telling the language server', () => {
     mockRead({ 'a.yml': text('a') })
     await state().openFile('a.yml')
     expect(tabOf('a.yml').status).toBe('text')
+  })
+})
+
+describe('auto save', () => {
+  const setMode = (autoSave: 'off' | 'afterDelay' | 'onFocusChange' | 'onWindowChange') =>
+    useSettingsStore.setState({
+      settings: {
+        theme: 'dark',
+        language: 'de',
+        trimTrailingWhitespace: true,
+        renderDocBlocks: true,
+        autoSave,
+        autoSaveDelayMs: 1000,
+        runInTray: true,
+        autostart: false,
+        monitorAlerts: true,
+        recordingRetentionDays: 90,
+      },
+    })
+  const written = () =>
+    vi
+      .spyOn(window.playwerk.workspace, 'writeFile')
+      .mockResolvedValue({ ok: true, value: { mtimeMs: 200, size: 3 } })
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    useSettingsStore.setState({ settings: undefined })
+  })
+
+  async function openTwo() {
+    mockRead({ 'a.yml': text('old'), 'b.yml': text('old') })
+    await state().openFile('a.yml')
+    await state().openFile('b.yml')
+    return { a: tabOf('a.yml').id, b: tabOf('b.yml').id }
+  }
+
+  it('does nothing while it is off', async () => {
+    setMode('off')
+    const write = written()
+    const { a } = await openTwo()
+    models.type(a, 'x: 1  ')
+    await vi.advanceTimersByTimeAsync(5000)
+    state().windowBlurred()
+    expect(write).not.toHaveBeenCalled()
+    expect(tabOf('a.yml').dirty).toBe(true)
+  })
+
+  it('after a pause saves once, and a new keystroke starts the pause again; the tidy-up is left out', async () => {
+    setMode('afterDelay')
+    const write = written()
+    const { a } = await openTwo()
+    models.type(a, 'x: 1  ')
+    await vi.advanceTimersByTimeAsync(800)
+    models.type(a, 'x: 12  ')
+    await vi.advanceTimersByTimeAsync(800)
+    expect(write).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(300)
+    expect(write).toHaveBeenCalledOnce()
+    expect(write.mock.calls[0]![0]).toMatchObject({ path: 'a.yml', content: 'x: 12  ' })
+    expect(tabOf('a.yml').dirty).toBe(false)
+  })
+
+  it('on focus change saves the file that was left, and on a lost window all changed files', async () => {
+    setMode('onFocusChange')
+    const write = written()
+    const { a, b } = await openTwo()
+    state().activate(a)
+    models.type(a, 'one')
+    state().activate(b)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(write).toHaveBeenCalledOnce()
+    expect(write.mock.calls[0]![0]).toMatchObject({ path: 'a.yml' })
+    models.type(b, 'two')
+    state().windowBlurred()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(write).toHaveBeenCalledTimes(2)
+    expect(write.mock.calls[1]![0]).toMatchObject({ path: 'b.yml' })
+  })
+
+  it('on window change ignores switching files and saves when the window is left', async () => {
+    setMode('onWindowChange')
+    const write = written()
+    const { a, b } = await openTwo()
+    state().activate(a)
+    models.type(a, 'one')
+    state().activate(b)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(write).not.toHaveBeenCalled()
+    state().windowBlurred()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(write).toHaveBeenCalledOnce()
+  })
+
+  it('leaves a file alone that was changed on disk, and saves a changed file when its tab is closed', async () => {
+    setMode('afterDelay')
+    const write = written()
+    const { a, b } = await openTwo()
+    useEditorStore.setState((s) => ({
+      tabs: s.tabs.map((t) => (t.id === a ? { ...t, external: 'changed' as const } : t)),
+    }))
+    models.type(a, 'mine')
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(write).not.toHaveBeenCalled()
+
+    models.type(b, 'closing')
+    state().requestClose(b)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(write).toHaveBeenCalledOnce()
+    expect(state().tabs.some((t) => t.id === b)).toBe(false)
+    expect(state().closing).toBeUndefined()
   })
 })

@@ -66,6 +66,8 @@ interface EditorState {
   overwrite: (id: string) => Promise<boolean>
   /** Takes the text from disk, dropping local changes. */
   reload: (id: string) => Promise<void>
+  /** Window lost focus: saves the changed files when the setting asks for it. */
+  windowBlurred: () => void
   /** Looks at which open files changed on disk. */
   checkExternal: () => Promise<void>
   /** A file or folder was renamed; its tabs follow. */
@@ -142,6 +144,7 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     models.onContentChange((id) => {
       const tab = find(id)
       if (!tab || tab.status !== 'text' || tab.vaultId !== undefined) return
+      scheduleAutoSave(id)
       documentChanged(tab.path, () => {
         const current = find(id)
         return current && models.has(id)
@@ -149,6 +152,32 @@ export const useEditorStore = create<EditorState>()((set, get) => {
           : undefined
       })
     })
+  }
+
+  /* ---------- auto-save ---------- */
+  const autoTimers = new Map<string, ReturnType<typeof setTimeout>>()
+  const autoSaveMode = () => useSettingsStore.getState().settings?.autoSave ?? 'off'
+
+  /** Saves a tab by itself if it has changes, is a plain text file and nobody else changed it on disk. */
+  const autoSave = (id: string): void => {
+    const tab = find(id)
+    if (!tab || tab.status !== 'text' || tab.vaultId !== undefined) return
+    if (!tab.dirty || tab.saving || tab.external !== 'none' || tab.error) return
+    void write(id, true, true)
+  }
+
+  const scheduleAutoSave = (id: string): void => {
+    clearTimeout(autoTimers.get(id))
+    autoTimers.delete(id)
+    if (autoSaveMode() !== 'afterDelay') return
+    const delay = useSettingsStore.getState().settings?.autoSaveDelayMs ?? 1000
+    autoTimers.set(
+      id,
+      setTimeout(() => {
+        autoTimers.delete(id)
+        if (autoSaveMode() === 'afterDelay') autoSave(id)
+      }, delay),
+    )
   }
 
   const loadInto = async (id: string, path: string): Promise<void> => {
@@ -181,13 +210,22 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     }
   }
 
-  const write = async (id: string, withExpectedTime: boolean): Promise<boolean> => {
+  /**
+   * `automatic`: saved by the auto-save setting, not by the user. The tidy-up is left out then,
+   * so it does not take a space the user is just typing.
+   */
+  const write = async (
+    id: string,
+    withExpectedTime: boolean,
+    automatic = false,
+  ): Promise<boolean> => {
     const tab = find(id)
     if (!tab || tab.status !== 'text' || tab.saving) return false
     const { models } = await getRuntime()
     // The lint complains about spaces at the end of a line and a missing line break at the end of
     // the file; neither carries meaning in these files.
     if (
+      !automatic &&
       useSettingsStore.getState().settings?.trimTrailingWhitespace !== false &&
       ['yaml', 'ini', 'shell'].includes(languageFor(tab.path))
     ) {
@@ -278,11 +316,33 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       await loadInto(id, path)
     },
 
-    activate: (id) => set({ activeId: id }),
+    activate: (id) => {
+      const previous = get().activeId
+      set({ activeId: id })
+      // Choosing another file counts as leaving the first one.
+      if (previous && previous !== id && autoSaveMode() === 'onFocusChange') autoSave(previous)
+    },
+
+    windowBlurred() {
+      const mode = autoSaveMode()
+      if (mode !== 'onFocusChange' && mode !== 'onWindowChange') return
+      for (const tab of get().tabs) autoSave(tab.id)
+    },
 
     requestClose(id) {
       const tab = find(id)
       if (!tab) return
+      if (tab.dirty && autoSaveMode() !== 'off') {
+        // With auto-save a changed file is saved on its way out, not asked about.
+        const lone = tab.status === 'text' && tab.vaultId === undefined && tab.external === 'none'
+        if (lone) {
+          void write(id, true, true).then((saved) => {
+            if (saved) get().closeTab(id)
+            else set({ closing: id })
+          })
+          return
+        }
+      }
       if (tab.dirty) set({ closing: id })
       else get().closeTab(id)
     },
