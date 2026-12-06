@@ -12,6 +12,7 @@ import { useLsp } from '@renderer/hooks/use-lsp'
 import { useUnsavedGuard } from '@renderer/hooks/use-unsaved-guard'
 import { useWorkspace } from '@renderer/hooks/use-workspace'
 import { useNavigationStore } from '@renderer/stores/navigation-store'
+import { getRuntime } from '@renderer/editor/runtime'
 import { useProjectStore } from '@renderer/stores/project-store'
 import { useTerminalStore } from '@renderer/stores/terminal-store'
 import { useThemeStore } from '@renderer/stores/theme-store'
@@ -76,6 +77,18 @@ function Shell() {
   useConnections()
   useInventoryForEnvironments()
   useUnsavedGuard()
+
+  // The editor is big; it loads while the user looks at the project, not at the first file.
+  useEffect(() => {
+    if (!hasProject) return
+    const load = () => void getRuntime().catch(() => undefined)
+    if (typeof requestIdleCallback === 'function') {
+      const id = requestIdleCallback(load, { timeout: 3000 })
+      return () => cancelIdleCallback(id)
+    }
+    const id = setTimeout(load, 500)
+    return () => clearTimeout(id)
+  }, [hasProject])
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')

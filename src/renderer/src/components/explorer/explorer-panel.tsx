@@ -37,6 +37,7 @@ function Level({
   const selected = useExplorerStore((state) => state.selected)
   const git = useExplorerStore((state) => state.git)
   const toggle = useExplorerStore((state) => state.toggle)
+  const prefetch = useExplorerStore((state) => state.prefetch)
   const select = useExplorerStore((state) => state.select)
   const openFile = useEditorStore((state) => state.openFile)
   const setSection = useNavigationStore((state) => state.setSection)
@@ -67,6 +68,7 @@ function Level({
               state={git?.isRepo ? stateForPath(git.files, entry.path) : undefined}
               dirty={git?.dirtyDirs.includes(entry.path) ?? false}
               onToggle={() => void toggle(entry.path)}
+              onPrefetch={() => prefetch(entry.path)}
               onSelect={() => select(entry.path)}
               onOpen={() => {
                 setSection('editor')

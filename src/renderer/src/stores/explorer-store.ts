@@ -20,6 +20,8 @@ interface ExplorerState {
   /** Reads everything that is shown again: open folders and Git. */
   refresh: () => Promise<void>
   toggle: (dir: string) => Promise<void>
+  /** Reads a folder ahead of time (the pointer is over it), so opening it shows the entries at once. */
+  prefetch: (dir: string) => void
   select: (path: string | undefined) => void
   clearError: () => void
 
@@ -35,6 +37,9 @@ function codeOf(error: unknown): IpcErrorCode {
   console.error('Explorer call failed', error)
   return 'internal'
 }
+
+/** Folders being read ahead of time. */
+const prefetching = new Set<string>()
 
 export const useExplorerStore = create<ExplorerState>()((set, get) => {
   /** Reads one folder; a folder that has vanished is dropped from the tree. */
@@ -104,8 +109,21 @@ export const useExplorerStore = create<ExplorerState>()((set, get) => {
         })
         return
       }
-      set((state) => ({ expanded: { ...state.expanded, [dir]: true } }))
+      // A folder that was never read is read first and opened afterwards, so the tree does
+      // not show a loading line that is replaced a moment later (or by nothing, for an empty folder).
+      if (get().listings[dir]) {
+        set((state) => ({ expanded: { ...state.expanded, [dir]: true } }))
+        await loadDir(dir)
+        return
+      }
       await loadDir(dir)
+      if (get().listings[dir]) set((state) => ({ expanded: { ...state.expanded, [dir]: true } }))
+    },
+
+    prefetch(dir) {
+      if (get().listings[dir] || prefetching.has(dir)) return
+      prefetching.add(dir)
+      void loadDir(dir).finally(() => prefetching.delete(dir))
     },
 
     select: (path) => set({ selected: path }),

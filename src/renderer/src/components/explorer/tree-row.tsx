@@ -39,6 +39,8 @@ interface TreeRowProps {
   /** The folder has something changed somewhere below it. */
   dirty: boolean
   onToggle: () => void
+  /** The pointer or focus is on the row: read a folder ahead of its opening. */
+  onPrefetch?: () => void
   onSelect: () => void
   /** A file was chosen: open it in the editor. */
   onOpen: () => void
@@ -54,6 +56,7 @@ export function TreeRow({
   state,
   dirty,
   onToggle,
+  onPrefetch,
   onSelect,
   onOpen,
   onRename,
@@ -104,6 +107,8 @@ export function TreeRow({
           else onOpen()
         }}
         onKeyDown={onKeyDown}
+        onMouseEnter={entry.isDirectory ? onPrefetch : undefined}
+        onFocus={entry.isDirectory ? onPrefetch : undefined}
         className={cn(
           'flex w-full items-center gap-1.5 border-l-2 py-[3px] pr-3 text-left text-[13px] outline-none focus-visible:ring-[2px] focus-visible:ring-ring/60',
           selected ? 'pw-active-row' : 'border-transparent text-foreground-soft hover:bg-accent/40',
