@@ -178,7 +178,10 @@
     "tray": "Keep running in the tray after closing",
     "trayHint": "The window is closed completely; Playwerk stays as an icon in the menu bar or tray and runs background tasks. Quit from the icon. Without this the app ends with its window.",
     "autostart": "Start at login",
-    "autostartHint": "Starts Playwerk at login into the tray, without a window. Works in the installed app only."
+    "autostartHint": "Starts Playwerk at login into the tray, without a window. Works in the installed app only.",
+    "terminal": "Terminal",
+    "retention": "Days recordings are kept",
+    "retentionHint": "Older recordings are deleted when the app starts."
   },
   "explorer": {
     "title": "Files",
@@ -837,6 +840,30 @@
         "ssh-config": "~/.ssh/config",
         "default": "default"
       }
+    },
+    "recordNext": "Record",
+    "panel": {
+      "terminals": "Terminals",
+      "recordings": "Recordings"
+    },
+    "rec": {
+      "on": "Recording",
+      "off": "Not recorded",
+      "toggleHint": "Switch recording on or off. What the server sends is recorded; the output can contain secrets.",
+      "hint": "Only the server's output is recorded, never what you type. A password you enter at a prompt is therefore not in the file. The output itself can contain secrets (after a cat, say). The files stay on this computer, never in the project.",
+      "empty": "No recordings yet.",
+      "filter": "Server",
+      "allHosts": "All servers",
+      "play": "Play",
+      "pause": "Pause",
+      "restart": "Restart",
+      "speed": "Speed",
+      "progress": "Progress",
+      "export": "Export",
+      "delete": "Delete",
+      "gone": "The recording no longer exists.",
+      "bad": "The file is not a valid recording (asciicast v2).",
+      "large": "The recording is too large to play here. Export it and play it with asciinema."
     }
   }
 }

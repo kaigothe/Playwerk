@@ -292,6 +292,7 @@ describe('saving', () => {
         renderDocBlocks: true,
         runInTray: true,
         autostart: false,
+        recordingRetentionDays: 90,
       },
     })
     models.type(yaml, 'c: 3  ')

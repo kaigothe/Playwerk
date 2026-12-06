@@ -120,7 +120,7 @@ export function ProductionDialog() {
           </Button>
           <Button
             variant="destructive"
-            onClick={() => open(confirming.host, confirming.source)}
+            onClick={() => open(confirming.host, confirming.source, confirming.record)}
             data-testid="production-confirm"
           >
             {t('terminal.production.confirm')}

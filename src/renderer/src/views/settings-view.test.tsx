@@ -26,6 +26,7 @@ describe('SettingsView', () => {
         renderDocBlocks: true,
         runInTray: true,
         autostart: false,
+        recordingRetentionDays: 90,
       },
       error: undefined,
     })
@@ -58,6 +59,7 @@ describe('SettingsView', () => {
         renderDocBlocks: true,
         runInTray: true,
         autostart: false,
+        recordingRetentionDays: 90,
         ansibleBinDir: '/opt/venv/bin',
       },
     })
@@ -84,6 +86,7 @@ describe('SettingsView', () => {
         renderDocBlocks: true,
         runInTray: true,
         autostart: false,
+        recordingRetentionDays: 90,
         ansibleBinDir: '/opt/venv/bin',
       },
     })

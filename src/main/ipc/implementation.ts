@@ -42,6 +42,8 @@ import { CheckInputError, CheckService } from '../check/service'
 import { testConnection } from '../inventory/connection-test'
 import { LiveInputError, LiveService } from '../live/service'
 import { TerminalService } from '../ssh/terminal-service'
+import { RecordingService } from '../ssh/recording'
+import { getDatabase, projectKey } from '../db/service'
 import { LibraryInputError, LibraryService } from '../library/service'
 import { InventoryEditor } from '../inventory/editor'
 import { InventoryInputError, InventoryService } from '../inventory/service'
@@ -62,6 +64,7 @@ function toUserSettings(stored: {
   renderDocBlocks: boolean
   runInTray: boolean
   autostart: boolean
+  recordingRetentionDays: number
 }): UserSettings {
   return {
     theme: stored.theme,
@@ -70,6 +73,7 @@ function toUserSettings(stored: {
     renderDocBlocks: stored.renderDocBlocks,
     runInTray: stored.runInTray,
     autostart: stored.autostart,
+    recordingRetentionDays: stored.recordingRetentionDays,
     ...(stored.ansibleBinDir && { ansibleBinDir: stored.ansibleBinDir }),
   }
 }
@@ -147,7 +151,18 @@ export function onSettingsChanged(listener: (stored: StoredSettings) => void): v
 // E2E tests keep known_hosts and ssh config in their own folder, never in the real ~/.ssh.
 const testSshDir = !app.isPackaged ? process.env['PLAYWERK_TEST_SSH_DIR'] : undefined
 
+export const recordingService = new RecordingService({
+  db: () => getDatabase(),
+  dir: () => join(app.getPath('userData'), 'recordings'),
+  project: async () => {
+    const path = (await (await getProjects()).current())?.path
+    return path ? projectKey(path) : undefined
+  },
+  retentionDays: async () => (await getSettings()).get().recordingRetentionDays,
+})
+
 export const terminalService = new TerminalService({
+  recordings: recordingService,
   connectionVars: (host, source) => liveService.connectionVars(host, source),
   ssh: testSshDir
     ? {
@@ -406,8 +421,9 @@ export const ipcImplementation: IpcImplementation = {
   },
 
   terminal: {
-    open: ({ host, source, cols, rows }, sink, signal) =>
-      terminalService.open(host, source, { cols, rows }, sink.next, signal),
+    open: ({ host, source, cols, rows, record }, sink, signal) =>
+      terminalService.open(host, source, { cols, rows }, sink.next, signal, record === true),
+    record: ({ id, on }) => terminalService.setRecording(id, on),
     write: ({ id, data }) => terminalService.write(id, data),
     resize: ({ id, cols, rows }) => terminalService.resize(id, cols, rows),
     answer: ({ promptId, accept, text }) =>
@@ -418,6 +434,26 @@ export const ipcImplementation: IpcImplementation = {
     connection: ({ host, source }) => filesCall(() => terminalService.connection(host, source)),
     connected: () => terminalService.connected(),
     disconnect: ({ host }) => terminalService.disconnect(host),
+  },
+
+  recordings: {
+    list: ({ host }) => filesCall(() => recordingService.list(host)),
+    read: ({ id }) => filesCall(() => recordingService.read(id)),
+    remove: ({ id }) => filesCall(() => recordingService.remove(id)),
+    export: ({ id }) =>
+      filesCall(async () => {
+        const info = (await recordingService.list()).find((recording) => recording.id === id)
+        if (!info) return { status: 'gone' as const }
+        const chosen = await dialog.showSaveDialog({
+          defaultPath: `${info.host}-${new Date(info.started).toISOString().slice(0, 10)}.cast`,
+          filters: [{ name: 'asciicast', extensions: ['cast'] }],
+        })
+        if (chosen.canceled || !chosen.filePath) return { status: 'cancelled' as const }
+        const saved = await recordingService.exportTo(id, chosen.filePath)
+        return saved
+          ? { status: 'saved' as const, path: chosen.filePath }
+          : { status: 'gone' as const }
+      }),
   },
 
   git: {
@@ -564,6 +600,7 @@ export const ipcImplementation: IpcImplementation = {
       renderDocBlocks,
       runInTray,
       autostart,
+      recordingRetentionDays,
     }) => {
       const settings = await getSettings()
       if (ansibleBinDir) {
@@ -579,6 +616,7 @@ export const ipcImplementation: IpcImplementation = {
         ...(renderDocBlocks !== undefined && { renderDocBlocks }),
         ...(runInTray !== undefined && { runInTray }),
         ...(autostart !== undefined && { autostart }),
+        ...(recordingRetentionDays !== undefined && { recordingRetentionDays }),
         // null removes the setting, undefined leaves it alone.
         ...(ansibleBinDir !== undefined && { ansibleBinDir: ansibleBinDir ?? undefined }),
       })

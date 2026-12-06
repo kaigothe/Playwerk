@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Plug, PlugZap, Plus, RefreshCw, Search, X } from 'lucide-react'
+import { Circle, Plug, PlugZap, Plus, RefreshCw, Search, X } from 'lucide-react'
 import { environmentStyle } from '@shared/environments'
 import { classifyTerminalError } from '@shared/terminal'
 import { EnvironmentBadge } from '@renderer/components/environments/environment-badge'
 import { ProductionDialog, PromptDialog } from '@renderer/components/terminal/terminal-dialogs'
+import { RecordingsPanel } from '@renderer/components/terminal/recordings-panel'
 import { TerminalPane } from '@renderer/components/terminal/terminal-pane'
 import { searchers } from '@renderer/components/terminal/terminal-registry'
 import { Button } from '@renderer/components/ui/button'
@@ -158,6 +159,10 @@ export function TerminalView() {
   const connected = useTerminalStore((state) => state.connected)
   const disconnect = useTerminalStore((state) => state.disconnect)
   const refresh = useTerminalStore((state) => state.refreshConnected)
+  const recordNext = useTerminalStore((state) => state.recordNext)
+  const setRecordNext = useTerminalStore((state) => state.setRecordNext)
+  const toggleRecording = useTerminalStore((state) => state.toggleRecording)
+  const [panel, setPanel] = useState<'terminals' | 'recordings'>('terminals')
   const environments = useHostEnvironments()
   const path = useProjectStore((state) => state.project?.path)
   const active = tabs.find((tab) => tab.key === activeKey)
@@ -179,7 +184,33 @@ export function TerminalView() {
       <header className="flex flex-wrap items-center gap-2 border-b px-3 py-2">
         <h1 className="mr-2 font-display text-lg">{t('terminal.title')}</h1>
         <NewTerminal />
+        <label className="flex items-center gap-1 text-sm">
+          <input
+            type="checkbox"
+            checked={recordNext}
+            onChange={(event) => setRecordNext(event.target.checked)}
+            data-testid="terminal-record-next"
+          />
+          {t('terminal.recordNext')}
+        </label>
         {active && <EnvironmentBadge value={environments[active.host]} />}
+        {active && active.state === 'open' && (
+          <button
+            type="button"
+            onClick={() => void toggleRecording(active.key)}
+            aria-pressed={active.recording}
+            title={t('terminal.rec.toggleHint')}
+            className={cn(
+              'flex items-center gap-1 rounded-md border px-2 py-1 text-xs',
+              active.recording && 'border-destructive text-destructive',
+            )}
+            data-testid="terminal-record"
+            data-recording={active.recording}
+          >
+            <Circle className={cn('size-3', active.recording && 'fill-current')} aria-hidden />
+            {active.recording ? t('terminal.rec.on') : t('terminal.rec.off')}
+          </button>
+        )}
         <span className="mr-auto" />
         {active && <SearchBar tab={active} />}
         <span className="text-xs text-muted-foreground" data-testid="terminal-connected">
@@ -207,38 +238,59 @@ export function TerminalView() {
           {t('terminal.disconnectAll')}
         </Button>
       </header>
-      {tabs.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 text-sm text-muted-foreground">
-          <Plus className="size-6" aria-hidden />
-          <p>{t('terminal.empty')}</p>
-        </div>
-      ) : (
-        <>
-          <div className="flex gap-1 px-3 pt-2" role="tablist">
-            {tabs.map((tab) => (
-              <TabButton key={tab.key} tab={tab} active={tab.key === activeKey} />
-            ))}
-          </div>
-          <div
+      <div className="flex gap-1 border-b px-3" role="tablist" aria-label={t('terminal.title')}>
+        {(['terminals', 'recordings'] as const).map((name) => (
+          <button
+            key={name}
+            type="button"
+            role="tab"
+            aria-selected={panel === name}
+            onClick={() => setPanel(name)}
             className={cn(
-              'relative min-h-0 flex-1 border-2',
-              env ? environmentStyle[env.color].frame : 'border-transparent',
+              'border-b-2 px-3 py-1.5 text-sm',
+              panel === name ? 'border-primary' : 'border-transparent text-muted-foreground',
             )}
-            data-testid="terminal-frame"
-            data-environment={env?.name}
+            data-testid={`terminal-panel-${name}`}
           >
-            {tabs.map((tab) => (
-              <div
-                key={tab.key}
-                className={cn('absolute inset-0', tab.key !== activeKey && 'hidden')}
-              >
-                <TerminalPane tab={tab} active={tab.key === activeKey} />
-              </div>
-            ))}
+            {t(`terminal.panel.${name}`)}
+          </button>
+        ))}
+      </div>
+      {panel === 'recordings' && <RecordingsPanel />}
+      <div className={cn('flex min-h-0 flex-1 flex-col', panel === 'recordings' && 'hidden')}>
+        {tabs.length === 0 ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 text-sm text-muted-foreground">
+            <Plus className="size-6" aria-hidden />
+            <p>{t('terminal.empty')}</p>
           </div>
-          {active && <ErrorBox tab={active} />}
-        </>
-      )}
+        ) : (
+          <>
+            <div className="flex gap-1 px-3 pt-2" role="tablist">
+              {tabs.map((tab) => (
+                <TabButton key={tab.key} tab={tab} active={tab.key === activeKey} />
+              ))}
+            </div>
+            <div
+              className={cn(
+                'relative min-h-0 flex-1 border-2',
+                env ? environmentStyle[env.color].frame : 'border-transparent',
+              )}
+              data-testid="terminal-frame"
+              data-environment={env?.name}
+            >
+              {tabs.map((tab) => (
+                <div
+                  key={tab.key}
+                  className={cn('absolute inset-0', tab.key !== activeKey && 'hidden')}
+                >
+                  <TerminalPane tab={tab} active={tab.key === activeKey} />
+                </div>
+              ))}
+            </div>
+            {active && <ErrorBox tab={active} />}
+          </>
+        )}
+      </div>
       {tabs.map((tab) => (tab.prompt ? <PromptDialog key={tab.key} tab={tab} /> : null))}
       <ProductionDialog />
     </div>

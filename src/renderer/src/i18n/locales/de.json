@@ -178,7 +178,10 @@
     "tray": "Nach dem Schließen im Tray weiterlaufen",
     "trayHint": "Das Fenster wird ganz geschlossen; Playwerk bleibt als Symbol in der Menüleiste oder im Tray und führt Hintergrundaufgaben aus. Beenden über das Symbol. Ohne diesen Haken endet die App mit dem Fenster.",
     "autostart": "Beim Anmelden starten",
-    "autostartHint": "Startet Playwerk beim Anmelden im Tray, ohne Fenster. Wirkt nur in der installierten App."
+    "autostartHint": "Startet Playwerk beim Anmelden im Tray, ohne Fenster. Wirkt nur in der installierten App.",
+    "terminal": "Terminal",
+    "retention": "Tage, die Aufzeichnungen aufbewahrt werden",
+    "retentionHint": "Ältere Aufzeichnungen werden beim Start der App gelöscht."
   },
   "explorer": {
     "title": "Dateien",
@@ -837,6 +840,30 @@
         "ssh-config": "~/.ssh/config",
         "default": "Standard"
       }
+    },
+    "recordNext": "Aufzeichnen",
+    "panel": {
+      "terminals": "Terminals",
+      "recordings": "Aufzeichnungen"
+    },
+    "rec": {
+      "on": "Aufnahme läuft",
+      "off": "Nicht aufgezeichnet",
+      "toggleHint": "Aufzeichnung ein- oder ausschalten. Aufgezeichnet wird, was der Server sendet; die Ausgabe kann Geheimnisse enthalten.",
+      "hint": "Aufgezeichnet wird nur die Ausgabe des Servers, nie, was du tippst. Ein Passwort, das du bei einer Abfrage eingibst, steht deshalb nicht in der Datei. Die Ausgabe selbst kann Geheimnisse enthalten (etwa nach einem cat). Die Dateien liegen nur auf diesem Rechner, nie im Projekt.",
+      "empty": "Noch keine Aufzeichnungen.",
+      "filter": "Server",
+      "allHosts": "Alle Server",
+      "play": "Abspielen",
+      "pause": "Pause",
+      "restart": "Von vorn",
+      "speed": "Geschwindigkeit",
+      "progress": "Fortschritt",
+      "export": "Exportieren",
+      "delete": "Löschen",
+      "gone": "Die Aufzeichnung gibt es nicht mehr.",
+      "bad": "Die Datei ist keine gültige Aufzeichnung (asciicast v2).",
+      "large": "Die Aufzeichnung ist zu groß zum Abspielen. Exportiere sie und spiele sie mit asciinema ab."
     }
   }
 }

@@ -1,17 +1,21 @@
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, dialog, powerMonitor, screen } from 'electron'
-import { ipcImplementation, onSettingsChanged, terminalService } from './ipc/implementation'
+import {
+  ipcImplementation,
+  onSettingsChanged,
+  recordingService,
+  terminalService,
+} from './ipc/implementation'
 import { BackgroundScheduler } from './background/scheduler'
 import { createTray, trayLabels, type TrayController } from './background/tray'
 import { applyAutostart } from './background/autostart-apply'
-import type { StoredSettings } from './settings/store'
 import { log } from './log'
 import { closeDatabase, getDatabase } from './db/service'
 import { lspService } from './ipc/implementation'
 import { registerIpc } from './ipc/register'
 import { getSettings } from './settings/service'
-import type { WindowBounds } from './settings/store'
+import type { StoredSettings, WindowBounds } from './settings/store'
 import { restoreBounds } from './window-state'
 import { applySecurityPolicy, enableGlobalSandbox } from './security'
 import { isAppUrl, type AppLocation } from './security/urls'
@@ -174,6 +178,9 @@ void app.whenReady().then(() => {
   // Open (and migrate or repair) the local database at start, so a problem shows up in the log early.
   try {
     getDatabase()
+    void recordingService
+      .cleanup()
+      .catch((error: unknown) => log.warn('Cleaning up recordings failed', error))
   } catch (error) {
     log.error('Could not open the local database', error)
   }
@@ -208,12 +215,13 @@ void app.whenReady().then(() => {
 // The language server is a separate process: end it with the app.
 app.on('will-quit', () => {
   void lspService.stop()
-  void terminalService.disconnect()
   closeDatabase()
 })
 
 app.on('before-quit', () => {
   quitting = true
+  // Close the SSH connections before the windows go (a clean goodbye; in will-quit it crashed Electron on macOS).
+  void terminalService.disconnect()
 })
 
 app.on('window-all-closed', () => {

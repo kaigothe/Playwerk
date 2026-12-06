@@ -102,6 +102,8 @@ export interface UserSettings {
   runInTray: boolean
   /** Start Playwerk when the user logs in (into the tray). Off unless switched on. */
   autostart: boolean
+  /** Days terminal recordings are kept before they are deleted. */
+  recordingRetentionDays: number
 }
 
 export const MAX_RECENT_PROJECTS = 10

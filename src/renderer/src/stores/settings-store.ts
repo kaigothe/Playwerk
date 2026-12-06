@@ -12,6 +12,7 @@ type Patch = {
   renderDocBlocks?: boolean
   runInTray?: boolean
   autostart?: boolean
+  recordingRetentionDays?: number
 }
 
 interface SettingsState {
