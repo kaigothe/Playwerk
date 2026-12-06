@@ -23,6 +23,8 @@ const settingsSchema = z.object({
   ansibleBinDir: z.string().optional(),
   trimTrailingWhitespace: z.boolean().default(true),
   renderDocBlocks: z.boolean().default(true),
+  runInTray: z.boolean().default(true),
+  autostart: z.boolean().default(false),
   recentProjects: z.array(z.string()).max(MAX_RECENT_PROJECTS).default([]),
   lastProject: z.string().optional(),
   windowBounds: bounds.optional(),

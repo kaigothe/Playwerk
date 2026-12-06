@@ -173,7 +173,12 @@
     "trimTrailingHint": "Gilt für YAML-, INI- und Shell-Dateien. ansible-lint meldet beides als Fehler.",
     "ansiblePathHint": "Optional. Der bin-Ordner eines venv oder von pipx; Playwerk sucht dort zuerst. Leer lassen, um nur den normalen Suchpfad zu nutzen.",
     "save": "Speichern",
-    "reset": "Zurücksetzen"
+    "reset": "Zurücksetzen",
+    "background": "Hintergrund",
+    "tray": "Nach dem Schließen im Tray weiterlaufen",
+    "trayHint": "Das Fenster wird ganz geschlossen; Playwerk bleibt als Symbol in der Menüleiste oder im Tray und führt Hintergrundaufgaben aus. Beenden über das Symbol. Ohne diesen Haken endet die App mit dem Fenster.",
+    "autostart": "Beim Anmelden starten",
+    "autostartHint": "Startet Playwerk beim Anmelden im Tray, ohne Fenster. Wirkt nur in der installierten App."
   },
   "explorer": {
     "title": "Dateien",

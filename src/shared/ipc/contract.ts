@@ -502,6 +502,8 @@ export const ipcContract = {
         language: z.enum(languages).optional(),
         trimTrailingWhitespace: z.boolean().optional(),
         renderDocBlocks: z.boolean().optional(),
+        runInTray: z.boolean().optional(),
+        autostart: z.boolean().optional(),
         ansibleBinDir: z.string().min(1).max(4096).nullable().optional(),
       }),
     ).returns<UserSettings>(),

@@ -136,6 +136,8 @@ const playwerk: IpcClient & PlatformApi = {
           language: 'de',
           trimTrailingWhitespace: true,
           renderDocBlocks: true,
+          runInTray: true,
+          autostart: false,
         },
       }),
     update: () =>
@@ -146,6 +148,8 @@ const playwerk: IpcClient & PlatformApi = {
           language: 'de',
           trimTrailingWhitespace: true,
           renderDocBlocks: true,
+          runInTray: true,
+          autostart: false,
         },
       }),
   },

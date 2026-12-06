@@ -10,6 +10,8 @@ type Patch = {
   ansibleBinDir?: string | null
   trimTrailingWhitespace?: boolean
   renderDocBlocks?: boolean
+  runInTray?: boolean
+  autostart?: boolean
 }
 
 interface SettingsState {

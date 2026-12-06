@@ -1,7 +1,11 @@
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { app, BrowserWindow, dialog, screen } from 'electron'
-import { ipcImplementation, terminalService } from './ipc/implementation'
+import { app, BrowserWindow, dialog, powerMonitor, screen } from 'electron'
+import { ipcImplementation, onSettingsChanged, terminalService } from './ipc/implementation'
+import { BackgroundScheduler } from './background/scheduler'
+import { createTray, trayLabels, type TrayController } from './background/tray'
+import { applyAutostart } from './background/autostart-apply'
+import type { StoredSettings } from './settings/store'
 import { log } from './log'
 import { closeDatabase, getDatabase } from './db/service'
 import { lspService } from './ipc/implementation'
@@ -28,6 +32,48 @@ const location: AppLocation = {
 }
 
 enableGlobalSandbox()
+
+/*
+ * Background mode: with "run in tray" on, closing the last window leaves the app running as a
+ * tray icon (measurements and checks go on); it quits from the tray menu. Without a tray the
+ * app ends with its last window, as before.
+ */
+export const scheduler = new BackgroundScheduler(undefined, (name, error) =>
+  log.error(`Background task ${name} failed`, error),
+)
+let tray: TrayController | undefined
+let quitting = false
+let mainWindow: BrowserWindow | undefined
+let openedOnce = false
+
+function showMainWindow(): void {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    if (mainWindow.isMinimized()) mainWindow.restore()
+    mainWindow.show()
+    mainWindow.focus()
+    return
+  }
+  void createMainWindow().catch((error: unknown) => log.error('Could not create the window', error))
+}
+
+function applyBackgroundSettings(settings: StoredSettings): void {
+  if (settings.runInTray && !tray) {
+    tray = createTray(join(__dirname, '../../build/icon.png'), trayLabels(settings.language), {
+      onOpen: showMainWindow,
+      onQuit: () => {
+        quitting = true
+        app.quit()
+      },
+      onPause: (paused) => scheduler.setPaused(paused),
+    })
+  } else if (!settings.runInTray && tray) {
+    tray.destroy()
+    tray = undefined
+    scheduler.setPaused(false)
+  }
+  tray?.setLabels(trayLabels(settings.language))
+  applyAutostart(settings.autostart && settings.runInTray)
+}
 
 /** Saves size, position and maximised state while the window changes, and when it closes. */
 function rememberBounds(
@@ -101,7 +147,16 @@ async function createMainWindow(): Promise<BrowserWindow> {
     else void settings.update({ windowBounds: saved })
   })
 
-  window.once('ready-to-show', () => window.show())
+  mainWindow = window
+  window.on('closed', () => {
+    if (mainWindow === window) mainWindow = undefined
+  })
+  // Started by autostart: stay in the tray until the user opens the window.
+  const hidden = process.argv.includes('--hidden') && tray !== undefined && !openedOnce
+  openedOnce = true
+  window.once('ready-to-show', () => {
+    if (!hidden) window.show()
+  })
 
   if (location.devServerUrl) {
     void window.loadURL(location.devServerUrl)
@@ -126,7 +181,20 @@ void app.whenReady().then(() => {
     const url = event.senderFrame?.url
     return url !== undefined && isAppUrl(url, location)
   })
-  void createMainWindow().catch((error: unknown) => log.error('Could not create the window', error))
+  void getSettings()
+    .then((store) => {
+      applyBackgroundSettings(store.get())
+      onSettingsChanged(applyBackgroundSettings)
+      scheduler.start()
+    })
+    .catch((error: unknown) => log.error('Could not start background mode', error))
+    .finally(() => {
+      void createMainWindow().catch((error: unknown) =>
+        log.error('Could not create the window', error),
+      )
+    })
+  powerMonitor.on('suspend', () => scheduler.setAsleep(true))
+  powerMonitor.on('resume', () => scheduler.setAsleep(false))
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
@@ -144,6 +212,12 @@ app.on('will-quit', () => {
   closeDatabase()
 })
 
+app.on('before-quit', () => {
+  quitting = true
+})
+
 app.on('window-all-closed', () => {
+  // In the tray the app goes on; otherwise it ends with the last window (macOS keeps it in the Dock).
+  if (tray && !quitting) return
   if (process.platform !== 'darwin') app.quit()
 })

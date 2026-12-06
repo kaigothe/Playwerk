@@ -24,6 +24,8 @@ describe('SettingsView', () => {
         language: 'de',
         trimTrailingWhitespace: true,
         renderDocBlocks: true,
+        runInTray: true,
+        autostart: false,
       },
       error: undefined,
     })
@@ -54,6 +56,8 @@ describe('SettingsView', () => {
         language: 'de',
         trimTrailingWhitespace: true,
         renderDocBlocks: true,
+        runInTray: true,
+        autostart: false,
         ansibleBinDir: '/opt/venv/bin',
       },
     })
@@ -78,6 +82,8 @@ describe('SettingsView', () => {
         language: 'de',
         trimTrailingWhitespace: true,
         renderDocBlocks: true,
+        runInTray: true,
+        autostart: false,
         ansibleBinDir: '/opt/venv/bin',
       },
     })

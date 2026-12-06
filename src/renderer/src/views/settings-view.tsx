@@ -88,6 +88,45 @@ function EditorSettings() {
   )
 }
 
+function BackgroundSettings() {
+  const { t } = useTranslation()
+  const tray = useSettingsStore((state) => state.settings?.runInTray !== false)
+  const autostart = useSettingsStore((state) => state.settings?.autostart === true)
+  const update = useSettingsStore((state) => state.update)
+  return (
+    <div className="flex flex-col gap-2">
+      <h2 className="font-display text-base">{t('settings.background')}</h2>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={tray}
+          onChange={(event) => void update({ runInTray: event.target.checked })}
+          className="mt-1"
+          data-testid="settings-tray"
+        />
+        <span>
+          {t('settings.tray')}
+          <span className="block text-xs text-muted-foreground">{t('settings.trayHint')}</span>
+        </span>
+      </label>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={autostart && tray}
+          disabled={!tray}
+          onChange={(event) => void update({ autostart: event.target.checked })}
+          className="mt-1"
+          data-testid="settings-autostart"
+        />
+        <span>
+          {t('settings.autostart')}
+          <span className="block text-xs text-muted-foreground">{t('settings.autostartHint')}</span>
+        </span>
+      </label>
+    </div>
+  )
+}
+
 function AnsiblePath() {
   const { t } = useTranslation()
   const saved = useSettingsStore((state) => state.settings?.ansibleBinDir)
@@ -186,6 +225,7 @@ export function SettingsView() {
       </div>
 
       <EditorSettings />
+      <BackgroundSettings />
 
       <AnsiblePath />
 
