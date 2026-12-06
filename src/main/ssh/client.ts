@@ -376,7 +376,12 @@ export class SshPool {
     return [...new Set(this.open.values())].sort()
   }
 
-  private forget(key: string): void {
+  /**
+   * Drops a connection from the pool. `only` guards against a late close event of an old
+   * connection removing the newer one that took its place.
+   */
+  private forget(key: string, only?: Promise<SshSession>): void {
+    if (only !== undefined && this.sessions.get(key) !== only) return
     this.sessions.delete(key)
     if (this.open.delete(key)) this.changed()
   }
@@ -395,7 +400,7 @@ export class SshPool {
         (s) => {
           this.open.set(key, s.connection.name)
           this.changed()
-          s.onClose(() => this.forget(key))
+          s.onClose(() => this.forget(key, session))
         },
         () => this.sessions.delete(key),
       )
