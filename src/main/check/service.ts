@@ -3,6 +3,7 @@ import type { CheckResult, Finding } from '@shared/check'
 import type { Controller } from '../bridge/controller'
 import { insideProject } from '../inventory/sources'
 import { runAnsibleWithVaultArgs } from '../inventory/run'
+import { readProjectText, withoutDocLines } from './doc-lines'
 import { parseLintJson, parseSyntaxOutput } from './parse'
 
 export class CheckInputError extends Error {}
@@ -67,7 +68,11 @@ export class CheckService {
       }),
     )
     const findings = parseLintJson(result.stdout, await this.roots(root))
-    if (findings) return { status: 'ok', findings: sortFindings(findings) }
+    if (findings) {
+      // ansible-lint does not know the `#|` documentation lines; what it says about them is dropped.
+      const kept = await withoutDocLines(findings, (path) => readProjectText(root, path))
+      return { status: 'ok', findings: sortFindings(kept) }
+    }
     // Exit 0 with no output is a clean project; anything else is a tool that did not work.
     if (result.exitCode === 0 && result.stdout.trim() === '') return { status: 'ok', findings: [] }
     const message = (result.stderr || result.stdout).trim().split('\n').slice(-3).join('\n')

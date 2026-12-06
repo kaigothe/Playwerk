@@ -1,3 +1,5 @@
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { LocalController } from '../../src/main/bridge/local-controller'
@@ -20,6 +22,49 @@ const service = (overrides: { locateTool?: (tool: string) => Promise<string | un
   })
 
 describe.skipIf(!available && !isCI)('checks with ansible-lint and the syntax check', () => {
+  it('says nothing about the #| documentation lines, but still finds other problems', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pw-doc-'))
+    try {
+      await mkdir(join(dir, 'playbooks'))
+      const long = 'x'.repeat(200)
+      await writeFile(
+        join(dir, 'playbooks', 'doc.yml'),
+        [
+          '---',
+          '- name: Doc',
+          '  hosts: all',
+          '  vars:',
+          `    #| Der Port, **fett**. ${long}`,
+          '    #|Kein Leerzeichen',
+          '    web_port: 80',
+          '  tasks:',
+          '    - name: Nothing',
+          '      ansible.builtin.debug:',
+          '        msg: "{{ web_port }}"',
+          '      when: web_port == 80',
+          '    #Kein Leerzeichen, aber ein gewoehnlicher Kommentar',
+          '',
+        ].join('\n'),
+      )
+      const result = await new CheckService({
+        getRoot: () => Promise.resolve(dir),
+        inventory: () => Promise.resolve(undefined),
+        controller: () => Promise.resolve(controller),
+        locateTool: (tool) => controller.which(tool),
+        toolEnv: () => Promise.resolve(env),
+        vaultSession: () => Promise.resolve(undefined),
+      }).lint()
+      if (result.status !== 'ok') throw new Error(JSON.stringify(result))
+      const lines = result.findings.filter((f) => f.path === 'playbooks/doc.yml').map((f) => f.line)
+      // Lines 5 and 6 are documentation; line 13 is an ordinary comment and is still reported.
+      expect(lines).not.toContain(5)
+      expect(lines).not.toContain(6)
+      expect(lines).toContain(13)
+    } finally {
+      await rm(dir, { recursive: true, force: true })
+    }
+  }, 180_000)
+
   it('finds the deliberate mistakes of the test project: rule, file and line', async () => {
     const result = await service().lint()
     if (result.status !== 'ok') throw new Error(JSON.stringify(result))
