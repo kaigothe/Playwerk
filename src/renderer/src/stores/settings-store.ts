@@ -10,6 +10,8 @@ type Patch = {
   ansibleBinDir?: string | null
   trimTrailingWhitespace?: boolean
   renderDocBlocks?: boolean
+  autoSave?: UserSettings['autoSave']
+  autoSaveDelayMs?: number
   runInTray?: boolean
   autostart?: boolean
   monitorAlerts?: boolean

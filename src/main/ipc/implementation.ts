@@ -65,6 +65,8 @@ function toUserSettings(stored: {
   ansibleBinDir?: string | undefined
   trimTrailingWhitespace: boolean
   renderDocBlocks: boolean
+  autoSave: UserSettings['autoSave']
+  autoSaveDelayMs: number
   runInTray: boolean
   autostart: boolean
   monitorAlerts: boolean
@@ -75,6 +77,8 @@ function toUserSettings(stored: {
     language: stored.language,
     trimTrailingWhitespace: stored.trimTrailingWhitespace,
     renderDocBlocks: stored.renderDocBlocks,
+    autoSave: stored.autoSave,
+    autoSaveDelayMs: stored.autoSaveDelayMs,
     runInTray: stored.runInTray,
     autostart: stored.autostart,
     monitorAlerts: stored.monitorAlerts,
@@ -675,6 +679,8 @@ export const ipcImplementation: IpcImplementation = {
       ansibleBinDir,
       trimTrailingWhitespace,
       renderDocBlocks,
+      autoSave,
+      autoSaveDelayMs,
       runInTray,
       autostart,
       monitorAlerts,
@@ -692,6 +698,8 @@ export const ipcImplementation: IpcImplementation = {
         ...(language !== undefined && { language }),
         ...(trimTrailingWhitespace !== undefined && { trimTrailingWhitespace }),
         ...(renderDocBlocks !== undefined && { renderDocBlocks }),
+        ...(autoSave !== undefined && { autoSave }),
+        ...(autoSaveDelayMs !== undefined && { autoSaveDelayMs }),
         ...(runInTray !== undefined && { runInTray }),
         ...(autostart !== undefined && { autostart }),
         ...(monitorAlerts !== undefined && { monitorAlerts }),

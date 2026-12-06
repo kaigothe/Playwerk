@@ -14,6 +14,13 @@ export function useWorkspace(): void {
   const open = useExplorerStore((state) => state.open)
   const refresh = useExplorerStore((state) => state.refresh)
 
+  // Leaving the window saves the changed files when auto-save is set to do so.
+  useEffect(() => {
+    const onBlur = () => useEditorStore.getState().windowBlurred()
+    window.addEventListener('blur', onBlur)
+    return () => window.removeEventListener('blur', onBlur)
+  }, [])
+
   useEffect(() => {
     reset()
     // Files of the previous project are not open in this one.

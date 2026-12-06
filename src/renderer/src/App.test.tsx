@@ -152,6 +152,8 @@ describe('App', () => {
         language: 'de',
         trimTrailingWhitespace: true,
         renderDocBlocks: true,
+        autoSave: 'off',
+        autoSaveDelayMs: 1000,
         runInTray: true,
         autostart: false,
         monitorAlerts: true,

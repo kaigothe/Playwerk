@@ -38,6 +38,9 @@ import type { SystemSampleReply } from '../system-info'
 import type { RecordingExportResult, RecordingInfo, RecordingReadResult } from '../recording'
 import type { EnvironmentReport } from '../bridge/environment'
 import {
+  AUTO_SAVE_DELAY_MAX_MS,
+  AUTO_SAVE_DELAY_MIN_MS,
+  autoSaveModes,
   environmentColors,
   languages,
   MAX_ENVIRONMENTS,
@@ -547,6 +550,8 @@ export const ipcContract = {
         language: z.enum(languages).optional(),
         trimTrailingWhitespace: z.boolean().optional(),
         renderDocBlocks: z.boolean().optional(),
+        autoSave: z.enum(autoSaveModes).optional(),
+        autoSaveDelayMs: z.int().min(AUTO_SAVE_DELAY_MIN_MS).max(AUTO_SAVE_DELAY_MAX_MS).optional(),
         runInTray: z.boolean().optional(),
         autostart: z.boolean().optional(),
         monitorAlerts: z.boolean().optional(),

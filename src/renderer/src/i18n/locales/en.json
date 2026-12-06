@@ -184,7 +184,16 @@
     "retentionHint": "Older recordings are deleted when the app starts.",
     "monitor": "Load",
     "monitorAlerts": "Notify when a disk is almost full",
-    "monitorAlertsHint": "At 90% or more, once per crossing, for measured servers only."
+    "monitorAlertsHint": "At 90% or more, once per crossing, for measured servers only.",
+    "autoSave": "Auto save",
+    "autoSaveMode": {
+      "off": "Off",
+      "afterDelay": "After a pause",
+      "onFocusChange": "When another file or the window is chosen",
+      "onWindowChange": "When the window loses focus"
+    },
+    "autoSaveDelay": "milliseconds pause",
+    "autoSaveHint": "Applies to text files; vault files are never saved automatically. Auto save does not tidy up (trailing spaces), that happens only when saving by hand. A file that changed on disk is not overwritten."
   },
   "explorer": {
     "title": "Files",
