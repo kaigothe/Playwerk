@@ -861,6 +861,7 @@
       "gone": "The recording no longer exists.",
       "bad": "The file is not a valid recording (asciicast v2).",
       "large": "The recording is too large to play here. Export it and play it with asciinema."
-    }
+    },
+    "disconnectShort": "Disconnect"
   }
 }

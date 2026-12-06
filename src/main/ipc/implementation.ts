@@ -439,6 +439,14 @@ export const ipcImplementation: IpcImplementation = {
       }),
     connection: ({ host, source }) => filesCall(() => terminalService.connection(host, source)),
     connected: () => terminalService.connected(),
+    connections: async (_input, sink, signal) => {
+      sink.next(await terminalService.connected())
+      const stop = terminalService.onConnectionsChange((hosts) => sink.next(hosts))
+      await new Promise<void>((resolve) =>
+        signal.addEventListener('abort', () => resolve(), { once: true }),
+      )
+      stop()
+    },
     disconnect: ({ host }) => terminalService.disconnect(host),
   },
 

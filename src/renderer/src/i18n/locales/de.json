@@ -861,6 +861,7 @@
       "gone": "Die Aufzeichnung gibt es nicht mehr.",
       "bad": "Die Datei ist keine gültige Aufzeichnung (asciicast v2).",
       "large": "Die Aufzeichnung ist zu groß zum Abspielen. Exportiere sie und spiele sie mit asciinema ab."
-    }
+    },
+    "disconnectShort": "Trennen"
   }
 }

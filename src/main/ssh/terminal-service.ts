@@ -254,6 +254,11 @@ export class TerminalService {
     this.terminals.get(id)?.channel.close()
   }
 
+  /** Told whenever the set of connected servers changes. */
+  onConnectionsChange(listener: (hosts: string[]) => void): () => void {
+    return this.pool.onChange(listener)
+  }
+
   connected(): Promise<string[]> {
     return this.pool.connected()
   }

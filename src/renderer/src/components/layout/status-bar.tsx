@@ -1,10 +1,69 @@
 import { useTranslation } from 'react-i18next'
-import { GitBranch } from 'lucide-react'
+import { useState } from 'react'
+import { GitBranch, Plug, PlugZap } from 'lucide-react'
+import { Button } from '@renderer/components/ui/button'
+import { useTerminalStore } from '@renderer/stores/terminal-store'
 import { VaultStatus } from '@renderer/components/vault/vault-status'
 import { useAppInfo } from '@renderer/hooks/use-app-info'
 import { useEnvironmentContext } from '@renderer/hooks/use-environment-context'
 import { useExplorerStore } from '@renderer/stores/explorer-store'
 import { useProjectStore } from '@renderer/stores/project-store'
+
+/** The servers with an open SSH connection, with a way to end one or all of them. */
+function Connections() {
+  const { t } = useTranslation()
+  const connected = useTerminalStore((state) => state.connected)
+  const disconnect = useTerminalStore((state) => state.disconnect)
+  const [open, setOpen] = useState(false)
+  if (connected.length === 0) return null
+  return (
+    <span className="relative" data-testid="status-connections">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        className="flex items-center gap-1 rounded px-1 hover:bg-accent"
+        data-testid="status-connections-toggle"
+      >
+        <span className="size-1.5 rounded-full bg-success" aria-hidden />
+        {t('terminal.connected', { count: connected.length })}
+      </button>
+      {open && (
+        <div
+          className="absolute bottom-full left-0 z-40 mb-1 flex min-w-56 flex-col gap-1 rounded-md border bg-background p-2 text-foreground shadow-md"
+          data-testid="status-connections-menu"
+        >
+          {connected.map((host) => (
+            <div key={host} className="flex items-center gap-2">
+              <span className="mr-auto truncate">{host}</span>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void disconnect(host)}
+                data-testid={`status-disconnect-${host}`}
+              >
+                <Plug aria-hidden />
+                {t('terminal.disconnectShort')}
+              </Button>
+            </div>
+          ))}
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              void disconnect()
+              setOpen(false)
+            }}
+            data-testid="status-disconnect-all"
+          >
+            <PlugZap aria-hidden />
+            {t('terminal.disconnectAll')}
+          </Button>
+        </div>
+      )}
+    </span>
+  )
+}
 
 /**
  * Project and Ansible version at a glance. The Git branch joins them with M1-06, which reads
@@ -62,6 +121,7 @@ export function StatusBar() {
       </span>
       <span data-testid="status-ansible">{ansibleText}</span>
       <VaultStatus />
+      <Connections />
       <span className="ml-auto truncate" data-testid="about-line">
         {appInfo && (
           <>
