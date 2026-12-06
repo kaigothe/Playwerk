@@ -9,6 +9,7 @@ import {
   Play,
   Server,
   Settings,
+  SquareTerminal,
   Sun,
   Variable,
 } from 'lucide-react'
@@ -25,6 +26,7 @@ const icons: Record<Section, typeof FolderOpen> = {
   modules: Package,
   builder: Blocks,
   run: Play,
+  terminal: SquareTerminal,
   vault: Lock,
   settings: Settings,
 }
@@ -38,6 +40,7 @@ const mainSections: Section[] = [
   'modules',
   'builder',
   'run',
+  'terminal',
   'vault',
 ]
 

@@ -12,6 +12,7 @@ import { useUnsavedGuard } from '@renderer/hooks/use-unsaved-guard'
 import { useWorkspace } from '@renderer/hooks/use-workspace'
 import { useNavigationStore } from '@renderer/stores/navigation-store'
 import { useProjectStore } from '@renderer/stores/project-store'
+import { useTerminalStore } from '@renderer/stores/terminal-store'
 import { useThemeStore } from '@renderer/stores/theme-store'
 import { UnlockDialog } from '@renderer/components/vault/unlock-dialog'
 import { EditorView } from '@renderer/components/editor/editor-view'
@@ -21,6 +22,7 @@ import { PlannedView } from '@renderer/views/planned-view'
 import { VariablesView } from '@renderer/views/variables-view'
 import { RunView } from '@renderer/views/run-view'
 import { SettingsView } from '@renderer/views/settings-view'
+import { TerminalView } from '@renderer/views/terminal-view'
 
 function CurrentView() {
   const section = useNavigationStore((state) => state.section)
@@ -35,6 +37,9 @@ function CurrentView() {
       return <VariablesView />
     case 'run':
       return <RunView />
+    case 'terminal':
+      // Drawn by the shell below: its terminals must stay connected while another area is open.
+      return null
     case 'modules':
     case 'builder':
     case 'vault':
@@ -42,6 +47,18 @@ function CurrentView() {
     case 'settings':
       return <SettingsView />
   }
+}
+
+/** The terminals stay mounted (hidden) while another area is open, so their connections live on. */
+function PersistentTerminals() {
+  const section = useNavigationStore((state) => state.section)
+  const used = useTerminalStore((state) => state.tabs.length > 0)
+  if (section !== 'terminal' && !used) return null
+  return (
+    <div className={section === 'terminal' ? 'h-full' : 'hidden'}>
+      <TerminalView />
+    </div>
+  )
 }
 
 function Shell() {
@@ -95,6 +112,7 @@ function Shell() {
         <div className="flex min-w-0 flex-1 flex-col">
           <main className="min-h-0 flex-1">
             <CurrentView />
+            <PersistentTerminals />
           </main>
           <StatusBar />
         </div>
