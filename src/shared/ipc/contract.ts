@@ -32,6 +32,7 @@ import type { CompletionResult, DefinitionLocation, HoverResult, LspEvent } from
 import type { LiveFactsResult, LiveHostResult, LiveRevealResult } from '../live'
 import type { LibraryResult, SetDescriptionResult } from '../var-library'
 import type { AppInfo } from '../app-info'
+import type { ConnectionResult, TerminalEvent } from '../terminal'
 import type { EnvironmentReport } from '../bridge/environment'
 import {
   environmentColors,
@@ -440,6 +441,53 @@ export const ipcContract = {
     ).returns<AppliesToResult>(),
     /** Every definition (file, line, level, scope, certainty) and use of one variable. */
     lookup: procedure(z.object({ name: z.string().min(1).max(256) })).returns<VariableInfo>(),
+  },
+  terminal: {
+    /**
+     * Opens a terminal on a server and streams its output. Questions of the connection (an unknown
+     * host key, a key passphrase) arrive as `prompt` events and are answered with `answer`.
+     * Cancelling the stream closes the terminal.
+     */
+    open: stream(
+      z.object({
+        host: z.string().min(1).max(255),
+        source: z.string().min(1).max(4096).optional(),
+        cols: z.int().min(2).max(1000),
+        rows: z.int().min(1).max(1000),
+      }),
+    ).emits<TerminalEvent>(),
+    /** Keystrokes and pasted text for a terminal. */
+    write: procedure(
+      z.object({ id: z.string().min(1).max(100), data: z.string().max(1_000_000) }),
+    ).returns<void>(),
+    resize: procedure(
+      z.object({
+        id: z.string().min(1).max(100),
+        cols: z.int().min(2).max(1000),
+        rows: z.int().min(1).max(1000),
+      }),
+    ).returns<void>(),
+    /** The answer to a `prompt` event: `accept` for a host key, `text` for a passphrase. */
+    answer: procedure(
+      z.object({
+        promptId: z.string().min(1).max(100),
+        accept: z.boolean().optional(),
+        text: z.string().max(4096).optional(),
+      }),
+    ).returns<void>(),
+    /** How Playwerk would connect to a host (merged from inventory and ssh config; no secrets). */
+    connection: procedure(
+      z.object({
+        host: z.string().min(1).max(255),
+        source: z.string().min(1).max(4096).optional(),
+      }),
+    ).returns<ConnectionResult>(),
+    /** The servers with an open connection. */
+    connected: procedure(z.undefined()).returns<string[]>(),
+    /** Ends the connection to one server, or to all when no host is given. */
+    disconnect: procedure(
+      z.object({ host: z.string().min(1).max(255).optional() }),
+    ).returns<void>(),
   },
   git: {
     /** Branch and state of each file; `isRepo: false` outside a repository, never an error. */

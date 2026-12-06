@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, dialog, screen } from 'electron'
-import { ipcImplementation } from './ipc/implementation'
+import { ipcImplementation, terminalService } from './ipc/implementation'
 import { log } from './log'
 import { closeDatabase, getDatabase } from './db/service'
 import { lspService } from './ipc/implementation'
@@ -140,6 +140,7 @@ void app.whenReady().then(() => {
 // The language server is a separate process: end it with the app.
 app.on('will-quit', () => {
   void lspService.stop()
+  void terminalService.disconnect()
   closeDatabase()
 })
 

@@ -3,6 +3,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { parse, stringify } from 'yaml'
 import {
+  isHidden,
   isMagicVariable,
   isSecretValue,
   REDACTED,
@@ -137,6 +138,40 @@ export class LiveService {
       this.hidden.set(`${host}\n${name}`, value)
       vars[name] = { __playwerk_hidden: true } satisfies HiddenValue
     }
+  }
+
+  /**
+   * What `ansible-inventory --host` says about how to reach a host (`ansible_host`, `ansible_user`,
+   * `ansible_port`, key file, common args, password), with held-back values resolved: this is for
+   * the SSH layer in the main process and never goes to the window.
+   */
+  async connectionVars(
+    host: string,
+    source?: string,
+  ): Promise<
+    { status: 'ok'; vars: Record<string, unknown> } | Exclude<LiveHostResult, { status: 'ok' }>
+  > {
+    const result = await this.host(host, source)
+    if (result.status !== 'ok') return result
+    const wanted = [
+      'ansible_host',
+      'ansible_user',
+      'ansible_port',
+      'ansible_ssh_private_key_file',
+      'ansible_ssh_common_args',
+      'ansible_password',
+      'ansible_ssh_pass',
+    ]
+    const vars: Record<string, unknown> = {}
+    for (const name of wanted) {
+      if (!Object.hasOwn(result.live.vars, name)) continue
+      const value = result.live.vars[name]
+      if (isHidden(value)) {
+        const held = this.hidden.get(`${host}\n${name}`)
+        if (held !== undefined) vars[name] = held
+      } else if (!isSecretValue(value)) vars[name] = value
+    }
+    return { status: 'ok', vars }
   }
 
   private async root(): Promise<string> {
