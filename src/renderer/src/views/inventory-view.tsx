@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CircleCheck,
@@ -11,6 +11,7 @@ import {
   RefreshCw,
   Search,
   Server,
+  SquareTerminal,
   Square,
   Trash2,
   TriangleAlert,
@@ -26,6 +27,8 @@ import {
   EnvironmentDot,
 } from '@renderer/components/environments/environment-badge'
 import { useHostEnvironments } from '@renderer/hooks/use-environments'
+import { useOpenTerminal } from '@renderer/hooks/use-open-terminal'
+import type { ConnectionResult } from '@shared/terminal'
 import { cn } from '@renderer/lib/utils'
 import { useEditorStore } from '@renderer/stores/editor-store'
 import { useInventoryStore } from '@renderer/stores/inventory-store'
@@ -123,6 +126,69 @@ function TestResult({ host }: { host: string }) {
   )
 }
 
+/** How Playwerk would connect over SSH, and where each value comes from. */
+function SshConnection({ host }: { host: string }) {
+  const { t } = useTranslation()
+  const source = useInventoryStore((state) => state.source)
+  const [result, setResult] = useState<{ host: string; value: ConnectionResult } | undefined>()
+  useEffect(() => {
+    let current = true
+    void window.playwerk.terminal.connection({ host, ...(source && { source }) }).then((reply) => {
+      if (current && reply.ok) setResult({ host, value: reply.value })
+    })
+    return () => {
+      current = false
+    }
+  }, [host, source])
+  const value = result?.host === host ? result.value : undefined
+  if (value?.status !== 'ok') return null
+  const c = value.connection
+  const rows: [string, string, string][] = [
+    [t('terminal.ssh.address'), `${c.host}:${c.port}`, t(`terminal.ssh.origin.${c.origin.host}`)],
+    [t('terminal.ssh.user'), c.user, t(`terminal.ssh.origin.${c.origin.user}`)],
+    ...(c.identityFiles.length
+      ? ([
+          [
+            t('terminal.ssh.key'),
+            c.identityFiles.join(', '),
+            t(`terminal.ssh.origin.${c.origin.identityFiles}`),
+          ],
+        ] as [string, string, string][])
+      : []),
+    ...(c.proxyJump.length
+      ? ([
+          [
+            t('terminal.ssh.jump'),
+            c.proxyJump.join(' → '),
+            t(`terminal.ssh.origin.${c.origin.proxyJump}`),
+          ],
+        ] as [string, string, string][])
+      : []),
+  ]
+  return (
+    <section data-testid="ssh-connection">
+      <h3 className="mb-1 text-sm font-medium">{t('terminal.ssh.title')}</h3>
+      <dl className="grid grid-cols-[auto_1fr_auto] gap-x-3 gap-y-0.5 text-sm">
+        {rows.map(([label, text, origin]) => (
+          <div key={label} className="contents">
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="font-mono">{text}</dd>
+            <dd className="text-xs text-muted-foreground">{origin}</dd>
+          </div>
+        ))}
+      </dl>
+      {c.hasPassword && (
+        <p className="text-xs text-muted-foreground">{t('terminal.ssh.password')}</p>
+      )}
+      {c.unsupported.length > 0 && (
+        <p className="text-xs text-amber-600 dark:text-amber-400">
+          {t('terminal.ssh.unsupported', { args: c.unsupported.join(' ') })}
+        </p>
+      )}
+    </section>
+  )
+}
+
 function Detail({ model }: { model: InventoryModel }) {
   const { t } = useTranslation()
   const environments = useHostEnvironments()
@@ -133,6 +199,7 @@ function Detail({ model }: { model: InventoryModel }) {
   const testing = useInventoryStore((state) => state.testing)
   const testConnection = useInventoryStore((state) => state.testConnection)
   const editable = isEditable(source)
+  const openTerminal = useOpenTerminal()
 
   if (!selection) {
     return <p className="p-4 text-sm text-muted-foreground">{t('inventory.pick')}</p>
@@ -155,6 +222,15 @@ function Detail({ model }: { model: InventoryModel }) {
       <div className="flex flex-col gap-4 p-4" data-testid="inventory-detail">
         <div className="flex items-center gap-2">
           <h2 className="mr-auto font-display text-lg">{host.name}</h2>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => openTerminal(host.name)}
+            data-testid="open-terminal"
+          >
+            <SquareTerminal aria-hidden />
+            {t('terminal.open')}
+          </Button>
           <Button
             size="sm"
             variant="outline"
@@ -196,6 +272,7 @@ function Detail({ model }: { model: InventoryModel }) {
             <VarTable vars={connection} />
           </div>
         </section>
+        <SshConnection host={host.name} />
         <section>
           <h3 className="mb-1 text-sm font-medium">{t('inventory.groups')}</h3>
           <p className="text-sm">{host.groups.join(', ') || t('inventory.noGroups')}</p>

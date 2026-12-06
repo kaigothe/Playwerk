@@ -57,3 +57,28 @@ export type ConnectionResult =
 /** The command run on the server: zsh as a login shell when it is there, else the standard shell. */
 export const SHELL_COMMAND =
   'if command -v zsh >/dev/null 2>&1; then exec zsh -l; else printf "\\r\\n[Playwerk] zsh is not installed here; using the standard shell.\\r\\n"; exec "${SHELL:-/bin/sh}" -l; fi'
+
+/** The groups the window explains in words (`terminal.error.<kind>`). */
+export function classifyTerminalError(
+  code: TerminalErrorCode,
+): 'vault' | 'inventory' | 'hostKey' | 'auth' | 'connect' | 'failed' {
+  switch (code) {
+    case 'vault-locked':
+      return 'vault'
+    case 'no-inventory':
+    case 'no-ansible':
+    case 'inventory-failed':
+      return 'inventory'
+    case 'host-key-changed':
+    case 'host-key-revoked':
+    case 'host-key-rejected':
+    case 'host-key-ca':
+      return 'hostKey'
+    case 'auth-failed':
+      return 'auth'
+    case 'connect-failed':
+      return 'connect'
+    default:
+      return 'failed'
+  }
+}

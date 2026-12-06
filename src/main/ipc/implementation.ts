@@ -133,8 +133,18 @@ const liveService = new LiveService({
   },
 })
 
+// E2E tests keep known_hosts and ssh config in their own folder, never in the real ~/.ssh.
+const testSshDir = !app.isPackaged ? process.env['PLAYWERK_TEST_SSH_DIR'] : undefined
+
 export const terminalService = new TerminalService({
   connectionVars: (host, source) => liveService.connectionVars(host, source),
+  ssh: testSshDir
+    ? {
+        knownHostsFile: join(testSshDir, 'known_hosts'),
+        readSshConfig: async () => '',
+        agentSocket: undefined,
+      }
+    : {},
 })
 
 /**

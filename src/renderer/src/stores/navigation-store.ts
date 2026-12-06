@@ -8,6 +8,7 @@ export const sections = [
   'modules',
   'builder',
   'run',
+  'terminal',
   'vault',
   'settings',
 ] as const

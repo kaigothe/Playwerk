@@ -106,7 +106,8 @@
     "variables": "Variables",
     "modules": "Modules",
     "builder": "Builder",
-    "vault": "Vault"
+    "vault": "Vault",
+    "terminal": "Terminal"
   },
   "status": {
     "project": "Project: {{name}}",
@@ -768,6 +769,69 @@
     "vault": {
       "text": "This is where managing vault values is to live: viewing, encrypting and assigning other vault IDs. Unlocking and encrypting in the editor already exist.",
       "plan": "No task in the plan yet."
+    }
+  },
+  "terminal": {
+    "title": "Terminal",
+    "new": "Open terminal on …",
+    "empty": "Pick a server above to open a terminal.",
+    "pane": "Terminal on {{host}}",
+    "closeTab": "Close terminal {{host}}",
+    "search": "Search",
+    "reconnect": "Reconnect",
+    "ended": "The session has ended.",
+    "connected_one": "{{count}} connection",
+    "connected_other": "{{count}} connections",
+    "disconnect": "Disconnect {{host}}",
+    "disconnectAll": "Disconnect all",
+    "state": {
+      "connecting": "connecting …",
+      "closed": "ended",
+      "error": "error"
+    },
+    "error": {
+      "vault": "The vault is locked. Unlock it and reconnect.",
+      "inventory": "The inventory could not be read.",
+      "hostKey": "The server's key was not accepted or has changed. No connection was made.",
+      "auth": "Login failed (key, agent or password).",
+      "connect": "Cannot reach the server.",
+      "failed": "The terminal could not be opened."
+    },
+    "hostKey": {
+      "title": "Unknown server",
+      "text": "There is no entry for {{host}} (port {{port}}) in known_hosts yet. Compare the fingerprint with the one you know from the server.",
+      "type": "Key type",
+      "fingerprint": "Fingerprint",
+      "accept": "Trust and connect",
+      "reject": "Cancel"
+    },
+    "passphrase": {
+      "title": "Key passphrase",
+      "text": "The key {{file}} is protected by a passphrase.",
+      "label": "Key passphrase",
+      "submit": "Continue",
+      "skip": "Skip"
+    },
+    "production": {
+      "title": "Production server",
+      "text": "{{host}} belongs to a protected environment. Commands in the terminal take effect at once, with no preview.",
+      "cancel": "Cancel",
+      "confirm": "Open terminal"
+    },
+    "open": "Terminal",
+    "ssh": {
+      "title": "SSH connection",
+      "address": "Address",
+      "user": "User",
+      "key": "Key",
+      "jump": "Jump via",
+      "password": "Login with a password from the inventory.",
+      "unsupported": "Not evaluated (ansible_ssh_common_args): {{args}}",
+      "origin": {
+        "inventory": "inventory",
+        "ssh-config": "~/.ssh/config",
+        "default": "default"
+      }
     }
   }
 }

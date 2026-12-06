@@ -106,7 +106,8 @@
     "variables": "Variablen",
     "modules": "Module",
     "builder": "Baukasten",
-    "vault": "Vault"
+    "vault": "Vault",
+    "terminal": "Terminal"
   },
   "status": {
     "project": "Projekt: {{name}}",
@@ -768,6 +769,69 @@
     "vault": {
       "text": "Hier soll die Verwaltung der Vault-Werte entstehen: Werte ansehen, verschlüsseln und mit anderen Vault-IDs versehen. Entsperren und Verschlüsseln im Editor gibt es schon.",
       "plan": "Noch ohne Aufgabe im Plan."
+    }
+  },
+  "terminal": {
+    "title": "Terminal",
+    "new": "Terminal öffnen auf …",
+    "empty": "Wähle oben einen Server, um ein Terminal zu öffnen.",
+    "pane": "Terminal auf {{host}}",
+    "closeTab": "Terminal {{host}} schließen",
+    "search": "Suchen",
+    "reconnect": "Neu verbinden",
+    "ended": "Die Sitzung ist beendet.",
+    "connected_one": "{{count}} Verbindung",
+    "connected_other": "{{count}} Verbindungen",
+    "disconnect": "{{host}} trennen",
+    "disconnectAll": "Alle trennen",
+    "state": {
+      "connecting": "verbindet …",
+      "closed": "beendet",
+      "error": "Fehler"
+    },
+    "error": {
+      "vault": "Der Vault ist gesperrt. Entsperre ihn und verbinde neu.",
+      "inventory": "Das Inventar konnte nicht gelesen werden.",
+      "hostKey": "Der Schlüssel des Servers wurde nicht akzeptiert oder hat sich geändert. Die Verbindung wurde nicht aufgebaut.",
+      "auth": "Die Anmeldung ist fehlgeschlagen (Schlüssel, Agent oder Passwort).",
+      "connect": "Keine Verbindung zum Server.",
+      "failed": "Das Terminal konnte nicht geöffnet werden."
+    },
+    "hostKey": {
+      "title": "Unbekannter Server",
+      "text": "Zu {{host}} (Port {{port}}) gibt es noch keinen Eintrag in known_hosts. Vergleiche den Fingerabdruck mit dem, den du vom Server kennst.",
+      "type": "Schlüsselart",
+      "fingerprint": "Fingerabdruck",
+      "accept": "Vertrauen und verbinden",
+      "reject": "Abbrechen"
+    },
+    "passphrase": {
+      "title": "Passwort des Schlüssels",
+      "text": "Der Schlüssel {{file}} ist mit einem Passwort geschützt.",
+      "label": "Passwort des Schlüssels",
+      "submit": "Weiter",
+      "skip": "Überspringen"
+    },
+    "production": {
+      "title": "Produktionsserver",
+      "text": "{{host}} gehört zu einer geschützten Umgebung. Befehle im Terminal wirken sofort und ohne Vorschau.",
+      "cancel": "Abbrechen",
+      "confirm": "Terminal öffnen"
+    },
+    "open": "Terminal",
+    "ssh": {
+      "title": "SSH-Verbindung",
+      "address": "Adresse",
+      "user": "Benutzer",
+      "key": "Schlüssel",
+      "jump": "Sprung über",
+      "password": "Anmeldung mit Passwort aus dem Inventar.",
+      "unsupported": "Nicht ausgewertet (ansible_ssh_common_args): {{args}}",
+      "origin": {
+        "inventory": "Inventar",
+        "ssh-config": "~/.ssh/config",
+        "default": "Standard"
+      }
     }
   }
 }
