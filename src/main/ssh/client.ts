@@ -154,6 +154,8 @@ type Attempt = () => Promise<AuthConfig | undefined>
 
 const MAX_PASSPHRASE_TRIES = 3
 
+const DEFAULT_IDENTITY_FILES = ['~/.ssh/id_ed25519', '~/.ssh/id_ecdsa', '~/.ssh/id_rsa']
+
 /** The way to log in with a key file; asks for the passphrase only when it is really needed. */
 function keyAttempt(file: string, deps: SshDeps): Attempt {
   return async () => {
@@ -196,7 +198,9 @@ function authAttempts(conn: SshConnection, deps: SshDeps): Attempt[] {
       typeof deps.agentSocket === 'function' ? await deps.agentSocket() : deps.agentSocket
     return socket ? { agent: socket } : undefined
   })
-  for (const file of conn.identityFiles) attempts.push(keyAttempt(file, deps))
+  // Like OpenSSH: without an explicit key, the default keys in ~/.ssh are tried (missing ones are skipped).
+  const files = conn.identityFiles.length > 0 ? conn.identityFiles : DEFAULT_IDENTITY_FILES
+  for (const file of files) attempts.push(keyAttempt(file, deps))
   if (conn.password) {
     const password = conn.password
     attempts.push(async () => ({ password }))
