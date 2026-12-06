@@ -41,6 +41,7 @@ import { RunInputError, RunService } from '../run/service'
 import { CheckInputError, CheckService } from '../check/service'
 import { testConnection } from '../inventory/connection-test'
 import { LiveInputError, LiveService } from '../live/service'
+import { SYSTEM_SAMPLE_COMMAND, parseSystemSample } from '@shared/system-info'
 import { TerminalService } from '../ssh/terminal-service'
 import { RecordingService } from '../ssh/recording'
 import { getDatabase, projectKey } from '../db/service'
@@ -459,6 +460,14 @@ export const ipcImplementation: IpcImplementation = {
       stop()
     },
     disconnect: ({ host }) => terminalService.disconnect(host),
+  },
+
+  system: {
+    sample: ({ host, source }) =>
+      filesCall(async () => {
+        const run = await terminalService.exec(host, source, SYSTEM_SAMPLE_COMMAND)
+        return run.status === 'ok' ? parseSystemSample(run.stdout) : run
+      }),
   },
 
   recordings: {

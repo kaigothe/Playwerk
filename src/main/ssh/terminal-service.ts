@@ -224,6 +224,39 @@ export class TerminalService {
     }
   }
 
+  /**
+   * Runs one command on a server over the shared connection (no terminal). A question of the
+   * connection (a host key never seen, a passphrase) cannot be answered here: the server must have
+   * been opened in a terminal once, which asks.
+   */
+  async exec(
+    host: string,
+    source: string | undefined,
+    command: string,
+  ): Promise<
+    { status: 'ok'; stdout: string } | { status: 'error'; code: TerminalErrorCode; message: string }
+  > {
+    const resolved = await this.resolveConnection(host, source)
+    if ('error' in resolved) return { status: 'error', ...resolved.error }
+    try {
+      const session = await this.pool.acquire(resolved.conn, {
+        confirmHostKey: async () => false,
+        askPassphrase: async () => undefined,
+      })
+      const result = await session.exec(command)
+      return { status: 'ok', stdout: result.stdout }
+    } catch (error) {
+      const code: TerminalErrorCode = error instanceof SshError ? error.code : 'failed'
+      const message =
+        code === 'host-key-rejected'
+          ? 'This server is not known yet. Open a terminal on it once to confirm its key.'
+          : error instanceof Error
+            ? error.message
+            : String(error)
+      return { status: 'error', code, message }
+    }
+  }
+
   write(id: string, data: string): void {
     this.terminals.get(id)?.channel.write(data)
   }

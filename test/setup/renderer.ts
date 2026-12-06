@@ -38,6 +38,9 @@ const playwerk: IpcClient & PlatformApi = {
     stat: () => Promise.resolve({ ok: true, value: {} }),
     watch: () => () => undefined,
   },
+  system: {
+    sample: () => Promise.resolve({ ok: true, value: { status: 'unreadable' } }),
+  },
   recordings: {
     list: () => Promise.resolve({ ok: true, value: [] }),
     read: () => Promise.resolve({ ok: true, value: { status: 'gone' } }),

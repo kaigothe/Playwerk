@@ -868,5 +868,29 @@
       "large": "The recording is too large to play here. Export it and play it with asciinema."
     },
     "disconnectShort": "Disconnect"
+  },
+  "system": {
+    "title": "System info",
+    "loadButton": "Load",
+    "refresh": "Refresh",
+    "loading": "Reading the values from the server …",
+    "hint": "Operating system, hardware and current load of the server. Current values come over SSH, the fixed data from Ansible (cached).",
+    "load": "Load",
+    "loadHint": "(1, 5, 15 min; {{cpus}} cores)",
+    "memory": "Memory",
+    "swap": "Swap",
+    "uptime": "Uptime",
+    "uptimeValue": "{{days}} d {{hours}} h {{minutes}} min",
+    "disks": "Disks",
+    "os": "System",
+    "kernel": "Kernel",
+    "cpu": "Processor",
+    "cores": "{{count}} cores",
+    "ram": "RAM",
+    "network": "Network",
+    "factsFrom": "Fixed data from Ansible, collected {{time}}.",
+    "factsMissing": "The fixed data (Ansible) could not be read; the current values still come over SSH.",
+    "unsupported": "Not supported: {{system}}. Current values exist for Linux only.",
+    "unreadable": "The server's answer could not be read."
   }
 }
