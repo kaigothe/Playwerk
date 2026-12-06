@@ -9,7 +9,7 @@ describe('autostart', () => {
   })
 
   it('uses XDG_CONFIG_HOME when set, else ~/.config', () => {
-    expect(autostartDir('/home/k', undefined)).toBe('/home/k/.config/autostart')
+    expect(autostartDir('/home/k', '')).toBe('/home/k/.config/autostart')
     expect(autostartDir('/home/k', '/cfg')).toBe('/cfg/autostart')
   })
 })
