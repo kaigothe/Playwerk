@@ -112,6 +112,21 @@ describe('documents', () => {
     expect(diagnostics.at(-1)!.diagnostics).toEqual([])
   })
 
+  it('tells the server a document was saved, and only one that is open', async () => {
+    const { host, diagnostics } = makeHost()
+    await host.start(root)
+    host.saveDocument(uri)
+    await tick()
+    expect(diagnostics).toHaveLength(0)
+    host.openDocument(uri, 'yaml', 1, 'fine\n')
+    await tick()
+    host.saveDocument(uri)
+    await tick()
+    expect(diagnostics.at(-1)!.diagnostics.map((d) => (d as { message: string }).message)).toEqual([
+      'saved',
+    ])
+  })
+
   it('sends the version along, so an answer can be matched to the text it was for', async () => {
     const { host } = makeHost()
     await host.start(root)

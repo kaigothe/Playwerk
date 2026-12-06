@@ -1,5 +1,5 @@
 import { execSync } from 'node:child_process'
-import { stat } from 'node:fs/promises'
+import { rm, stat, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -147,6 +147,34 @@ describe.skipIf(!toolsAvailable && !isCI)('language server with Ansible', () => 
     })
     expect(diagnosticsOf(events).some((d) => d.message.includes('"bogus_param"'))).toBe(true)
   }, 60_000)
+
+  it('checks the file with ansible-lint again after it was saved', async () => {
+    const path = 'playbooks/zz-saved.yml'
+    const disk = resolve(fixtureProject, path)
+    const messagesOf = () => {
+      const last = events.filter((e) => e.type === 'diagnostics' && e.path === path).at(-1)
+      return last?.type === 'diagnostics' ? last.diagnostics.map((d) => d.message) : []
+    }
+    const task = (name: string) =>
+      `    - name: ${name}\n      ansible.builtin.debug:\n        msg: hi\n`
+    const header = '---\n- name: Saved\n  hosts: all\n  tasks:\n'
+    const messy = `${header}${task('One')}\n\n\n\n${task('Two')}`
+    const tidy = `${header}${task('One')}\n${task('Two')}`
+    try {
+      await writeFile(disk, messy)
+      await service.openDocument(path, messy, 1)
+      await waitUntil(() => messagesOf().some((m) => m.includes('Too many blank lines')), 60_000)
+
+      // The user fixes it and saves: the file on disk is now the tidy one.
+      await writeFile(disk, tidy)
+      await service.changeDocument(path, tidy, 2)
+      await service.saveDocument(path)
+      await waitUntil(() => !messagesOf().some((m) => m.includes('Too many blank lines')), 60_000)
+    } finally {
+      await service.closeDocument(path)
+      await rm(disk, { force: true })
+    }
+  }, 150_000)
 
   it('does not report the parameters that exist', async () => {
     const messages = diagnosticsOf(events).map((d) => d.message)

@@ -240,6 +240,8 @@ export const ipcContract = {
     openDocument: procedure(lspDocument).returns<void>(),
     /** The text of an open file changed (the whole text, with a version that only goes up). */
     changeDocument: procedure(lspDocument).returns<void>(),
+    /** The open file was written to disk: ansible-lint looks at the saved file. */
+    saveDocument: procedure(z.object({ path: z.string().min(1).max(4096) })).returns<void>(),
     closeDocument: procedure(z.object({ path: z.string().min(1).max(4096) })).returns<void>(),
     /** Positions are 1-based, like Monaco's. */
     hover: procedure(lspPosition).returns<HoverResult | null>(),
