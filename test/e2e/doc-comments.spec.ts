@@ -98,6 +98,8 @@ test('the Markdown of a documentation block is styled like in Xcode while it is 
   const root = await repoWith({
     'vars.yml': [
       '#| # An h1 header',
+      '#| ## An h2 header',
+      '#| ### An h3 header',
       '#| Some *italic*, **bold** and `code`.',
       '#|  * this one',
       '#| > quoted',
@@ -118,4 +120,13 @@ test('the Markdown of a documentation block is styled like in Xcode while it is 
   // Monaco draws a line again now and then: check with retries, not once.
   await expect.poll(() => view.locator('.pw-md-marker').count()).toBeGreaterThanOrEqual(8)
   await expect(view.locator('.pw-md-h1')).toHaveCSS('font-weight', '700')
+  // Headings are larger than the text around them.
+  await expect(view.locator('.pw-md-h1')).toHaveCSS('font-size', /^(1[7-9]|2\d)(\.\d+)?px$/)
+  await expect(view.locator('.pw-md-italic')).toHaveCSS('font-size', '13px')
+
+  // The cursor sits where the click was, also on a line with larger text.
+  await view.locator('.pw-md-h1').click({ position: { x: 5, y: 5 } })
+  await page.keyboard.press('End')
+  await page.keyboard.type('!')
+  await expect(view.locator('.pw-md-h1').first()).toHaveText('An h1 header!')
 })
