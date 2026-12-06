@@ -33,6 +33,7 @@ import type { LiveFactsResult, LiveHostResult, LiveRevealResult } from '../live'
 import type { LibraryResult, SetDescriptionResult } from '../var-library'
 import type { AppInfo } from '../app-info'
 import type { ConnectionResult, TerminalEvent } from '../terminal'
+import type { SystemSampleReply } from '../system-info'
 import type { RecordingExportResult, RecordingInfo, RecordingReadResult } from '../recording'
 import type { EnvironmentReport } from '../bridge/environment'
 import {
@@ -499,6 +500,15 @@ export const ipcContract = {
     disconnect: procedure(
       z.object({ host: z.string().min(1).max(255).optional() }),
     ).returns<void>(),
+  },
+  system: {
+    /** Load, memory, disks and uptime of a Linux server right now, over SSH (no terminal needed). */
+    sample: procedure(
+      z.object({
+        host: z.string().min(1).max(255),
+        source: z.string().min(1).max(4096).optional(),
+      }),
+    ).returns<SystemSampleReply>(),
   },
   recordings: {
     /** The recordings of the open project, newest first; of one server when `host` is given. */

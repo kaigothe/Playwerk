@@ -25,6 +25,26 @@ const hasInventory = (() => {
 })()
 test.skip(!hasInventory && !process.env['CI'], 'ansible-inventory is not installed')
 
+const SAMPLE = [
+  '##playwerk:uname',
+  'Linux 6.12.43-amd64',
+  '##playwerk:loadavg',
+  '0.52 0.40 0.31 2/231 4567',
+  '##playwerk:meminfo',
+  'MemTotal: 4194304 kB',
+  'MemAvailable: 2097152 kB',
+  'SwapTotal: 1048576 kB',
+  'SwapFree: 1048576 kB',
+  '##playwerk:uptime',
+  '302512.33 598871.10',
+  '##playwerk:nproc',
+  '4',
+  '##playwerk:df',
+  'Filesystem 1024-blocks Used Available Capacity Mounted on',
+  '/dev/vda1 10485760 5242880 5242880 50% /',
+  '',
+].join('\n')
+
 const PASSWORD = ['t', 'e', 's', 't', '-', 'pw'].join('')
 
 function startShellServer(
@@ -45,8 +65,15 @@ function startShellServer(
         const session = accept()
         session.on('pty', (acceptPty) => acceptPty())
         session.on('window-change', (acceptWindow) => acceptWindow?.())
-        session.on('exec', (acceptExec) => {
+        session.on('exec', (acceptExec, _reject, info) => {
           const stream = acceptExec()
+          if (info.command.includes('##playwerk:')) {
+            // The system sample: a canned answer of a small Debian server.
+            stream.write(SAMPLE)
+            stream.exit(0)
+            stream.end()
+            return
+          }
           stream.write('welcome to the test server\r\n')
           let line = ''
           stream.on('data', (chunk: Buffer) => {
@@ -323,6 +350,42 @@ test('the status bar shows the connections and can end one or all of them', asyn
       return menu?.submenu?.items.map((item) => ({ label: item.label, enabled: item.enabled }))
     })
     expect(items?.at(-1)).toEqual({ label: 'Alle Verbindungen trennen', enabled: false })
+  } finally {
+    await app.close()
+    server.close()
+  }
+})
+
+test('shows the current values of a server in its detail, over SSH', async ({ userDataDir }) => {
+  const { server, port } = await startShellServer()
+  const sshDir = await mkdtemp(join(tmpdir(), 'playwerk-e2e-ssh-'))
+  const app = await launchApp(userDataDir, { PLAYWERK_TEST_SSH_DIR: sshDir })
+  try {
+    const page = await app.firstWindow()
+    await page.waitForLoadState('domcontentloaded')
+    await openProject(page, await terminalProject(port))
+    await page.getByRole('button', { name: 'Inventar' }).click()
+    await page.getByTestId('inv-host-dev-dev-box').click()
+
+    // A server whose key was never confirmed says so instead of connecting.
+    await page.getByTestId('system-load-button').click()
+    await expect(page.getByTestId('system-error')).toContainText('Open a terminal', {
+      timeout: 30_000,
+    })
+
+    // After one terminal (which asks about the key), the values are read.
+    await page.getByTestId('open-terminal').click()
+    await page.getByTestId('host-key-accept').click()
+    await expect(page.getByTestId('terminal-tab-dev-box')).toHaveAttribute('data-state', 'open')
+    await page.getByRole('button', { name: 'Inventar' }).click()
+    await page.getByTestId('inv-host-dev-dev-box').click()
+    await page.getByTestId('system-load-button').click()
+    await expect(page.getByTestId('system-load')).toContainText('0.52 · 0.40 · 0.31', {
+      timeout: 30_000,
+    })
+    await expect(page.getByTestId('system-uptime')).toContainText('3 T 12 Std')
+    await expect(page.getByTestId('system-disks')).toContainText('50%')
+    await expect(page.getByTestId('system-current')).toContainText('2.0 GB / 4.0 GB')
   } finally {
     await app.close()
     server.close()

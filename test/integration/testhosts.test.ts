@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { HostTestResult } from '../../src/shared/inventory'
 import type { RunEvent } from '../../src/shared/run'
 import type { TerminalEvent } from '../../src/shared/terminal'
+import { SYSTEM_SAMPLE_COMMAND, parseSystemSample } from '../../src/shared/system-info'
 import { TerminalService } from '../../src/main/ssh/terminal-service'
 import { LiveService } from '../../src/main/live/service'
 import { RunService } from '../../src/main/run/service'
@@ -205,6 +206,64 @@ describe.runIf(process.env['PLAYWERK_TEST_HOSTS'] === '1')('SSH test hosts', () 
     expect(without.status).not.toBe('ok')
     expect(JSON.stringify(without).toLowerCase()).toContain('python')
   }, 240_000)
+
+  describe('system info over SSH', () => {
+    const keyFile = resolve(repoRoot, 'test/hosts/.keys/id_ed25519')
+
+    it.each([
+      ['th-debian', 2221],
+      ['th-rocky', 2222],
+    ])(
+      'reads load, memory, disks and uptime of %s',
+      async (name, port) => {
+        const dir = await mkdtemp(join(tmpdir(), 'playwerk-sys-'))
+        const svc = new TerminalService({
+          connectionVars: async () => ({
+            status: 'ok' as const,
+            vars: {
+              ansible_host: '127.0.0.1',
+              ansible_port: port,
+              ansible_user: 'playwerk',
+              ansible_ssh_private_key_file: keyFile,
+            },
+          }),
+          ssh: { knownHostsFile: join(dir, 'known_hosts'), readSshConfig: async () => '' },
+        })
+        // The host is not known yet: with no terminal to ask, the first try says so.
+        const first = await svc.exec(name, undefined, SYSTEM_SAMPLE_COMMAND)
+        expect(first).toMatchObject({ status: 'error', code: 'host-key-rejected' })
+
+        // Once the key is trusted (here: written to known_hosts by a terminal), it works.
+        let answered = false
+        const open = svc.open(
+          name,
+          undefined,
+          { cols: 80, rows: 24 },
+          (event) => {
+            if (event.type === 'prompt') svc.answer(event.promptId, { accept: true })
+            if (event.type === 'ready') answered = true
+          },
+          new AbortController().signal,
+        )
+        for (let i = 0; i < 100 && !answered; i++) await new Promise((r) => setTimeout(r, 100))
+        expect(answered).toBe(true)
+
+        const run = await svc.exec(name, undefined, SYSTEM_SAMPLE_COMMAND)
+        expect(run.status).toBe('ok')
+        const result = parseSystemSample(run.status === 'ok' ? run.stdout : '')
+        expect(result.status).toBe('ok')
+        if (result.status !== 'ok') return
+        expect(result.sample.cpus).toBeGreaterThan(0)
+        expect(result.sample.memory.totalKb).toBeGreaterThan(100_000)
+        expect(result.sample.memory.availableKb).toBeGreaterThan(0)
+        expect(result.sample.uptimeSeconds).toBeGreaterThan(0)
+        expect(result.sample.disks.length).toBeGreaterThan(0)
+        await svc.disconnect()
+        await open
+      },
+      60_000,
+    )
+  })
 
   describe('terminal over SSH', () => {
     const keyFile = resolve(repoRoot, 'test/hosts/.keys/id_ed25519')

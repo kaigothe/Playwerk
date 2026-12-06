@@ -868,5 +868,29 @@
       "large": "Die Aufzeichnung ist zu groß zum Abspielen. Exportiere sie und spiele sie mit asciinema ab."
     },
     "disconnectShort": "Trennen"
+  },
+  "system": {
+    "title": "Systeminfo",
+    "loadButton": "Laden",
+    "refresh": "Aktualisieren",
+    "loading": "Lese die Werte vom Server …",
+    "hint": "Betriebssystem, Hardware und aktuelle Auslastung des Servers. Die aktuellen Werte kommen über SSH, die festen Daten aus Ansible (zwischengespeichert).",
+    "load": "Last",
+    "loadHint": "(1, 5, 15 Min.; {{cpus}} Kerne)",
+    "memory": "Arbeitsspeicher",
+    "swap": "Swap",
+    "uptime": "Laufzeit",
+    "uptimeValue": "{{days}} T {{hours}} Std {{minutes}} Min",
+    "disks": "Festplatten",
+    "os": "System",
+    "kernel": "Kernel",
+    "cpu": "Prozessor",
+    "cores": "{{count}} Kerne",
+    "ram": "RAM",
+    "network": "Netzwerk",
+    "factsFrom": "Feste Daten von Ansible, erhoben am {{time}}.",
+    "factsMissing": "Die festen Daten (Ansible) konnten nicht gelesen werden; die aktuellen Werte kommen trotzdem über SSH.",
+    "unsupported": "Nicht unterstützt: {{system}}. Die aktuellen Werte gibt es nur für Linux.",
+    "unreadable": "Die Antwort des Servers konnte nicht gelesen werden."
   }
 }

@@ -27,6 +27,7 @@ import {
   EnvironmentDot,
 } from '@renderer/components/environments/environment-badge'
 import { useHostEnvironments } from '@renderer/hooks/use-environments'
+import { SystemInfo } from '@renderer/components/inventory/system-info'
 import { useOpenTerminal } from '@renderer/hooks/use-open-terminal'
 import type { ConnectionResult } from '@shared/terminal'
 import { cn } from '@renderer/lib/utils'
@@ -273,6 +274,7 @@ function Detail({ model }: { model: InventoryModel }) {
           </div>
         </section>
         <SshConnection host={host.name} />
+        <SystemInfo host={host.name} />
         <section>
           <h3 className="mb-1 text-sm font-medium">{t('inventory.groups')}</h3>
           <p className="text-sm">{host.groups.join(', ') || t('inventory.noGroups')}</p>
