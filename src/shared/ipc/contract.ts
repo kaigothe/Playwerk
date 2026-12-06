@@ -480,6 +480,8 @@ export const ipcContract = {
         promptId: z.string().min(1).max(100),
         accept: z.boolean().optional(),
         text: z.string().max(4096).optional(),
+        /** With a passphrase: keep it in the system keychain. */
+        remember: z.boolean().optional(),
       }),
     ).returns<void>(),
     /** How Playwerk would connect to a host (merged from inventory and ssh config; no secrets). */

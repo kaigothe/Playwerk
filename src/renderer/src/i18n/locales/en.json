@@ -813,7 +813,9 @@
       "text": "The key {{file}} is protected by a passphrase.",
       "label": "Key passphrase",
       "submit": "Continue",
-      "skip": "Skip"
+      "skip": "Skip",
+      "retry": "That passphrase is wrong. Try again.",
+      "remember": "Remember in the keychain"
     },
     "production": {
       "title": "Production server",

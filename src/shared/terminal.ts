@@ -27,7 +27,7 @@ export interface ConnectionSummary {
 
 export type TerminalPrompt =
   | { kind: 'host-key'; host: string; port: number; keyType: string; fingerprint: string }
-  | { kind: 'passphrase'; keyFile: string }
+  | { kind: 'passphrase'; keyFile: string; retry: boolean; canRemember: boolean }
 
 export type TerminalErrorCode =
   | 'no-inventory'

@@ -150,16 +150,32 @@ export const recordingService = new RecordingService({
   retentionDays: async () => (await getSettings()).get().recordingRetentionDays,
 })
 
+/** Passphrases of SSH key files the user asked to remember: the keychain, never a plain file. */
+const sshKeyStore = new SecretStore(
+  () => join(app.getPath('userData'), 'ssh-key-secrets.json'),
+  keychain(),
+)
+const SSH_KEYS = 'ssh-key-passphrases'
+
 export const terminalService = new TerminalService({
   recordings: recordingService,
   connectionVars: (host, source) => liveService.connectionVars(host, source),
-  ssh: testSshDir
-    ? {
-        knownHostsFile: join(testSshDir, 'known_hosts'),
-        readSshConfig: async () => '',
-        agentSocket: undefined,
-      }
-    : {},
+  ssh: {
+    // The agent of the user's login shell (a Finder start does not inherit it everywhere).
+    agentSocket: async () => (await getToolEnv())['SSH_AUTH_SOCK'] ?? process.env['SSH_AUTH_SOCK'],
+    passphrases: {
+      get: (file) => sshKeyStore.get(SSH_KEYS, file),
+      set: async (file, passphrase) =>
+        void (await sshKeyStore.set(SSH_KEYS, file, passphrase, true)),
+      remove: (file) => sshKeyStore.remove(SSH_KEYS, file),
+      available: () => sshKeyStore.storage === 'keychain',
+    },
+    ...(testSshDir && {
+      knownHostsFile: join(testSshDir, 'known_hosts'),
+      readSshConfig: async () => '',
+      agentSocket: undefined,
+    }),
+  },
 })
 
 /**
@@ -415,10 +431,11 @@ export const ipcImplementation: IpcImplementation = {
     record: ({ id, on }) => terminalService.setRecording(id, on),
     write: ({ id, data }) => terminalService.write(id, data),
     resize: ({ id, cols, rows }) => terminalService.resize(id, cols, rows),
-    answer: ({ promptId, accept, text }) =>
+    answer: ({ promptId, accept, text, remember }) =>
       terminalService.answer(promptId, {
         ...(accept !== undefined && { accept }),
         ...(text !== undefined && { text }),
+        ...(remember !== undefined && { remember }),
       }),
     connection: ({ host, source }) => filesCall(() => terminalService.connection(host, source)),
     connected: () => terminalService.connected(),

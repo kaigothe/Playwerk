@@ -813,7 +813,9 @@
       "text": "Der Schlüssel {{file}} ist mit einem Passwort geschützt.",
       "label": "Passwort des Schlüssels",
       "submit": "Weiter",
-      "skip": "Überspringen"
+      "skip": "Überspringen",
+      "retry": "Das Passwort stimmt nicht. Versuche es noch einmal.",
+      "remember": "Im Schlüsselbund merken"
     },
     "production": {
       "title": "Produktionsserver",
