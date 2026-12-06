@@ -357,6 +357,29 @@ describe('login with keys', () => {
     session.close()
   })
 
+  it('tries the default keys in ~/.ssh when no key is configured, like OpenSSH', async () => {
+    const login = generateKey('ed25519') as unknown as { private: string; public: string }
+    const blob = Buffer.from(
+      (utils.parseKey(login.public) as { getPublicSSH(): Buffer }).getPublicSSH(),
+    )
+    const open = await startServer(keyPair().private, 'dk', 0, blob)
+    servers.push(open.server)
+    const asked: string[] = []
+    const session = await connect(
+      base(open.port),
+      deps({
+        readKeyFile: async (path) => {
+          asked.push(path)
+          if (path.endsWith('/.ssh/id_ed25519')) return Buffer.from(login.private)
+          throw new Error('ENOENT')
+        },
+      }),
+    )
+    expect((await session.exec('x')).stdout).toBe('dk:x')
+    expect(asked.some((path) => path.endsWith('/.ssh/id_ed25519'))).toBe(true)
+    session.close()
+  })
+
   const hasAgent = (() => {
     try {
       execFileSync('ssh-agent', ['-k'], {
