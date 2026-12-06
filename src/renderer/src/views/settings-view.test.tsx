@@ -24,6 +24,7 @@ describe('SettingsView', () => {
         language: 'de',
         trimTrailingWhitespace: true,
         renderDocBlocks: true,
+        recordingRetentionDays: 90,
       },
       error: undefined,
     })
@@ -54,6 +55,7 @@ describe('SettingsView', () => {
         language: 'de',
         trimTrailingWhitespace: true,
         renderDocBlocks: true,
+        recordingRetentionDays: 90,
         ansibleBinDir: '/opt/venv/bin',
       },
     })
@@ -78,6 +80,7 @@ describe('SettingsView', () => {
         language: 'de',
         trimTrailingWhitespace: true,
         renderDocBlocks: true,
+        recordingRetentionDays: 90,
         ansibleBinDir: '/opt/venv/bin',
       },
     })

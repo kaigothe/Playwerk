@@ -16,6 +16,12 @@ export interface TerminalTab {
   state: TerminalState
   /** Counts reconnects: the pane opens a new connection when it changes. */
   attempt: number
+  /** The session is recorded (asked for at the start, then as the server says; the user can switch it). */
+  recording: boolean
+  /** What the user wants: used again when the terminal reconnects. */
+  wantRecording: boolean
+  /** The main process's id of the running terminal. */
+  sessionId?: string | undefined
   connection?: ConnectionSummary | undefined
   error?: { code: TerminalErrorCode; message: string } | undefined
   /** A question of the connection, waiting for the user. */
@@ -26,11 +32,15 @@ interface TerminalStoreState {
   tabs: TerminalTab[]
   activeKey: string | undefined
   /** A protected (production) host the user still has to confirm. */
-  confirming: { host: string; source?: string } | undefined
+  confirming: { host: string; source?: string; record: boolean } | undefined
   /** Servers with an open connection. */
   connected: string[]
-  open: (host: string, source?: string) => string
-  askConfirmation: (host: string, source?: string) => void
+  /** The checkbox of the terminal area: record the next terminals (protected servers are recorded anyway). */
+  recordNext: boolean
+  setRecordNext: (on: boolean) => void
+  open: (host: string, source?: string, record?: boolean) => string
+  toggleRecording: (key: string) => Promise<void>
+  askConfirmation: (host: string, source?: string, record?: boolean) => void
   cancelConfirmation: () => void
   activate: (key: string) => void
   close: (key: string) => void
@@ -47,7 +57,15 @@ export const useTerminalStore = create<TerminalStoreState>()((set, get) => ({
   activeKey: undefined,
   confirming: undefined,
   connected: [],
-  open: (host, source) => {
+  recordNext: false,
+  setRecordNext: (recordNext) => set({ recordNext }),
+  toggleRecording: async (key) => {
+    const tab = get().tabs.find((candidate) => candidate.key === key)
+    if (!tab?.sessionId) return
+    const result = await window.playwerk.terminal.record({ id: tab.sessionId, on: !tab.recording })
+    if (result.ok) get().patch(key, { recording: result.value, wantRecording: result.value })
+  },
+  open: (host, source, record = false) => {
     const key = `terminal-${++counter}`
     const tab: TerminalTab = {
       key,
@@ -55,11 +73,14 @@ export const useTerminalStore = create<TerminalStoreState>()((set, get) => ({
       ...(source && { source }),
       state: 'connecting',
       attempt: 0,
+      recording: false,
+      wantRecording: record,
     }
     set((state) => ({ tabs: [...state.tabs, tab], activeKey: key, confirming: undefined }))
     return key
   },
-  askConfirmation: (host, source) => set({ confirming: { host, ...(source && { source }) } }),
+  askConfirmation: (host, source, record = false) =>
+    set({ confirming: { host, ...(source && { source }), record } }),
   cancelConfirmation: () => set({ confirming: undefined }),
   activate: (activeKey) => set({ activeKey }),
   close: (key) =>

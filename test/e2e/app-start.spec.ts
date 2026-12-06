@@ -23,13 +23,20 @@ test('app uses the isolated userData folder', async ({ app, userDataDir }) => {
 test('the built app creates its local database in userData', async ({ app, userDataDir }) => {
   void app
   const file = join(userDataDir, 'playwerk.db')
-  await expect.poll(() => existsSync(file)).toBe(true)
-  // Readable by SQLite, current schema.
   const { DatabaseSync } = await import('node:sqlite')
-  const db = new DatabaseSync(file, { readOnly: true })
-  const tables = (
-    db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[]
-  ).map((t) => t.name)
-  db.close()
-  expect(tables).toEqual(expect.arrayContaining(['measurements', 'runs', 'recordings']))
+  // The file exists before the migrations have run: wait for the tables, not for the file.
+  const tables = () => {
+    if (!existsSync(file)) return []
+    const db = new DatabaseSync(file, { readOnly: true })
+    try {
+      return (
+        db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[]
+      ).map((t) => t.name)
+    } catch {
+      return []
+    } finally {
+      db.close()
+    }
+  }
+  await expect.poll(tables).toEqual(expect.arrayContaining(['measurements', 'runs', 'recordings']))
 })

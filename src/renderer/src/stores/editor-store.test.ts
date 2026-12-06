@@ -290,6 +290,7 @@ describe('saving', () => {
         language: 'de',
         trimTrailingWhitespace: false,
         renderDocBlocks: true,
+        recordingRetentionDays: 90,
       },
     })
     models.type(yaml, 'c: 3  ')

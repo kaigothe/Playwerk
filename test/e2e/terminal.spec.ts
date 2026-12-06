@@ -181,3 +181,56 @@ test('a protected environment asks before a terminal opens', async ({ userDataDi
     server.close()
   }
 })
+
+test('a recorded session is listed, plays back its commands and stays out of the project', async ({
+  userDataDir,
+}) => {
+  const { server, port } = await startShellServer()
+  const sshDir = await mkdtemp(join(tmpdir(), 'playwerk-e2e-ssh-'))
+  const app = await launchApp(userDataDir, { PLAYWERK_TEST_SSH_DIR: sshDir })
+  try {
+    const page = await app.firstWindow()
+    await page.waitForLoadState('domcontentloaded')
+    const root = await terminalProject(port)
+    await openProject(page, root)
+    await page.getByRole('button', { name: 'Inventar' }).click()
+    await page.getByTestId('inv-host-dev-dev-box').click()
+
+    // Recording is switched on in the terminal area before the terminal opens.
+    await page.getByTestId('nav-terminal').click()
+    await page.getByTestId('terminal-record-next').check()
+    await page.getByRole('button', { name: 'Inventar' }).click()
+    await page.getByTestId('open-terminal').click()
+    await page.getByTestId('host-key-accept').click()
+    const record = page.getByTestId('terminal-record')
+    await expect(record).toHaveAttribute('data-recording', 'true')
+
+    await page.locator('.xterm-helper-textarea').first().focus()
+    await page.keyboard.type('uptime')
+    await page.keyboard.press('Enter')
+    await expect(page.getByTestId('terminal-view')).toContainText('you typed: uptime')
+    await page.getByTestId('terminal-disconnect').click()
+
+    await page.getByTestId('terminal-panel-recordings').click()
+    await expect(page.getByTestId('recording-dev-box').first()).toBeVisible()
+    await page.getByTestId('recording-open-dev-box').first().click()
+    await page.getByTestId('recording-play').click()
+    await expect(page.getByTestId('recording-screen')).toContainText('you typed: uptime', {
+      timeout: 15_000,
+    })
+
+    // The file is in the app's data folder, nothing in the project.
+    const { readdirSync } = await import('node:fs')
+    const files = (dir: string): string[] =>
+      readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.cast'))
+    expect(files(join(userDataDir, 'recordings')).length).toBeGreaterThan(0)
+    expect(files(root)).toEqual([])
+
+    await page.getByTestId('recording-delete-dev-box').first().click()
+    await expect(page.getByTestId('recordings-empty')).toBeVisible()
+    expect(files(join(userDataDir, 'recordings'))).toEqual([])
+  } finally {
+    await app.close()
+    server.close()
+  }
+})

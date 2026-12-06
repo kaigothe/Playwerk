@@ -98,6 +98,8 @@ export interface UserSettings {
   trimTrailingWhitespace: boolean
   /** Show `#|` documentation blocks rendered; the raw text opens when the cursor enters the block. On unless switched off. */
   renderDocBlocks: boolean
+  /** Days terminal recordings are kept before they are deleted. */
+  recordingRetentionDays: number
 }
 
 export const MAX_RECENT_PROJECTS = 10

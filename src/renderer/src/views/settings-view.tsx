@@ -88,6 +88,36 @@ function EditorSettings() {
   )
 }
 
+function TerminalSettings() {
+  const { t } = useTranslation()
+  const days = useSettingsStore((state) => state.settings?.recordingRetentionDays ?? 90)
+  const update = useSettingsStore((state) => state.update)
+  return (
+    <div className="flex flex-col gap-2">
+      <h2 className="font-display text-base">{t('settings.terminal')}</h2>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="number"
+          min={1}
+          max={3650}
+          value={days}
+          onChange={(event) => {
+            const value = Number(event.target.value)
+            if (Number.isInteger(value) && value >= 1 && value <= 3650)
+              void update({ recordingRetentionDays: value })
+          }}
+          className="h-8 w-20 rounded-md border bg-background px-2"
+          data-testid="settings-retention"
+        />
+        <span>
+          {t('settings.retention')}
+          <span className="block text-xs text-muted-foreground">{t('settings.retentionHint')}</span>
+        </span>
+      </label>
+    </div>
+  )
+}
+
 function AnsiblePath() {
   const { t } = useTranslation()
   const saved = useSettingsStore((state) => state.settings?.ansibleBinDir)
@@ -186,6 +216,7 @@ export function SettingsView() {
       </div>
 
       <EditorSettings />
+      <TerminalSettings />
 
       <AnsiblePath />
 

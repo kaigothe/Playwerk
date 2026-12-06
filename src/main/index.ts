@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, dialog, screen } from 'electron'
-import { ipcImplementation, terminalService } from './ipc/implementation'
+import { ipcImplementation, recordingService, terminalService } from './ipc/implementation'
 import { log } from './log'
 import { closeDatabase, getDatabase } from './db/service'
 import { lspService } from './ipc/implementation'
@@ -119,6 +119,9 @@ void app.whenReady().then(() => {
   // Open (and migrate or repair) the local database at start, so a problem shows up in the log early.
   try {
     getDatabase()
+    void recordingService
+      .cleanup()
+      .catch((error: unknown) => log.warn('Cleaning up recordings failed', error))
   } catch (error) {
     log.error('Could not open the local database', error)
   }
