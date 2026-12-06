@@ -137,10 +137,12 @@ void app.whenReady().then(() => {
   })
 })
 
+// Close the SSH connections before the windows go (a clean goodbye to the servers).
+app.on('before-quit', () => void terminalService.disconnect())
+
 // The language server is a separate process: end it with the app.
 app.on('will-quit', () => {
   void lspService.stop()
-  void terminalService.disconnect()
   closeDatabase()
 })
 
