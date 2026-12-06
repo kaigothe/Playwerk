@@ -290,6 +290,8 @@ describe('saving', () => {
         language: 'de',
         trimTrailingWhitespace: false,
         renderDocBlocks: true,
+        runInTray: true,
+        autostart: false,
         recordingRetentionDays: 90,
       },
     })

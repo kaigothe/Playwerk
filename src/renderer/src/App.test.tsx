@@ -152,6 +152,8 @@ describe('App', () => {
         language: 'de',
         trimTrailingWhitespace: true,
         renderDocBlocks: true,
+        runInTray: true,
+        autostart: false,
         recordingRetentionDays: 90,
       },
     })

@@ -98,6 +98,10 @@ export interface UserSettings {
   trimTrailingWhitespace: boolean
   /** Show `#|` documentation blocks rendered; the raw text opens when the cursor enters the block. On unless switched off. */
   renderDocBlocks: boolean
+  /** Keep running in the tray after the last window is closed. On unless switched off. */
+  runInTray: boolean
+  /** Start Playwerk when the user logs in (into the tray). Off unless switched on. */
+  autostart: boolean
   /** Days terminal recordings are kept before they are deleted. */
   recordingRetentionDays: number
 }
