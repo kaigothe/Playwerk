@@ -2,7 +2,12 @@ import { create } from 'zustand'
 import type { IpcErrorCode } from '@shared/ipc/contract'
 import { languageFor } from '@renderer/editor/languages'
 import { applyMarkers } from '@renderer/editor/lsp-markers'
-import { documentChanged, documentClosed, documentOpened } from '@renderer/editor/lsp-sync'
+import {
+  documentChanged,
+  documentClosed,
+  documentOpened,
+  documentSaved,
+} from '@renderer/editor/lsp-sync'
 import { getRuntime } from '@renderer/editor/runtime'
 import { IpcCallError, unwrap } from '@renderer/lib/ipc'
 import { useInventoryStore } from './inventory-store'
@@ -207,6 +212,7 @@ export const useEditorStore = create<EditorState>()((set, get) => {
             }),
       )
       models.markSaved(id)
+      if (tab.vaultId === undefined) documentSaved(tab.path)
       useInventoryStore.getState().fileSaved(tab.path)
       // Documentation may have changed with the file.
       useDocsStore.getState().invalidate()

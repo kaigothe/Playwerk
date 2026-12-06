@@ -253,6 +253,12 @@ export class LanguageServerHost {
     }
   }
 
+  /** The file was written: the server runs ansible-lint on the saved file now (it does so on open and save only). */
+  saveDocument(uri: string): void {
+    if (this.state === 'ready' && this.documents.has(uri))
+      this.client?.notify('textDocument/didSave', { textDocument: { uri } })
+  }
+
   closeDocument(uri: string): void {
     if (!this.documents.delete(uri)) return
     if (this.state === 'ready')

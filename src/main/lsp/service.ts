@@ -200,6 +200,13 @@ export class LspService {
     this.scheduleValidation(rel, this.deps.validationDelayMs ?? 400)
   }
 
+  /** The file was written to disk: ansible-lint checks it again. */
+  async saveDocument(path: string): Promise<void> {
+    const rel = normaliseRelative(path)
+    if (!this.documents.has(rel)) return
+    this.host?.saveDocument(this.uriFor(rel))
+  }
+
   async closeDocument(path: string): Promise<void> {
     const rel = normaliseRelative(path)
     const document = this.documents.get(rel)

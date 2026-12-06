@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { documentChanged, documentClosed, documentOpened, flush } from './lsp-sync'
+import { documentChanged, documentClosed, documentOpened, documentSaved, flush } from './lsp-sync'
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -18,6 +18,21 @@ describe('lsp-sync', () => {
     expect(open).toHaveBeenCalledWith({ path: 'a.yml', text: 'text', version: 3 })
     documentClosed('a.yml')
     expect(close).toHaveBeenCalledWith({ path: 'a.yml' })
+  })
+
+  it('tells the server a file was saved, after the text it was saved from', () => {
+    const calls: string[] = []
+    vi.spyOn(lsp(), 'changeDocument').mockImplementation(() => {
+      calls.push('change')
+      return Promise.resolve({ ok: true, value: undefined })
+    })
+    vi.spyOn(lsp(), 'saveDocument').mockImplementation(() => {
+      calls.push('save')
+      return Promise.resolve({ ok: true, value: undefined })
+    })
+    documentChanged('a.yml', () => ({ text: 'x', version: 2 }))
+    documentSaved('a.yml')
+    expect(calls).toEqual(['change', 'save'])
   })
 
   it('sends a change after a pause, and only the last of many', () => {

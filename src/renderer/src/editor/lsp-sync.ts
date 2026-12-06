@@ -49,6 +49,12 @@ export function flush(path: string): void {
   waiting.send()
 }
 
+/** The file was written: the server checks the saved file (after the text it was written from). */
+export function documentSaved(path: string): void {
+  flush(path)
+  void unwrap(window.playwerk.lsp.saveDocument({ path })).catch((e: unknown) => report('save', e))
+}
+
 export function documentClosed(path: string): void {
   const waiting = pending.get(path)
   if (waiting) clearTimeout(waiting.timer)

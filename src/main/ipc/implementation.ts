@@ -652,6 +652,7 @@ export const ipcImplementation: IpcImplementation = {
       filesCall(() => lspService.openDocument(path, text, version)),
     changeDocument: ({ path, text, version }) =>
       filesCall(() => lspService.changeDocument(path, text, version)),
+    saveDocument: ({ path }) => filesCall(() => lspService.saveDocument(path)),
     closeDocument: ({ path }) => filesCall(() => lspService.closeDocument(path)),
     hover: ({ path, line, column }) => filesCall(() => lspService.hover(path, line, column)),
     complete: ({ path, line, column }) => filesCall(() => lspService.complete(path, line, column)),
