@@ -142,6 +142,7 @@ const playwerk: IpcClient & PlatformApi = {
   lsp: {
     openDocument: () => Promise.resolve({ ok: true, value: undefined }),
     changeDocument: () => Promise.resolve({ ok: true, value: undefined }),
+    saveDocument: () => Promise.resolve({ ok: true, value: undefined }),
     closeDocument: () => Promise.resolve({ ok: true, value: undefined }),
     hover: () => Promise.resolve({ ok: true, value: null }),
     complete: () => Promise.resolve({ ok: true, value: { items: [], isIncomplete: false } }),

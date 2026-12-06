@@ -78,6 +78,9 @@ function handle(message) {
     documents.set(params.textDocument.uri, { text, version: params.textDocument.version })
     if (text.includes('CRASH')) process.exit(3)
     diagnose(params.textDocument.uri, text)
+  } else if (method === 'textDocument/didSave') {
+    // The real server runs ansible-lint on the saved file only now; say so in a finding.
+    send({ jsonrpc: '2.0', method: 'textDocument/publishDiagnostics', params: { uri: params.textDocument.uri, diagnostics: [{ range: { start: { line: 0, character: 0 }, end: { line: 0, character: 1 } }, severity: 3, message: 'saved' }] } })
   } else if (method === 'textDocument/didClose') {
     documents.delete(params.textDocument.uri)
     send({ jsonrpc: '2.0', method: 'textDocument/publishDiagnostics', params: { uri: params.textDocument.uri, diagnostics: [] } })
