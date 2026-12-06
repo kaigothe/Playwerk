@@ -22,6 +22,7 @@ import { ConfigWriteError } from '../project/config'
 import { ProjectPathError } from '../project/service'
 import { createProject, CreateProjectError } from '../project/create'
 import { getProjects, getSettings } from '../settings/service'
+import type { StoredSettings } from '../settings/store'
 import { isAllowedExternalUrl } from '../security/urls'
 import { ModuleDocs } from '../lsp/docs'
 import { LspService } from '../lsp/service'
@@ -61,6 +62,8 @@ function toUserSettings(stored: {
   ansibleBinDir?: string | undefined
   trimTrailingWhitespace: boolean
   renderDocBlocks: boolean
+  runInTray: boolean
+  autostart: boolean
   recordingRetentionDays: number
 }): UserSettings {
   return {
@@ -68,6 +71,8 @@ function toUserSettings(stored: {
     language: stored.language,
     trimTrailingWhitespace: stored.trimTrailingWhitespace,
     renderDocBlocks: stored.renderDocBlocks,
+    runInTray: stored.runInTray,
+    autostart: stored.autostart,
     recordingRetentionDays: stored.recordingRetentionDays,
     ...(stored.ansibleBinDir && { ansibleBinDir: stored.ansibleBinDir }),
   }
@@ -136,6 +141,12 @@ const liveService = new LiveService({
     return merged
   },
 })
+
+/** Told after every settings change (the tray and autostart follow the settings). */
+let settingsListener: ((stored: StoredSettings) => void) | undefined
+export function onSettingsChanged(listener: (stored: StoredSettings) => void): void {
+  settingsListener = listener
+}
 
 // E2E tests keep known_hosts and ssh config in their own folder, never in the real ~/.ssh.
 const testSshDir = !app.isPackaged ? process.env['PLAYWERK_TEST_SSH_DIR'] : undefined
@@ -604,6 +615,8 @@ export const ipcImplementation: IpcImplementation = {
       ansibleBinDir,
       trimTrailingWhitespace,
       renderDocBlocks,
+      runInTray,
+      autostart,
       recordingRetentionDays,
     }) => {
       const settings = await getSettings()
@@ -618,12 +631,15 @@ export const ipcImplementation: IpcImplementation = {
         ...(language !== undefined && { language }),
         ...(trimTrailingWhitespace !== undefined && { trimTrailingWhitespace }),
         ...(renderDocBlocks !== undefined && { renderDocBlocks }),
+        ...(runInTray !== undefined && { runInTray }),
+        ...(autostart !== undefined && { autostart }),
         ...(recordingRetentionDays !== undefined && { recordingRetentionDays }),
         // null removes the setting, undefined leaves it alone.
         ...(ansibleBinDir !== undefined && { ansibleBinDir: ansibleBinDir ?? undefined }),
       })
       // The window frame follows the app theme, not the system one.
       if (theme !== undefined) applyNativeTheme(stored.theme)
+      settingsListener?.(stored)
       return toUserSettings(stored)
     },
   },
