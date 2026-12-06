@@ -60,7 +60,7 @@ export class TerminalService {
   private readonly terminals = new Map<string, Open>()
   private readonly prompts = new Map<
     string,
-    (answer: { accept?: boolean; text?: string }) => void
+    (answer: { accept?: boolean; text?: string; remember?: boolean }) => void
   >()
 
   constructor(private readonly options: TerminalDeps) {
@@ -110,7 +110,7 @@ export class TerminalService {
   }
 
   /** Answers a question of a connection. Unknown or old ids are ignored. */
-  answer(promptId: string, answer: { accept?: boolean; text?: string }): void {
+  answer(promptId: string, answer: { accept?: boolean; text?: string; remember?: boolean }): void {
     this.prompts.get(promptId)?.(answer)
   }
 
@@ -129,7 +129,7 @@ export class TerminalService {
     const pending = new Set<string>()
     const ask = <T>(
       prompt: TerminalPrompt,
-      pick: (a: { accept?: boolean; text?: string }) => T,
+      pick: (a: { accept?: boolean; text?: string; remember?: boolean }) => T,
       none: T,
     ) =>
       new Promise<T>((resolve) => {
@@ -166,7 +166,20 @@ export class TerminalService {
             (a) => a.accept === true,
             false,
           ),
-        askPassphrase: (keyFile) => ask({ kind: 'passphrase', keyFile }, (a) => a.text, undefined),
+        askPassphrase: (keyFile, retry) =>
+          ask(
+            {
+              kind: 'passphrase',
+              keyFile,
+              retry,
+              canRemember: this.deps.passphrases?.available() === true,
+            },
+            (a) =>
+              a.text === undefined
+                ? undefined
+                : { passphrase: a.text, remember: a.remember === true },
+            undefined,
+          ),
       })
       if (signal.aborted) return
       const channel = await session.terminal({ ...size, command: SHELL_COMMAND })

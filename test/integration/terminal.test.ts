@@ -1,10 +1,11 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Server, utils } from 'ssh2'
+import { Server } from 'ssh2'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { TerminalEvent } from '../../src/shared/terminal'
 import { TerminalService } from '../../src/main/ssh/terminal-service'
+import { generateKey } from './ssh-keys'
 
 /*
  * The terminal service against an in-process SSH server that behaves like a tiny shell:
@@ -19,7 +20,7 @@ const commands: string[] = []
 
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'playwerk-term-'))
-  const key = (utils.generateKeyPairSync('ed25519') as unknown as { private: string }).private
+  const key = (generateKey('ed25519') as unknown as { private: string }).private
   server = new Server({ hostKeys: [key] }, (client) => {
     client.on('error', () => undefined)
     client.on('authentication', (ctx) =>

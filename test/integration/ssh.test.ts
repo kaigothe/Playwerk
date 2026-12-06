@@ -1,3 +1,5 @@
+import { execFileSync, spawn } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import net from 'node:net'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -6,6 +8,7 @@ import { Server, utils } from 'ssh2'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { connect, SshError, SshPool, type SshDeps } from '../../src/main/ssh/client'
 import { mergeConnection } from '../../src/main/ssh/connection'
+import { generateKey } from './ssh-keys'
 
 /*
  * The SSH layer against an in-process ssh2 server: unknown, changed and right host key, login
@@ -74,8 +77,7 @@ afterAll(async () => {
   await rm(dir, { recursive: true, force: true })
 })
 
-const keyPair = () =>
-  utils.generateKeyPairSync('ed25519') as unknown as { private: string; public: string }
+const keyPair = () => generateKey('ed25519') as unknown as { private: string; public: string }
 
 describe('SSH layer', () => {
   it('asks for an unknown key, remembers it, then trusts it without asking', async () => {
@@ -190,7 +192,7 @@ describe('SSH layer', () => {
   })
 
   it('goes through a jump host, logging in to it with a key file', async () => {
-    const login = utils.generateKeyPairSync('ed25519') as unknown as {
+    const login = generateKey('ed25519') as unknown as {
       private: string
       public: string
     }
@@ -220,5 +222,181 @@ describe('SSH layer', () => {
     // The command reaches the target, not the jump host.
     expect((await session.exec('who')).stdout).toBe('target:who')
     session.close()
+  })
+})
+
+describe('login with keys', () => {
+  const PASSPHRASE = ['p', 'h', 'r', 'a', 's', 'e', '-', '1'].join('')
+  const base = (port: number, extra: Record<string, unknown> = {}) =>
+    mergeConnection(
+      'k',
+      { ansible_host: '127.0.0.1', ansible_port: port, ansible_user: 'u', ...extra },
+      '',
+      'tester',
+    )
+
+  async function keyServer(label: string) {
+    const login = generateKey('ed25519', {
+      passphrase: PASSPHRASE,
+      cipher: 'aes256-ctr',
+      rounds: 16,
+    }) as unknown as { private: string; public: string }
+    const plain = generateKey('ed25519') as unknown as {
+      private: string
+      public: string
+    }
+    const blobOf = (publicKey: string) =>
+      Buffer.from((utils.parseKey(publicKey) as { getPublicSSH(): Buffer }).getPublicSSH())
+    const encryptedFile = join(dir, `${label}-enc`)
+    const plainFile = join(dir, `${label}-plain`)
+    await writeFile(encryptedFile, login.private, { mode: 0o600 })
+    await writeFile(plainFile, plain.private, { mode: 0o600 })
+    const started = await startServer(keyPair().private, label, 0, blobOf(login.public))
+    servers.push(started.server)
+    return { ...started, encryptedFile, plainFile, loginBlob: blobOf(login.public) }
+  }
+
+  it('asks for the passphrase of a key, again after a wrong one, and can remember it', async () => {
+    const { port, encryptedFile } = await keyServer('pp')
+    const asked: boolean[] = []
+    const answers = ['not-it', PASSPHRASE]
+    const stored = new Map<string, string>()
+    const passphrases = {
+      get: async (file: string) => stored.get(file),
+      set: async (file: string, value: string) => void stored.set(file, value),
+      remove: async (file: string) => void stored.delete(file),
+      available: () => true,
+    }
+    const conn = base(port, { ansible_ssh_private_key_file: encryptedFile })
+    const session = await connect(
+      conn,
+      deps({
+        passphrases,
+        askPassphrase: async (_file, retry) => {
+          asked.push(retry)
+          return { passphrase: answers.shift()!, remember: true }
+        },
+      }),
+    )
+    expect((await session.exec('hi')).stdout).toBe('pp:hi')
+    session.close()
+    // First try without retry, the wrong one is reported as a retry, the right one is kept.
+    expect(asked).toEqual([false, true])
+    expect(stored.get(encryptedFile)).toBe(PASSPHRASE)
+
+    // The next connection uses the remembered passphrase without asking.
+    const again = await connect(
+      conn,
+      deps({
+        passphrases,
+        askPassphrase: async () => {
+          throw new Error('must not ask')
+        },
+      }),
+    )
+    again.close()
+
+    // A remembered passphrase that no longer fits is dropped and asked for again.
+    stored.set(encryptedFile, 'outdated')
+    let asks = 0
+    const third = await connect(
+      conn,
+      deps({
+        passphrases,
+        askPassphrase: async () => {
+          asks++
+          return { passphrase: PASSPHRASE, remember: false }
+        },
+      }),
+    )
+    third.close()
+    expect(asks).toBe(1)
+    expect(stored.has(encryptedFile)).toBe(false)
+  })
+
+  it('gives up after three wrong passphrases, and skips the key when the user cancels', async () => {
+    const { port, encryptedFile } = await keyServer('pp2')
+    const conn = base(port, { ansible_ssh_private_key_file: encryptedFile })
+    let asks = 0
+    const wrong = await connect(
+      conn,
+      deps({
+        askPassphrase: async () => (asks++, { passphrase: 'nope', remember: false }),
+      }),
+    ).catch((e: unknown) => e)
+    expect((wrong as SshError).code).toBe('auth-failed')
+    expect(asks).toBe(3)
+    const skipped = await connect(conn, deps({ askPassphrase: async () => undefined })).catch(
+      (e: unknown) => e,
+    )
+    expect((skipped as SshError).code).toBe('auth-failed')
+  })
+
+  it('does not ask for a key without a passphrase', async () => {
+    // A server that takes the plain key, accepted by its blob.
+    const login = generateKey('ed25519') as unknown as {
+      private: string
+      public: string
+    }
+    const file = join(dir, 'np-key')
+    await writeFile(file, login.private, { mode: 0o600 })
+    const blob = Buffer.from(
+      (utils.parseKey(login.public) as { getPublicSSH(): Buffer }).getPublicSSH(),
+    )
+    const open = await startServer(keyPair().private, 'np2', 0, blob)
+    servers.push(open.server)
+    const session = await connect(
+      base(open.port, { ansible_ssh_private_key_file: file }),
+      deps({
+        askPassphrase: async () => {
+          throw new Error('must not ask')
+        },
+      }),
+    )
+    expect((await session.exec('x')).stdout).toBe('np2:x')
+    session.close()
+  })
+
+  const hasAgent = (() => {
+    try {
+      execFileSync('ssh-agent', ['-k'], {
+        stdio: 'ignore',
+        env: { PATH: process.env['PATH'] ?? '' },
+      })
+    } catch (error) {
+      // `-k` without a running agent fails with a message, but the program exists.
+      return (error as NodeJS.ErrnoException).code !== 'ENOENT'
+    }
+    return true
+  })()
+
+  it.runIf(hasAgent)('logs in with a key held by ssh-agent, without a key file', async () => {
+    const login = generateKey('ed25519') as unknown as {
+      private: string
+      public: string
+    }
+    const keyFile = join(dir, 'agent-key')
+    await writeFile(keyFile, login.private, { mode: 0o600 })
+    const blob = Buffer.from(
+      (utils.parseKey(login.public) as { getPublicSSH(): Buffer }).getPublicSSH(),
+    )
+    const { server, port } = await startServer(keyPair().private, 'ag', 0, blob)
+    servers.push(server)
+
+    const socket = join(dir, 'agent.sock')
+    const agent = spawn('ssh-agent', ['-D', '-a', socket], { stdio: 'ignore' })
+    try {
+      for (let i = 0; i < 50 && !existsSync(socket); i++)
+        await new Promise((r) => setTimeout(r, 50))
+      execFileSync('ssh-add', [keyFile], {
+        env: { ...process.env, SSH_AUTH_SOCK: socket },
+        stdio: 'ignore',
+      })
+      const session = await connect(base(port), deps({ agentSocket: async () => socket }))
+      expect((await session.exec('who')).stdout).toBe('ag:who')
+      session.close()
+    } finally {
+      agent.kill()
+    }
   })
 })

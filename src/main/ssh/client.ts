@@ -1,9 +1,17 @@
 import { readFile, appendFile, mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { Client, type ClientChannel, type ConnectConfig, type HostVerifier } from 'ssh2'
+import ssh2, {
+  type Client as SshClient,
+  type ClientChannel,
+  type ConnectConfig,
+  type HostVerifier,
+} from 'ssh2'
 import { mergeConnection, type SshConnection } from './connection'
 import { knownHostsLine, parseKnownHosts, verifyHostKey, fingerprint } from './known-hosts'
+
+// ssh2 is a CommonJS module: the main process (ESM) takes its parts from the default export.
+const { Client, utils } = ssh2
 
 /*
  * Direct SSH for the terminal and measurements: the one place that does not go through Ansible.
@@ -40,9 +48,21 @@ export interface SshDeps {
   /** Unknown host key: show the fingerprint and let the user decide. */
   confirmHostKey: (info: HostKeyInfo) => Promise<boolean>
   /** A key file needs a passphrase. */
-  askPassphrase: (keyFile: string) => Promise<string | undefined>
+  /** A key file needs a passphrase; `retry` when the last one was wrong. Undefined: skip this key. */
+  askPassphrase: (
+    keyFile: string,
+    retry: boolean,
+  ) => Promise<{ passphrase: string; remember: boolean } | undefined>
+  /** Passphrases the user asked to remember (the system keychain), by key file. */
+  passphrases?: {
+    get: (keyFile: string) => Promise<string | undefined>
+    set: (keyFile: string, passphrase: string) => Promise<void>
+    remove: (keyFile: string) => Promise<void>
+    /** Whether there is a safe place to keep them (a keychain). */
+    available: () => boolean
+  }
   /** The agent socket of the login shell (`SSH_AUTH_SOCK`). */
-  agentSocket?: string | undefined
+  agentSocket?: string | undefined | (() => Promise<string | undefined>)
   defaultUser: string
   readKeyFile?: (path: string) => Promise<Buffer>
 }
@@ -127,60 +147,92 @@ export interface SshSession {
   onClose(listener: () => void): void
 }
 
-/** The ssh2 option sets to try, in the order of OpenSSH: agent, key files, password. */
-async function authAttempts(
-  conn: SshConnection,
-  deps: SshDeps,
-): Promise<Pick<ConnectConfig, 'agent' | 'privateKey' | 'passphrase' | 'password'>[]> {
-  const attempts: Pick<ConnectConfig, 'agent' | 'privateKey' | 'passphrase' | 'password'>[] = []
-  if (deps.agentSocket) attempts.push({ agent: deps.agentSocket })
-  const read = deps.readKeyFile ?? ((path: string) => readFile(path))
-  for (const file of conn.identityFiles) {
+type AuthConfig = Pick<ConnectConfig, 'agent' | 'privateKey' | 'passphrase' | 'password'>
+
+/** One way to log in; resolves to the ssh2 options, or undefined when it cannot be used. */
+type Attempt = () => Promise<AuthConfig | undefined>
+
+const MAX_PASSPHRASE_TRIES = 3
+
+/** The way to log in with a key file; asks for the passphrase only when it is really needed. */
+function keyAttempt(file: string, deps: SshDeps): Attempt {
+  return async () => {
     const path = expandHome(file)
     let key: Buffer
     try {
-      key = await read(path)
+      key = await (deps.readKeyFile ?? ((p: string) => readFile(p)))(path)
     } catch {
-      continue
+      return undefined
     }
-    const encrypted = /ENCRYPTED/.test(key.toString('utf8', 0, 200)) || key.includes('bcrypt')
-    if (encrypted) {
-      const passphrase = await deps.askPassphrase(path)
-      if (passphrase === undefined) continue
-      attempts.push({ privateKey: key, passphrase })
-    } else attempts.push({ privateKey: key })
+    const parsed = utils.parseKey(key)
+    if (!(parsed instanceof Error)) return { privateKey: key }
+    // Anything but "needs a passphrase" is a file ssh2 cannot use.
+    if (!/passphrase/i.test(parsed.message)) return undefined
+
+    const stored = await deps.passphrases?.get(path).catch(() => undefined)
+    if (stored !== undefined) {
+      if (!(utils.parseKey(key, stored) instanceof Error))
+        return { privateKey: key, passphrase: stored }
+      // The key was changed since: forget the old passphrase and ask.
+      await deps.passphrases?.remove(path).catch(() => undefined)
+    }
+    for (let attempt = 0; attempt < MAX_PASSPHRASE_TRIES; attempt++) {
+      const answer = await deps.askPassphrase(path, attempt > 0)
+      if (!answer) return undefined
+      if (utils.parseKey(key, answer.passphrase) instanceof Error) continue
+      if (answer.remember)
+        await deps.passphrases?.set(path, answer.passphrase).catch(() => undefined)
+      return { privateKey: key, passphrase: answer.passphrase }
+    }
+    return undefined
   }
-  if (conn.password) attempts.push({ password: conn.password })
+}
+
+/** The ways to log in, in the order of OpenSSH: agent, key files, password. */
+function authAttempts(conn: SshConnection, deps: SshDeps): Attempt[] {
+  const attempts: Attempt[] = []
+  attempts.push(async () => {
+    const socket =
+      typeof deps.agentSocket === 'function' ? await deps.agentSocket() : deps.agentSocket
+    return socket ? { agent: socket } : undefined
+  })
+  for (const file of conn.identityFiles) attempts.push(keyAttempt(file, deps))
+  if (conn.password) {
+    const password = conn.password
+    attempts.push(async () => ({ password }))
+  }
   return attempts
 }
 
-function open(conn: SshConnection, deps: SshDeps, via?: Client): Promise<Client> {
-  return authAttempts(conn, deps).then(async (attempts) => {
-    if (attempts.length === 0)
-      throw new SshError(
-        'auth-failed',
-        `No way to log in to ${conn.name}: no agent, key or password.`,
-      )
-    let last: unknown
-    for (const attempt of attempts) {
-      try {
-        return await connectOnce(conn, deps, attempt, via)
-      } catch (error) {
-        if (error instanceof SshError && error.code !== 'auth-failed') throw error
-        last = error
-      }
+async function open(conn: SshConnection, deps: SshDeps, via?: SshClient): Promise<SshClient> {
+  let last: unknown
+  let tried = 0
+  for (const attempt of authAttempts(conn, deps)) {
+    const auth = await attempt()
+    if (!auth) continue
+    tried++
+    try {
+      return await connectOnce(conn, deps, auth, via)
+    } catch (error) {
+      if (error instanceof SshError && error.code !== 'auth-failed') throw error
+      last = error
     }
-    throw last
-  })
+  }
+  if (tried === 0)
+    throw new SshError(
+      'auth-failed',
+      `No way to log in to ${conn.name}: no agent, key or password.`,
+    )
+  throw last
 }
 
 function connectOnce(
   conn: SshConnection,
   deps: SshDeps,
   auth: Pick<ConnectConfig, 'agent' | 'privateKey' | 'passphrase' | 'password'>,
-  via?: Client,
-): Promise<Client> {
-  return new Promise<Client>((resolve, reject) => {
+  via?: SshClient,
+): Promise<SshClient> {
+  return new Promise<SshClient>((resolve, reject) => {
     const client = new Client()
     let hostKeyError: SshError | undefined
     const fail = (error: unknown) => {
@@ -234,8 +286,8 @@ function connectOnce(
 /** Opens a connection to `conn`, through its jump hosts in order. */
 export async function connect(conn: SshConnection, deps: SshDeps): Promise<SshSession> {
   const config = await deps.readSshConfig()
-  const clients: Client[] = []
-  let previous: Client | undefined
+  const clients: SshClient[] = []
+  let previous: SshClient | undefined
   try {
     for (const jump of conn.proxyJump) {
       const hop = mergeConnection(jump.host, {}, config, deps.defaultUser)
@@ -255,7 +307,7 @@ export async function connect(conn: SshConnection, deps: SshDeps): Promise<SshSe
   }
 }
 
-function wrap(conn: SshConnection, client: Client, all: Client[]): SshSession {
+function wrap(conn: SshConnection, client: SshClient, all: SshClient[]): SshSession {
   const listeners: (() => void)[] = []
   let closed = false
   const closedOnce = () => {
