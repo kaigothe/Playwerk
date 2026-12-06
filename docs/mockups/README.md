@@ -2,7 +2,7 @@
 
 Quelle: Design-Canvas „Playwerk – Mockups“ (https://claude.ai/artifact/8wupnYmkeowSetJN3SgPb9)
 
-- `*.png` – Screens als Bilder (aus dem Canvas exportieren und hier ablegen, z. B. `01-editor.png`)
+- `*.png` – Screens als Bilder (1440×900, 1,5-fach), werden in der README verwendet. Aus `source/*.dc.html` mit Chromium gerendert; die Dateinamen folgen der Tabelle unten (z. B. `01-editor.png`, `02-host-explorer.png`).
 - `source/*.dc.html` – Markup der Screens zum Nachschlagen von Aufbau, Texten und Farben. Diese Dateien laufen nur im Design-Tool, nicht im Browser.
 
 | Nr. | Screen | Quelle |
