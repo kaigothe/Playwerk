@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowDown, ArrowUp, Layers, Plus, Trash2 } from 'lucide-react'
 import { applyField, type FormField } from '@shared/blocks/form'
-import { findBlock, parseBlocks, reconcile, type Block } from '@shared/blocks/model'
+import { findBlock, flatBlocks, parseBlocks, reconcile, type Block } from '@shared/blocks/model'
 import {
   deleteBlock,
   insertBlock,
@@ -20,6 +20,8 @@ import { useLspStore } from '@renderer/stores/lsp-store'
 import { BlockTree, type TreeActions } from './block-tree'
 import { Palette } from './palette'
 import { TaskForm } from './task-form'
+
+const DEBOUNCE_MS = 120
 
 /** Where the path of the block that is put at `target` will be. */
 const pathOf = (target: Target): Block['path'] =>
@@ -52,40 +54,62 @@ export function BuilderView({ tabId, path }: { tabId: string; path: string }) {
   const message = useBuilderStore((state) => state.message)
   const setMessage = useBuilderStore((state) => state.setMessage)
   const [view, setView] = useState<View>()
+  const split = useEditorStore((state) => state.view === 'split')
+  const revealLines = useEditorStore((state) => state.revealLines)
+  const cursorLine = useEditorStore((state) => state.cursors[tabId]?.line)
   const [side, setSide] = useState<'form' | 'palette'>('palette')
   const lastBlocks = useRef<Block[]>([])
   /** Where a block that was just added will be: it is selected as soon as the text is read again. */
   const pendingPath = useRef<Block['path'] | undefined>(undefined)
 
-  // Reads the text again after every change, here or in the editor.
-  useEffect(() => {
-    let live = true
-    void readText(tabId).then((text) => {
-      if (!live || text === undefined) return
-      const parsed = parseBlocks(text)
-      if (parsed.error) {
-        setView({ text, blocks: lastBlocks.current, error: parsed.error })
-        return
-      }
-      reconcile(lastBlocks.current, parsed.blocks)
-      lastBlocks.current = parsed.blocks
-      setView({ text, blocks: parsed.blocks, error: undefined })
-      const wanted = pendingPath.current
-      if (wanted) {
-        pendingPath.current = undefined
-        const found = findAt(parsed.blocks, wanted)
-        if (found) {
-          useBuilderStore.getState().select(found.id)
-          setSide('form')
-        }
-      }
-    })
-    return () => {
-      live = false
+  /** Reads the text of the editor and takes it apart; the blocks keep their ids. */
+  const load = useCallback(async () => {
+    const text = await readText(tabId)
+    if (text === undefined) return
+    const parsed = parseBlocks(text)
+    if (parsed.error) {
+      setView({ text, blocks: lastBlocks.current, error: parsed.error })
+      return
     }
-  }, [tabId, version, readText])
+    reconcile(lastBlocks.current, parsed.blocks)
+    lastBlocks.current = parsed.blocks
+    setView({ text, blocks: parsed.blocks, error: undefined })
+    const wanted = pendingPath.current
+    if (wanted) {
+      pendingPath.current = undefined
+      const found = findAt(parsed.blocks, wanted)
+      if (found) {
+        useBuilderStore.getState().select(found.id)
+        setSide('form')
+      }
+    }
+  }, [tabId, readText])
+
+  // After a change in the editor the blocks are read once the typing rests; a change made here is
+  // read at once (see `edit`), so that the next key press works on the new state.
+  useEffect(() => {
+    const timer = setTimeout(() => void load(), DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [version, load])
 
   const selected = view && selectedId ? findBlock(view.blocks, selectedId) : undefined
+
+  // The cursor of the editor selects the block it is in (split view). Only when the cursor moves:
+  // a block that was just added keeps the selection although the cursor is still where it was.
+  const viewRef = useRef<View | undefined>(undefined)
+  useEffect(() => {
+    viewRef.current = view
+  }, [view])
+  useEffect(() => {
+    const current = viewRef.current
+    if (!split || !current || current.error || cursorLine === undefined) return
+    let inner: Block | undefined
+    for (const block of flatBlocks(current.blocks)) {
+      if (cursorLine < block.startLine || cursorLine > block.endLine) continue
+      if (!inner || block.path.length > inner.path.length) inner = block
+    }
+    if (inner && inner.id !== useBuilderStore.getState().selectedId) select(inner.id)
+  }, [split, cursorLine, select])
 
   /** Runs an operation on the text as it is now and writes the result into the editor. */
   const edit = useCallback(
@@ -99,9 +123,11 @@ export function BuilderView({ tabId, path }: { tabId: string; path: string }) {
       }
       setMessage(undefined)
       if (after) pendingPath.current = after
-      return applyText(tabId, result.text)
+      const done = await applyText(tabId, result.text)
+      if (done) await load()
+      return done
     },
-    [tabId, readText, applyText, setMessage],
+    [tabId, readText, applyText, setMessage, load],
   )
 
   const insertModule = useCallback(
@@ -162,6 +188,9 @@ export function BuilderView({ tabId, path }: { tabId: string; path: string }) {
     select: (id) => {
       select(id)
       setSide('form')
+      // In the split view the block's lines are shown (and marked) in the editor.
+      const block = view ? findBlock(view.blocks, id) : undefined
+      if (split && block) revealLines(tabId, block.startLine, block.endLine)
     },
     move: (from, target) => {
       const after = (() => {
@@ -216,7 +245,7 @@ export function BuilderView({ tabId, path }: { tabId: string; path: string }) {
   const list = diagnostics ?? []
 
   return (
-    <div className="flex min-h-0 flex-1" data-testid="builder">
+    <div className={cn('flex min-h-0 flex-1', split && 'flex-col')} data-testid="builder">
       <section className="flex min-w-0 flex-1 flex-col border-r" aria-label={t('builder.flow')}>
         {view.error && (
           <p
@@ -323,7 +352,10 @@ export function BuilderView({ tabId, path }: { tabId: string; path: string }) {
         </div>
       </section>
 
-      <aside className="flex w-80 shrink-0 flex-col" aria-label={t('builder.side')}>
+      <aside
+        className={cn('flex shrink-0 flex-col', split ? 'h-2/5 min-h-0' : 'w-80')}
+        aria-label={t('builder.side')}
+      >
         <div role="tablist" className="flex border-b">
           {(['form', 'palette'] as const).map((id) => (
             <button

@@ -100,7 +100,7 @@ function ViewSwitch() {
       aria-label={t('builder.view')}
       className="ml-auto flex items-center gap-1 px-2"
     >
-      {(['editor', 'builder'] as const).map((id) => (
+      {(['editor', 'split', 'builder'] as const).map((id) => (
         <button
           key={id}
           type="button"
@@ -227,7 +227,7 @@ export function EditorView() {
   const active = tabs.find((tab) => tab.id === activeId)
   const view = useEditorStore((state) => state.view)
   const showBuilder =
-    view === 'builder' &&
+    view !== 'editor' &&
     active?.status === 'text' &&
     active.vaultId === undefined &&
     languageFor(active.path) === 'yaml'
@@ -259,16 +259,29 @@ export function EditorView() {
           </div>
         )}
         {active && <ExternalBanner tab={active} />}
-        {active && active.status === 'text' && showBuilder && (
-          <BuilderView key={active.id} tabId={active.id} path={active.path} />
-        )}
-        {active && active.status === 'text' && !showBuilder && (
-          <MonacoHost
-            key="host"
-            tabId={active.id}
-            path={active.path}
-            onSave={() => void save(active.id)}
-          />
+        {active && active.status === 'text' && (
+          <div className="flex min-h-0 flex-1">
+            {view !== 'builder' || !showBuilder ? (
+              <div className="flex min-w-0 flex-1 flex-col">
+                <MonacoHost
+                  key="host"
+                  tabId={active.id}
+                  path={active.path}
+                  onSave={() => void save(active.id)}
+                />
+              </div>
+            ) : null}
+            {showBuilder && (
+              <div
+                className={cn(
+                  'flex min-w-0 flex-col',
+                  view === 'split' ? 'w-1/2 border-l' : 'flex-1',
+                )}
+              >
+                <BuilderView key={active.id} tabId={active.id} path={active.path} />
+              </div>
+            )}
+          </div>
         )}
         {active && active.status !== 'text' && <Notice tab={active} />}
         {active?.status === 'text' && active.error && active.error !== 'conflict' && (

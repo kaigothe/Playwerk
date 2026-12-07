@@ -47,6 +47,10 @@ export interface EditorTab {
 export interface JumpTarget {
   line: number
   column?: number
+  /** Select the lines from `line` to here (a whole block). */
+  endLine?: number
+  /** Take the keyboard focus into the editor. On unless said otherwise. */
+  focus?: boolean
 }
 
 interface EditorState {
@@ -77,8 +81,10 @@ interface EditorState {
   /** Puts a task (YAML at indent 0) into the active file at the cursor; says why when it cannot. */
   insertTask: (snippet: string) => Promise<'inserted' | 'no-file' | 'not-yaml'>
   /** Which view of a YAML file is shown: the text, or the building blocks (M4-02). */
-  view: 'editor' | 'builder'
-  setView: (view: 'editor' | 'builder') => void
+  view: 'editor' | 'builder' | 'split'
+  setView: (view: 'editor' | 'builder' | 'split') => void
+  /** Shows lines in the editor without taking the focus (the builder's selection). */
+  revealLines: (tabId: string, line: number, endLine: number) => void
   /** Goes up with every change of a text (typing, undo, the building blocks); the builder reads again then. */
   versions: Record<string, number>
   /** The text of a tab as it is now. */
@@ -313,6 +319,10 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     cursors: {},
     view: 'editor',
     setView: (view) => set({ view }),
+    revealLines: (tabId, line, endLine) =>
+      set({
+        jump: { tabId, target: { line, endLine, focus: false }, serial: jumpSerial++ },
+      }),
     versions: {},
 
     async readText(tabId) {
