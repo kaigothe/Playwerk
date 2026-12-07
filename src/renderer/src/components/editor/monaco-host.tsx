@@ -14,6 +14,21 @@ import { attachDocBlocks } from '@renderer/editor/doc-render'
 import { useSettingsStore } from '@renderer/stores/settings-store'
 import { LspStatusLine } from './lsp-status-line'
 
+/** Font size and line height (a multiple of the normal one) of the heading size classes. */
+function headingSize(className: string): { fontSize?: string; lineHeight?: number } {
+  switch (className) {
+    // The size itself is set by the CSS class; these tell Monaco to measure the line (cursor, selection).
+    case 'pw-md-s1':
+      return { fontSize: '1.5em', lineHeight: 1.5 }
+    case 'pw-md-s2':
+      return { fontSize: '1.3em', lineHeight: 1.35 }
+    case 'pw-md-s3':
+      return { fontSize: '1.15em', lineHeight: 1.2 }
+    default:
+      return {}
+  }
+}
+
 interface MonacoHostProps {
   tabId: string
   path: string
@@ -69,6 +84,8 @@ export function MonacoHost({ tabId, path, onSave }: MonacoHostProps) {
       quickSuggestions: { other: true, comments: false, strings: true },
       // The page is not for everyone's eyes alone: keep screen readers working.
       accessibilitySupport: 'auto',
+      // Headings of a `#|` block are larger than the text (a decoration with its own font size).
+      allowVariableFonts: true,
       ariaLabel: i18n.t('nav.editor'),
     })
     editorRef.current = instance
@@ -108,7 +125,11 @@ export function MonacoHost({ tabId, path, onSave }: MonacoHostProps) {
                 endLineNumber: range.line,
                 endColumn: range.endColumn,
               },
-              options: { inlineClassName: range.className },
+              options: {
+                inlineClassName: range.className,
+                // Headings are larger than the text, as in Xcode.
+                ...headingSize(range.className),
+              },
             }))
           : [],
       )

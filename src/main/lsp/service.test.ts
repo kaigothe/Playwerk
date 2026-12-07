@@ -209,6 +209,16 @@ describe('diagnostics', () => {
     expect(diagnosticsFor(events, play).at(-1)!.diagnostics).toEqual([])
   })
 
+  it('drops what the server finds on a #| documentation line', async () => {
+    const { service, events } = makeService()
+    await service.openDocument(play, '#| the BAD word\nkey: BAD\n', 1)
+    await waitFor(() => diagnosticsFor(events, play).some((e) => e.diagnostics.length > 0))
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    const lines = diagnosticsFor(events, play).flatMap((e) => e.diagnostics.map((d) => d.line))
+    expect(lines.length).toBeGreaterThan(0)
+    expect(new Set(lines)).toEqual(new Set([2]))
+  })
+
   it('does not take diagnostics for files outside the project or not open', async () => {
     const { service, events } = makeService()
     await service.openDocument(play, 'BAD', 1)
