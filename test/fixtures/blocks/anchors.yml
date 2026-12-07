@@ -1,0 +1,11 @@
+- hosts: all
+  gather_facts: false
+  tasks:
+    - &first
+      name: Anchored task
+      ansible.builtin.ping:
+
+    - *first
+
+    - name: Normal
+      ansible.builtin.ping:
