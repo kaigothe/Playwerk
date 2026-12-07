@@ -5,7 +5,8 @@ import { usePaletteStore } from '@renderer/commands/palette-store'
 import { useInventoryStore } from '@renderer/stores/inventory-store'
 import { useNavigationStore } from '@renderer/stores/navigation-store'
 import { useProjectStore } from '@renderer/stores/project-store'
-import { CommandPalette, useCommandPaletteShortcut } from './command-palette'
+import { useCommandPaletteShortcut } from '@renderer/hooks/use-command-palette-shortcut'
+import { CommandPalette } from './command-palette'
 
 function Harness() {
   useCommandPaletteShortcut()

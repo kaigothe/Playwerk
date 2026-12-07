@@ -41,22 +41,22 @@ function useFilePaths(open: boolean): string[] {
 
 /** Modules that fit the words typed, asked from the module index (from two letters on). */
 function useModuleHits(open: boolean, query: string) {
-  const [hits, setHits] = useState<PaletteItem[]>([])
+  // The hits belong to the words they were asked for; for other words (or a closed palette) there are none.
+  const [found, setFound] = useState<{ text: string; hits: PaletteItem[] }>({ text: '', hits: [] })
   const { t } = useTranslation()
+  const text = query.trim()
+  const asking = open && text.length >= 2
   useEffect(() => {
-    const text = query.trim()
-    if (!open || text.length < 2) {
-      setHits([])
-      return
-    }
+    if (!asking) return
     let alive = true
     const timer = setTimeout(() => {
       void window.playwerk.modules
         .search({ query: text, type: 'module', limit: 6 })
         .then((result) => {
           if (!alive || !result.ok) return
-          setHits(
-            result.value.hits.map((hit) => ({
+          setFound({
+            text,
+            hits: result.value.hits.map((hit) => ({
               id: `module:${hit.name}`,
               kind: 'module' as const,
               title: hit.name,
@@ -67,15 +67,15 @@ function useModuleHits(open: boolean, query: string) {
                 void useModulesStore.getState().select(hit)
               },
             })),
-          )
+          })
         })
     }, 150)
     return () => {
       alive = false
       clearTimeout(timer)
     }
-  }, [open, query, t])
-  return hits
+  }, [asking, text, t])
+  return asking && found.text === text ? found.hits : []
 }
 
 /**
@@ -94,7 +94,12 @@ export function CommandPalette() {
   const inventory = useInventoryStore((state) => state.result)
   const paths = useFilePaths(open)
   const moduleHits = useModuleHits(open, query)
-  const [active, setActive] = useState(0)
+  // The chosen entry belongs to the query it was chosen for; a new query starts at the first.
+  const queryKey = `${open}:${query}`
+  const [chosen, setChosen] = useState({ key: queryKey, index: 0 })
+  const active = chosen.key === queryKey ? chosen.index : 0
+  const setActive = (change: (index: number) => number) =>
+    setChosen({ key: queryKey, index: change(active) })
   const list = useRef<HTMLUListElement>(null)
 
   const items = useMemo<PaletteItem[]>(() => {
@@ -147,8 +152,6 @@ export function CommandPalette() {
   const firstOther =
     query.trim() === '' ? ranked.findIndex((item) => !recent.includes(item.id)) : -1
 
-  // The first entry is the chosen one again whenever what is shown changes.
-  useEffect(() => setActive(0), [query, open])
   useEffect(() => {
     list.current?.querySelector('[aria-selected=true]')?.scrollIntoView?.({ block: 'nearest' })
   }, [active, ranked])
@@ -221,7 +224,7 @@ export function CommandPalette() {
                   id={`palette-item-${index}`}
                   aria-selected={index === active}
                   data-testid={`palette-item-${item.id}`}
-                  onMouseMove={() => setActive(index)}
+                  onMouseMove={() => setActive(() => index)}
                   onClick={() => run(item)}
                   className={cn(
                     'flex w-full items-center gap-2.5 px-3 py-1.5 text-left text-sm outline-none',
@@ -251,23 +254,4 @@ export function CommandPalette() {
       </DialogContent>
     </Dialog>
   )
-}
-
-/** Cmd+K (macOS) or Ctrl+K opens and closes the palette, wherever the focus is. */
-export function useCommandPaletteShortcut(): void {
-  useEffect(() => {
-    const mac = /Mac/.test(navigator.platform)
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() !== 'k' || event.altKey || event.shiftKey) return
-      if (mac ? !event.metaKey || event.ctrlKey : !event.ctrlKey || event.metaKey) return
-      // In a terminal Ctrl+K belongs to the shell (kill to end of line); Cmd+K is free on a Mac.
-      if (!mac && (event.target as HTMLElement | null)?.closest?.('.xterm')) return
-      event.preventDefault()
-      // Before the editor sees it: Monaco uses Cmd+K to start key sequences.
-      event.stopPropagation()
-      usePaletteStore.getState().toggle()
-    }
-    window.addEventListener('keydown', onKeyDown, true)
-    return () => window.removeEventListener('keydown', onKeyDown, true)
-  }, [])
 }
