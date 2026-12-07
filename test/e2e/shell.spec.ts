@@ -33,7 +33,6 @@ test('the header chooses the server and opens the Run area in check or run mode'
 
 test('areas that are not built yet say so', async ({ window: page }) => {
   for (const [id, name] of [
-    ['modules', 'Module'],
     ['builder', 'Baukasten'],
     ['vault', 'Vault'],
   ] as const) {

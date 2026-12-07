@@ -193,7 +193,6 @@ describe('App', () => {
       const user = userEvent.setup()
       render(<App />)
       for (const [name, id] of [
-        ['Module', 'modules'],
         ['Baukasten', 'builder'],
         ['Vault', 'vault'],
       ] as const) {

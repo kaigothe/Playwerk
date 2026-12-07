@@ -34,6 +34,7 @@ import type { LibraryResult, SetDescriptionResult } from '../var-library'
 import type { AppInfo } from '../app-info'
 import type { ConnectionResult, TerminalEvent } from '../terminal'
 import type { Series } from '../monitor'
+import { PLUGIN_TYPES, type DetailReply, type IndexStatus, type SearchReply } from '../modules'
 import type { SystemSampleReply } from '../system-info'
 import type { RecordingExportResult, RecordingInfo, RecordingReadResult } from '../recording'
 import type { EnvironmentReport } from '../bridge/environment'
@@ -261,6 +262,25 @@ export const ipcContract = {
     definition: procedure(lspPosition).returns<DefinitionLocation[]>(),
     /** The status of the language server and the diagnostics of open files. Ends when cancelled. */
     events: stream(z.object({})).emits<LspEvent>(),
+  },
+  modules: {
+    /** Searches the modules and plugins `ansible-doc` knows; the first call starts reading them (see `status`). */
+    search: procedure(
+      z.object({
+        query: z.string().max(200),
+        collection: z.string().max(200).optional(),
+        type: z.enum(PLUGIN_TYPES).optional(),
+        limit: z.int().min(1).max(1000).optional(),
+      }),
+    ).returns<SearchReply>(),
+    /** The documentation of one module or plugin. */
+    detail: procedure(
+      z.object({ name: z.string().min(1).max(200), type: z.enum(PLUGIN_TYPES).optional() }),
+    ).returns<DetailReply>(),
+    /** Reads everything again, without the cache. */
+    rebuild: procedure(z.undefined()).returns<void>(),
+    /** The state of the index (reading with progress, ready, failed); the current one first. Ends when cancelled. */
+    status: stream(z.object({})).emits<IndexStatus>(),
   },
   vault: {
     /** Which vault IDs the project knows and whether each is unlocked. Passwords kept in the keychain are taken up here. */

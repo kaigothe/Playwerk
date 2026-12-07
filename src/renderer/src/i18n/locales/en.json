@@ -791,10 +791,6 @@
   },
   "planned": {
     "badge": "To be built",
-    "modules": {
-      "text": "This is where all Ansible modules are to be searched and inserted with examples, including a search in your own words.",
-      "plan": "Planned in M3-08 and M3-10."
-    },
     "builder": {
       "text": "This is where tasks are to be put together from blocks by clicking, in step with the YAML text.",
       "plan": "Planned in M4-02 and M4-03."
@@ -932,5 +928,58 @@
     "chartLabel": "History of {{metric}}, 24 hours",
     "hoursAgo": "{{hours}} h ago",
     "nowLabel": "now"
+  },
+  "modules": {
+    "search": "Search modules",
+    "searchPlaceholder": "Search modules and plugins …",
+    "collection": "Collection",
+    "allCollections": "All collections",
+    "kind": "Kind",
+    "allTypes": "All kinds",
+    "type": {
+      "module": "Module",
+      "lookup": "Lookup",
+      "filter": "Filter",
+      "test": "Test",
+      "inventory": "Inventory plugin",
+      "callback": "Callback",
+      "connection": "Connection",
+      "become": "Become"
+    },
+    "count_one": "1 result",
+    "count_other": "{{count}} results",
+    "countMore": "The best {{shown}} of {{total}} results. Narrow the search.",
+    "pick": "Pick a module on the left to read its documentation.",
+    "loadingDetail": "Loading the documentation …",
+    "noAnsible": "ansible-doc was not found. Install Ansible (see Settings).",
+    "notFound": "There is no documentation for this entry.",
+    "rebuild": "Rebuild the index",
+    "status": {
+      "idle": "Preparing the index …",
+      "list": "Reading the names …",
+      "details": "Reading the texts: {{done}} of {{total}}. Search already works.",
+      "ready": "{{count}} entries in the index.",
+      "readyCache": "{{count}} entries in the index (from the cache).",
+      "problems_one": "One could not be read.",
+      "problems_other": "{{count}} could not be read.",
+      "failed": "The index could not be built."
+    },
+    "required": "required",
+    "aliases": "Also",
+    "choices": "Choices",
+    "default": "Default",
+    "since": "since {{version}}",
+    "deprecated": "Deprecated.",
+    "insert": "Insert into the editor",
+    "insertOnlyModules": "Only modules can be inserted as a task.",
+    "insertNoFile": "Open a YAML file in the editor first.",
+    "insertNotYaml": "The open file is not a YAML file.",
+    "copyExample": "Copy example",
+    "description": "Description",
+    "parameters": "Parameters",
+    "examples": "Examples",
+    "returns": "Return values",
+    "notes": "Notes",
+    "authors": "Authors"
   }
 }
