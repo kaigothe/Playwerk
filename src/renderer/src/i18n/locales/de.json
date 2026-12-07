@@ -196,7 +196,15 @@
       "onWindowChange": "Beim Verlassen des Fensters"
     },
     "autoSaveDelay": "Millisekunden Pause",
-    "autoSaveHint": "Gilt für Textdateien; Vault-Dateien werden nie automatisch gespeichert. Beim automatischen Speichern wird nicht aufgeräumt (Leerzeichen am Zeilenende), das passiert nur beim Speichern per Hand. Eine Datei, die auf der Platte geändert wurde, wird nicht überschrieben."
+    "autoSaveHint": "Gilt für Textdateien; Vault-Dateien werden nie automatisch gespeichert. Beim automatischen Speichern wird nicht aufgeräumt (Leerzeichen am Zeilenende), das passiert nur beim Speichern per Hand. Eine Datei, die auf der Platte geändert wurde, wird nicht überschrieben.",
+    "monitorLimits": "Grenzen der Warnungen",
+    "limit": {
+      "disk": "Festplatte voll ab",
+      "mem": "Arbeitsspeicher belegt ab",
+      "cpu": "Last (CPU) dauerhaft ab"
+    },
+    "limitPercent": "Grenze für {{name}} in Prozent",
+    "limitCpuHint": "Nur wenn die Last 15 Minuten so hoch bleibt."
   },
   "explorer": {
     "title": "Dateien",

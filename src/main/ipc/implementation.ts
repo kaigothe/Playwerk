@@ -43,7 +43,6 @@ import { RunInputError, RunService } from '../run/service'
 import { CheckInputError, CheckService } from '../check/service'
 import { testConnection } from '../inventory/connection-test'
 import { LiveInputError, LiveService } from '../live/service'
-import { DISK_ALERT_PERCENT } from '@shared/monitor'
 import { MonitorService } from '../monitor/service'
 import { SYSTEM_SAMPLE_COMMAND, parseSystemSample } from '@shared/system-info'
 import { TerminalService } from '../ssh/terminal-service'
@@ -78,6 +77,7 @@ function toUserSettings(stored: {
   runInTray: boolean
   autostart: boolean
   monitorAlerts: boolean
+  monitorLimits: UserSettings['monitorLimits']
   recordingRetentionDays: number
   runHistoryDays: number
 }): UserSettings {
@@ -91,6 +91,7 @@ function toUserSettings(stored: {
     runInTray: stored.runInTray,
     autostart: stored.autostart,
     monitorAlerts: stored.monitorAlerts,
+    monitorLimits: stored.monitorLimits,
     recordingRetentionDays: stored.recordingRetentionDays,
     runHistoryDays: stored.runHistoryDays,
     ...(stored.ansibleBinDir && { ansibleBinDir: stored.ansibleBinDir }),
@@ -178,14 +179,24 @@ export const monitorService = new MonitorService({
     return run.status === 'ok' ? parseSystemSample(run.stdout) : undefined
   },
   alertsEnabled: async () => (await getSettings()).get().monitorAlerts,
-  alert: (host, percent) => {
+  alertLimits: async () => (await getSettings()).get().monitorLimits,
+  alert: ({ host, metric, percent, limit }) => {
     void (async () => {
       const german = (await getSettings()).get().language === 'de'
+      const texts = {
+        disk: german
+          ? [`Festplatte fast voll: ${host}`, `${percent} % belegt (Grenze ${limit} %).`]
+          : [`Disk almost full: ${host}`, `${percent}% used (limit ${limit}%).`],
+        mem: german
+          ? [`Arbeitsspeicher knapp: ${host}`, `${percent} % belegt (Grenze ${limit} %).`]
+          : [`Memory running low: ${host}`, `${percent}% in use (limit ${limit}%).`],
+        cpu: german
+          ? [`Dauerhohe Last: ${host}`, `${percent} % seit 15 Minuten (Grenze ${limit} %).`]
+          : [`Sustained high load: ${host}`, `${percent}% for 15 minutes (limit ${limit}%).`],
+      }[metric]
       notifier.notify({
-        title: german ? `Festplatte fast voll: ${host}` : `Disk almost full: ${host}`,
-        body: german
-          ? `${percent} % belegt (Grenze ${DISK_ALERT_PERCENT} %).`
-          : `${percent}% used (limit ${DISK_ALERT_PERCENT}%).`,
+        title: texts[0]!,
+        body: texts[1]!,
         target: { section: 'inventory', host },
       })
     })()
@@ -848,6 +859,7 @@ export const ipcImplementation: IpcImplementation = {
       runInTray,
       autostart,
       monitorAlerts,
+      monitorLimits,
       recordingRetentionDays,
       runHistoryDays,
     }) => {
@@ -868,6 +880,7 @@ export const ipcImplementation: IpcImplementation = {
         ...(runInTray !== undefined && { runInTray }),
         ...(autostart !== undefined && { autostart }),
         ...(monitorAlerts !== undefined && { monitorAlerts }),
+        ...(monitorLimits !== undefined && { monitorLimits }),
         ...(recordingRetentionDays !== undefined && { recordingRetentionDays }),
         ...(runHistoryDays !== undefined && { runHistoryDays }),
         // null removes the setting, undefined leaves it alone.

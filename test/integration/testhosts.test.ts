@@ -7,6 +7,7 @@ import type { RunEvent } from '../../src/shared/run'
 import type { TerminalEvent } from '../../src/shared/terminal'
 import { openDatabase } from '../../src/main/db/database'
 import { MonitorService } from '../../src/main/monitor/service'
+import { DEFAULT_ALERT_LIMITS } from '../../src/shared/monitor'
 import { SYSTEM_SAMPLE_COMMAND, parseSystemSample } from '../../src/shared/system-info'
 import { TerminalService } from '../../src/main/ssh/terminal-service'
 import { LiveService } from '../../src/main/live/service'
@@ -317,6 +318,7 @@ describe.runIf(process.env['PLAYWERK_TEST_HOSTS'] === '1')('SSH test hosts', () 
           return run.status === 'ok' ? parseSystemSample(run.stdout) : undefined
         },
         alertsEnabled: async () => false,
+        alertLimits: async () => DEFAULT_ALERT_LIMITS,
         alert: () => undefined,
         now: () => now,
       })

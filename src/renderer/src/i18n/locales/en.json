@@ -196,7 +196,15 @@
       "onWindowChange": "When the window loses focus"
     },
     "autoSaveDelay": "milliseconds pause",
-    "autoSaveHint": "Applies to text files; vault files are never saved automatically. Auto save does not tidy up (trailing spaces), that happens only when saving by hand. A file that changed on disk is not overwritten."
+    "autoSaveHint": "Applies to text files; vault files are never saved automatically. Auto save does not tidy up (trailing spaces), that happens only when saving by hand. A file that changed on disk is not overwritten.",
+    "monitorLimits": "Alert limits",
+    "limit": {
+      "disk": "Disk full from",
+      "mem": "Memory in use from",
+      "cpu": "Sustained CPU load from"
+    },
+    "limitPercent": "Limit for {{name}} in percent",
+    "limitCpuHint": "Only when the load stays that high for 15 minutes."
   },
   "explorer": {
     "title": "Files",

@@ -7,11 +7,26 @@ import type { SystemSample } from './system-info'
 
 export const MEASURE_INTERVAL_MS = 5 * 60_000
 export const HISTORY_MS = 24 * 60 * 60_000
-/** A disk this full (in percent) raises an alert. */
-export const DISK_ALERT_PERCENT = 90
 
 export type Metric = 'cpu' | 'mem' | 'disk'
 export const METRICS: readonly Metric[] = ['cpu', 'mem', 'disk']
+
+/** An alert for one measure: on or off, and the percentage at which it is raised. */
+export interface AlertLimit {
+  enabled: boolean
+  percent: number
+}
+export type AlertLimits = Record<Metric, AlertLimit>
+
+export const ALERT_LIMIT_MIN = 50
+export const ALERT_LIMIT_MAX = 100
+export const DEFAULT_ALERT_LIMITS: AlertLimits = {
+  disk: { enabled: true, percent: 90 },
+  mem: { enabled: true, percent: 90 },
+  cpu: { enabled: true, percent: 90 },
+}
+/** CPU load only counts when it stays high: this many measurements in a row (3 x 5 minutes = 15 minutes). */
+export const CPU_SUSTAINED_SAMPLES = 3
 
 /** What is stored for one measurement, all in percent. */
 export type Measurement = Record<Metric, number>
@@ -93,4 +108,21 @@ export function crossesLimit(
   limit: number,
 ): boolean {
   return current >= limit && (previous === undefined || previous < limit)
+}
+
+/**
+ * Whether an alert is due now for one measure. `history` holds the latest values, the current one
+ * last. Disk and memory: the value is at or above the limit and was below it before (one alert per
+ * crossing). CPU: the last `CPU_SUSTAINED_SAMPLES` values are all at or above the limit and the one
+ * before them was not, so a short peak does not alert.
+ */
+export function alertDue(metric: Metric, history: readonly number[], limit: number): boolean {
+  const current = history.at(-1)
+  if (current === undefined) return false
+  if (metric !== 'cpu') return crossesLimit(history.at(-2), current, limit)
+  if (history.length < CPU_SUSTAINED_SAMPLES) return false
+  const recent = history.slice(-CPU_SUSTAINED_SAMPLES)
+  if (!recent.every((value) => value >= limit)) return false
+  const before = history.at(-CPU_SUSTAINED_SAMPLES - 1)
+  return before === undefined || before < limit
 }
