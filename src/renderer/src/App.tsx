@@ -7,6 +7,7 @@ import { StatusBar } from '@renderer/components/layout/status-bar'
 import { useBootstrap } from '@renderer/hooks/use-bootstrap'
 import { EnvironmentFrame } from '@renderer/components/environments/environment-frame'
 import { useInventoryForEnvironments } from '@renderer/hooks/use-environments'
+import { useAiModel } from '@renderer/hooks/use-ai-model'
 import { useConnections } from '@renderer/hooks/use-connections'
 import { useNotificationTargets } from '@renderer/hooks/use-notification-targets'
 import { useLsp } from '@renderer/hooks/use-lsp'
@@ -80,6 +81,7 @@ function Shell() {
   useWorkspace()
   useLsp()
   useConnections()
+  useAiModel()
   useNotificationTargets()
   useInventoryForEnvironments()
   useUnsavedGuard()

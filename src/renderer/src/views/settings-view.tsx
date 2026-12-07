@@ -23,6 +23,8 @@ import { EnvironmentView } from '@renderer/components/environment-view'
 import { Button } from '@renderer/components/ui/button'
 import { errorMessageKey } from '@renderer/lib/ipc'
 import { cn } from '@renderer/lib/utils'
+import { ModelProgress } from '@renderer/components/ai/model-status'
+import { useAiStore } from '@renderer/stores/ai-store'
 import { useSettingsStore } from '@renderer/stores/settings-store'
 import { useThemeStore } from '@renderer/stores/theme-store'
 
@@ -248,6 +250,87 @@ function HistorySettings() {
   )
 }
 
+function AiSettings() {
+  const { t } = useTranslation()
+  const enabled = useSettingsStore((state) => state.settings?.aiSearch !== false)
+  const update = useSettingsStore((state) => state.update)
+  const model = useAiStore((state) => state.model)
+  const test = useAiStore((state) => state.test)
+  const remove = useAiStore((state) => state.remove)
+  const reveal = useAiStore((state) => state.reveal)
+  const runTest = useAiStore((state) => state.runTest)
+  const hasFiles = model !== undefined && model.state !== 'absent'
+  return (
+    <div className="flex flex-col gap-2">
+      <h2 className="font-display text-base">{t('settings.ai')}</h2>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={enabled}
+          onChange={(event) => void update({ aiSearch: event.target.checked })}
+          className="mt-1"
+          data-testid="settings-ai-search"
+        />
+        <span>
+          {t('settings.aiSearch')}
+          <span className="block text-xs text-muted-foreground">{t('settings.aiSearchHint')}</span>
+        </span>
+      </label>
+      <div className="flex flex-col gap-2 pl-6">
+        <ModelProgress />
+        {model && (
+          <p className="text-xs text-muted-foreground" data-testid="ai-location">
+            {t('settings.aiLocation')}: <span className="font-mono break-all">{model.dir}</span>
+          </p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" onClick={() => void reveal()} data-testid="ai-reveal">
+            {t('settings.aiReveal')}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={model?.state !== 'ready'}
+            onClick={() => void runTest()}
+            data-testid="ai-test"
+          >
+            {t('settings.aiTest')}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!hasFiles}
+            onClick={() => {
+              if (window.confirm(t('settings.aiDeleteConfirm'))) void remove()
+            }}
+            data-testid="ai-delete"
+          >
+            {t('settings.aiDelete')}
+          </Button>
+        </div>
+        {test === 'running' && (
+          <p className="text-xs text-muted-foreground">{t('settings.aiTesting')}</p>
+        )}
+        {test && test !== 'running' && (
+          <p
+            className={
+              test.status === 'ok' ? 'text-xs text-muted-foreground' : 'text-xs text-destructive'
+            }
+            role="status"
+            data-testid="ai-test-result"
+          >
+            {test.status === 'ok'
+              ? t('settings.aiTestOk', { dimension: test.dimension, ms: test.ms })
+              : test.status === 'no-model'
+                ? t('settings.aiTestNoModel')
+                : t('settings.aiTestFailed')}
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
+
 function MonitorSettings() {
   const { t } = useTranslation()
   const alerts = useSettingsStore((state) => state.settings?.monitorAlerts !== false)
@@ -418,6 +501,7 @@ export function SettingsView() {
       <TerminalSettings />
       <HistorySettings />
       <MonitorSettings />
+      <AiSettings />
 
       <AnsiblePath />
 

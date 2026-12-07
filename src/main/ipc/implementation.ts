@@ -1,5 +1,6 @@
 import { parse as parseYaml } from 'yaml'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { readFileSync } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 import { applyNativeTheme } from '../native-theme'
@@ -53,6 +54,7 @@ import { DriftService } from '../drift/service'
 import { Notifier } from '../notify/notifier'
 import { AiService } from '../ai/service'
 import { forkAiWorker } from '../ai/fork'
+import { ModelManager } from '../ai/manager'
 import { BEKKO_A8M } from '../ai/model'
 import { ModelStore } from '../ai/store'
 import { SnippetError, SnippetService } from '../snippets/service'
@@ -84,6 +86,7 @@ function toUserSettings(stored: {
   monitorLimits: UserSettings['monitorLimits']
   recordingRetentionDays: number
   runHistoryDays: number
+  aiSearch: boolean
 }): UserSettings {
   return {
     theme: stored.theme,
@@ -98,6 +101,7 @@ function toUserSettings(stored: {
     monitorLimits: stored.monitorLimits,
     recordingRetentionDays: stored.recordingRetentionDays,
     runHistoryDays: stored.runHistoryDays,
+    aiSearch: stored.aiSearch,
     ...(stored.ansibleBinDir && { ansibleBinDir: stored.ansibleBinDir }),
   }
 }
@@ -228,15 +232,32 @@ export const historyService = new HistoryService({
 })
 
 /** The model of the AI search and the process that runs it (started on demand, ended when idle). */
+/** Tests may point the download at a server of their own (a file with the manifest); never in a packaged app. */
+const aiManifest: typeof BEKKO_A8M =
+  (!app.isPackaged && process.env['PLAYWERK_TEST_AI_MANIFEST']
+    ? (JSON.parse(
+        readFileSync(process.env['PLAYWERK_TEST_AI_MANIFEST'], 'utf8'),
+      ) as typeof BEKKO_A8M)
+    : undefined) ?? BEKKO_A8M
 export const aiModels = new ModelStore(
-  // Tests keep the model in a folder of their own, never in the user's data.
-  (!app.isPackaged && process.env['PLAYWERK_TEST_AI_MODEL_DIR']) ||
-    join(app.getPath('userData'), 'ai-models', BEKKO_A8M.id),
-  BEKKO_A8M,
+  // Asked for when used: tests set the data folder of the app after this file has been loaded.
+  () =>
+    // Tests keep the model in a folder of their own, never in the user's data.
+    (!app.isPackaged && process.env['PLAYWERK_TEST_AI_MODEL_DIR']) ||
+    join(app.getPath('userData'), 'ai-models', aiManifest.id),
+  aiManifest,
 )
 export const aiService = new AiService({
   store: aiModels,
   spawn: () => forkAiWorker(join(__dirname, 'ai-worker.js')),
+})
+
+export const aiManager = new ModelManager({
+  store: aiModels,
+  stopWorker: () => aiService.stop(),
+  enabled: async () => (await getSettings()).get().aiSearch,
+  offered: async () => (await getSettings()).get().aiModelOffered,
+  markOffered: async () => void (await (await getSettings()).update({ aiModelOffered: true })),
 })
 
 export const snippetService = new SnippetService({
@@ -673,6 +694,23 @@ export const ipcImplementation: IpcImplementation = {
       )
       stop()
     },
+    model: async (_input, sink, signal) => {
+      sink.next(await aiManager.refresh())
+      const stop = aiManager.onStatus((status) => sink.next(status))
+      await new Promise<void>((resolve) =>
+        signal.addEventListener('abort', () => resolve(), { once: true }),
+      )
+      stop()
+    },
+    ensureModel: () => filesCall(() => aiManager.ensure()),
+    download: () => filesCall(() => aiManager.start()),
+    cancelDownload: () => filesCall(() => aiManager.cancel()),
+    removeModel: () => filesCall(() => aiManager.remove()),
+    revealModel: () =>
+      filesCall(async () => {
+        await mkdir(aiModels.dir, { recursive: true })
+        await shell.openPath(aiModels.dir)
+      }),
     selfTest: () => filesCall(() => aiService.selfTest()),
   },
   snippets: {
@@ -889,6 +927,7 @@ export const ipcImplementation: IpcImplementation = {
       monitorLimits,
       recordingRetentionDays,
       runHistoryDays,
+      aiSearch,
     }) => {
       const settings = await getSettings()
       if (ansibleBinDir) {
@@ -910,11 +949,14 @@ export const ipcImplementation: IpcImplementation = {
         ...(monitorLimits !== undefined && { monitorLimits }),
         ...(recordingRetentionDays !== undefined && { recordingRetentionDays }),
         ...(runHistoryDays !== undefined && { runHistoryDays }),
+        ...(aiSearch !== undefined && { aiSearch }),
         // null removes the setting, undefined leaves it alone.
         ...(ansibleBinDir !== undefined && { ansibleBinDir: ansibleBinDir ?? undefined }),
       })
       // The window frame follows the app theme, not the system one.
       if (theme !== undefined) applyNativeTheme(stored.theme)
+      // Switching the AI search off lets go of the memory of the model at once.
+      if (aiSearch === false) aiService.stop()
       settingsListener?.(stored)
       return toUserSettings(stored)
     },

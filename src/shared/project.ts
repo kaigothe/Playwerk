@@ -136,6 +136,8 @@ export interface UserSettings {
   recordingRetentionDays: number
   /** Days the run history is kept before it is deleted. */
   runHistoryDays: number
+  /** Search the modules by meaning (the AI model runs on this computer). On unless switched off. */
+  aiSearch: boolean
   /** Tell the user (a system notification) when a measured server's disk is almost full. On unless switched off. */
   monitorAlerts: boolean
   /** Which measures of a measured server alert, and from what percentage (disk, memory, CPU). */

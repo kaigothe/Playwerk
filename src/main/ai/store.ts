@@ -51,11 +51,20 @@ async function sha256Of(path: string): Promise<string> {
 }
 
 export class ModelStore {
+  /** The folder is asked for when it is used: the app's data folder is set after this object is made. */
+  private readonly where: () => string
+
   constructor(
-    readonly dir: string,
+    dir: string | (() => string),
     readonly manifest: ModelManifest,
     private readonly fetchImpl: typeof fetch = fetch,
-  ) {}
+  ) {
+    this.where = typeof dir === 'function' ? dir : () => dir
+  }
+
+  get dir(): string {
+    return this.where()
+  }
 
   /** Where a file of the model is (it exists only when the model is ready). */
   pathOf(file: string): string {

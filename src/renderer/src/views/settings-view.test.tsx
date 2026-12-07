@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import i18n from '@renderer/i18n'
 import { EnvironmentProvider } from '@renderer/components/environment-context'
+import { useAiStore } from '@renderer/stores/ai-store'
 import { useSettingsStore } from '@renderer/stores/settings-store'
 import { useThemeStore } from '@renderer/stores/theme-store'
 import { SettingsView } from './settings-view'
@@ -31,6 +32,7 @@ describe('SettingsView', () => {
         monitorAlerts: true,
         recordingRetentionDays: 90,
         runHistoryDays: 90,
+        aiSearch: true,
         monitorLimits: {
           disk: { enabled: true, percent: 90 },
           mem: { enabled: true, percent: 90 },
@@ -73,6 +75,7 @@ describe('SettingsView', () => {
         monitorAlerts: true,
         recordingRetentionDays: 90,
         runHistoryDays: 90,
+        aiSearch: true,
         monitorLimits: {
           disk: { enabled: true, percent: 90 },
           mem: { enabled: true, percent: 90 },
@@ -109,6 +112,7 @@ describe('SettingsView', () => {
         monitorAlerts: true,
         recordingRetentionDays: 90,
         runHistoryDays: 90,
+        aiSearch: true,
         monitorLimits: {
           disk: { enabled: true, percent: 90 },
           mem: { enabled: true, percent: 90 },
@@ -178,5 +182,43 @@ describe('SettingsView', () => {
     })
     renderView()
     expect(screen.getByTestId('limit-disk-on').closest('fieldset')).toBeDisabled()
+  })
+
+  it('switches the AI search off and on', async () => {
+    const update = vi.spyOn(window.playwerk.settings, 'update')
+    renderView()
+    await userEvent.setup().click(screen.getByTestId('settings-ai-search'))
+    expect(update).toHaveBeenCalledWith({ aiSearch: false })
+  })
+
+  it('shows where the model is kept, tests it and deletes it after a question', async () => {
+    useAiStore.setState({
+      model: { state: 'ready', doneBytes: 100, totalBytes: 100, dir: '/data/ai-models/x' },
+    })
+    const test = vi
+      .spyOn(window.playwerk.ai, 'selfTest')
+      .mockResolvedValue({ ok: true, value: { status: 'ok', dimension: 384, ms: 12, pid: 1 } })
+    const remove = vi.spyOn(window.playwerk.ai, 'removeModel')
+    const user = userEvent.setup()
+    renderView()
+    expect(screen.getByTestId('ai-location').textContent).toContain('/data/ai-models/x')
+    await user.click(screen.getByTestId('ai-test'))
+    expect(test).toHaveBeenCalled()
+    expect((await screen.findByTestId('ai-test-result')).textContent).toContain('384')
+    vi.spyOn(window, 'confirm').mockReturnValue(false)
+    await user.click(screen.getByTestId('ai-delete'))
+    expect(remove).not.toHaveBeenCalled()
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    await user.click(screen.getByTestId('ai-delete'))
+    expect(remove).toHaveBeenCalled()
+  })
+
+  it('cannot delete or test a model that is not there', () => {
+    useAiStore.setState({
+      model: { state: 'absent', doneBytes: 0, totalBytes: 100, dir: '/data/ai-models/x' },
+    })
+    renderView()
+    expect(screen.getByTestId('ai-delete')).toBeDisabled()
+    expect(screen.getByTestId('ai-test')).toBeDisabled()
   })
 })

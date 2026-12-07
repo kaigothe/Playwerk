@@ -46,6 +46,9 @@ const settingsSchema = z.object({
     .default(DEFAULT_ALERT_LIMITS),
   recordingRetentionDays: z.int().min(1).max(3650).default(90),
   runHistoryDays: z.int().min(1).max(3650).default(90),
+  aiSearch: z.boolean().default(true),
+  /** The download of the AI model was started by itself once (on the first opening of the module explorer): not again. */
+  aiModelOffered: z.boolean().default(false),
   recentProjects: z.array(z.string()).max(MAX_RECENT_PROJECTS).default([]),
   lastProject: z.string().optional(),
   windowBounds: bounds.optional(),

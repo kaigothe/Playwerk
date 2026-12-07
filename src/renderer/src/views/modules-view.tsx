@@ -6,6 +6,9 @@ import { ModuleDetail } from '@renderer/components/modules/module-detail'
 import { Button } from '@renderer/components/ui/button'
 import { errorMessageKey } from '@renderer/lib/ipc'
 import { cn } from '@renderer/lib/utils'
+import { useSettingsStore } from '@renderer/stores/settings-store'
+import { ModelProgress } from '@renderer/components/ai/model-status'
+import { useAiStore } from '@renderer/stores/ai-store'
 import { useModulesStore } from '@renderer/stores/modules-store'
 
 /** Follows the state of the index while the area is open; the first message asks the main process to start reading. */
@@ -89,6 +92,13 @@ export function ModulesView() {
   const reply = useModulesStore((state) => state.reply)
   const error = useModulesStore((state) => state.error)
   const selected = useModulesStore((state) => state.selected)
+  const aiSearch = useSettingsStore((state) => state.settings?.aiSearch !== false)
+  const aiState = useAiStore((state) => state.model?.state)
+
+  // The first opening of the explorer starts the download of the AI model, once, if the search is on.
+  useEffect(() => {
+    void useAiStore.getState().ensure()
+  }, [])
 
   // Search while typing, after a short pause.
   useEffect(() => {
@@ -152,6 +162,11 @@ export function ModulesView() {
           </select>
         </div>
         <IndexStatusLine />
+        {aiSearch && aiState !== undefined && aiState !== 'ready' && (
+          <div className="rounded-md border border-dashed p-2" data-testid="ai-banner">
+            <ModelProgress />
+          </div>
+        )}
         {error && (
           <p className="text-xs text-destructive" role="alert">
             {t(errorMessageKey(error))}

@@ -18,6 +18,7 @@ type Patch = {
   monitorLimits?: UserSettings['monitorLimits']
   recordingRetentionDays?: number
   runHistoryDays?: number
+  aiSearch?: boolean
 }
 
 interface SettingsState {

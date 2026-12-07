@@ -204,7 +204,19 @@
       "cpu": "Last (CPU) dauerhaft ab"
     },
     "limitPercent": "Grenze für {{name}} in Prozent",
-    "limitCpuHint": "Nur wenn die Last 15 Minuten so hoch bleibt."
+    "limitCpuHint": "Nur wenn die Last 15 Minuten so hoch bleibt.",
+    "ai": "KI-Suche",
+    "aiSearch": "Module nach Bedeutung suchen (KI-Suche)",
+    "aiSearchHint": "Das Modell läuft auf diesem Rechner, es wird nichts gesendet. Beim ersten Öffnen des Modul-Explorers wird es einmal geladen (164 MB). Aus: der Explorer sucht nur nach Stichwörtern.",
+    "aiLocation": "Gespeichert in",
+    "aiReveal": "Ordner zeigen",
+    "aiTest": "Modell testen",
+    "aiTesting": "Teste …",
+    "aiTestOk": "Funktioniert: Vektor mit {{dimension}} Werten in {{ms}} ms.",
+    "aiTestNoModel": "Das Modell ist noch nicht (vollständig) geladen.",
+    "aiTestFailed": "Der Test ist fehlgeschlagen.",
+    "aiDelete": "Modell löschen",
+    "aiDeleteConfirm": "Das KI-Modell (164 MB) von diesem Rechner löschen? Es lässt sich später wieder laden."
   },
   "explorer": {
     "title": "Dateien",
@@ -1309,5 +1321,23 @@
       "yaml": "Das ist (mit den Vorgaben der Platzhalter) kein gültiges YAML.",
       "not-a-list": "Erwartet wird eine Liste von Tasks (Zeilen mit „- “)."
     }
+  },
+  "ai": {
+    "ready": "KI-Modell bereit.",
+    "downloading": "KI-Modell wird geladen: {{done}} von {{total}} MB ({{percent}} %)",
+    "partial": "KI-Modell unvollständig: {{done}} von {{total}} MB geladen.",
+    "failed": "KI-Modell konnte nicht geladen werden: {{reason}}",
+    "absent": "Für die KI-Suche (Suche in Alltagssprache) fehlt das Modell ({{total}} MB, läuft nur auf diesem Rechner).",
+    "error": {
+      "network": "keine Verbindung",
+      "http": "der Server hat abgelehnt",
+      "checksum": "Prüfsumme stimmt nicht",
+      "size": "falsche Dateigröße",
+      "disk": "Speichern nicht möglich"
+    },
+    "download": "Modell laden",
+    "resume": "Fortsetzen",
+    "retry": "Noch einmal",
+    "cancel": "Abbrechen"
   }
 }
