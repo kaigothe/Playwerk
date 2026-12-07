@@ -265,21 +265,65 @@ const scalarText = (value: string | number | boolean): string => {
   return stringify(value, { lineWidth: 0 }).replace(/\n$/, '')
 }
 
-/** The mapping that a route of keys leads to, and the pair for its last key if there is one. */
+/**
+ * The mapping that a route of keys leads to, and the pair for its last key if there is one. A key on
+ * the way whose value is empty (`ansible.builtin.ping:`) is reported as `emptyParent`: it can
+ * take its first key.
+ */
 function walk(
   map: YAMLMap,
   route: readonly string[],
-): { map: YAMLMap; pair?: YAMLMap['items'][number] } | undefined {
+):
+  | { map: YAMLMap; pair?: YAMLMap['items'][number]; emptyParent?: YAMLMap['items'][number] }
+  | undefined {
   let current = map
   for (let i = 0; i < route.length; i++) {
     const pair = current.items.find(
       (candidate) => isScalar(candidate.key) && candidate.key.value === route[i],
     )
     if (i === route.length - 1) return pair ? { map: current, pair } : { map: current }
+    if (pair && i === route.length - 2 && isEmpty(pair.value))
+      return { map: current, emptyParent: pair }
     if (!pair || !isMap(pair.value) || pair.value.flow) return undefined
     current = pair.value
   }
   return undefined
+}
+
+const isEmpty = (node: unknown): boolean =>
+  node === null ||
+  node === undefined ||
+  (isScalar(node) && (node.value === null || node.value === ''))
+
+/** A new key as a line: at the end of its mapping, or as the first key under an empty parent. */
+function addKey(
+  text: string,
+  found: NonNullable<ReturnType<typeof walk>>,
+  key: string,
+  written: string,
+): OperationResult {
+  const lines = linesOf(text)
+  const cr = eolOf(text) === '\r\n' ? '\r' : ''
+  if (found.emptyParent) {
+    const parentKey = found.emptyParent.key as Node
+    const keyLine = text.slice(0, parentKey.range![0]).split('\n').length
+    const line = lines[keyLine - 1]!.replace(/\r$/, '')
+    if (!/:\s*(#.*)?$/.test(line)) return { ok: false, reason: 'That parameter cannot be added.' }
+    const column = parentKey.range![0] - (text.lastIndexOf('\n', parentKey.range![0] - 1) + 1)
+    lines.splice(keyLine, 0, `${' '.repeat(column + 2)}${key}: ${written}${cr}`)
+    return checked(text, joinLines(lines))
+  }
+  const owner = found.map
+  const range = owner.range
+  if (!range) return { ok: false, reason: 'The mapping has no place in the text.' }
+  const firstKey = owner.items[0]!.key as Node
+  const keyLine = text.slice(0, firstKey.range![0]).split('\n').length
+  const column = firstKey.range![0] - (text.lastIndexOf('\n', firstKey.range![0] - 1) + 1)
+  const lastOffset = Math.max(range[0], range[1] - 1)
+  let lastLine = text.slice(0, lastOffset).split('\n').length
+  while (lastLine > keyLine && isBlank(lines[lastLine - 1]!)) lastLine--
+  lines.splice(lastLine, 0, `${' '.repeat(column)}${key}: ${written}${cr}`)
+  return checked(text, joinLines(lines))
 }
 
 /**
@@ -314,19 +358,39 @@ export function setValue(
     return checked(text, text.slice(0, start) + written + text.slice(end))
   }
   // A new key: a line at the end of the mapping, at the column of its other keys.
-  const lines = linesOf(text)
-  const owner = found.map
-  const range = owner.range
-  if (!range) return { ok: false, reason: 'The mapping has no place in the text.' }
-  const firstKey = owner.items[0]!.key as Node
-  const keyLine = text.slice(0, firstKey.range![0]).split('\n').length
-  const column = firstKey.range![0] - (text.lastIndexOf('\n', firstKey.range![0] - 1) + 1)
-  const lastOffset = Math.max(range[0], range[1] - 1)
-  let lastLine = text.slice(0, lastOffset).split('\n').length
-  while (lastLine > keyLine && isBlank(lines[lastLine - 1]!)) lastLine--
-  const cr = eolOf(text) === '\r\n' ? '\r' : ''
-  lines.splice(lastLine, 0, `${' '.repeat(column)}${route[route.length - 1]}: ${written}${cr}`)
-  return checked(text, joinLines(lines))
+  return addKey(text, found, route[route.length - 1]!, written)
+}
+
+/**
+ * Sets a list or a mapping as the value of a key, written in flow style (`[a, b]`, `{k: v}`), which
+ * is always valid YAML. An existing value (of any kind) is replaced; a missing key is added.
+ */
+export function setStructured(
+  text: string,
+  path: Block['path'],
+  route: readonly string[],
+  value: unknown[] | Record<string, unknown>,
+): OperationResult {
+  const { blocks, error } = parseBlocks(text)
+  if (error) return { ok: false, reason: error }
+  const block = locate(blocks, path)
+  if (!block || block.type === 'raw') return { ok: false, reason: 'That block cannot be changed.' }
+  const document = parseDocument(text)
+  const item = document.getIn(path as Array<string | number>, true) as Node | undefined
+  if (!isMap(item)) return { ok: false, reason: 'The block is no mapping.' }
+  const found = walk(item, route)
+  if (!found) return { ok: false, reason: 'The parameter cannot be reached.' }
+  const written = JSON.stringify(value)
+  if (found.pair) {
+    const node = found.pair.value as Node | null
+    if (!node || node.range === undefined || node.range === null || node.anchor)
+      return { ok: false, reason: 'That value cannot be replaced as it stands.' }
+    const [start, end] = node.range
+    // The range of a collection reaches over the line break (and empty lines) behind it: keep those.
+    const tail = /\s*$/.exec(text.slice(start, end))![0]
+    return checked(text, text.slice(0, start) + written + tail + text.slice(end))
+  }
+  return addKey(text, found, route[route.length - 1]!, written)
 }
 
 /** Removes one key (with its value) from a block, e.g. `['when']`. */

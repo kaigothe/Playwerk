@@ -1,0 +1,374 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { ArrowDown, ArrowUp, Layers, Plus, Trash2 } from 'lucide-react'
+import { applyField, type FormField } from '@shared/blocks/form'
+import { findBlock, parseBlocks, reconcile, type Block } from '@shared/blocks/model'
+import {
+  deleteBlock,
+  insertBlock,
+  moveBlock,
+  wrapInBlock,
+  type OperationResult,
+  type Target,
+} from '@shared/blocks/operations'
+import { exampleTask } from '@shared/task-insert'
+import { Button } from '@renderer/components/ui/button'
+import { cn } from '@renderer/lib/utils'
+import { useBuilderStore } from '@renderer/stores/builder-store'
+import { useEditorStore } from '@renderer/stores/editor-store'
+import { useLspStore } from '@renderer/stores/lsp-store'
+import { BlockTree, type TreeActions } from './block-tree'
+import { Palette } from './palette'
+import { TaskForm } from './task-form'
+
+/** Where the path of the block that is put at `target` will be. */
+const pathOf = (target: Target): Block['path'] =>
+  target.parent ? [...target.parent, target.section!, target.index] : [target.index]
+
+/** Markdown-free first line of a short description. */
+const plain = (text: string): string => text.replace(/[`*_]/g, '').trim()
+
+interface View {
+  text: string
+  blocks: Block[]
+  /** The text is no valid YAML: the blocks are the last good ones. */
+  error: string | undefined
+}
+
+/**
+ * The building blocks of a YAML file: its plays, tasks and blocks as a tree, a palette of modules
+ * to put in, and a form for the selected task. It reads the text of the editor and writes every
+ * change back into the editor's text as one edit, so that the editor's undo covers it too.
+ */
+export function BuilderView({ tabId, path }: { tabId: string; path: string }) {
+  const { t } = useTranslation()
+  const version = useEditorStore((state) => state.versions[tabId] ?? 0)
+  const readText = useEditorStore((state) => state.readText)
+  const applyText = useEditorStore((state) => state.applyText)
+  const diagnostics = useLspStore((state) => state.diagnostics[path])
+  const selectedId = useBuilderStore((state) => state.selectedId)
+  const select = useBuilderStore((state) => state.select)
+  const loadDoc = useBuilderStore((state) => state.loadDoc)
+  const message = useBuilderStore((state) => state.message)
+  const setMessage = useBuilderStore((state) => state.setMessage)
+  const [view, setView] = useState<View>()
+  const [side, setSide] = useState<'form' | 'palette'>('palette')
+  const lastBlocks = useRef<Block[]>([])
+  /** Where a block that was just added will be: it is selected as soon as the text is read again. */
+  const pendingPath = useRef<Block['path'] | undefined>(undefined)
+
+  // Reads the text again after every change, here or in the editor.
+  useEffect(() => {
+    let live = true
+    void readText(tabId).then((text) => {
+      if (!live || text === undefined) return
+      const parsed = parseBlocks(text)
+      if (parsed.error) {
+        setView({ text, blocks: lastBlocks.current, error: parsed.error })
+        return
+      }
+      reconcile(lastBlocks.current, parsed.blocks)
+      lastBlocks.current = parsed.blocks
+      setView({ text, blocks: parsed.blocks, error: undefined })
+      const wanted = pendingPath.current
+      if (wanted) {
+        pendingPath.current = undefined
+        const found = findAt(parsed.blocks, wanted)
+        if (found) {
+          useBuilderStore.getState().select(found.id)
+          setSide('form')
+        }
+      }
+    })
+    return () => {
+      live = false
+    }
+  }, [tabId, version, readText])
+
+  const selected = view && selectedId ? findBlock(view.blocks, selectedId) : undefined
+
+  /** Runs an operation on the text as it is now and writes the result into the editor. */
+  const edit = useCallback(
+    async (operation: (text: string) => OperationResult, after?: Block['path']) => {
+      const text = await readText(tabId)
+      if (text === undefined) return false
+      const result = operation(text)
+      if (!result.ok) {
+        setMessage(result.reason)
+        return false
+      }
+      setMessage(undefined)
+      if (after) pendingPath.current = after
+      return applyText(tabId, result.text)
+    },
+    [tabId, readText, applyText, setMessage],
+  )
+
+  const insertModule = useCallback(
+    async (name: string, target: Target) => {
+      const doc = await loadDoc(name)
+      if (!doc) {
+        setMessage(t('builder.noDoc'))
+        return
+      }
+      const snippet = exampleTask(doc.examples, doc.name, plain(doc.shortDescription), doc.options)
+      const text = (await readText(tabId)) ?? ''
+      // The index may be past the end ("at the end"): the new block is then the last of its list.
+      let index = target.index
+      if (target.parent) {
+        const owner = findAt(parseBlocks(text).blocks, target.parent)
+        const section = owner?.sections.find((candidate) => candidate.key === target.section)
+        index = Math.min(index, section?.blocks.length ?? 0)
+      } else {
+        index = Math.min(index, parseBlocks(text).blocks.length)
+      }
+      await edit(
+        (current) => insertBlock(current, { ...target, index }, snippet),
+        pathOf({ ...target, index }),
+      )
+    },
+    [edit, loadDoc, readText, tabId, setMessage, t],
+  )
+
+  /** The place an added module goes: after the selected block, or into the (only) play. */
+  const targetFor = (as: 'task' | 'handler', blocks: Block[]): Target => {
+    const section = as === 'handler' ? 'handlers' : 'tasks'
+    if (as === 'task' && selected && selected.type !== 'play' && selected.path.length > 1) {
+      const parent = selected.path.slice(0, -2)
+      const key = selected.path[selected.path.length - 2] as string
+      const index = (selected.path[selected.path.length - 1] as number) + 1
+      return parent.length === 0 && typeof key !== 'string'
+        ? { index }
+        : { parent, section: key, index }
+    }
+    if (as === 'task' && selected && selected.type !== 'play' && selected.path.length === 1)
+      return { index: (selected.path[0] as number) + 1 }
+    const play =
+      selected?.type === 'play'
+        ? selected
+        : selected
+          ? blocks.find((block) => block.type === 'play' && selected.path[0] === block.path[0])
+          : blocks.find((block) => block.type === 'play')
+    if (selected?.type === 'block' && as === 'task')
+      return { parent: selected.path, section: 'block', index: Number.MAX_SAFE_INTEGER }
+    if (play) return { parent: play.path, section, index: Number.MAX_SAFE_INTEGER }
+    return { index: Number.MAX_SAFE_INTEGER }
+  }
+
+  const addModule = (name: string, as: 'task' | 'handler') =>
+    void insertModule(name, targetFor(as, view?.blocks ?? []))
+
+  const actions: TreeActions = {
+    select: (id) => {
+      select(id)
+      setSide('form')
+    },
+    move: (from, target) => {
+      const after = (() => {
+        const sameList =
+          JSON.stringify(from.slice(0, -1)) ===
+          JSON.stringify(target.parent ? [...target.parent, target.section] : [])
+        if (sameList) {
+          const at = from[from.length - 1] as number
+          return [...from.slice(0, -1), target.index > at ? target.index - 1 : target.index]
+        }
+        return pathOf(target)
+      })()
+      void edit((text) => moveBlock(text, from, target), after)
+    },
+    insertModule: (name, target) => void insertModule(name, target),
+    remove: (block) => {
+      void edit((text) => deleteBlock(text, block.path))
+      if (block.id === selectedId) select(undefined)
+    },
+  }
+
+  const onField = (route: string[], field: FormField, raw: string, present: boolean) => {
+    if (!selected) return
+    void edit((text) => {
+      const result = applyField(text, selected.path, route, field, raw, present)
+      return result.ok
+        ? result
+        : {
+            ok: false,
+            reason: t(`builder.problem.${result.reason}`, { defaultValue: result.reason }),
+          }
+    })
+  }
+
+  const move = (step: -1 | 1) => {
+    if (!selected) return
+    const parent = selected.path.slice(0, -1)
+    const at = selected.path[selected.path.length - 1] as number
+    const section = parent.length >= 2 ? (parent[parent.length - 1] as string) : undefined
+    const owner = parent.length >= 2 ? parent.slice(0, -1) : undefined
+    const target: Target = {
+      ...(owner && { parent: owner, section: section! }),
+      index: step === -1 ? at - 1 : at + 2,
+    }
+    if (step === -1 && at === 0) return
+    actions.move(selected.path, target)
+  }
+
+  if (!view) return null
+  const text = view.text
+  const hasPlays = view.blocks.some((block) => block.type === 'play')
+  const list = diagnostics ?? []
+
+  return (
+    <div className="flex min-h-0 flex-1" data-testid="builder">
+      <section className="flex min-w-0 flex-1 flex-col border-r" aria-label={t('builder.flow')}>
+        {view.error && (
+          <p
+            role="alert"
+            className="border-b bg-accent px-3 py-1.5 text-sm"
+            data-testid="builder-invalid"
+          >
+            {t('builder.invalid', { error: view.error })}
+          </p>
+        )}
+        {message && (
+          <p
+            role="alert"
+            className="border-b px-3 py-1.5 text-sm text-destructive"
+            data-testid="builder-message"
+          >
+            {message}
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-2 border-b px-3 py-1.5">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!!view.error}
+            onClick={() =>
+              void edit(
+                (current) =>
+                  insertBlock(
+                    current,
+                    { index: Number.MAX_SAFE_INTEGER },
+                    `- name: ${t('builder.newPlay')}\n  hosts: all`,
+                  ),
+                [parseBlocks(text).blocks.length],
+              )
+            }
+            data-testid="builder-add-play"
+          >
+            <Plus aria-hidden />
+            {t('builder.addPlay')}
+          </Button>
+          {selected && selected.type !== 'play' && selected.type !== 'raw' && (
+            <>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => move(-1)}
+                aria-label={t('builder.moveUp')}
+                data-testid="builder-up"
+              >
+                <ArrowUp aria-hidden />
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => move(1)}
+                aria-label={t('builder.moveDown')}
+                data-testid="builder-down"
+              >
+                <ArrowDown aria-hidden />
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() =>
+                  void edit((current) =>
+                    wrapInBlock(current, [selected.path], t('builder.newBlock')),
+                  )
+                }
+                data-testid="builder-wrap"
+              >
+                <Layers aria-hidden />
+                {t('builder.wrap')}
+              </Button>
+            </>
+          )}
+          {selected && (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => actions.remove(selected)}
+              aria-label={t('builder.remove')}
+              data-testid="builder-remove"
+            >
+              <Trash2 aria-hidden />
+            </Button>
+          )}
+        </div>
+        <div className="min-h-0 flex-1 overflow-auto p-3">
+          {view.blocks.length === 0 ? (
+            <p className="text-sm text-muted-foreground" data-testid="builder-empty">
+              {t('builder.empty')}
+            </p>
+          ) : (
+            <BlockTree
+              blocks={view.blocks}
+              selectedId={selectedId}
+              diagnostics={list}
+              actions={actions}
+            />
+          )}
+          {view.blocks.length > 0 && !hasPlays && (
+            <p className="pt-2 text-xs text-muted-foreground">{t('builder.taskFile')}</p>
+          )}
+        </div>
+      </section>
+
+      <aside className="flex w-80 shrink-0 flex-col" aria-label={t('builder.side')}>
+        <div role="tablist" className="flex border-b">
+          {(['form', 'palette'] as const).map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={side === id}
+              onClick={() => setSide(id)}
+              data-testid={`builder-tab-${id}`}
+              className={cn(
+                'flex-1 px-3 py-1.5 text-sm outline-none focus-visible:ring-[2px] focus-visible:ring-ring/60',
+                side === id
+                  ? 'bg-accent text-accent-foreground'
+                  : 'text-muted-foreground hover:bg-accent/50',
+              )}
+            >
+              {t(`builder.tab.${id}`)}
+            </button>
+          ))}
+        </div>
+        <div className="flex min-h-0 flex-1 flex-col overflow-auto">
+          {side === 'palette' && <Palette onAdd={addModule} />}
+          {side === 'form' &&
+            (selected && selected.type !== 'play' && selected.type !== 'raw' ? (
+              <TaskForm text={text} block={selected} onChange={onField} />
+            ) : (
+              <p className="p-4 text-sm text-muted-foreground" data-testid="builder-pick">
+                {selected?.type === 'raw' ? t('builder.rawHint') : t('builder.pick')}
+              </p>
+            ))}
+        </div>
+      </aside>
+    </div>
+  )
+}
+
+/** The block at a path in a tree of blocks. */
+function findAt(blocks: Block[], path: Block['path']): Block | undefined {
+  for (const block of blocks) {
+    if (block.path.length === path.length && block.path.every((part, i) => part === path[i]))
+      return block
+    for (const section of block.sections) {
+      const found = findAt(section.blocks, path)
+      if (found) return found
+    }
+  }
+  return undefined
+}

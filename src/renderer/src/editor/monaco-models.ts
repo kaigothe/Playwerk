@@ -1,3 +1,4 @@
+import { minimalEdit } from './minimal-edit'
 import type { editor, IRange } from 'monaco-editor'
 import type { EditorLanguage } from './languages'
 import type { MonacoApi } from './monaco'
@@ -97,6 +98,32 @@ export function createMonacoModels(monaco: MonacoApi): EditorRuntime['models'] {
         ],
         () => null,
       )
+    },
+    setText(id, text) {
+      const { model } = get(id)
+      // Only the lines that differ are replaced: the cursor, the folds and the undo history of the
+      // rest stay as they are, and undo takes back the whole change in one step.
+      const edit = minimalEdit(model.getValue(), text)
+      if (!edit) return
+      const from = model.getPositionAt(edit.start)
+      const to = model.getPositionAt(edit.end)
+      model.pushStackElement()
+      model.pushEditOperations(
+        [],
+        [
+          {
+            range: {
+              startLineNumber: from.lineNumber,
+              startColumn: from.column,
+              endLineNumber: to.lineNumber,
+              endColumn: to.column,
+            },
+            text: edit.text,
+          },
+        ],
+        () => null,
+      )
+      model.pushStackElement()
     },
     insertText(id, line, text, atEnd) {
       const { model } = get(id)

@@ -17,6 +17,8 @@ export interface EditorModels {
   ensureFinalNewline?: (id: string) => void
   /** Puts text in front of a line (1-based), or after the last line when `atEnd`; one edit the user can undo. Optional. */
   insertText?: (id: string, line: number, text: string, atEnd: boolean) => void
+  /** Makes the text this one with the smallest edit (only the lines that differ); one step in the undo history. Optional. */
+  setText?: (id: string, text: string) => void
   /** The text now is what is on disk. */
   markSaved: (id: string) => void
   isDirty: (id: string) => boolean
