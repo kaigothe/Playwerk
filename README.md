@@ -158,6 +158,17 @@ npm run dev
 
 Dann einen Ordner mit einem Ansible-Projekt öffnen (Dialog oder per Ziehen und Ablegen).
 
+**Wenn der Start mit „Electron uninstall“ abbricht**
+
+Dann fehlt das Electron-Programm selbst: `npm install` lädt es in einem eigenen Schritt (`postinstall` des Pakets `electron`) nach, und der ist nicht gelaufen. Ursachen sind ein abgebrochener Download, eine gesperrte Verbindung oder `ignore-scripts` (als Option oder in der npm-Einstellung). Abhilfe im Projektordner:
+
+```bash
+node node_modules/electron/install.js   # lädt das fehlende Programm nach
+npm run dev
+```
+
+Hilft das nicht, das Paket neu installieren (`rm -rf node_modules/electron && npm install`). Prüfen, ob es geklappt hat: `ls node_modules/electron/dist` zeigt dann Dateien. Steht `npm config get ignore-scripts` auf `true`, mit `npm config set ignore-scripts false` zurückstellen und neu installieren.
+
 **Plattformen:** macOS und Linux werden laufend genutzt und in der CI getestet. Windows mit WSL2 ist gebaut, aber noch nicht auf echter Hardware geprüft.
 
 ## Entwicklung
