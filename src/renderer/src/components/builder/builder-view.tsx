@@ -21,6 +21,9 @@ import { BlockTree, type TreeActions } from './block-tree'
 import { Palette } from './palette'
 import { TaskForm } from './task-form'
 
+/** Below this width the flow and the side panel do not fit next to each other. */
+const NARROW_PX = 760
+
 /** Where the path of the block that is put at `target` will be. */
 const pathOf = (target: Target): Block['path'] =>
   target.parent ? [...target.parent, target.section!, target.index] : [target.index]
@@ -52,6 +55,19 @@ export function BuilderView({ tabId, path }: { tabId: string; path: string }) {
   const message = useBuilderStore((state) => state.message)
   const setMessage = useBuilderStore((state) => state.setMessage)
   const [view, setView] = useState<View>()
+  // With little room (a small window) the side panel goes below the flow, not next to it.
+  // (The element is kept in state, not in a ref: it appears only once the text has been read.)
+  const [frame, setFrame] = useState<HTMLDivElement | null>(null)
+  const [stacked, setStacked] = useState(false)
+  useEffect(() => {
+    const element = frame
+    if (!element) return
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setStacked(entry.contentRect.width < NARROW_PX)
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [frame])
   const [side, setSide] = useState<'form' | 'palette'>('palette')
   const lastBlocks = useRef<Block[]>([])
   /** Where a block that was just added will be: it is selected as soon as the text is read again. */
@@ -216,8 +232,15 @@ export function BuilderView({ tabId, path }: { tabId: string; path: string }) {
   const list = diagnostics ?? []
 
   return (
-    <div className="flex min-h-0 flex-1" data-testid="builder">
-      <section className="flex min-w-0 flex-1 flex-col border-r" aria-label={t('builder.flow')}>
+    <div
+      ref={setFrame}
+      className={cn('flex min-h-0 flex-1', stacked && 'flex-col')}
+      data-testid="builder"
+    >
+      <section
+        className={cn('flex min-h-0 min-w-0 flex-1 flex-col', stacked ? 'border-b' : 'border-r')}
+        aria-label={t('builder.flow')}
+      >
         {view.error && (
           <p
             role="alert"
@@ -323,7 +346,10 @@ export function BuilderView({ tabId, path }: { tabId: string; path: string }) {
         </div>
       </section>
 
-      <aside className="flex w-80 shrink-0 flex-col" aria-label={t('builder.side')}>
+      <aside
+        className={cn('flex shrink-0 flex-col', stacked ? 'h-2/5 min-h-0' : 'w-80')}
+        aria-label={t('builder.side')}
+      >
         <div role="tablist" className="flex border-b">
           {(['form', 'palette'] as const).map((id) => (
             <button
