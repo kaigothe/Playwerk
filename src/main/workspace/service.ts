@@ -6,6 +6,7 @@ import type {
   WorkspaceChange,
 } from '@shared/workspace'
 import type { Controller } from '../bridge/controller'
+import { GitReader } from '../git/reader'
 import { readGitStatus } from '../git/status'
 import { copyEntry, createEntry, createRole, renameEntry, revealPath, trashEntry } from './actions'
 import { readTextFile, statFiles, writeTextFile, type WriteOptions } from './files'
@@ -88,6 +89,11 @@ export class WorkspaceService {
 
   async stat(paths: string[]): Promise<Record<string, FileStat | null>> {
     return statFiles(await this.root(), paths)
+  }
+
+  /** The reader for Git questions of the project that is open. */
+  async gitReader(): Promise<GitReader> {
+    return new GitReader(await this.deps.getController(), await this.root())
   }
 
   async gitStatus(): Promise<GitStatus> {
