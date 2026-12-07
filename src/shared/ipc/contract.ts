@@ -1,4 +1,4 @@
-import type { GitIdentity } from '../git-write'
+import type { GitIdentity, GitProgressEvent } from '../git-write'
 import type { CommitFile, FileDiff, GitChange, GitLogPage, GitOverview, GitRead } from '../git'
 import { z } from 'zod'
 import type {
@@ -700,6 +700,11 @@ export const ipcContract = {
   git: {
     /** Branch and state of each file; `isRepo: false` outside a repository, never an error. */
     status: procedure(z.undefined()).returns<GitStatus>(),
+    /**
+     * `git fetch --prune` of the project, with the progress Git prints. Cancellable; a failure
+     * ends the stream with an error whose text starts with the reason (`no-auth`, `unreachable` …).
+     */
+    fetch: stream(z.undefined()).emits<GitProgressEvent>(),
     /** The name and e-mail Git would use for a commit here. */
     identity: procedure(z.undefined()).returns<GitIdentity>(),
     /** Writes the identity for all repositories or only this one. */
