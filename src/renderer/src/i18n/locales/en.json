@@ -320,7 +320,8 @@
       "close": "Close side panel",
       "open": "Open side panel",
       "searchText": "This is where the AI search is to suggest Ansible modules for the selected text, locally on this computer.",
-      "searchPlan": "Planned in M3-10."
+      "searchPlan": "Planned in M3-10.",
+      "preview": "Preview"
     }
   },
   "vault": {
@@ -983,6 +984,36 @@
     "returns": "Return values",
     "notes": "Notes",
     "authors": "Authors"
+  },
+  "preview": {
+    "noTemplate": "Open a template file (.j2 or in a templates folder) to render it for a server.",
+    "host": "Server",
+    "noHosts": "No inventory",
+    "play": "Play (its variables are part of it)",
+    "noPlay": "No play, just the inventory",
+    "extra": "Own variables (YAML)",
+    "extraPlaceholder": "http_port: 8080",
+    "roleNote": "The defaults of the role \"{{role}}\" fill in what is set nowhere else.",
+    "render": "Render",
+    "auto": "Render again when saved",
+    "dest": "Target file on the server",
+    "destPlaceholder": "Target file on the server, e.g. /etc/nginx/site.conf",
+    "diff": "Diff to server",
+    "diffHint": "Compares with the file on the server. Nothing is changed.",
+    "rendering": "Rendering …",
+    "comparing": "Comparing with the server …",
+    "rendered": "Rendered for {{host}} in {{ms}} ms.",
+    "fromRole": "From the role: {{names}}",
+    "diffChanged": "Differences to the file on {{host}} (nothing was changed):",
+    "diffSame": "The file on {{host}} is as the template makes it.",
+    "gotoLine": "Go to line {{line}}",
+    "no-inventory": "The project has no inventory.",
+    "no-ansible": "Ansible was not found (see Settings).",
+    "vault-locked": "The inventory needs the vault: unlock it and try again.",
+    "not-found": "The template file does not exist (any more).",
+    "invalid-extra": "The own variables are no YAML with name: value.",
+    "failed": "Ansible could not run it.",
+    "savedNote": "The saved file is what gets rendered."
   },
   "palette": {
     "title": "Command palette",

@@ -320,7 +320,8 @@
       "close": "Seitenpanel schließen",
       "open": "Seitenpanel öffnen",
       "searchText": "Hier soll die KI-Suche zum markierten Text passende Ansible-Module vorschlagen, lokal auf diesem Rechner.",
-      "searchPlan": "Geplant in M3-10."
+      "searchPlan": "Geplant in M3-10.",
+      "preview": "Vorschau"
     }
   },
   "vault": {
@@ -983,6 +984,36 @@
     "returns": "Rückgabewerte",
     "notes": "Hinweise",
     "authors": "Autoren"
+  },
+  "preview": {
+    "noTemplate": "Öffne eine Template-Datei (.j2 oder im Ordner templates), um sie für einen Server zu rendern.",
+    "host": "Server",
+    "noHosts": "Kein Inventar",
+    "play": "Play (seine Variablen gehören dazu)",
+    "noPlay": "Kein Play, nur das Inventar",
+    "extra": "Eigene Variablen (YAML)",
+    "extraPlaceholder": "http_port: 8080",
+    "roleNote": "Die Vorgaben der Rolle „{{role}}“ füllen auf, was sonst nirgends gesetzt ist.",
+    "render": "Rendern",
+    "auto": "Beim Speichern neu rendern",
+    "dest": "Zieldatei auf dem Server",
+    "destPlaceholder": "Zieldatei auf dem Server, z. B. /etc/nginx/site.conf",
+    "diff": "Diff zum Server",
+    "diffHint": "Vergleicht mit der Datei auf dem Server. Es wird nichts geändert.",
+    "rendering": "Wird gerendert …",
+    "comparing": "Wird mit dem Server verglichen …",
+    "rendered": "Gerendert für {{host}} in {{ms}} ms.",
+    "fromRole": "Aus der Rolle: {{names}}",
+    "diffChanged": "Unterschiede zur Datei auf {{host}} (nichts wurde geändert):",
+    "diffSame": "Die Datei auf {{host}} ist, wie das Template sie macht.",
+    "gotoLine": "Zu Zeile {{line}}",
+    "no-inventory": "Es gibt kein Inventar im Projekt.",
+    "no-ansible": "Ansible wurde nicht gefunden (siehe Einstellungen).",
+    "vault-locked": "Das Inventar braucht den Vault: entsperre ihn und versuche es noch einmal.",
+    "not-found": "Die Template-Datei gibt es nicht (mehr).",
+    "invalid-extra": "Die eigenen Variablen sind kein YAML mit Name: Wert.",
+    "failed": "Ansible konnte es nicht ausführen.",
+    "savedNote": "Gerendert wird die gespeicherte Datei."
   },
   "palette": {
     "title": "Befehlspalette",

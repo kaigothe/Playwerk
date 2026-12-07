@@ -1,4 +1,4 @@
-import { mkdtemp } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -10,6 +10,7 @@ import { MonitorService } from '../../src/main/monitor/service'
 import { SYSTEM_SAMPLE_COMMAND, parseSystemSample } from '../../src/shared/system-info'
 import { TerminalService } from '../../src/main/ssh/terminal-service'
 import { LiveService } from '../../src/main/live/service'
+import { TemplateService } from '../../src/main/template/service'
 import { RunService } from '../../src/main/run/service'
 import { LocalController } from '../../src/main/bridge/local-controller'
 import { testConnection } from '../../src/main/inventory/connection-test'
@@ -408,5 +409,68 @@ describe.runIf(process.env['PLAYWERK_TEST_HOSTS'] === '1')('SSH test hosts', () 
       await t.done
       await t.svc.disconnect()
     }, 60_000)
+  })
+  describe('template preview', () => {
+    it('shows the difference to the file on the server, and leaves the file as it is', async () => {
+      const base = await mkdtemp(join(tmpdir(), 'playwerk-tpl-hosts-'))
+      const root = join(base, 'project')
+      await mkdir(join(root, 'inventory'), { recursive: true })
+      await mkdir(join(root, 'templates'))
+      await cp(inventory, join(root, 'inventory/hosts.yml'))
+      await cp(resolve(repoRoot, 'test/hosts/.keys'), join(root, 'inventory/.keys'), {
+        recursive: true,
+      })
+      await writeFile(
+        join(root, 'templates/motd.j2'),
+        'Welcome to {{ inventory_hostname }}\nline two\n',
+      )
+
+      const sources = { sources: ['inventory/hosts.yml'], preferred: 'inventory/hosts.yml' }
+      const controller = new LocalController(process.env as Record<string, string>)
+      const common = {
+        getRoot: () => Promise.resolve(root),
+        inventory: { sources: () => Promise.resolve(sources) },
+        controller: () => Promise.resolve(controller),
+        locateTool: (tool: string) => controller.which(tool),
+        toolEnv: () => Promise.resolve(process.env as Record<string, string>),
+        vaultSession: () => Promise.resolve(undefined),
+      }
+      const live = new LiveService({ ...common, cacheDir: () => join(base, 'cache') } as never)
+      const service = new TemplateService({ ...common, live })
+      const dest = '/tmp/playwerk-template-diff.txt'
+
+      // A file on the server that differs from the template.
+      await execFileAsync('ansible', [
+        '-i',
+        inventory,
+        'th-debian',
+        '-m',
+        'ansible.builtin.copy',
+        '-a',
+        `content="Welcome to old\nline two\n" dest=${dest}`,
+      ])
+      const result = await service.diff({ path: 'templates/motd.j2', host: 'th-debian', dest })
+      if (result.status !== 'ok') throw new Error(JSON.stringify(result))
+      expect(result.changed).toBe(true)
+      expect(result.diff).toContain('-Welcome to old')
+      expect(result.diff).toContain('+Welcome to th-debian')
+
+      // Nothing was changed on the server.
+      const { stdout } = await execFileAsync('ansible', [
+        '-i',
+        inventory,
+        'th-debian',
+        '-m',
+        'ansible.builtin.command',
+        '-a',
+        `cat ${dest}`,
+      ])
+      expect(stdout).toContain('Welcome to old')
+      expect(stdout).not.toContain('th-debian\nline')
+
+      // Rendered for the other server, the same template reads differently.
+      const rendered = await service.render({ path: 'templates/motd.j2', host: 'th-rocky' })
+      expect(rendered).toMatchObject({ status: 'ok', text: 'Welcome to th-rocky\nline two\n' })
+    }, 180_000)
   })
 })

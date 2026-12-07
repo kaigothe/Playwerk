@@ -22,7 +22,7 @@ export function isPlanned(section: Section): section is PlannedSection {
   return (plannedSections as readonly string[]).includes(section)
 }
 
-export type EditorPanel = 'lint' | 'search'
+export type EditorPanel = 'lint' | 'preview' | 'search'
 export type RunTab = 'run' | 'check'
 export type RunMode = 'check' | 'run'
 

@@ -34,6 +34,7 @@ import type { LibraryResult, SetDescriptionResult } from '../var-library'
 import type { AppInfo } from '../app-info'
 import type { ConnectionResult, TerminalEvent } from '../terminal'
 import type { Series } from '../monitor'
+import type { DiffReply, RenderReply, TemplateContext } from '../template'
 import { PLUGIN_TYPES, type DetailReply, type IndexStatus, type SearchReply } from '../modules'
 import type { SystemSampleReply } from '../system-info'
 import type { RecordingExportResult, RecordingInfo, RecordingReadResult } from '../recording'
@@ -141,6 +142,16 @@ const inventoryChange = z.discriminatedUnion('type', [
   z.object({ type: z.literal('removeGroup'), name }),
   z.object({ type: z.literal('moveGroup'), name, parent: name.optional() }),
 ])
+
+const templateRequest = z.object({
+  path: z.string().min(1).max(4096),
+  host: z.string().min(1).max(200),
+  source: z.string().min(1).max(4096).optional(),
+  play: z
+    .object({ playbook: z.string().min(1).max(4096), play: z.string().min(1).max(500) })
+    .optional(),
+  extraVars: z.string().max(100_000).optional(),
+})
 
 export const ipcContract = {
   app: {
@@ -283,6 +294,16 @@ export const ipcContract = {
     rebuild: procedure(z.undefined()).returns<void>(),
     /** The state of the index (reading with progress, ready, failed); the current one first. Ends when cancelled. */
     status: stream(z.object({})).emits<IndexStatus>(),
+  },
+  template: {
+    /** A template as Ansible renders it for one server (nothing is changed anywhere). */
+    render: procedure(templateRequest).returns<RenderReply>(),
+    /** The difference between the template, rendered for a server, and the file on that server (a check run). */
+    diff: procedure(
+      templateRequest.extend({ dest: z.string().min(1).max(1024) }),
+    ).returns<DiffReply>(),
+    /** The plays of the project and the targets its tasks give for this template. */
+    context: procedure(z.object({ path: z.string().min(1).max(4096) })).returns<TemplateContext>(),
   },
   vault: {
     /** Which vault IDs the project knows and whether each is unlocked. Passwords kept in the keychain are taken up here. */

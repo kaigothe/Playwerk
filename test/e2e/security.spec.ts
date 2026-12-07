@@ -38,6 +38,7 @@ test('renderer has no access to Node.js or Electron internals', async ({ window:
       'settings',
       'shell',
       'system',
+      'template',
       'terminal',
       'vault',
       'workspace',

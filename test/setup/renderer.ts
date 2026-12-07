@@ -142,6 +142,11 @@ const playwerk: IpcClient & PlatformApi = {
     convert: () => Promise.resolve({ ok: true, value: { status: 'failed', message: '' } }),
     testConnection: () => () => undefined,
   },
+  template: {
+    render: () => Promise.resolve({ ok: true, value: { status: 'not-found' } }),
+    diff: () => Promise.resolve({ ok: true, value: { status: 'not-found' } }),
+    context: () => Promise.resolve({ ok: true, value: { plays: [], dests: [] } }),
+  },
   modules: {
     search: () =>
       Promise.resolve({
