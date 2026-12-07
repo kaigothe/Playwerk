@@ -8,6 +8,7 @@ import type {
   LspLanguageId,
   LspStatus,
 } from '@shared/lsp'
+import { docCommentLines } from '@shared/doc-comments'
 import { log } from '../log'
 import { normaliseRelative } from '../workspace/safe-path'
 import {
@@ -171,7 +172,11 @@ export class LspService {
     const path = this.pathFor(published.uri)
     const document = path === undefined ? undefined : this.documents.get(path)
     if (path === undefined || !document) return
-    document.server = convertDiagnostics(published.diagnostics)
+    // The server's ansible-lint does not know the `#|` documentation lines: nothing on them counts.
+    const docLines = new Set(docCommentLines(document.text))
+    document.server = convertDiagnostics(published.diagnostics).filter(
+      (diagnostic) => !docLines.has(diagnostic.line),
+    )
     this.emit({ type: 'diagnostics', path, diagnostics: [...document.server, ...document.own] })
   }
 
