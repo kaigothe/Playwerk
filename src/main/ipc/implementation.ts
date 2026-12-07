@@ -17,6 +17,7 @@ import {
   languageServerEntry,
   vaultClientProgram,
 } from '../bridge/resources'
+import { GitCommandError, GitWriteInputError } from '../git/writer'
 import { getController, getToolEnv, locateTool } from '../bridge/service'
 import { isDirectory } from '../project/detect'
 import { ConfigWriteError } from '../project/config'
@@ -111,6 +112,7 @@ function toUserSettings(stored: {
 const workspace = new WorkspaceService({
   getRoot: async () => (await (await getProjects()).current())?.path,
   getController,
+  getEnv: getToolEnv,
   trash: (absolute) => shell.trashItem(absolute),
   show: (absolute) => shell.showItemInFolder(absolute),
 })
@@ -518,6 +520,9 @@ async function filesCall<T>(call: () => Promise<T>): Promise<T> {
         error.message,
       )
     if (error instanceof ConfigWriteError) throw new IpcFailure('invalid-input', error.message)
+    if (error instanceof GitWriteInputError) throw new IpcFailure('invalid-input', error.message)
+    if (error instanceof GitCommandError)
+      throw new IpcFailure('internal', `${error.code}: ${error.message}`)
     if (error instanceof RunInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof CheckInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof TemplateInputError) throw new IpcFailure('invalid-input', error.message)
@@ -772,6 +777,11 @@ export const ipcImplementation: IpcImplementation = {
 
   git: {
     status: () => filesCall(() => workspace.gitStatus()),
+    identity: () => filesCall(() => workspace.gitWriter().then((writer) => writer.identity())),
+    setIdentity: ({ name, email, scope }) =>
+      filesCall(() =>
+        workspace.gitWriter().then((writer) => writer.setIdentity({ name, email }, scope)),
+      ),
   },
 
   modules: {

@@ -74,6 +74,8 @@ const playwerk: IpcClient & PlatformApi = {
     disconnect: () => Promise.resolve({ ok: true, value: undefined }),
   },
   git: {
+    identity: () => Promise.resolve({ ok: true, value: {} }),
+    setIdentity: () => Promise.resolve({ ok: true, value: undefined }),
     status: () => Promise.resolve({ ok: true, value: { isRepo: false, files: {}, dirtyDirs: [] } }),
   },
   ai: {

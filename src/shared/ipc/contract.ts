@@ -1,3 +1,4 @@
+import type { GitIdentity } from '../git-write'
 import { z } from 'zod'
 import type {
   CheckResult,
@@ -698,6 +699,16 @@ export const ipcContract = {
   git: {
     /** Branch and state of each file; `isRepo: false` outside a repository, never an error. */
     status: procedure(z.undefined()).returns<GitStatus>(),
+    /** The name and e-mail Git would use for a commit here. */
+    identity: procedure(z.undefined()).returns<GitIdentity>(),
+    /** Writes the identity for all repositories or only this one. */
+    setIdentity: procedure(
+      z.object({
+        name: z.string().min(1).max(200),
+        email: z.string().min(3).max(200),
+        scope: z.enum(['global', 'local']),
+      }),
+    ).returns<void>(),
   },
   settings: {
     get: procedure(z.undefined()).returns<UserSettings>(),

@@ -7,6 +7,7 @@ import type {
 } from '@shared/workspace'
 import type { Controller } from '../bridge/controller'
 import { readGitStatus } from '../git/status'
+import { writerFor, type GitWriter } from '../git/writer'
 import { copyEntry, createEntry, createRole, renameEntry, revealPath, trashEntry } from './actions'
 import { readTextFile, statFiles, writeTextFile, type WriteOptions } from './files'
 import { listPaths } from './paths'
@@ -29,6 +30,8 @@ export interface WorkspaceDeps {
   trash: (absolute: string) => Promise<void>
   /** Shows an absolute path in the system's file manager. */
   show: (absolute: string) => void
+  /** The environment the tools run with (PATH, SSH agent); empty when unknown. */
+  getEnv?: () => Promise<Record<string, string>>
   debounceMs?: number
 }
 
@@ -88,6 +91,12 @@ export class WorkspaceService {
 
   async stat(paths: string[]): Promise<Record<string, FileStat | null>> {
     return statFiles(await this.root(), paths)
+  }
+
+  /** The queue for everything that changes the repository of the project that is open. */
+  async gitWriter(): Promise<GitWriter> {
+    const env = (await this.deps.getEnv?.()) ?? {}
+    return writerFor(await this.root(), await this.deps.getController(), env)
   }
 
   async gitStatus(): Promise<GitStatus> {
