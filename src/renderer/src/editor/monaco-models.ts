@@ -98,6 +98,30 @@ export function createMonacoModels(monaco: MonacoApi): EditorRuntime['models'] {
         () => null,
       )
     },
+    insertText(id, line, text, atEnd) {
+      const { model } = get(id)
+      const where = atEnd
+        ? { line: model.getLineCount(), column: model.getLineMaxColumn(model.getLineCount()) }
+        : { line: Math.min(line, model.getLineCount()), column: 1 }
+      // A stop in the undo history in front of it: undo takes back just this.
+      model.pushStackElement()
+      model.pushEditOperations(
+        [],
+        [
+          {
+            range: {
+              startLineNumber: where.line,
+              startColumn: where.column,
+              endLineNumber: where.line,
+              endColumn: where.column,
+            },
+            text,
+          },
+        ],
+        () => null,
+      )
+      model.pushStackElement()
+    },
     markSaved(id) {
       const entry = get(id)
       entry.savedVersion = entry.model.getAlternativeVersionId()

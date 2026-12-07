@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { planTaskInsert } from '@shared/task-insert'
 import type { IpcErrorCode } from '@shared/ipc/contract'
 import { languageFor } from '@renderer/editor/languages'
 import { applyMarkers } from '@renderer/editor/lsp-markers'
@@ -68,6 +69,11 @@ interface EditorState {
   reload: (id: string) => Promise<void>
   /** Window lost focus: saves the changed files when the setting asks for it. */
   windowBlurred: () => void
+  /** Where the cursor was last in each tab (the editor is not on screen while another area is open). */
+  cursors: Record<string, { line: number; column: number }>
+  setCursor: (tabId: string, line: number, column: number) => void
+  /** Puts a task (YAML at indent 0) into the active file at the cursor; says why when it cannot. */
+  insertTask: (snippet: string) => Promise<'inserted' | 'no-file' | 'not-yaml'>
   /** Looks at which open files changed on disk. */
   checkExternal: () => Promise<void>
   /** A file or folder was renamed; its tabs follow. */
@@ -288,6 +294,28 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     activeId: undefined,
     closing: undefined,
     jump: undefined,
+    cursors: {},
+
+    setCursor: (tabId, line, column) =>
+      set((state) => ({ cursors: { ...state.cursors, [tabId]: { line, column } } })),
+
+    async insertTask(snippet) {
+      const tab = get().tabs.find((candidate) => candidate.id === get().activeId)
+      if (!tab || tab.status !== 'text' || tab.vaultId !== undefined) return 'no-file'
+      if (languageFor(tab.path) !== 'yaml') return 'not-yaml'
+      const { models } = await getRuntime()
+      if (!models.insertText || !models.has(tab.id)) return 'no-file'
+      const text = models.getValue(tab.id)
+      // Without a known cursor the task goes to the end of the file.
+      const line = get().cursors[tab.id]?.line ?? text.split('\n').length
+      const plan = planTaskInsert(text, line, snippet)
+      models.insertText(tab.id, plan.line, plan.text, plan.atEnd)
+      set((state) => ({
+        jump: { tabId: tab.id, target: { line: plan.firstLine }, serial: jumpSerial++ },
+        cursors: { ...state.cursors, [tab.id]: { line: plan.firstLine, column: 1 } },
+      }))
+      return 'inserted'
+    },
 
     async openFile(path, target) {
       const existing = get().tabs.find((tab) => tab.path === path)
@@ -488,7 +516,7 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       }
       if (ids.length > 0)
         void getRuntime().then(({ models }) => ids.forEach((id) => models.dispose(id)))
-      set({ tabs: [], activeId: undefined, closing: undefined, jump: undefined })
+      set({ tabs: [], activeId: undefined, closing: undefined, jump: undefined, cursors: {} })
     },
   }
 })

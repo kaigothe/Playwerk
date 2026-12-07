@@ -20,6 +20,7 @@ import { UnlockDialog } from '@renderer/components/vault/unlock-dialog'
 import { EditorView } from '@renderer/components/editor/editor-view'
 import { InventoryView } from '@renderer/views/inventory-view'
 import { ProjectView } from '@renderer/views/project-view'
+import { ModulesView } from '@renderer/views/modules-view'
 import { PlannedView } from '@renderer/views/planned-view'
 import { VariablesView } from '@renderer/views/variables-view'
 import { RunView } from '@renderer/views/run-view'
@@ -43,6 +44,7 @@ function CurrentView() {
       // Drawn by the shell below: its terminals must stay connected while another area is open.
       return null
     case 'modules':
+      return <ModulesView />
     case 'builder':
     case 'vault':
       return <PlannedView section={section} />

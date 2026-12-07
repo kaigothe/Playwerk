@@ -25,6 +25,7 @@ import { getProjects, getSettings } from '../settings/service'
 import type { StoredSettings } from '../settings/store'
 import { isAllowedExternalUrl } from '../security/urls'
 import { ModuleDocs } from '../lsp/docs'
+import { ModuleCatalog } from '../modules/catalog'
 import { LspService } from '../lsp/service'
 import { createLanguageServerHost } from '../lsp/setup'
 import { mkdir, writeFile, chmod } from 'node:fs/promises'
@@ -309,6 +310,14 @@ const inventoryEditor = new InventoryEditor({
   inventory: inventoryService,
 })
 
+export const moduleCatalog = new ModuleCatalog({
+  controller: getController,
+  findTool: locateTool,
+  env: getToolEnv,
+  cwd: async () => (await (await getProjects()).current())?.path,
+  cacheFile: join(app.getPath('userData'), 'module-index.json'),
+})
+
 export const lspService = new LspService({
   getRoot: async () => (await (await getProjects()).current())?.path,
   docs: new ModuleDocs({
@@ -546,6 +555,28 @@ export const ipcImplementation: IpcImplementation = {
 
   git: {
     status: () => filesCall(() => workspace.gitStatus()),
+  },
+
+  modules: {
+    search: ({ query, collection, type, limit }) =>
+      filesCall(() =>
+        moduleCatalog.query({
+          query,
+          ...(collection && { collection }),
+          ...(type && { type }),
+          ...(limit !== undefined && { limit }),
+        }),
+      ),
+    detail: ({ name, type }) => filesCall(() => moduleCatalog.detail(name, type)),
+    rebuild: () => filesCall(() => moduleCatalog.rebuild()),
+    status: async (_input, sink, signal) => {
+      sink.next(moduleCatalog.status)
+      const unsubscribe = moduleCatalog.subscribe((status) => sink.next(status))
+      await new Promise<void>((resolve) =>
+        signal.addEventListener('abort', () => resolve(), { once: true }),
+      )
+      unsubscribe()
+    },
   },
 
   vault: {

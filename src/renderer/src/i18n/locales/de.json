@@ -792,10 +792,6 @@
   },
   "planned": {
     "badge": "Soll gebaut werden",
-    "modules": {
-      "text": "Hier sollen alle Ansible-Module durchsucht und mit Beispielen eingefügt werden können, auch mit einer Suche in eigenen Worten.",
-      "plan": "Geplant in M3-08 und M3-10."
-    },
     "builder": {
       "text": "Hier sollen Tasks per Klick aus Bausteinen zusammengesetzt werden, im Wechsel mit dem YAML-Text.",
       "plan": "Geplant in M4-02 und M4-03."
@@ -933,5 +929,58 @@
     "chartLabel": "Verlauf {{metric}}, 24 Stunden",
     "hoursAgo": "vor {{hours}} Std",
     "nowLabel": "jetzt"
+  },
+  "modules": {
+    "search": "Module suchen",
+    "searchPlaceholder": "Module und Plugins suchen …",
+    "collection": "Collection",
+    "allCollections": "Alle Collections",
+    "kind": "Art",
+    "allTypes": "Alle Arten",
+    "type": {
+      "module": "Modul",
+      "lookup": "Lookup",
+      "filter": "Filter",
+      "test": "Test",
+      "inventory": "Inventar-Plugin",
+      "callback": "Callback",
+      "connection": "Verbindung",
+      "become": "Become"
+    },
+    "count_one": "1 Treffer",
+    "count_other": "{{count}} Treffer",
+    "countMore": "Die besten {{shown}} von {{total}} Treffern. Grenze die Suche ein.",
+    "pick": "Wähle links ein Modul, um seine Dokumentation zu lesen.",
+    "loadingDetail": "Dokumentation wird geladen …",
+    "noAnsible": "ansible-doc wurde nicht gefunden. Installiere Ansible (siehe Einstellungen).",
+    "notFound": "Zu diesem Eintrag gibt es keine Dokumentation.",
+    "rebuild": "Index neu aufbauen",
+    "status": {
+      "idle": "Der Index wird vorbereitet …",
+      "list": "Namen werden gelesen …",
+      "details": "Texte werden gelesen: {{done}} von {{total}}. Die Suche geht schon.",
+      "ready": "{{count}} Einträge im Index.",
+      "readyCache": "{{count}} Einträge im Index (aus dem Zwischenspeicher).",
+      "problems_one": "Eines ließ sich nicht lesen.",
+      "problems_other": "{{count}} ließen sich nicht lesen.",
+      "failed": "Der Index konnte nicht aufgebaut werden."
+    },
+    "required": "Pflicht",
+    "aliases": "Auch",
+    "choices": "Auswahl",
+    "default": "Standard",
+    "since": "seit {{version}}",
+    "deprecated": "Veraltet.",
+    "insert": "In den Editor einfügen",
+    "insertOnlyModules": "Als Task lassen sich nur Module einfügen.",
+    "insertNoFile": "Öffne zuerst eine YAML-Datei im Editor.",
+    "insertNotYaml": "Die geöffnete Datei ist keine YAML-Datei.",
+    "copyExample": "Beispiel kopieren",
+    "description": "Beschreibung",
+    "parameters": "Parameter",
+    "examples": "Beispiele",
+    "returns": "Rückgabewerte",
+    "notes": "Hinweise",
+    "authors": "Autoren"
   }
 }

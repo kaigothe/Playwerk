@@ -151,13 +151,14 @@ export function MonacoHost({ tabId, path, onSave }: MonacoHostProps) {
       openLink: (url) => void window.playwerk.shell.openExternal({ url }),
     })
     const unwatchSettings = useSettingsStore.subscribe(() => docBlocks.refresh())
-    const subscription = instance.onDidChangeCursorPosition((event) =>
-      setCursor({
-        tabId: shownTab.current ?? '',
-        line: event.position.lineNumber,
-        column: event.position.column,
-      }),
-    )
+    const subscription = instance.onDidChangeCursorPosition((event) => {
+      const tab = shownTab.current ?? ''
+      setCursor({ tabId: tab, line: event.position.lineNumber, column: event.position.column })
+      // The editor goes away when another area is open: the position stays for inserting from there.
+      if (tab !== '') {
+        useEditorStore.getState().setCursor(tab, event.position.lineNumber, event.position.column)
+      }
+    })
     return () => {
       docWatchers.forEach((watcher) => watcher.dispose())
       unwatchSettings()

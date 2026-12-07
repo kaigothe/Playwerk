@@ -15,6 +15,8 @@ export interface EditorModels {
   trimTrailingWhitespace?: (id: string) => void
   /** Makes the text end with a line break (not for an empty text), as one edit the user can undo. Optional. */
   ensureFinalNewline?: (id: string) => void
+  /** Puts text in front of a line (1-based), or after the last line when `atEnd`; one edit the user can undo. Optional. */
+  insertText?: (id: string, line: number, text: string, atEnd: boolean) => void
   /** The text now is what is on disk. */
   markSaved: (id: string) => void
   isDirty: (id: string) => boolean

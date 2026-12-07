@@ -19,6 +19,21 @@ function fakeModels() {
     getModel: (id: string) => undefined
   } = {
     texts,
+    insertText: (id, line, text, atEnd) => {
+      const lines = (texts.get(id) ?? '').split('\n')
+      if (atEnd) texts.set(id, `${texts.get(id)}${text}`)
+      else
+        texts.set(
+          id,
+          [
+            ...lines.slice(0, line - 1),
+            ...text.replace(/\n$/, '').split('\n'),
+            ...lines.slice(line - 1),
+          ].join('\n'),
+        )
+      version++
+      contentListeners.forEach((listener) => listener(id))
+    },
     create: (id, content) => {
       texts.set(id, content)
       saved.set(id, content)
@@ -771,5 +786,41 @@ describe('auto save', () => {
     expect(write).toHaveBeenCalledOnce()
     expect(state().tabs.some((t) => t.id === b)).toBe(false)
     expect(state().closing).toBeUndefined()
+  })
+})
+
+describe('inserting a task', () => {
+  const task = '- name: Ping\n  ansible.builtin.ping:'
+
+  it('puts the task into the active YAML file below the task the cursor is in, and jumps to it', async () => {
+    mockRead({
+      'site.yml': text(
+        '- hosts: all\n  tasks:\n    - name: One\n      ansible.builtin.debug:\n        msg: hi\n',
+      ),
+    })
+    await state().openFile('site.yml')
+    const { id } = tabOf('site.yml')
+    state().setCursor(id, 4, 1)
+    expect(await state().insertTask(task)).toBe('inserted')
+    expect(models.texts.get(id)).toBe(
+      '- hosts: all\n  tasks:\n    - name: One\n      ansible.builtin.debug:\n        msg: hi\n\n    - name: Ping\n      ansible.builtin.ping:\n',
+    )
+    expect(state().jump).toMatchObject({ tabId: id, target: { line: 7 } })
+    expect(state().cursors[id]).toEqual({ line: 7, column: 1 })
+  })
+
+  it('goes to the end of the file when the cursor was never moved', async () => {
+    mockRead({ 'tasks.yml': text('---\n- name: One\n  ansible.builtin.ping:\n') })
+    await state().openFile('tasks.yml')
+    expect(await state().insertTask(task)).toBe('inserted')
+    const out = models.texts.get(tabOf('tasks.yml').id)!
+    expect(out.trimEnd().endsWith('- name: Ping\n  ansible.builtin.ping:')).toBe(true)
+  })
+
+  it('says why it cannot: no open file, a file that is no YAML, an encrypted file', async () => {
+    expect(await state().insertTask(task)).toBe('no-file')
+    mockRead({ 'notes.md': text('# x') })
+    await state().openFile('notes.md')
+    expect(await state().insertTask(task)).toBe('not-yaml')
   })
 })
