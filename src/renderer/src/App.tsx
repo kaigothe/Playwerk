@@ -20,6 +20,8 @@ import { UnlockDialog } from '@renderer/components/vault/unlock-dialog'
 import { EditorView } from '@renderer/components/editor/editor-view'
 import { InventoryView } from '@renderer/views/inventory-view'
 import { ProjectView } from '@renderer/views/project-view'
+import { CommandPalette } from '@renderer/components/palette/command-palette'
+import { useCommandPaletteShortcut } from '@renderer/hooks/use-command-palette-shortcut'
 import { ModulesView } from '@renderer/views/modules-view'
 import { PlannedView } from '@renderer/views/planned-view'
 import { VariablesView } from '@renderer/views/variables-view'
@@ -79,6 +81,7 @@ function Shell() {
   useConnections()
   useInventoryForEnvironments()
   useUnsavedGuard()
+  useCommandPaletteShortcut()
 
   // The editor is big; it loads while the user looks at the project, not at the first file.
   useEffect(() => {
@@ -136,6 +139,7 @@ function Shell() {
       </div>
       <UnlockDialog />
       <EnvironmentFrame />
+      <CommandPalette />
     </div>
   )
 }
