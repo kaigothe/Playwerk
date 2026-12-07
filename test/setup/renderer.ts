@@ -76,6 +76,10 @@ const playwerk: IpcClient & PlatformApi = {
   git: {
     status: () => Promise.resolve({ ok: true, value: { isRepo: false, files: {}, dirtyDirs: [] } }),
   },
+  ai: {
+    status: () => () => undefined,
+    selfTest: () => Promise.resolve({ ok: true, value: { status: 'no-model' } }),
+  },
   snippets: {
     list: () => Promise.resolve({ ok: true, value: { snippets: [], problems: [] } }),
     save: () => Promise.resolve({ ok: false, error: { code: 'not-found', message: 'not mocked' } }),

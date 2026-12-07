@@ -36,6 +36,13 @@ jobs:
           python -m pip install --upgrade ansible-core ansible-lint
           which ansible && ansible --version
       - run: npm ci
+      - name: Cache the AI model for the tests
+        uses: actions/cache@v6
+        with:
+          path: test/.cache/ai-model
+          key: ai-model-bekko-a8m-c721113
+      - name: Fetch the AI model (164 MB, cached)
+        run: npm run test:ai-model
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
@@ -64,6 +71,13 @@ jobs:
           python -m pip install --upgrade ansible-core ansible-lint
           which ansible-doc && ansible --version
       - run: npm ci
+      - name: Cache the AI model for the tests
+        uses: actions/cache@v6
+        with:
+          path: test/.cache/ai-model
+          key: ai-model-bekko-a8m-c721113
+      - name: Fetch the AI model (164 MB, cached)
+        run: npm run test:ai-model
       - name: Download Electron
         # Electron fetches its binary on first use; do it in its own step for clearer logs.
         run: node -e "require('electron')"
