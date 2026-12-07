@@ -13,6 +13,9 @@ import { errorMessageKey } from '@renderer/lib/ipc'
 import { useInventoryStore } from '@renderer/stores/inventory-store'
 import { useJinjaStore } from '@renderer/stores/jinja-store'
 
+/** While the module index is being read, an empty answer is asked for again after this long. */
+const RETRY_MS = 1500
+
 /** Filter or test names that begin with what is typed, from the module index (`ansible-doc`): the short name for ansible.builtin, else the full name. */
 function useNameSuggestions(kind: 'filter' | 'test' | undefined, prefix: string): string[] {
   const [found, setFound] = useState<{ key: string; names: string[] }>({ key: '', names: [] })
@@ -20,7 +23,8 @@ function useNameSuggestions(kind: 'filter' | 'test' | undefined, prefix: string)
   useEffect(() => {
     if (!kind) return
     let alive = true
-    const timer = setTimeout(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const ask = () => {
       void window.playwerk.modules
         .search({ query: prefix, type: kind, limit: 40 })
         .then((result) => {
@@ -39,8 +43,14 @@ function useNameSuggestions(kind: 'filter' | 'test' | undefined, prefix: string)
               hit.collection === 'ansible.builtin' ? hit.name.split('.').pop()! : hit.name,
             )
           setFound({ key, names: [...new Set(names)].slice(0, 8) })
+          // The index is still being read (it starts with the first question): ask again in a moment,
+          // so that the list fills by itself instead of staying empty until the next keystroke.
+          const state = result.value.status.state
+          if (names.length === 0 && (state === 'idle' || state === 'building'))
+            timer = setTimeout(ask, RETRY_MS)
         })
-    }, 120)
+    }
+    timer = setTimeout(ask, 120)
     return () => {
       alive = false
       clearTimeout(timer)
