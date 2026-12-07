@@ -67,9 +67,10 @@ test('several entries are chosen with Shift and Cmd/Ctrl, and moved or copied by
   expect(await exists(join(root, 'roles/x.yml'))).toBe(false)
 
   // Dropped on the empty part of the tree, an entry goes to the project folder.
-  await row('docs/x.yml').dragTo(page.getByTestId('explorer-scroll'), {
-    targetPosition: { x: 100, y: 600 },
-  })
+  const area = page.getByTestId('explorer-scroll')
+  const box = (await area.boundingBox())!
+  // Near the lower edge, below the last row, whatever the size of the window.
+  await row('docs/x.yml').dragTo(area, { targetPosition: { x: 100, y: box.height - 8 } })
   await expect(row('x.yml')).toBeVisible()
   expect(await exists(join(root, 'x.yml'))).toBe(true)
 
