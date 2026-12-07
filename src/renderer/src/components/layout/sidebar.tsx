@@ -3,6 +3,7 @@ import {
   Blocks,
   FileCode2,
   FolderOpen,
+  GitBranch,
   Lock,
   Moon,
   Package,
@@ -21,6 +22,7 @@ import { useThemeStore } from '@renderer/stores/theme-store'
 const icons: Record<Section, typeof FolderOpen> = {
   project: FolderOpen,
   editor: FileCode2,
+  git: GitBranch,
   inventory: Server,
   variables: Variable,
   modules: Package,
@@ -35,6 +37,7 @@ const icons: Record<Section, typeof FolderOpen> = {
 const mainSections: Section[] = [
   'project',
   'editor',
+  'git',
   'inventory',
   'variables',
   'modules',

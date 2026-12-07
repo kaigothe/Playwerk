@@ -24,6 +24,7 @@ import { InventoryView } from '@renderer/views/inventory-view'
 import { ProjectView } from '@renderer/views/project-view'
 import { CommandPalette } from '@renderer/components/palette/command-palette'
 import { useCommandPaletteShortcut } from '@renderer/hooks/use-command-palette-shortcut'
+import { GitView } from '@renderer/views/git-view'
 import { ModulesView } from '@renderer/views/modules-view'
 import { PlannedView } from '@renderer/views/planned-view'
 import { VariablesView } from '@renderer/views/variables-view'
@@ -38,6 +39,8 @@ function CurrentView() {
       return <ProjectView />
     case 'editor':
       return <EditorView />
+    case 'git':
+      return <GitView />
     case 'inventory':
       return <InventoryView />
     case 'variables':

@@ -57,14 +57,24 @@ export class GitReader {
     return result.exitCode === 0 ? result.stdout.trim() : undefined
   }
 
+  /** Git and the project's place in the repository, or why there is no repository to read. */
+  private async gate(): Promise<
+    { git: string; prefix: string } | { status: 'no-git' } | { status: 'no-repo' }
+  > {
+    const git = await this.git()
+    if (!git) return { status: 'no-git' }
+    const prefix = await this.prefix(git)
+    return prefix === undefined ? { status: 'no-repo' } : { git, prefix }
+  }
+
   private async hasHead(git: string): Promise<boolean> {
     return (await this.run(git, ['rev-parse', '--verify', '--quiet', 'HEAD'], 4096)).exitCode === 0
   }
 
   async changes(): Promise<GitRead<{ changes: GitChange[] }>> {
-    const git = await this.git()
-    const prefix = git ? await this.prefix(git) : undefined
-    if (!git || prefix === undefined) return { status: 'no-repo' }
+    const gate = await this.gate()
+    if ('status' in gate) return gate
+    const { git, prefix } = gate
     const result = await this.run(git, [
       'status',
       '--porcelain=v2',
@@ -81,8 +91,9 @@ export class GitReader {
   async diff(path: string): Promise<GitRead<{ diff: FileDiff }>> {
     const rel = normaliseRelative(path)
     if (rel === '') throw new GitInputError('A file is needed.')
-    const git = await this.git()
-    if (!git || (await this.prefix(git)) === undefined) return { status: 'no-repo' }
+    const gate = await this.gate()
+    if ('status' in gate) return gate
+    const { git } = gate
 
     const tracked =
       (await this.run(git, ['ls-files', '--error-unmatch', '--', rel], 4096)).exitCode === 0
@@ -105,8 +116,9 @@ export class GitReader {
   }
 
   async log(skip = 0): Promise<GitRead<GitLogPage>> {
-    const git = await this.git()
-    if (!git || (await this.prefix(git)) === undefined) return { status: 'no-repo' }
+    const gate = await this.gate()
+    if ('status' in gate) return gate
+    const { git } = gate
     if (!(await this.hasHead(git)))
       return { status: 'ok', commits: [], hasMore: false, hasUpstream: false }
 
@@ -137,8 +149,9 @@ export class GitReader {
 
   async commitFiles(sha: string): Promise<GitRead<{ files: CommitFile[] }>> {
     this.checkSha(sha)
-    const git = await this.git()
-    if (!git || (await this.prefix(git)) === undefined) return { status: 'no-repo' }
+    const gate = await this.gate()
+    if ('status' in gate) return gate
+    const { git } = gate
     // --root: the first commit has no parent; -m --first-parent: a merge is shown against its first parent.
     const result = await this.run(git, [
       'show',
@@ -158,8 +171,9 @@ export class GitReader {
     this.checkSha(sha)
     const rel = normaliseRelative(path)
     if (rel === '') throw new GitInputError('A file is needed.')
-    const git = await this.git()
-    if (!git || (await this.prefix(git)) === undefined) return { status: 'no-repo' }
+    const gate = await this.gate()
+    if ('status' in gate) return gate
+    const { git } = gate
     const result = await this.run(
       git,
       [
@@ -183,15 +197,27 @@ export class GitReader {
   }
 
   async overview(): Promise<GitRead<GitOverview>> {
-    const git = await this.git()
-    if (!git || (await this.prefix(git)) === undefined) return { status: 'no-repo' }
+    const gate = await this.gate()
+    if ('status' in gate) return gate
+    const { git } = gate
     const [branches, remotes, stashes] = await Promise.all([
       this.run(git, ['for-each-ref', `--format=${BRANCH_FORMAT}`, 'refs/heads', 'refs/remotes']),
       this.run(git, ['remote', '-v']),
       this.run(git, ['stash', 'list', `--format=${STASH_FORMAT}`]),
     ])
+    // A merge, a rebase or a cherry-pick that waits for the user: its marker ref exists.
+    const marker = async (ref: string) =>
+      (await this.run(git, ['rev-parse', '--verify', '--quiet', ref], 4096)).exitCode === 0
+    const operation = (await marker('MERGE_HEAD'))
+      ? ('merge' as const)
+      : (await marker('REBASE_HEAD'))
+        ? ('rebase' as const)
+        : (await marker('CHERRY_PICK_HEAD'))
+          ? ('cherry-pick' as const)
+          : undefined
     return {
       status: 'ok',
+      ...(operation ? { operation } : {}),
       branches: branches.exitCode === 0 ? parseBranches(branches.stdout) : [],
       remotes: remotes.exitCode === 0 ? parseRemotes(remotes.stdout) : [],
       stashes: stashes.exitCode === 0 ? parseStashes(stashes.stdout) : [],
