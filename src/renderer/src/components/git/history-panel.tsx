@@ -14,6 +14,7 @@ import { useExplorerStore } from '@renderer/stores/explorer-store'
 import { useGitHistoryStore } from '@renderer/stores/git-history-store'
 import { useGitStore } from '@renderer/stores/git-store'
 import { DiffView } from './diff-view'
+import { IdentityForm } from './identity-form'
 import { openInEditor } from './open-in-editor'
 import { relativeTime } from './relative-time'
 
@@ -67,6 +68,8 @@ function RevertDialog({
 }) {
   const { t } = useTranslation()
   const revert = useGitHistoryStore((state) => state.revert)
+  const failure = useGitHistoryStore((state) => state.revertError)
+  const clearFailure = useGitHistoryStore((state) => state.clearRevertError)
   const [busy, setBusy] = useState(false)
   return (
     <Dialog open={commit !== undefined} onOpenChange={(open) => !open && onClose()}>
@@ -77,12 +80,18 @@ function RevertDialog({
         <DialogDescription>
           {t('gitView.history.revertText', { subject: commit?.subject ?? '' })}
         </DialogDescription>
+        {failure?.code === 'no-identity' && <IdentityForm onDone={clearFailure} />}
+        {failure && failure.code !== 'no-identity' && (
+          <p className="text-sm text-destructive" data-testid="revert-error">
+            {failure.message}
+          </p>
+        )}
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>
             {t('explorer.dialog.cancel')}
           </Button>
           <Button
-            disabled={busy}
+            disabled={busy || failure?.code === 'no-identity'}
             data-testid="revert-confirm"
             onClick={() => {
               if (!commit) return
@@ -110,8 +119,8 @@ function Details() {
   const file = useGitHistoryStore((state) => state.file)
   const diff = useGitHistoryStore((state) => state.diff)
   const runs = useGitHistoryStore((state) => state.runs)
-  const revertError = useGitHistoryStore((state) => state.revertError)
   const selectFile = useGitHistoryStore((state) => state.selectFile)
+  const clearRevertError = useGitHistoryStore((state) => state.clearRevertError)
   const mode = useGitStore((state) => state.diffMode)
   const dirty = useExplorerStore((state) => Object.keys(state.git?.files ?? {}).length > 0)
   const [reverting, setReverting] = useState<CommitInfo | undefined>()
@@ -167,11 +176,6 @@ function Details() {
             {t('gitView.history.revert')}
           </Button>
         </p>
-        {revertError && (
-          <p className="text-sm text-destructive" data-testid="revert-error">
-            {revertError}
-          </p>
-        )}
         {runs.length > 0 && (
           <p className="text-xs text-muted-foreground" data-testid="commit-runs">
             {t('gitView.history.runs', { count: runs.length })}{' '}
@@ -219,7 +223,13 @@ function Details() {
           )}
         </div>
       </div>
-      <RevertDialog commit={reverting} onClose={() => setReverting(undefined)} />
+      <RevertDialog
+        commit={reverting}
+        onClose={() => {
+          clearRevertError()
+          setReverting(undefined)
+        }}
+      />
     </div>
   )
 }

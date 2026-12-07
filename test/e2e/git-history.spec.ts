@@ -86,3 +86,29 @@ test('history: revert is not offered while there are uncommitted changes', async
   await writeFile(join(root, 'a.yml'), 'dirty\n')
   await expect(page.getByTestId('commit-revert')).toBeDisabled()
 })
+
+test('history: a revert without a Git identity asks for name and e-mail, then goes through', async ({
+  window: page,
+}) => {
+  const root = await repoWith({ 'a.yml': 'a\n' })
+  await writeFile(join(root, 'a.yml'), 'b\n')
+  await git(root, 'commit', '-q', '-am', 'Change')
+  // An empty name is refused by Git whatever the machine's own configuration says.
+  await git(root, 'config', '--local', 'user.name', '')
+  await git(root, 'config', '--local', 'user.email', 'x@example.com')
+  await openProject(page, root)
+  await page.getByTestId('nav-git').click()
+  await page.getByTestId('git-tab-history').click()
+  await page.getByTestId('commit-revert').click()
+  await page.getByTestId('revert-confirm').click()
+  await expect(page.getByTestId('identity-form')).toBeVisible()
+  await expect(page.getByTestId('revert-confirm')).toBeDisabled()
+  await page.getByTestId('identity-name').fill('Test Person')
+  await page.getByTestId('identity-email').fill('test@example.com')
+  await page.getByTestId('identity-scope').selectOption('local')
+  await page.getByTestId('identity-save').click()
+  await expect(page.getByTestId('identity-form')).toHaveCount(0)
+  await page.getByTestId('revert-confirm').click()
+  await expect(page.getByTestId('commit-row').first()).toContainText('Revert')
+  expect((await git(root, 'rev-list', '--count', 'HEAD')).trim()).toBe('3')
+})

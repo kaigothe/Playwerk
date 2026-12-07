@@ -2,6 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { revertCommit } from '../../src/main/git/revert'
+import type { GitCommandError } from '../../src/main/git/writer'
 import { GitWriteInputError, GitWriter } from '../../src/main/git/writer'
 import { LocalController } from '../../src/main/bridge/local-controller'
 import { git, repoWith } from './git-helpers'
@@ -47,6 +48,23 @@ describe.skipIf(!gitAvailable && !isCI)('revertCommit with real Git', () => {
     await expect(revertCommit(writerIn(root), merge)).rejects.toThrow(/merge/i)
     await writeFile(join(root, 'a.yml'), 'dirty\n')
     await expect(revertCommit(writerIn(root), merge)).rejects.toBeInstanceOf(GitWriteInputError)
+  })
+
+  it('leaves the project clean when the commit cannot be made (no identity)', async () => {
+    const root = await repoWith({ 'a.yml': 'a\n' })
+    await writeFile(join(root, 'a.yml'), 'b\n')
+    await git(root, 'commit', '-q', '-am', 'Change')
+    const changed = await head(root)
+    // An empty name is refused by Git whatever the machine's own configuration says.
+    await git(root, 'config', '--local', 'user.name', '')
+    const env = { ...(process.env as Record<string, string>) }
+    delete env['GIT_AUTHOR_NAME']
+    delete env['GIT_COMMITTER_NAME']
+    const writer = new GitWriter(new LocalController(env), root, env)
+    const error = await revertCommit(writer, changed).catch((e: unknown) => e)
+    expect((error as GitCommandError).code).toBe('no-identity')
+    expect((await git(root, 'status', '--porcelain')).trim()).toBe('')
+    expect(await readFile(join(root, 'a.yml'), 'utf8')).toBe('b\n')
   })
 
   it('cancels a revert that conflicts and leaves the project as it was', async () => {

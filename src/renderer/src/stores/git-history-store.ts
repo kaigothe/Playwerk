@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import type { CommitFile, CommitInfo, FileDiff } from '@shared/git'
 import type { RunRecord } from '@shared/history'
 import { unwrap } from '@renderer/lib/ipc'
-import { failureOf } from './git-store'
+import { failureOf, type CommitFailure } from './git-store'
 
 interface Details {
   files: CommitFile[]
@@ -26,7 +26,8 @@ interface HistoryState {
   /** Runs and checks that were made with the selected commit as the project's state. */
   runs: RunRecord[]
   /** The last revert failed: the reason in words. */
-  revertError: string | undefined
+  revertError: CommitFailure | undefined
+  clearRevertError: () => void
   setFilter: (filter: { text?: string; author?: string }) => Promise<void>
   load: () => Promise<void>
   loadMore: () => Promise<void>
@@ -148,6 +149,7 @@ export const useGitHistoryStore = create<HistoryState>()((set, get) => {
         // no diff
       }
     },
+    clearRevertError: () => set({ revertError: undefined }),
     async revert(sha) {
       set({ revertError: undefined })
       try {
@@ -155,7 +157,7 @@ export const useGitHistoryStore = create<HistoryState>()((set, get) => {
         await get().load()
         return true
       } catch (error) {
-        set({ revertError: failureOf(error).message })
+        set({ revertError: failureOf(error) })
         return false
       }
     },
