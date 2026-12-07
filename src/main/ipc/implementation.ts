@@ -17,6 +17,7 @@ import {
   languageServerEntry,
   vaultClientProgram,
 } from '../bridge/resources'
+import { GitInputError } from '../git/reader'
 import { getController, getToolEnv, locateTool } from '../bridge/service'
 import { isDirectory } from '../project/detect'
 import { ConfigWriteError } from '../project/config'
@@ -518,6 +519,7 @@ async function filesCall<T>(call: () => Promise<T>): Promise<T> {
         error.message,
       )
     if (error instanceof ConfigWriteError) throw new IpcFailure('invalid-input', error.message)
+    if (error instanceof GitInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof RunInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof CheckInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof TemplateInputError) throw new IpcFailure('invalid-input', error.message)
@@ -772,6 +774,14 @@ export const ipcImplementation: IpcImplementation = {
 
   git: {
     status: () => filesCall(() => workspace.gitStatus()),
+    changes: () => filesCall(() => workspace.gitReader().then((reader) => reader.changes())),
+    diff: ({ path }) => filesCall(() => workspace.gitReader().then((reader) => reader.diff(path))),
+    log: ({ skip }) => filesCall(() => workspace.gitReader().then((reader) => reader.log(skip))),
+    commitFiles: ({ sha }) =>
+      filesCall(() => workspace.gitReader().then((reader) => reader.commitFiles(sha))),
+    commitDiff: ({ sha, path }) =>
+      filesCall(() => workspace.gitReader().then((reader) => reader.commitDiff(sha, path))),
+    overview: () => filesCall(() => workspace.gitReader().then((reader) => reader.overview())),
   },
 
   modules: {

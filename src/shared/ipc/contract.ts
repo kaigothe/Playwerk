@@ -1,3 +1,4 @@
+import type { CommitFile, FileDiff, GitChange, GitLogPage, GitOverview, GitRead } from '../git'
 import { z } from 'zod'
 import type {
   CheckResult,
@@ -698,6 +699,24 @@ export const ipcContract = {
   git: {
     /** Branch and state of each file; `isRepo: false` outside a repository, never an error. */
     status: procedure(z.undefined()).returns<GitStatus>(),
+    /** The changed files of the project (M6-01); `no-repo` outside a repository. */
+    changes: procedure(z.undefined()).returns<GitRead<{ changes: GitChange[] }>>(),
+    /** The change of one file against HEAD. Over 1 MB or 5,000 lines: `too-large`. */
+    diff: procedure(z.object({ path: z.string().min(1).max(4096) })).returns<
+      GitRead<{ diff: FileDiff }>
+    >(),
+    /** One page (100) of the history of the current branch. */
+    log: procedure(z.object({ skip: z.int().min(0).max(1_000_000) })).returns<
+      GitRead<GitLogPage>
+    >(),
+    commitFiles: procedure(z.object({ sha: z.string().regex(/^[0-9a-f]{7,64}$/) })).returns<
+      GitRead<{ files: CommitFile[] }>
+    >(),
+    commitDiff: procedure(
+      z.object({ sha: z.string().regex(/^[0-9a-f]{7,64}$/), path: z.string().min(1).max(4096) }),
+    ).returns<GitRead<{ diff: FileDiff }>>(),
+    /** Branches, remotes and stashes. */
+    overview: procedure(z.undefined()).returns<GitRead<GitOverview>>(),
   },
   settings: {
     get: procedure(z.undefined()).returns<UserSettings>(),

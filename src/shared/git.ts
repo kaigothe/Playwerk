@@ -1,0 +1,114 @@
+/** What the Git view reads from a repository (M6-01). Paths are relative to the project folder. */
+
+export type ChangeKind = 'added' | 'modified' | 'deleted' | 'renamed' | 'untracked' | 'conflicted'
+
+export interface GitChange {
+  path: string
+  kind: ChangeKind
+  /** The path before a rename. */
+  oldPath?: string
+  /** The change is (partly) in the index / in the work tree. */
+  staged: boolean
+  unstaged: boolean
+}
+
+export interface DiffLine {
+  type: 'context' | 'add' | 'del'
+  /** Line number in the old / new file; none for added / deleted lines. */
+  oldNo?: number
+  newNo?: number
+  text: string
+  /** "\ No newline at end of file" followed this line. */
+  noNewline?: boolean
+}
+
+export interface DiffHunk {
+  /** The `@@ … @@ heading` line. */
+  header: string
+  oldStart: number
+  oldLines: number
+  newStart: number
+  newLines: number
+  lines: DiffLine[]
+}
+
+export type FileDiff =
+  | {
+      status: 'text'
+      hunks: DiffHunk[]
+      additions: number
+      deletions: number
+      mode?: { from: string; to: string }
+    }
+  | { status: 'binary' }
+  | { status: 'empty' }
+  /** Over the limits (1 MB or 5,000 lines): not loaded, open the file in the editor. */
+  | { status: 'too-large' }
+
+export interface CommitInfo {
+  sha: string
+  parents: string[]
+  author: string
+  email: string
+  /** ISO 8601. */
+  date: string
+  subject: string
+  body: string
+  /** Branches and tags that point at the commit. */
+  refs: string[]
+  /** Not yet on the upstream branch; false when there is no upstream. */
+  unpushed: boolean
+}
+
+export interface CommitFile {
+  path: string
+  kind: 'added' | 'modified' | 'deleted' | 'renamed' | 'copied' | 'type-changed'
+  oldPath?: string
+}
+
+export interface BranchInfo {
+  name: string
+  /** A branch that exists only on a remote (`origin/main`). */
+  remote: boolean
+  current: boolean
+  sha: string
+  /** ISO 8601, of the last commit. */
+  date: string
+  upstream?: string
+  ahead?: number
+  behind?: number
+  /** The upstream branch was deleted on the remote. */
+  gone?: boolean
+}
+
+export interface RemoteInfo {
+  name: string
+  /** URLs without user name or token. */
+  fetchUrl: string
+  pushUrl: string
+}
+
+export interface StashInfo {
+  ref: string
+  message: string
+  date: string
+}
+
+export const DIFF_MAX_BYTES = 1024 * 1024
+export const DIFF_MAX_LINES = 5000
+export const LOG_PAGE_SIZE = 100
+
+/** The answer of every reading call: `no-repo` when the project is not in a repository. */
+export type GitRead<T> = ({ status: 'ok' } & T) | { status: 'no-repo' }
+
+export interface GitOverview {
+  branches: BranchInfo[]
+  remotes: RemoteInfo[]
+  stashes: StashInfo[]
+}
+
+export interface GitLogPage {
+  commits: CommitInfo[]
+  hasMore: boolean
+  hasUpstream: boolean
+}
