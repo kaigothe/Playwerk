@@ -15,10 +15,16 @@ describe('styleDocLines', () => {
   })
 
   it('styles the sign of a heading and the heading text', () => {
-    expect(pieces('#| # An h1 header')).toEqual(['pw-md-marker:#', 'pw-md-h1:An h1 header'])
+    expect(pieces('#| # An h1 header')).toEqual([
+      'pw-md-s1:# An h1 header',
+      'pw-md-marker:#',
+      'pw-md-h1:An h1 header',
+    ])
     expect(pieces('#|## Second\n#| ##### Deep')).toEqual([
+      'pw-md-s2:## Second',
       'pw-md-marker:##',
       'pw-md-h2:Second',
+      'pw-md-s3:##### Deep',
       'pw-md-marker:#####',
       'pw-md-h3:Deep',
     ])
@@ -72,7 +78,7 @@ describe('styleDocLines', () => {
   })
 
   it('counts columns from the text after #| and one space, with indentation in front', () => {
-    const [marker] = styleDocLines('    #| # Title')
+    const marker = styleDocLines('    #| # Title').find((r) => r.className === 'pw-md-marker')
     expect(marker).toMatchObject({ line: 1, startColumn: 8, endColumn: 9 })
   })
 })

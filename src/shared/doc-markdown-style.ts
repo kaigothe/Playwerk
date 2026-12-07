@@ -11,6 +11,10 @@ export type DocStyleClass =
   | 'pw-md-h1'
   | 'pw-md-h2'
   | 'pw-md-h3'
+  /** The size of a heading, for the whole text of its line (the sign too). */
+  | 'pw-md-s1'
+  | 'pw-md-s2'
+  | 'pw-md-s3'
   | 'pw-md-bold'
   | 'pw-md-italic'
   | 'pw-md-code'
@@ -123,6 +127,7 @@ export function styleDocLines(text: string): DocStyleRange[] {
     const list = /^(\s*)([*+-]|\d+[.)])(\s+)(?=\S)/.exec(content)
     if (heading) {
       const level = Math.min(heading[1]!.length, 3) as 1 | 2 | 3
+      add(0, content.length, `pw-md-s${level}`)
       add(0, heading[1]!.length, 'pw-md-marker')
       add(heading[0].length, content.length, `pw-md-h${level}`)
       from = heading[0].length
