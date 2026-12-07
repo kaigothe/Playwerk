@@ -1,0 +1,1466 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Playwerk – Ansible sehen statt raten</title>
+    <meta
+      name="description"
+      content="Desktop-App für Ansible, die zeigt, was bei jedem Server ankommt und woher es kommt. Für Linux, macOS und Windows (WSL2). Open Source."
+    />
+    <meta property="og:title" content="Playwerk – Ansible sehen statt raten" />
+    <meta
+      property="og:description"
+      content="Desktop-App für Ansible, die zeigt, was bei jedem Server ankommt und woher es kommt."
+    />
+    <meta property="og:image" content="img/02-host-explorer.png" />
+    <link rel="icon" href="img/playwerk-icon-small.svg" type="image/svg+xml" />
+    <style>
+      @font-face {
+        font-family: 'Space Grotesk';
+        font-weight: 600;
+        font-display: swap;
+        src: url('fonts/space-grotesk-latin-600-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Space Grotesk';
+        font-weight: 700;
+        font-display: swap;
+        src: url('fonts/space-grotesk-latin-700-normal.woff2') format('woff2');
+      }
+
+      :root {
+        --bg: #0f1115;
+        --bg-deep: #0b0d10;
+        --panel: #161a21;
+        --border: #262c36;
+        --text: #e6e8eb;
+        --muted: #8b93a1;
+        --accent: #3fb8af;
+        --accent-hover: #6fd3cb;
+        --red: #ef4b4b;
+        --orange: #f0a35e;
+        --green: #4cc38a;
+        --heading: 'Space Grotesk', system-ui, sans-serif;
+        --body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+        --radius: 10px;
+        --max: 1120px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 17px/1.6 var(--body);
+        -webkit-font-smoothing: antialiased;
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+      }
+      a {
+        color: var(--accent);
+      }
+      a:hover {
+        color: var(--accent-hover);
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--heading);
+        font-weight: 600;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        margin: 0 0 0.5em;
+      }
+      h1 {
+        font-size: clamp(2.2rem, 5vw, 3.6rem);
+        font-weight: 700;
+      }
+      h2 {
+        font-size: clamp(1.7rem, 3.2vw, 2.4rem);
+      }
+      h3 {
+        font-size: 1.25rem;
+      }
+      p {
+        margin: 0 0 1em;
+      }
+      code {
+        font-family: var(--mono);
+        font-size: 0.9em;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 0.05em 0.35em;
+      }
+      .wrap {
+        max-width: var(--max);
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .dot {
+        color: var(--red);
+      }
+
+      /* Sprache: ohne JavaScript bleibt Deutsch sichtbar */
+      html:not([data-lang='en']) .en,
+      html[data-lang='en'] .de {
+        display: none !important;
+      }
+
+      /* Kopfzeile */
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: rgba(11, 13, 16, 0.85);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+      }
+      header .wrap {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        height: 60px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text);
+        text-decoration: none;
+        font: 600 1.35rem var(--heading);
+        letter-spacing: -0.03em;
+      }
+      .brand img {
+        width: 30px;
+        height: 30px;
+      }
+      header nav {
+        display: flex;
+        gap: 22px;
+        margin-left: auto;
+        font-size: 0.95rem;
+      }
+      header nav a {
+        color: var(--muted);
+        text-decoration: none;
+      }
+      header nav a:hover {
+        color: var(--text);
+      }
+      .lang {
+        display: flex;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .lang button {
+        background: none;
+        border: 0;
+        color: var(--muted);
+        font: 600 0.8rem var(--body);
+        padding: 6px 10px;
+        cursor: pointer;
+      }
+      .lang button[aria-pressed='true'] {
+        background: var(--panel);
+        color: var(--text);
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid var(--accent);
+        transition:
+          background 0.15s,
+          color 0.15s;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: var(--bg-deep);
+      }
+      .btn-primary:hover {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+        color: var(--bg-deep);
+      }
+      .btn-ghost {
+        color: var(--accent);
+      }
+      .btn-ghost:hover {
+        background: rgba(63, 184, 175, 0.1);
+      }
+
+      /* Hero */
+      .hero {
+        padding: 80px 0 40px;
+        text-align: center;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85rem;
+        color: var(--muted);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 4px 12px;
+        margin-bottom: 24px;
+      }
+      .badge::before {
+        content: '';
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--green);
+      }
+      .hero h1 .hl {
+        color: var(--accent);
+      }
+      .hero .lead {
+        font-size: 1.2rem;
+        color: var(--muted);
+        max-width: 680px;
+        margin: 0 auto 32px;
+      }
+      .cta {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .shot {
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+      }
+      .hero .shot {
+        margin: 56px auto 0;
+      }
+      .note {
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-top: 14px;
+      }
+
+      section {
+        padding: 80px 0;
+        scroll-margin-top: 60px;
+      }
+      .section-head {
+        max-width: 720px;
+        margin-bottom: 40px;
+      }
+      .section-head p {
+        color: var(--muted);
+        font-size: 1.1rem;
+      }
+      .alt {
+        background: var(--bg-deep);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+      }
+
+      /* Fragen → Antworten */
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 22px;
+      }
+      .card .q {
+        font-style: italic;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+      .card .a {
+        margin: 0;
+      }
+      .card .a b {
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      /* Rundgang */
+      .feature {
+        display: grid;
+        grid-template-columns: 5fr 7fr;
+        gap: 48px;
+        align-items: center;
+        margin-bottom: 96px;
+      }
+      .feature:last-child {
+        margin-bottom: 0;
+      }
+      .feature:nth-child(even) .text {
+        order: 2;
+      }
+      .tag {
+        display: inline-block;
+        font: 600 0.75rem var(--body);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 3px 8px;
+        border-radius: 4px;
+        margin-bottom: 12px;
+      }
+      .tag.done {
+        color: var(--green);
+        background: rgba(76, 195, 138, 0.12);
+      }
+      .tag.wip {
+        color: var(--orange);
+        background: rgba(240, 163, 94, 0.12);
+      }
+      .tag.plan {
+        color: var(--muted);
+        background: rgba(139, 147, 161, 0.12);
+      }
+      .feature ul {
+        padding-left: 1.1em;
+        color: var(--muted);
+        margin: 0;
+      }
+      .feature li {
+        margin-bottom: 6px;
+      }
+      .feature li b {
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      .grid-soon {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 20px;
+      }
+      .soon {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+      .soon img {
+        border-bottom: 1px solid var(--border);
+      }
+      .soon div {
+        padding: 18px 20px 20px;
+      }
+      .soon h3 {
+        font-size: 1.05rem;
+        margin-bottom: 6px;
+      }
+      .soon p {
+        color: var(--muted);
+        font-size: 0.95rem;
+        margin: 0;
+      }
+
+      /* Grundsätze */
+      .principles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 28px 36px;
+      }
+      .principles h3 {
+        font-size: 1.05rem;
+        margin-bottom: 6px;
+      }
+      .principles h3::before {
+        content: '';
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        background: var(--accent);
+        margin-right: 10px;
+        vertical-align: 1px;
+      }
+      .principles p {
+        color: var(--muted);
+        font-size: 0.95rem;
+        margin: 0;
+      }
+
+      /* Download */
+      .release-info {
+        color: var(--muted);
+        margin-bottom: 28px;
+        min-height: 1.6em;
+      }
+      .downloads {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 16px;
+      }
+      .os {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .os.current {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent);
+      }
+      .os h3 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+      }
+      .os .you {
+        font: 600 0.7rem var(--body);
+        color: var(--accent);
+        border: 1px solid var(--accent);
+        border-radius: 999px;
+        padding: 1px 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .os .req {
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin: 0;
+      }
+      .dl {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        border-radius: 8px;
+        background: var(--accent);
+        color: var(--bg-deep);
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .dl:hover {
+        background: var(--accent-hover);
+        color: var(--bg-deep);
+      }
+      .dl small {
+        font-weight: 400;
+        opacity: 0.75;
+      }
+      .dl.secondary {
+        background: transparent;
+        color: var(--accent);
+        border: 1px solid var(--accent);
+      }
+      .dl.secondary:hover {
+        background: rgba(63, 184, 175, 0.1);
+      }
+      .dl[aria-disabled='true'] {
+        background: transparent;
+        color: var(--muted);
+        border: 1px dashed var(--border);
+        pointer-events: none;
+      }
+      .os .hint {
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin: 4px 0 0;
+      }
+      .source {
+        margin-top: 32px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 24px;
+      }
+      .source pre code {
+        background: none;
+        border: 0;
+        padding: 0;
+        font-size: inherit;
+      }
+      .source pre {
+        margin: 12px 0 0;
+        background: var(--bg-deep);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 16px;
+        overflow-x: auto;
+        font: 0.9rem/1.6 var(--mono);
+      }
+
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 40px 0 60px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      footer .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 32px;
+        justify-content: space-between;
+      }
+      footer p {
+        margin: 0;
+        max-width: 640px;
+      }
+
+      @media (max-width: 860px) {
+        header nav {
+          display: none;
+        }
+        .lang {
+          margin-left: auto;
+        }
+        .feature {
+          grid-template-columns: 1fr;
+          gap: 24px;
+          margin-bottom: 64px;
+        }
+        .feature:nth-child(even) .text {
+          order: 0;
+        }
+        section {
+          padding: 56px 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="#top" aria-label="Playwerk">
+          <img src="img/playwerk-mark-dark-bg.svg" alt="" />
+          <span>playwerk<span class="dot">.</span></span>
+        </a>
+        <nav>
+          <a href="#warum"><span class="de">Warum</span><span class="en">Why</span></a>
+          <a href="#funktionen"
+            ><span class="de">Funktionen</span><span class="en">Features</span></a
+          >
+          <a href="#download">Download</a>
+          <a href="https://github.com/kaigothe/Playwerk">GitHub</a>
+        </nav>
+        <div class="lang" role="group" aria-label="Sprache / Language">
+          <button type="button" data-set-lang="de" aria-pressed="true">DE</button>
+          <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Hero -->
+      <div class="hero">
+        <div class="wrap">
+          <div class="badge">
+            <span class="de">Open Source · in aktiver Entwicklung</span>
+            <span class="en">Open source · in active development</span>
+          </div>
+          <h1>
+            <span class="de"
+              >Sieh, was bei jedem Server ankommt –<br /><span class="hl">und woher.</span></span
+            >
+            <span class="en"
+              >See what reaches every server –<br /><span class="hl"
+                >and where it comes from.</span
+              ></span
+            >
+          </h1>
+          <p class="lead">
+            <span class="de"
+              >Playwerk ist eine Desktop-App für Ansible. Sie zeigt neben deinem YAML, welcher Wert
+              auf welchem Server gilt, was ein Lauf ändern wird und wo Geheimnisse im Klartext
+              liegen.</span
+            >
+            <span class="en"
+              >Playwerk is a desktop app for Ansible. Right next to your YAML it shows which value
+              applies on which server, what a run will change and where secrets sit in
+              plaintext.</span
+            >
+          </p>
+          <div class="cta">
+            <a class="btn btn-primary" href="#download" id="hero-download">
+              <span class="de">Herunterladen</span><span class="en">Download</span>
+              <span id="hero-os"></span>
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/kaigothe/Playwerk">
+              <span class="de">Auf GitHub ansehen</span><span class="en">View on GitHub</span>
+            </a>
+          </div>
+          <p class="note">
+            <span class="de">Linux · macOS · Windows (WSL2) · kostenlos · Apache-2.0</span>
+            <span class="en">Linux · macOS · Windows (WSL2) · free · Apache-2.0</span>
+          </p>
+          <img
+            class="shot"
+            src="img/02-host-explorer.png"
+            width="1440"
+            height="900"
+            data-alt-de="Host-Explorer: woher der Wert von nginx_port auf web01 kommt"
+            data-alt-en="Host Explorer: where the value of nginx_port on web01 comes from"
+            alt="Host-Explorer: woher der Wert von nginx_port auf web01 kommt"
+          />
+        </div>
+      </div>
+
+      <!-- Warum -->
+      <section id="warum">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>
+              <span class="de">Weniger raten. Weniger Fehler auf Produktion.</span>
+              <span class="en">Less guessing. Fewer mistakes on production.</span>
+            </h2>
+            <p>
+              <span class="de"
+                >Für diese Fragen braucht man heute mehrere Terminals, <code>grep</code> und
+                Erfahrung. Playwerk beantwortet sie in einem Fenster.</span
+              >
+              <span class="en"
+                >Today these questions take several terminals, <code>grep</code> and experience.
+                Playwerk answers them in one window.</span
+              >
+            </p>
+          </div>
+          <div class="cards">
+            <div class="card">
+              <p class="q">
+                <span class="de">„Warum steht auf web01 Port 8443 und nicht 8080?“</span>
+                <span class="en">“Why is web01 on port 8443 and not 8080?”</span>
+              </p>
+              <p class="a">
+                <span class="de"
+                  ><b>Host-Explorer:</b> jede Variable mit Gewinner, Datei und Zeile, über alle 22
+                  Stufen von Ansibles Präzedenz.</span
+                >
+                <span class="en"
+                  ><b>Host Explorer:</b> every variable with its winner, file and line, across all
+                  22 levels of Ansible's precedence.</span
+                >
+              </p>
+            </div>
+            <div class="card">
+              <p class="q">
+                <span class="de">„Was passiert, wenn ich das jetzt auf Produktion ausführe?“</span>
+                <span class="en">“What happens if I run this on production now?”</span>
+              </p>
+              <p class="a">
+                <span class="de"
+                  ><b>Run-Bestätigung:</b> Vorschau aus dem Check, betroffene Dienste, dann den
+                  Namen der Umgebung eintippen.</span
+                >
+                <span class="en"
+                  ><b>Run confirmation:</b> preview from the check, affected services, then type the
+                  environment's name.</span
+                >
+              </p>
+            </div>
+            <div class="card">
+              <p class="q">
+                <span class="de">„Liegt irgendwo ein Passwort im Klartext im Repo?“</span>
+                <span class="en">“Is there a plaintext password somewhere in the repo?”</span>
+              </p>
+              <p class="a">
+                <span class="de"
+                  ><b>Secret-Scanner:</b> findet es, verschiebt es mit einem Klick in den Vault, ein
+                  Git-Hook hält den Commit auf.</span
+                >
+                <span class="en"
+                  ><b>Secret scanner:</b> finds it, moves it into the vault with one click, a Git
+                  hook stops the commit.</span
+                >
+              </p>
+            </div>
+            <div class="card">
+              <p class="q">
+                <span class="de">„Warum klappt die SSH-Anmeldung nicht?“</span>
+                <span class="en">“Why does the SSH login fail?”</span>
+              </p>
+              <p class="a">
+                <span class="de"
+                  ><b>Verbindungstest:</b> Ursache in Alltagssprache und was zu tun ist; die
+                  Original-Meldung bleibt sichtbar.</span
+                >
+                <span class="en"
+                  ><b>Connection test:</b> the cause in plain language and what to do; the original
+                  message stays visible.</span
+                >
+              </p>
+            </div>
+            <div class="card">
+              <p class="q">
+                <span class="de">„Was macht dieses Modul, welche Parameter hat es?“</span>
+                <span class="en">“What does this module do, which parameters does it take?”</span>
+              </p>
+              <p class="a">
+                <span class="de"
+                  ><b>Editor mit Hover-Hilfe</b> aus <code>ansible-doc</code>, auch offline.</span
+                >
+                <span class="en"
+                  ><b>Editor with hover help</b> from <code>ansible-doc</code>, offline too.</span
+                >
+              </p>
+            </div>
+            <div class="card">
+              <p class="q">
+                <span class="de">„Wofür ist diese Variable überhaupt da?“</span>
+                <span class="en">“What is this variable even for?”</span>
+              </p>
+              <p class="a">
+                <span class="de"
+                  ><b>Variablen-Bibliothek:</b> Beschreibung, Typ, Verwendungen. Undokumentiertes
+                  fällt sofort auf.</span
+                >
+                <span class="en"
+                  ><b>Variable library:</b> description, type, usages. Anything undocumented stands
+                  out at once.</span
+                >
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Funktionen -->
+      <section id="funktionen" class="alt">
+        <div class="wrap">
+          <div class="section-head">
+            <h2><span class="de">Ein Rundgang</span><span class="en">A tour</span></h2>
+            <p>
+              <span class="de"
+                >Playwerk ersetzt Ansible nicht. Es ist eine Oberfläche über deinem bestehenden
+                Projekt: Dein Git-Repo bleibt die einzige Wahrheit.</span
+              >
+              <span class="en"
+                >Playwerk does not replace Ansible. It is a user interface on top of your existing
+                project: your Git repo stays the single source of truth.</span
+              >
+            </p>
+          </div>
+
+          <div class="feature">
+            <div class="text">
+              <span class="tag done"
+                ><span class="de">Verfügbar</span><span class="en">Available</span></span
+              >
+              <h3><span class="de">Host-Explorer</span><span class="en">Host Explorer</span></h3>
+              <p class="muted">
+                <span class="de"
+                  >Alle Quellen eines Servers in Ansibles Reihenfolge: welche Definition gewinnt,
+                  welche überdeckt wird. Ein Klick führt zur Zeile im Editor.</span
+                >
+                <span class="en"
+                  >All sources of a server in Ansible's order: which definition wins and which ones
+                  are overridden. One click takes you to the line in the editor.</span
+                >
+              </p>
+              <ul>
+                <li>
+                  <span class="de"
+                    ><b>Live-Werte</b> direkt von Ansible, Abweichungen markiert</span
+                  >
+                  <span class="en"
+                    ><b>Live values</b> straight from Ansible, differences highlighted</span
+                  >
+                </li>
+                <li>
+                  <span class="de"><b>Vault-Werte</b> bleiben verdeckt, bis du sie anzeigst</span>
+                  <span class="en"><b>Vault values</b> stay hidden until you reveal them</span>
+                </li>
+              </ul>
+            </div>
+            <img
+              class="shot"
+              src="img/02-host-explorer.png"
+              width="1440"
+              height="900"
+              loading="lazy"
+              data-alt-de="Host-Explorer mit Herkunftsgraph"
+              data-alt-en="Host Explorer with origin graph"
+              alt="Host-Explorer mit Herkunftsgraph"
+            />
+          </div>
+
+          <div class="feature">
+            <div class="text">
+              <span class="tag done"
+                ><span class="de">Verfügbar</span><span class="en">Available</span></span
+              >
+              <h3>
+                <span class="de">Editor, der Ansible versteht</span
+                ><span class="en">An editor that knows Ansible</span>
+              </h3>
+              <ul>
+                <li>
+                  <span class="de"><b>Hover-Hilfe</b> zu jedem Modul und Parameter</span>
+                  <span class="en"><b>Hover help</b> for every module and parameter</span>
+                </li>
+                <li>
+                  <span class="de"
+                    ><b>Doku im Code:</b> <code>#|</code>-Kommentare werden als Markdown
+                    gerendert</span
+                  >
+                  <span class="en"
+                    ><b>Docs in the code:</b> <code>#|</code> comments are rendered as
+                    Markdown</span
+                  >
+                </li>
+                <li>
+                  <span class="de"
+                    ><b>Werte im Text:</b> neben <code>{{ nginx_port }}</code> steht, was gilt</span
+                  >
+                  <span class="en"
+                    ><b>Values inline:</b> next to <code>{{ nginx_port }}</code> you see what
+                    applies</span
+                  >
+                </li>
+                <li>
+                  <span class="de">Lint, Vervollständigung, Git-Status, Sprung zu Rollen</span>
+                  <span class="en">Lint, completion, Git status, jump to roles</span>
+                </li>
+              </ul>
+            </div>
+            <img
+              class="shot"
+              src="img/01-editor.png"
+              width="1440"
+              height="900"
+              loading="lazy"
+              data-alt-de="Editor mit Hover-Hilfe und Markdown-Doku"
+              data-alt-en="Editor with hover help and Markdown docs"
+              alt="Editor mit Hover-Hilfe und Markdown-Doku"
+            />
+          </div>
+
+          <div class="feature">
+            <div class="text">
+              <span class="tag done"
+                ><span class="de">Verfügbar</span><span class="en">Available</span></span
+              >
+              <h3>
+                <span class="de">Sicher auf Produktion</span
+                ><span class="en">Safe on production</span>
+              </h3>
+              <p class="muted">
+                <span class="de"
+                  >Jede Umgebung hat eine Farbe und eine Schutzstufe. Vor dem Lauf siehst du, was
+                  sich ändert, welche Dienste neu starten und wo der Check schon scheitert.</span
+                >
+                <span class="en"
+                  >Every environment has a colour and a protection level. Before the run you see
+                  what will change, which services restart and where the check already fails.</span
+                >
+              </p>
+              <ul>
+                <li>
+                  <span class="de"
+                    ><b>Testen & Ausführen:</b> lint, Syntax, <code>--check --diff</code>, Run</span
+                  >
+                  <span class="en"
+                    ><b>Test & run:</b> lint, syntax, <code>--check --diff</code>, run</span
+                  >
+                </li>
+                <li>
+                  <span class="de">Ergebnis als Matrix Task × Host, Diff pro Datei</span>
+                  <span class="en">Results as a task × host matrix, diff per file</span>
+                </li>
+              </ul>
+            </div>
+            <img
+              class="shot"
+              src="img/08-run-bestaetigen.png"
+              width="1440"
+              height="900"
+              loading="lazy"
+              data-alt-de="Bestätigung vor einem Lauf auf Produktion"
+              data-alt-en="Confirmation before a run on production"
+              alt="Bestätigung vor einem Lauf auf Produktion"
+            />
+          </div>
+
+          <div class="feature">
+            <div class="text">
+              <span class="tag done"
+                ><span class="de">Verfügbar</span><span class="en">Available</span></span
+              >
+              <h3><span class="de">Secret-Scanner</span><span class="en">Secret scanner</span></h3>
+              <p class="muted">
+                <span class="de"
+                  >Findet Passwörter, Zugangsschlüssel und private Schlüssel im Klartext. Ein Klick
+                  verschiebt den Wert in den Vault, ein <code>pre-commit</code>-Hook hält neue
+                  Geheimnisse aus dem Repo.</span
+                >
+                <span class="en"
+                  >Finds passwords, access keys and private keys in plaintext. One click moves the
+                  value into the vault; a <code>pre-commit</code> hook keeps new secrets out of the
+                  repo.</span
+                >
+              </p>
+            </div>
+            <img
+              class="shot"
+              src="img/09-secret-scanner.png"
+              width="1440"
+              height="900"
+              loading="lazy"
+              data-alt-de="Secret-Scanner schlägt vor, ein Passwort in den Vault zu verschieben"
+              data-alt-en="Secret scanner suggesting to move a password into the vault"
+              alt="Secret-Scanner schlägt vor, ein Passwort in den Vault zu verschieben"
+            />
+          </div>
+
+          <div class="feature">
+            <div class="text">
+              <span class="tag wip"
+                ><span class="de">Teilweise verfügbar</span
+                ><span class="en">Partly available</span></span
+              >
+              <h3>
+                <span class="de">Inventar mit Terminal</span
+                ><span class="en">Inventory with terminal</span>
+              </h3>
+              <ul>
+                <li>
+                  <span class="de"><b>Server und Gruppen</b> verwalten, mit Diff-Vorschau</span>
+                  <span class="en"><b>Manage servers and groups</b> with a diff preview</span>
+                </li>
+                <li>
+                  <span class="de"><b>Verbindungstest:</b> erreichbar, SSH, Python, sudo</span>
+                  <span class="en"><b>Connection test:</b> reachable, SSH, Python, sudo</span>
+                </li>
+                <li>
+                  <span class="de"><b>Terminal pro Server</b>, auf Produktion rot markiert</span>
+                  <span class="en"><b>Terminal per server</b>, marked red on production</span>
+                </li>
+                <li>
+                  <span class="de"
+                    >Systeminfo und Auslastung der letzten 24 h <em>(in Arbeit)</em></span
+                  >
+                  <span class="en">System info and load over 24 h <em>(in progress)</em></span>
+                </li>
+              </ul>
+            </div>
+            <img
+              class="shot"
+              src="img/07-inventar.png"
+              width="1440"
+              height="900"
+              loading="lazy"
+              data-alt-de="Inventar mit Verbindungstest, Systeminfo und Terminal"
+              data-alt-en="Inventory with connection test, system info and terminal"
+              alt="Inventar mit Verbindungstest, Systeminfo und Terminal"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- Bald -->
+      <section>
+        <div class="wrap">
+          <div class="section-head">
+            <h2>
+              <span class="de">Was als Nächstes kommt</span><span class="en">What comes next</span>
+            </h2>
+            <p>
+              <span class="de">Bilder zeigen das Zielbild aus den Entwürfen.</span>
+              <span class="en">The pictures show the target design from the mockups.</span>
+            </p>
+          </div>
+          <div class="grid-soon">
+            <div class="soon">
+              <img src="img/06-module.png" width="1440" height="900" loading="lazy" alt="" />
+              <div>
+                <span class="tag plan">v0.3</span>
+                <h3>
+                  <span class="de">Modul-Suche in Alltagssprache</span
+                  ><span class="en">Module search in plain language</span>
+                </h3>
+                <p>
+                  <span class="de"
+                    >„Dienst neu starten, wenn Config geändert“ – mit lokaler KI, offline.</span
+                  >
+                  <span class="en"
+                    >“Restart service when config changed” – with local AI, offline.</span
+                  >
+                </p>
+              </div>
+            </div>
+            <div class="soon">
+              <img src="img/11-template.png" width="1440" height="900" loading="lazy" alt="" />
+              <div>
+                <span class="tag plan">v0.3</span>
+                <h3>
+                  <span class="de">Template-Vorschau & Jinja</span
+                  ><span class="en">Template preview & Jinja</span>
+                </h3>
+                <p>
+                  <span class="de"
+                    >Ein <code>.j2</code> für einen echten Server rendern und Ausdrücke live
+                    testen.</span
+                  >
+                  <span class="en"
+                    >Render a <code>.j2</code> for a real server and test expressions live.</span
+                  >
+                </p>
+              </div>
+            </div>
+            <div class="soon">
+              <img src="img/03-baukasten.png" width="1440" height="900" loading="lazy" alt="" />
+              <div>
+                <span class="tag plan">v0.4</span>
+                <h3><span class="de">Baukasten</span><span class="en">Building blocks</span></h3>
+                <p>
+                  <span class="de">Playbooks zusammenklicken, synchron mit dem YAML.</span>
+                  <span class="en">Click playbooks together, in sync with the YAML.</span>
+                </p>
+              </div>
+            </div>
+            <div class="soon">
+              <img src="img/10-drift.png" width="1440" height="900" loading="lazy" alt="" />
+              <div>
+                <span class="tag plan">v0.4</span>
+                <h3>
+                  <span class="de">Drift & Host-Vergleich</span
+                  ><span class="en">Drift & host comparison</span>
+                </h3>
+                <p>
+                  <span class="de">Sehen, welche Server von Hand geändert wurden.</span>
+                  <span class="en">See which servers were changed by hand.</span>
+                </p>
+              </div>
+            </div>
+            <div class="soon">
+              <img src="img/13-aufraeumen.png" width="1440" height="900" loading="lazy" alt="" />
+              <div>
+                <span class="tag plan">v1.0</span>
+                <h3>
+                  <span class="de">Aufräumen & Doku-Export</span
+                  ><span class="en">Clean-up & docs export</span>
+                </h3>
+                <p>
+                  <span class="de">Ungenutztes finden, README aus dem Projekt erzeugen.</span>
+                  <span class="en">Find what is unused, generate a README from the project.</span>
+                </p>
+              </div>
+            </div>
+            <div class="soon">
+              <img
+                src="img/14-role-assistent.png"
+                width="1440"
+                height="900"
+                loading="lazy"
+                alt=""
+              />
+              <div>
+                <span class="tag plan">v1.0</span>
+                <h3><span class="de">Role-Assistent</span><span class="en">Role wizard</span></h3>
+                <p>
+                  <span class="de">Neue Rolle Schritt für Schritt, mit Doku und Tests.</span>
+                  <span class="en">A new role step by step, with docs and tests.</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Grundsätze -->
+      <section class="alt">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>
+              <span class="de">Worauf du dich verlassen kannst</span
+              ><span class="en">What you can rely on</span>
+            </h2>
+          </div>
+          <div class="principles">
+            <div>
+              <h3>
+                <span class="de">Ansible rechnet</span><span class="en">Ansible computes</span>
+              </h3>
+              <p>
+                <span class="de"
+                  >Werte, Checks und Läufe kommen immer von <code>ansible-core</code>.</span
+                >
+                <span class="en"
+                  >Values, checks and runs always come from <code>ansible-core</code>.</span
+                >
+              </p>
+            </div>
+            <div>
+              <h3>
+                <span class="de">Dein Repo bleibt die Wahrheit</span
+                ><span class="en">Your repo stays the truth</span>
+              </h3>
+              <p>
+                <span class="de">Alles Wichtige steht im YAML, nicht versteckt in der App.</span>
+                <span class="en"
+                  >Everything important lives in the YAML, not hidden in the app.</span
+                >
+              </p>
+            </div>
+            <div>
+              <h3><span class="de">Kein Agent</span><span class="en">No agent</span></h3>
+              <p>
+                <span class="de">Nur SSH, wie bei Ansible selbst.</span>
+                <span class="en">Just SSH, like Ansible itself.</span>
+              </p>
+            </div>
+            <div>
+              <h3>
+                <span class="de">Offline und lokal</span><span class="en">Offline and local</span>
+              </h3>
+              <p>
+                <span class="de"
+                  >Keine Cloud, kein Konto. Auch die KI läuft auf deinem Rechner.</span
+                >
+                <span class="en">No cloud, no account. Even the AI runs on your machine.</span>
+              </p>
+            </div>
+            <div>
+              <h3>
+                <span class="de">Geheimnisse bleiben geheim</span
+                ><span class="en">Secrets stay secret</span>
+              </h3>
+              <p>
+                <span class="de">Vault-Passwörter landen in keiner Datei und keinem Log.</span>
+                <span class="en">Vault passwords never end up in a file or a log.</span>
+              </p>
+            </div>
+            <div>
+              <h3>
+                <span class="de">Läuft auf jedem Laptop</span
+                ><span class="en">Runs on any laptop</span>
+              </h3>
+              <p>
+                <span class="de">Ziel: höchstens 1,5 GB RAM für alles.</span>
+                <span class="en">Target: at most 1.5 GB of RAM for everything.</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Download -->
+      <section id="download">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Download</h2>
+            <p>
+              <span class="de"
+                >Playwerk bringt Ansible nicht mit, sondern nutzt deine Installation und hilft beim
+                Einrichten.</span
+              >
+              <span class="en"
+                >Playwerk does not ship Ansible; it uses your installation and helps you set it
+                up.</span
+              >
+            </p>
+          </div>
+          <p class="release-info" id="release-info" aria-live="polite">
+            <span class="de">Suche die neueste Version …</span
+            ><span class="en">Looking for the latest version …</span>
+          </p>
+
+          <div class="downloads">
+            <div class="os" data-os="mac">
+              <h3>
+                macOS
+                <span class="you"
+                  ><span class="de">Dein System</span><span class="en">Your system</span></span
+                >
+              </h3>
+              <p class="req">
+                <span class="de">macOS 12 oder neuer · Ansible über Homebrew oder pipx</span>
+                <span class="en">macOS 12 or later · Ansible via Homebrew or pipx</span>
+              </p>
+              <a class="dl" data-asset="mac-arm64" href="#" aria-disabled="true">
+                <span>Apple Silicon <small>.dmg</small></span
+                ><small class="size"
+                  ><span class="de">bald</span><span class="en">soon</span></small
+                >
+              </a>
+              <a class="dl secondary" data-asset="mac-x64" href="#" aria-disabled="true">
+                <span>Intel <small>.dmg</small></span
+                ><small class="size"
+                  ><span class="de">bald</span><span class="en">soon</span></small
+                >
+              </a>
+              <p class="hint">
+                <span class="de"
+                  >Noch nicht signiert: beim ersten Start Rechtsklick auf die App → „Öffnen“.</span
+                >
+                <span class="en"
+                  >Not signed yet: on first launch, right-click the app → “Open”.</span
+                >
+              </p>
+            </div>
+
+            <div class="os" data-os="linux">
+              <h3>
+                Linux
+                <span class="you"
+                  ><span class="de">Dein System</span><span class="en">Your system</span></span
+                >
+              </h3>
+              <p class="req">
+                <span class="de">x86-64 · Ansible aus dem Paketmanager oder pipx</span>
+                <span class="en">x86-64 · Ansible from your package manager or pipx</span>
+              </p>
+              <a class="dl" data-asset="linux-appimage" href="#" aria-disabled="true">
+                <span
+                  >AppImage
+                  <small
+                    ><span class="de">alle Distributionen</span
+                    ><span class="en">any distro</span></small
+                  ></span
+                ><small class="size"
+                  ><span class="de">bald</span><span class="en">soon</span></small
+                >
+              </a>
+              <a class="dl secondary" data-asset="linux-deb" href="#" aria-disabled="true">
+                <span>.deb <small>Debian · Ubuntu</small></span
+                ><small class="size"
+                  ><span class="de">bald</span><span class="en">soon</span></small
+                >
+              </a>
+              <p class="hint">
+                <span class="de"
+                  >AppImage: nach dem Laden ausführbar machen (<code>chmod +x</code>).</span
+                >
+                <span class="en"
+                  >AppImage: make it executable after downloading (<code>chmod +x</code>).</span
+                >
+              </p>
+            </div>
+
+            <div class="os" data-os="windows">
+              <h3>
+                Windows
+                <span class="you"
+                  ><span class="de">Dein System</span><span class="en">Your system</span></span
+                >
+              </h3>
+              <p class="req">
+                <span class="de">Windows 10/11 · Ansible in WSL2</span>
+                <span class="en">Windows 10/11 · Ansible in WSL2</span>
+              </p>
+              <a class="dl" data-asset="win" href="#" aria-disabled="true">
+                <span
+                  ><span class="de">Installer</span><span class="en">Installer</span>
+                  <small>.exe</small></span
+                ><small class="size"
+                  ><span class="de">bald</span><span class="en">soon</span></small
+                >
+              </a>
+              <p class="hint">
+                <span class="de"
+                  >Windows-Pakete folgen, sobald Playwerk mit WSL2 auf echter Hardware geprüft
+                  ist.</span
+                >
+                <span class="en"
+                  >Windows packages follow once Playwerk has been tested with WSL2 on real
+                  hardware.</span
+                >
+              </p>
+            </div>
+          </div>
+
+          <div class="source">
+            <h3>
+              <span class="de">Aus dem Quellcode starten</span
+              ><span class="en">Run from source</span>
+            </h3>
+            <p class="muted" style="margin: 0">
+              <span class="de">Braucht Node.js 24 oder neuer und eine Ansible-Installation.</span>
+              <span class="en">Needs Node.js 24 or later and an Ansible installation.</span>
+            </p>
+            <pre><code>git clone https://github.com/kaigothe/Playwerk.git
+cd Playwerk
+npm install
+npm run dev</code></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <p>
+          <span class="de"
+            >Playwerk ist Open Source unter der Apache-2.0-Lizenz. Ansible® ist eine eingetragene
+            Marke von Red Hat, Inc. Playwerk ist ein unabhängiges Projekt und steht in keiner
+            Verbindung zu Red Hat.</span
+          >
+          <span class="en"
+            >Playwerk is open source under the Apache 2.0 license. Ansible® is a registered
+            trademark of Red Hat, Inc. Playwerk is an independent project and is not affiliated with
+            Red Hat.</span
+          >
+        </p>
+        <p>
+          <a href="https://github.com/kaigothe/Playwerk">GitHub</a> ·
+          <a href="https://github.com/kaigothe/Playwerk/blob/main/CHANGELOG.md">Changelog</a> ·
+          <a href="https://github.com/kaigothe/Playwerk/issues"
+            ><span class="de">Fehler melden</span><span class="en">Report a bug</span></a
+          >
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      ;(function () {
+        var REPO = 'kaigothe/Playwerk'
+        var RELEASES = 'https://github.com/' + REPO + '/releases'
+        var root = document.documentElement
+
+        // Sprache: gespeicherte Wahl, sonst Browsersprache
+        function setLang(lang) {
+          root.dataset.lang = lang
+          root.lang = lang
+          document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b.dataset.setLang === lang))
+          })
+          document.querySelectorAll('[data-alt-' + lang + ']').forEach(function (img) {
+            img.alt = img.getAttribute('data-alt-' + lang)
+          })
+          try {
+            localStorage.setItem('playwerk-lang', lang)
+          } catch (e) {}
+        }
+        var saved = null
+        try {
+          saved = localStorage.getItem('playwerk-lang')
+        } catch (e) {}
+        setLang(saved || (/^de\b/i.test(navigator.language || '') ? 'de' : 'en'))
+        document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            setLang(b.dataset.setLang)
+          })
+        })
+
+        // Betriebssystem erkennen und hervorheben
+        var ua =
+          (navigator.userAgentData && navigator.userAgentData.platform) || navigator.userAgent
+        var mobile = /iphone|ipad|android/i.test(navigator.userAgent)
+        var os = mobile
+          ? null
+          : /mac/i.test(ua)
+            ? 'mac'
+            : /win/i.test(ua)
+              ? 'windows'
+              : /linux|x11/i.test(ua)
+                ? 'linux'
+                : null
+        var names = { mac: 'macOS', linux: 'Linux', windows: 'Windows' }
+        document.querySelectorAll('.os').forEach(function (card) {
+          var mine = card.dataset.os === os
+          card.classList.toggle('current', mine)
+          card.querySelector('.you').hidden = !mine
+        })
+        if (os) {
+          document.getElementById('hero-os').textContent = '(' + names[os] + ')'
+          var grid = document.querySelector('.downloads')
+          grid.prepend(document.querySelector('.os[data-os="' + os + '"]'))
+        }
+
+        // Neueste Version von GitHub holen (Vorabversionen zählen mit)
+        var patterns = {
+          'mac-arm64': /arm64\.dmg$/i,
+          'mac-x64': /x64\.dmg$/i,
+          'linux-appimage': /\.AppImage$/i,
+          'linux-deb': /\.deb$/i,
+          win: /\.exe$/i,
+        }
+        var info = document.getElementById('release-info')
+        function say(de, en) {
+          info.innerHTML = '<span class="de">' + de + '</span><span class="en">' + en + '</span>'
+        }
+        function mb(bytes) {
+          return Math.round(bytes / 1048576) + ' MB'
+        }
+
+        fetch('https://api.github.com/repos/' + REPO + '/releases?per_page=10', {
+          headers: { Accept: 'application/vnd.github+json' },
+        })
+          .then(function (r) {
+            if (!r.ok) throw new Error(r.status)
+            return r.json()
+          })
+          .then(function (list) {
+            var rel = list.filter(function (r) {
+              return !r.draft && r.assets && r.assets.length
+            })[0]
+            if (!rel) {
+              say(
+                'Noch keine fertigen Pakete – die ersten erscheinen bald. Bis dahin: aus dem Quellcode starten (unten).',
+                'No packages yet – the first ones are coming soon. Until then: run from source (below).',
+              )
+              return
+            }
+            var date = new Date(rel.published_at)
+            var link = ' · <a href="' + rel.html_url + '">'
+            say(
+              'Version <b>' +
+                rel.tag_name +
+                '</b>' +
+                (rel.prerelease ? ' (Vorschau)' : '') +
+                ' vom ' +
+                date.toLocaleDateString('de-DE') +
+                link +
+                'Was ist neu?</a>',
+              'Version <b>' +
+                rel.tag_name +
+                '</b>' +
+                (rel.prerelease ? ' (preview)' : '') +
+                ', ' +
+                date.toLocaleDateString('en-GB') +
+                link +
+                "What's new?</a>",
+            )
+            document.querySelectorAll('[data-asset]').forEach(function (a) {
+              var asset = rel.assets.filter(function (x) {
+                return patterns[a.dataset.asset].test(x.name)
+              })[0]
+              if (!asset) return
+              a.href = asset.browser_download_url
+              a.removeAttribute('aria-disabled')
+              a.querySelector('.size').textContent = mb(asset.size)
+            })
+          })
+          .catch(function () {
+            say(
+              'Die Version konnte nicht geladen werden. <a href="' +
+                RELEASES +
+                '">Alle Versionen auf GitHub</a>',
+              'Could not load the version. <a href="' + RELEASES + '">All releases on GitHub</a>',
+            )
+          })
+      })()
+    </script>
+  </body>
+</html>
