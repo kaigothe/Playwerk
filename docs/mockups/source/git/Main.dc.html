@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Git – Änderungen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@600&amp;display=swap">
+<style>
+body{margin:0;background:#0f1115}
+a{color:#3fb8af}a:hover{color:#6fd3cb}
+button{font:inherit;color:inherit}
+input,textarea{font:inherit}
+</style>
+</helmet>
+<div style="width: 100%; height: 900px; display: flex; flex-direction: column; background: #0f1115; color: #e6e8eb; font-family: Inter, system-ui, sans-serif; font-size: 13px; overflow: hidden">
+
+<header style="height: 40px; flex-shrink: 0; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: #0b0d10; border-bottom: 1px solid #262c36">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 120 120"><path d="M22 28C22 54 34 60 52 60" fill="none" stroke="#e6e8eb" stroke-width="13" stroke-linecap="round"></path><circle cx="22" cy="24" r="14" fill="#e6e8eb"></circle><rect x="54" y="44" width="54" height="32" rx="9" fill="#3fb8af"></rect><circle cx="94" cy="60" r="7" fill="#ef4b4b"></circle></svg>
+<b style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600">Playwerk<span style="color: #ef4b4b">.</span></b>
+<span style="color: #8b93a1">homelab-infra · Git</span>
+<div style="flex: 1"></div>
+<span style="color: #8b93a1">Ziel-Host:</span><span style="padding: 4px 10px; border: 1px solid #262c36; border-radius: 6px; background: #161a21">alle ▾</span>
+<span style="padding: 6px 12px; border-radius: 6px; border: 1px solid #3fb8af; color: #3fb8af; font-weight: 500">Check (--diff)</span>
+<span style="padding: 6px 12px; border-radius: 6px; background: #3fb8af; color: #0b0d10; font-weight: 600">▶ Ausführen</span>
+</header>
+
+<div style="flex: 1; display: flex; min-height: 0">
+
+<nav aria-label="Ansichten" style="width: 52px; flex-shrink: 0; background: #0b0d10; border-right: 1px solid #262c36; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 0">
+<span title="Projekt" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg></span>
+<span title="Editor" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6M10 13l-2 2 2 2M14 13l2 2-2 2"></path></svg></span>
+<span title="Git (neu)" aria-current="page" style="position: relative; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #23303a; color: #e6e8eb"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="5" r="2"></circle><circle cx="6" cy="19" r="2"></circle><circle cx="18" cy="7" r="2"></circle><path d="M6 7v10M18 9c0 5-6 4-11.5 8.5"></path></svg><span style="position: absolute; left: -6px; top: 10px; width: 3px; height: 20px; border-radius: 2px; background: #3fb8af"></span></span>
+<span title="Inventar" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="1.5"></rect><rect x="3" y="13" width="18" height="7" rx="1.5"></rect><path d="M7 7.5h.01M7 16.5h.01"></path></svg></span>
+<span title="Variablen" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4c-2 3-2 13 0 16M16 4c2 3 2 13 0 16M10 9l4 6M14 9l-4 6"></path></svg></span>
+<span title="Module" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"></path><path d="M4 7.5l8 4.5 8-4.5M12 12v9"></path></svg></span>
+<span title="Baukasten" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="8" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect><rect x="13" y="13" width="8" height="8" rx="1.5"></rect></svg></span>
+<span title="Ausführen" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4l12 8-12 8z"></path></svg></span>
+<span title="Terminal" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 9l3 3-3 3M12 15h5"></path></svg></span>
+<span title="Vault" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span>
+<div style="flex: 1"></div>
+<span title="Einstellungen" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></span>
+</nav>
+
+<main style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+
+<div style="height: 56px; flex-shrink: 0; display: flex; border-bottom: 1px solid #262c36; background: #161a21">
+<div title="Das Repository ist immer das geöffnete Projekt" style="width: 240px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-right: 1px solid #262c36">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b93a1" stroke-width="1.8"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"></path><path d="M5 17a3 3 0 0 1 3-3h11"></path></svg>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; color: #8b93a1">Projekt-Repository</span><b style="font-weight: 600">homelab-infra</b></span>
+</div>
+<a href="Branches.dc.html" style="width: 280px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-right: 1px solid #262c36; color: #e6e8eb; text-decoration: none">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b93a1" stroke-width="1.8"><circle cx="6" cy="5" r="2"></circle><circle cx="6" cy="19" r="2"></circle><circle cx="18" cy="7" r="2"></circle><path d="M6 7v10M18 9c0 5-6 4-11.5 8.5"></path></svg>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; color: #8b93a1">Aktueller Branch</span><b style="font-weight: 600">feature/nginx-tls</b></span>
+<span style="color: #8b93a1">▾</span>
+</a>
+<button type="button" style="width: 260px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border: 0; border-right: 1px solid #262c36; background: transparent; text-align: left; cursor: pointer">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3fb8af" stroke-width="1.8"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Push nach origin</span><span style="font-size: 11px; color: #8b93a1">Abgerufen vor 5 Min. · Pull per Rebase</span></span>
+<span style="padding: 2px 7px; border-radius: 10px; background: #23303a; color: #3fb8af; font-size: 11px; font-weight: 600">↑1</span>
+</button>
+<div style="flex: 1"></div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 0 16px; color: #8b93a1; font-size: 12px">
+<span style="width: 8px; height: 8px; border-radius: 4px; background: #f0a35e"></span>Umgebung: <b style="color: #f0a35e; font-weight: 600">staging</b>
+</div>
+</div>
+
+<div style="flex: 1; min-height: 0; display: flex">
+
+<section aria-label="Änderungen" style="width: 340px; flex-shrink: 0; display: flex; flex-direction: column; border-right: 1px solid #262c36; background: #0f1115">
+<div role="tablist" style="display: flex; border-bottom: 1px solid #262c36">
+<span role="tab" aria-selected="true" style="flex: 1; padding: 10px 0; text-align: center; font-weight: 600; border-bottom: 2px solid #3fb8af">Änderungen <span style="margin-left: 4px; padding: 1px 6px; border-radius: 8px; background: #1d232c; font-size: 11px">{{fileCount}}</span></span>
+<a href="Verlauf.dc.html" role="tab" aria-selected="false" style="flex: 1; padding: 10px 0; text-align: center; color: #8b93a1; text-decoration: none; border-bottom: 2px solid transparent">Verlauf</a>
+</div>
+
+<label style="display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid #262c36; color: #8b93a1; font-size: 12px">
+<input type="checkbox" checked="{{allChecked}}" onChange="{{toggleAll}}" style="accent-color: #3fb8af; margin: 0">
+{{checkedCount}} von {{fileCount}} Dateien für den Commit ausgewählt
+</label>
+
+<div style="flex: 1; overflow-y: auto">
+<sc-for list="{{files}}" as="f" hint-placeholder-count="5">
+<div style="{{f.rowStyle}}">
+<input type="checkbox" checked="{{f.checked}}" onChange="{{f.toggle}}" aria-label="{{f.path}} in den Commit aufnehmen" style="accent-color: #3fb8af; margin: 0; flex-shrink: 0">
+<button type="button" onClick="{{f.pick}}" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; overflow: hidden; white-space: nowrap">
+<span style="color: #8b93a1; overflow: hidden; text-overflow: ellipsis">{{f.dir}}</span><span style="font-weight: 500; flex-shrink: 0">{{f.name}}</span>
+<sc-if value="{{f.vault}}" hint-placeholder-val="{{false}}"><svg aria-label="Vault-verschlüsselt" role="img" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f0a35e" stroke-width="2.2" style="flex-shrink: 0"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></sc-if>
+</button>
+<span style="{{f.badgeStyle}}" title="{{f.statusLabel}}">{{f.status}}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="border-top: 1px solid #262c36; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; background: #161a21">
+<div style="display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; background: rgba(76,195,138,0.10); color: #4cc38a; font-size: 12px">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path><path d="M8.5 12l2.5 2.5 4.5-5"></path></svg>
+Secret-Scanner: {{checkedCount}} Dateien geprüft, keine Funde
+</div>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #8b93a1">Zusammenfassung (Pflicht)
+<input type="text" value="TLS für nginx vorbereiten" style="height: 32px; box-sizing: border-box; padding: 0 10px; border: 1px solid #3fb8af; border-radius: 6px; background: #0f1115; color: #e6e8eb; font-size: 13px; outline: none">
+</label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #8b93a1">Beschreibung
+<textarea rows="3" placeholder="Was und warum (optional)" style="box-sizing: border-box; padding: 8px 10px; border: 1px solid #262c36; border-radius: 6px; background: #0f1115; color: #e6e8eb; font-size: 13px; resize: none">Zertifikat aus dem Vault, ssl.conf als Template. Rechte der nginx.conf eingeschränkt.</textarea>
+</label>
+<button type="button" style="height: 36px; border: 0; border-radius: 6px; background: #3fb8af; color: #0b0d10; font-weight: 600; cursor: pointer">Commit auf <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">feature/nginx-tls</span></button>
+</div>
+</section>
+
+<section aria-label="Diff" style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<div style="height: 44px; flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid #262c36; background: #161a21">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px"><span style="color: #8b93a1">{{sel.dir}}</span>{{sel.name}}</span>
+<span style="color: #4cc38a; font-size: 12px; font-weight: 600">+{{sel.add}}</span><span style="color: #ef6b6b; font-size: 12px; font-weight: 600">−{{sel.del}}</span>
+<div style="flex: 1"></div>
+<div role="group" aria-label="Darstellung" style="display: flex; border: 1px solid #262c36; border-radius: 6px; overflow: hidden; font-size: 12px">
+<button type="button" style="padding: 5px 10px; border: 0; background: #23303a; cursor: pointer">Untereinander</button>
+<button type="button" style="padding: 5px 10px; border: 0; border-left: 1px solid #262c36; background: transparent; color: #8b93a1; cursor: pointer">Nebeneinander</button>
+</div>
+<button type="button" style="padding: 5px 10px; border: 1px solid #262c36; border-radius: 6px; background: transparent; font-size: 12px; cursor: pointer">Im Editor öffnen</button>
+<button type="button" style="padding: 5px 10px; border: 1px solid #262c36; border-radius: 6px; background: transparent; color: #ef6b6b; font-size: 12px; cursor: pointer">Verwerfen…</button>
+</div>
+
+<sc-if value="{{sel.vault}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid #262c36; background: #2a2418; color: #f0a35e; font-size: 12px">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+<span style="flex: 1">Vault-verschlüsselte Datei. Gezeigt wird der Unterschied im Klartext, die Werte sind verdeckt. Git speichert nur den verschlüsselten Text.</span>
+<button type="button" style="padding: 4px 10px; border: 1px solid #f0a35e; border-radius: 6px; background: transparent; color: #f0a35e; font-size: 12px; cursor: pointer">Werte zeigen</button>
+</div>
+</sc-if>
+
+<div style="flex: 1; min-height: 0; overflow: auto; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 20px">
+<sc-for list="{{sel.lines}}" as="l" hint-placeholder-count="20">
+<div style="{{l.rowStyle}}"><span style="width: 44px; flex-shrink: 0; padding-right: 8px; text-align: right; color: #8b93a1">{{l.o}}</span><span style="width: 44px; flex-shrink: 0; padding-right: 8px; text-align: right; color: #8b93a1; border-right: 1px solid #262c36">{{l.n}}</span><span style="{{l.signStyle}}">{{l.sign}}</span><span style="white-space: pre">{{l.text}}</span></div>
+</sc-for>
+</div>
+</section>
+
+</div>
+</main>
+</div>
+
+<footer style="height: 24px; flex-shrink: 0; display: flex; align-items: center; gap: 16px; padding: 0 12px; border-top: 1px solid #262c36; background: #0b0d10; color: #8b93a1; font-size: 11px">
+<span>⎇ feature/nginx-tls ↑1 ↓0</span><span>origin: github.com/kai/homelab-infra</span><div style="flex: 1"></div><span>git 2.39 · über die Ansible-Brücke</span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { selected: 'tasks', unchecked: { hostvars: true } };
+  }
+  renderVals() {
+    var J = function (s) { return '{' + '{ ' + s + ' }' + '}'; };
+    var files = [
+      { id: 'tasks', dir: 'roles/nginx/tasks/', name: 'main.yml', status: 'M', add: 9, del: 1 },
+      { id: 'defaults', dir: 'roles/nginx/defaults/', name: 'main.yml', status: 'M', add: 2, del: 0 },
+      { id: 'ssl', dir: 'roles/nginx/templates/', name: 'ssl.conf.j2', status: 'A', add: 6, del: 0 },
+      { id: 'vault', dir: 'group_vars/staging/', name: 'vault.yml', status: 'M', add: 2, del: 1, vault: true },
+      { id: 'hostvars', dir: 'host_vars/', name: 'web01.yml', status: 'M', add: 1, del: 1 }
+    ];
+    var diffs = {
+      tasks: [
+        ['h', '', '', '@@ -12,9 +12,18 @@ - name: Nginx-Konfiguration ausrollen'],
+        ['c', 12, 12, '- name: Nginx-Konfiguration ausrollen'],
+        ['c', 13, 13, '  ansible.builtin.template:'],
+        ['c', 14, 14, '    src: nginx.conf.j2'],
+        ['c', 15, 15, '    dest: /etc/nginx/nginx.conf'],
+        ['d', 16, '', '    mode: "0644"'],
+        ['a', '', 16, '    mode: "0640"'],
+        ['a', '', 17, '    owner: root'],
+        ['a', '', 18, '    group: www-data'],
+        ['c', 17, 19, '  notify: nginx neu laden'],
+        ['c', 18, 20, ''],
+        ['a', '', 21, '- name: TLS-Zertifikat hinterlegen'],
+        ['a', '', 22, '  ansible.builtin.copy:'],
+        ['a', '', 23, '    content: "' + J('nginx_tls_cert') + '"'],
+        ['a', '', 24, '    dest: /etc/ssl/certs/' + J('inventory_hostname') + '.pem'],
+        ['a', '', 25, '    mode: "0644"'],
+        ['a', '', 26, '  when: nginx_tls_enabled | bool'],
+        ['c', 19, 27, ''],
+        ['c', 20, 28, '- name: Nginx starten und aktivieren'],
+        ['c', 21, 29, '  ansible.builtin.service:'],
+        ['c', 22, 30, '    name: nginx']
+      ],
+      defaults: [
+        ['h', '', '', '@@ -4,3 +4,5 @@'],
+        ['c', 4, 4, 'nginx_worker_processes: auto'],
+        ['c', 5, 5, 'nginx_listen_port: 80'],
+        ['c', 6, 6, 'nginx_server_tokens: "off"'],
+        ['a', '', 7, 'nginx_tls_enabled: false'],
+        ['a', '', 8, 'nginx_listen_port_tls: 443']
+      ],
+      ssl: [
+        ['h', '', '', '@@ -0,0 +1,6 @@ neue Datei'],
+        ['a', '', 1, 'server {'],
+        ['a', '', 2, '    listen ' + J('nginx_listen_port_tls') + ' ssl;'],
+        ['a', '', 3, '    server_name ' + J('inventory_hostname') + ';'],
+        ['a', '', 4, '    ssl_certificate /etc/ssl/certs/' + J('inventory_hostname') + '.pem;'],
+        ['a', '', 5, '    ssl_protocols TLSv1.2 TLSv1.3;'],
+        ['a', '', 6, '}']
+      ],
+      vault: [
+        ['h', '', '', '@@ -1,3 +1,4 @@ entschlüsselt'],
+        ['c', 1, 1, 'vault_db_password: ••••••••'],
+        ['d', 2, '', 'vault_nginx_admin_token: ••••••••'],
+        ['a', '', 2, 'vault_nginx_admin_token: ••••••••  (geändert)'],
+        ['c', 3, 3, 'vault_smtp_password: ••••••••'],
+        ['a', '', 4, 'vault_nginx_tls_key: ••••••••  (neu)']
+      ],
+      hostvars: [
+        ['h', '', '', '@@ -2,3 +2,3 @@'],
+        ['c', 2, 2, 'ansible_host: 10.0.20.11'],
+        ['d', 3, '', 'nginx_worker_processes: 2'],
+        ['a', '', 3, 'nginx_worker_processes: 4'],
+        ['c', 4, 4, 'backup_enabled: true']
+      ]
+    };
+    var self = this;
+    var st = this.state;
+    var base = 'display: flex; align-items: center; gap: 10px; padding: 6px 14px; border-bottom: 1px solid #1d232c; ';
+    var colors = { M: '#f0a35e', A: '#4cc38a', D: '#ef6b6b' };
+    var labels = { M: 'geändert', A: 'neu', D: 'gelöscht' };
+    var checkedCount = 0;
+    var list = files.map(function (f) {
+      var checked = !st.unchecked[f.id];
+      if (checked) checkedCount++;
+      return Object.assign({}, f, {
+        path: f.dir + f.name,
+        checked: checked,
+        vault: !!f.vault,
+        statusLabel: labels[f.status],
+        rowStyle: base + (st.selected === f.id ? 'background: #23303a;' : ''),
+        badgeStyle: 'width: 16px; height: 16px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 4px; font-size: 10px; font-weight: 700; color: #0b0d10; background: ' + colors[f.status],
+        pick: function () { self.setState({ selected: f.id }); },
+        toggle: function () {
+          var u = Object.assign({}, self.state.unchecked);
+          u[f.id] = !u[f.id];
+          self.setState({ unchecked: u });
+        }
+      });
+    });
+    var rowStyles = {
+      h: 'display: flex; background: #161d26; color: #8b93a1;',
+      c: 'display: flex;',
+      a: 'display: flex; background: rgba(76,195,138,0.12);',
+      d: 'display: flex; background: rgba(239,75,75,0.12);'
+    };
+    var signs = { h: '', c: ' ', a: '+', d: '−' };
+    var signColors = { h: '#8b93a1', c: '#8b93a1', a: '#4cc38a', d: '#ef6b6b' };
+    var selFile = list.filter(function (f) { return f.id === st.selected; })[0] || list[0];
+    var sel = Object.assign({}, selFile, {
+      lines: diffs[selFile.id].map(function (l) {
+        return {
+          o: l[1], n: l[2], text: l[3], sign: signs[l[0]],
+          rowStyle: rowStyles[l[0]],
+          signStyle: 'width: 20px; flex-shrink: 0; text-align: center; color: ' + signColors[l[0]]
+        };
+      })
+    });
+    return {
+      files: list,
+      sel: sel,
+      fileCount: files.length,
+      checkedCount: checkedCount,
+      allChecked: checkedCount === files.length,
+      toggleAll: function () {
+        var all = checkedCount === files.length;
+        var u = {};
+        if (all) files.forEach(function (f) { u[f.id] = true; });
+        self.setState({ unchecked: u });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

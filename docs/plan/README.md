@@ -11,6 +11,7 @@ Dieser Plan zerlegt die Roadmap in Meilensteine und Aufgaben, die Claude Code na
 | M3 · v0.3 Am Server | [M3-v0.3-am-server.md](M3-v0.3-am-server.md) | 14 |
 | M4 · v0.4 Klicken statt tippen | [M4-v0.4-klicken-statt-tippen.md](M4-v0.4-klicken-statt-tippen.md) | 8 |
 | M5 · v1.0 Open-Source-Release | [M5-v1.0-open-source-release.md](M5-v1.0-open-source-release.md) | 10 |
+| M6 · v1.0 Git-Ansicht | [M6-v1.0-git-ansicht.md](M6-v1.0-git-ansicht.md) | 12 |
 
 ## Aufbau einer Aufgabe
 
@@ -106,6 +107,9 @@ flowchart LR
   subgraph M5["M5 · v1.0"]
     REL["Release<br/>M5-06…10"]
   end
+  subgraph M6["M6 · v1.0"]
+    GIT["Git-Ansicht<br/>M6-01…12"]
+  end
   ED --> PM
   INV --> PM
   RUN --> ENV
@@ -117,6 +121,8 @@ flowchart LR
   RUN --> DR
   VB --> M5
   BK --> M5
+  F --> GIT
+  GIT --> REL
 ```
 
 ## Feature-Liste → Aufgaben
@@ -155,6 +161,7 @@ Jedes Feature aus der Roadmap ist mindestens einer Aufgabe zugeordnet:
 | *(neu)* Fundament, Tests, CI | M1-01 … M1-05 |
 | *(neu)* Windows/WSL2 früh prüfen | M1-15 |
 | *(neu)* Release, Signatur, Updates | M5-06 … M5-10 |
+| *(neu)* Git-Ansicht mit Einrichten-Assistent | M6-01 … M6-12 |
 
 ## Offene Entscheidungen
 
@@ -173,3 +180,8 @@ Diese Fragen klärt Kai, bevor die genannte Aufgabe beginnt. Die Empfehlung ist 
 | 9 | Eigene Snippets: im Repo oder persönlich? | M4-04 | Beides: `.playwerk/snippets/` im Repo und persönlich in den App-Daten |
 | 10 | Laufzeit für den KI-Assistenten | M5-05 | `node-llama-cpp` lokal, alternativ OpenAI-kompatibler Endpunkt (Ollama) |
 | 11 | Apple-Developer-Konto für Signatur und Notarisierung | M5-08 | Nötig für eine macOS-App ohne Gatekeeper-Warnung |
+| 12 | ~~Einordnung der Git-Ansicht~~ | M6-01 | **Entschieden (Kai, 2026-12-07):** M6 gehört zu v1.0; M5-10 braucht M6-12 |
+| 13 | ~~Teilweise Commits (Abschnitte, Zeilen)~~ | M6-06 | **Entschieden:** nur ganze Dateien |
+| 14 | ~~Auswahl des Repositorys~~ | M6-03 | **Entschieden:** das Repository ist immer das geöffnete Projekt, keine eigene Auswahl |
+| 15 | ~~Pull: Merge oder Rebase~~ | M6-09 | **Entschieden:** Rebase, außer der Nutzer hat `pull.rebase=false` gesetzt |
+| 16 | Anmeldung bei Remotes | M6-09 | Nur vorhandene Zugänge (SSH-Agent, Credential-Helper); eigene Anmeldung später |

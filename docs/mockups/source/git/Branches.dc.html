@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Git – Branch wechseln</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@600&amp;display=swap">
+<style>
+body{margin:0;background:#0f1115}
+a{color:#3fb8af}a:hover{color:#6fd3cb}
+button{font:inherit;color:inherit}
+</style>
+</helmet>
+<div style="position: relative; width: 100%; height: 900px; overflow: hidden; background: #0f1115; color: #e6e8eb; font-family: Inter, system-ui, sans-serif; font-size: 13px">
+<dc-import name="Main" hint-size="100%,900px"></dc-import>
+<a href="Main.dc.html" aria-label="Menü schließen" style="position: absolute; left: 0; right: 0; top: 96px; bottom: 0; background: rgba(5,6,8,0.55)"></a>
+
+<div role="dialog" aria-label="Branch wechseln" style="position: absolute; top: 96px; left: 312px; width: 380px; display: flex; flex-direction: column; border: 1px solid #262c36; border-top: 0; border-radius: 0 0 10px 10px; background: #161a21; box-shadow: 0 16px 40px rgba(0,0,0,0.5)">
+<div style="display: flex; gap: 8px; padding: 12px">
+<input type="search" aria-label="Branches filtern" placeholder="Branches filtern" style="flex: 1; height: 32px; box-sizing: border-box; padding: 0 10px; border: 1px solid #3fb8af; border-radius: 6px; background: #0f1115; color: #e6e8eb; font-size: 13px; outline: none">
+<button type="button" style="padding: 0 12px; border: 0; border-radius: 6px; background: #3fb8af; color: #0b0d10; font-weight: 600; cursor: pointer">Neuer Branch</button>
+</div>
+
+<div style="padding: 6px 14px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #8b93a1">STANDARD</div>
+<button type="button" style="display: flex; align-items: center; gap: 10px; padding: 8px 14px; border: 0; background: transparent; text-align: left; cursor: pointer"><span style="width: 14px"></span><span style="flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 12px">main</span><span style="font-size: 11px; color: #8b93a1">vor 2 Tagen</span></button>
+
+<div style="padding: 10px 14px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #8b93a1">ZULETZT</div>
+<button type="button" aria-current="true" style="display: flex; align-items: center; gap: 10px; padding: 8px 14px; border: 0; background: #23303a; text-align: left; cursor: pointer"><span style="width: 14px; color: #3fb8af">✓</span><span style="flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 12px">feature/nginx-tls</span><span style="font-size: 11px; color: #3fb8af">↑1</span></button>
+<button type="button" style="display: flex; align-items: center; gap: 10px; padding: 8px 14px; border: 0; background: transparent; text-align: left; cursor: pointer"><span style="width: 14px"></span><span style="flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 12px">feature/monitoring</span><span style="font-size: 11px; color: #8b93a1">gestern</span></button>
+
+<div style="padding: 10px 14px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #8b93a1">WEITERE</div>
+<button type="button" style="display: flex; align-items: center; gap: 10px; padding: 8px 14px; border: 0; background: transparent; text-align: left; cursor: pointer"><span style="width: 14px"></span><span style="flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 12px">fix/ssh-port</span><span style="font-size: 11px; color: #8b93a1">vor 5 Tagen</span></button>
+<button type="button" style="display: flex; align-items: center; gap: 10px; padding: 8px 14px; border: 0; background: transparent; text-align: left; cursor: pointer"><span style="width: 14px"></span><span style="flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 12px">origin/renovate/ansible-lint</span><span style="font-size: 11px; color: #8b93a1">nur auf origin</span></button>
+
+<div style="margin: 10px 12px 0; padding: 10px 12px; border-radius: 8px; background: #2a2418; color: #f0a35e; font-size: 12px; line-height: 1.5">
+5 Dateien sind noch nicht committet. Beim Wechsel:
+<div style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px; color: #e6e8eb">
+<label style="display: flex; align-items: center; gap: 8px"><input type="radio" name="carry" checked style="accent-color: #3fb8af; margin: 0">Auf <b style="font-weight: 600">feature/nginx-tls</b> parken (Stash)</label>
+<label style="display: flex; align-items: center; gap: 8px"><input type="radio" name="carry" style="accent-color: #3fb8af; margin: 0">Zum neuen Branch mitnehmen</label>
+</div>
+</div>
+
+<div style="display: flex; gap: 8px; padding: 12px; margin-top: 10px; border-top: 1px solid #262c36">
+<button type="button" style="flex: 1; height: 32px; border: 1px solid #262c36; border-radius: 6px; background: transparent; cursor: pointer">In feature/nginx-tls zusammenführen…</button>
+<button type="button" style="height: 32px; padding: 0 12px; border: 1px solid #262c36; border-radius: 6px; background: transparent; cursor: pointer">Rebase…</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

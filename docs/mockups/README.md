@@ -22,3 +22,15 @@ Quelle: Design-Canvas „Playwerk – Mockups“ (https://claude.ai/artifact/8wu
 | 13 | Aufräumen & Doku | source/Aufraeumen.dc.html |
 | 14 | Role-Assistent | source/RoleAssistent.dc.html |
 | – | Logo-Entwürfe | source/Logo-*.dc.html |
+
+## Git-Ansicht (M6)
+
+Quelle: Design-Canvas „Playwerk – Git-Ansicht (Mockup)“ (https://claude.ai/artifact/8pbRy1xvP8S7rWPwqjVEFP). Plan: [M6-v1.0-git-ansicht.md](../plan/M6-v1.0-git-ansicht.md). Noch keine PNGs.
+
+| Screen | Quelle |
+|---|---|
+| Änderungen mit Diff und Commit-Feld | source/git/Main.dc.html |
+| Verlauf | source/git/Verlauf.dc.html |
+| Branch wechseln | source/git/Branches.dc.html |
+| Noch kein Repository | source/git/Leer.dc.html |
+| Einrichten-Assistent (Repository anlegen, Remote verbinden) | source/git/Assistent.dc.html |
