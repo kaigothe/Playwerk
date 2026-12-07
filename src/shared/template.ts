@@ -66,6 +66,32 @@ export interface TemplateContext {
   dests: string[]
 }
 
+/** What the playground gets: an expression or a template, for a server or with the own values only. */
+export interface EvaluateRequest {
+  /** `foo | upper`, `{{ foo | upper }}`, or a template with text around `{{ }}` and `{% %}`. */
+  input: string
+  /** Empty (or left out): no server, only the own values. */
+  host?: string | undefined
+  source?: string | undefined
+  extraVars?: string | undefined
+}
+
+/** The kind of value an expression gave; `text` is a template, rendered to a string. */
+export type ValueType = 'string' | 'number' | 'boolean' | 'list' | 'dict' | 'none' | 'text'
+
+export type EvaluateReply =
+  | {
+      status: 'ok'
+      type: ValueType
+      /** The value, as JSON-able data (for a template: the text). */
+      value: unknown
+      /** The value as it is shown: a string as it is, anything else as JSON. */
+      text: string
+      ms: number
+    }
+  | { status: 'error'; message: string; line?: number }
+  | TemplateProblem
+
 /** Is this a file that holds a Jinja template? By name or by the folder it lies in. */
 export function isTemplatePath(path: string): boolean {
   return /\.(j2|jinja2?|jinja)$/i.test(path) || /(^|\/)templates\//.test(path)
