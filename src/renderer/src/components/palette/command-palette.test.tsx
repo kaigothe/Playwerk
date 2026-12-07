@@ -114,6 +114,7 @@ describe('CommandPalette', () => {
         total: 1,
         collections: [],
         status: { state: 'idle' },
+        ai: { state: 'off' },
       },
     })
     render(<Harness />)

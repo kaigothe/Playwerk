@@ -21,9 +21,40 @@ function useIndexStatus(): void {
         onError: (error) => console.error('The module index stream stopped', error),
       },
     )
+    const cancelAi = window.playwerk.modules.ai(
+      {},
+      {
+        onData: (ai) => useModulesStore.getState().onAi(ai),
+        onError: (error) => console.error('The AI search stream stopped', error),
+      },
+    )
     void useModulesStore.getState().search()
-    return cancel
+    return () => {
+      cancel()
+      cancelAi()
+    }
   }, [])
+}
+
+/** Says what the search by meaning is doing, when it does something. */
+function AiLine() {
+  const { t } = useTranslation()
+  const ai = useModulesStore((state) => state.ai)
+  const enabled = useSettingsStore((state) => state.settings?.aiSearch !== false)
+  if (!enabled || ai.state === 'off') return null
+  const text =
+    ai.state === 'indexing'
+      ? ai.total > 0
+        ? t('modules.ai.indexing', { percent: Math.floor((ai.done / ai.total) * 100) })
+        : t('modules.ai.waiting')
+      : ai.state === 'warming'
+        ? t('modules.ai.warming')
+        : t('modules.ai.ready')
+  return (
+    <p className="text-xs text-muted-foreground" data-testid="modules-ai" data-state={ai.state}>
+      {text}
+    </p>
+  )
 }
 
 function IndexStatusLine() {
@@ -92,6 +123,7 @@ export function ModulesView() {
   const reply = useModulesStore((state) => state.reply)
   const error = useModulesStore((state) => state.error)
   const selected = useModulesStore((state) => state.selected)
+  const aiHits = useModulesStore((state) => state.aiHits)
   const aiSearch = useSettingsStore((state) => state.settings?.aiSearch !== false)
   const aiState = useAiStore((state) => state.model?.state)
 
@@ -162,6 +194,7 @@ export function ModulesView() {
           </select>
         </div>
         <IndexStatusLine />
+        <AiLine />
         {aiSearch && aiState !== undefined && aiState !== 'ready' && (
           <div className="rounded-md border border-dashed p-2" data-testid="ai-banner">
             <ModelProgress />
@@ -199,6 +232,15 @@ export function ModulesView() {
                   <span className="truncate font-mono text-[13px]">
                     <span className="text-muted-foreground">{prefix}</span>
                     <span className="font-semibold">{short}</span>
+                    {aiHits.has(`${hit.type}:${hit.name}`) && (
+                      <span
+                        className="pw-badge ml-1.5 bg-primary/15 text-primary"
+                        title={t('modules.ai.byMeaning')}
+                        data-testid={`module-ai-${hit.name}`}
+                      >
+                        {t('modules.ai.tag')}
+                      </span>
+                    )}
                     {hit.type !== 'module' && (
                       <span className="pw-badge ml-1.5 bg-accent text-accent-foreground">
                         {t(`modules.type.${hit.type}`)}

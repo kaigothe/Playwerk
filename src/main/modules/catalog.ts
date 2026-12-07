@@ -3,6 +3,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import {
   PLUGIN_TYPES,
+  type AiSearchState,
   type DetailReply,
   type IndexStatus,
   type ModuleDetail,
@@ -14,7 +15,9 @@ import {
 import type { Controller } from '../bridge/controller'
 import { log } from '../log'
 import { collectionOf, parseDetails, parseList, PLUGIN_NAME, searchText } from './parse'
+import { mergeRankings, type SemanticHit } from './hybrid'
 import { ModuleSearch } from './search'
+import { embeddingText, type SemanticItem } from './semantic'
 
 export interface CatalogDeps {
   controller: () => Promise<Controller>
@@ -23,13 +26,27 @@ export interface CatalogDeps {
   env: () => Promise<Readonly<Record<string, string>> | undefined>
   /** The project folder: Ansible looks for the collections of the project there too. */
   cwd: () => Promise<string | undefined>
-  /** The file the index is kept in between runs. */
-  cacheFile: string
+  /** The file the index is kept in between runs (asked for when used: the data folder of the app may be set later). */
+  cacheFile: string | (() => string)
   /** How many `ansible-doc` runs go at once. Default 3. */
   concurrency?: number
   /** Plugin names per `ansible-doc` run when reading the texts. Default 40. */
   batchSize?: number
+  /** The search by meaning (the AI search); without it the search is by words only. */
+  semantic?: {
+    /** The index of names and texts is ready: the meaning of the entries can be worked out (in the background). */
+    onIndex: (items: SemanticItem[]) => void
+    /** The entries nearest in meaning to a request, and what the AI search is doing. */
+    rank: (
+      query: string,
+      accepts: (key: string) => boolean,
+    ) => Promise<{ state: AiSearchState; hits: SemanticHit[] }>
+  }
 }
+
+/** The key of an entry in the lists of the AI search. */
+export const entryKey = (entry: Pick<ModuleEntry, 'type' | 'name'>): string =>
+  `${entry.type}:${entry.name}`
 
 const CACHE_VERSION = 1
 const DEFAULT_LIMIT = 200
@@ -91,6 +108,10 @@ export class ModuleCatalog {
 
   constructor(private readonly deps: CatalogDeps) {}
 
+  private cacheFile(): string {
+    return typeof this.deps.cacheFile === 'function' ? this.deps.cacheFile() : this.deps.cacheFile
+  }
+
   get status(): IndexStatus {
     return this.current
   }
@@ -127,11 +148,51 @@ export class ModuleCatalog {
       ...(request.type && { type: request.type }),
     }
     const found = this.search?.search(request.query, options) ?? { hits: [], total: 0 }
-    return {
-      ...found,
+    const base = {
       collections: this.search?.collections() ?? [],
       status: this.current,
     }
+    // With words in the request (not for the plain list), the meaning is asked too.
+    if (!this.deps.semantic || !this.search || !/[\p{L}\p{N}]/u.test(request.query))
+      return { ...found, ...base, ai: { state: 'off' } }
+    const byKey = new Map(this.search.entries.map((entry) => [entryKey(entry), entry]))
+    const accepts = (key: string) => {
+      const entry = byKey.get(key)
+      return (
+        entry !== undefined &&
+        (!request.collection || entry.collection === request.collection) &&
+        (!request.type || entry.type === request.type)
+      )
+    }
+    const meaning = await this.deps.semantic.rank(request.query, accepts)
+    if (meaning.state.state !== 'ready' || meaning.hits.length === 0)
+      return { ...found, ...base, ai: meaning.state }
+    // The hits by words, as many as there are, are merged with those by meaning.
+    const all = this.search.search(request.query, { ...options, limit: 1000 })
+    const merged = mergeRankings(
+      all.hits.map((entry) => ({ key: entryKey(entry) })),
+      meaning.hits,
+    )
+    const hits = merged.keys
+      .map((key) => byKey.get(key))
+      .filter((entry): entry is ModuleEntry => entry !== undefined)
+    return {
+      hits: hits.slice(0, options.limit),
+      total: hits.length,
+      ...base,
+      ai: meaning.state,
+      aiHits: [...merged.onlyMeaning],
+    }
+  }
+
+  /** Tells the search by meaning that there is something to work out (all entries with their texts). */
+  private announce(list: ModuleEntry[], texts: ReadonlyMap<string, string>): void {
+    this.deps.semantic?.onIndex(
+      list.map((entry) => ({
+        key: entryKey(entry),
+        text: embeddingText(entry.name, entry.shortDescription, texts.get(entry.name) ?? ''),
+      })),
+    )
   }
 
   async detail(name: string, type?: PluginType): Promise<DetailReply> {
@@ -193,7 +254,7 @@ export class ModuleCatalog {
 
   private async readCache(fingerprint: string): Promise<Cache | undefined> {
     try {
-      const cache = JSON.parse(await readFile(this.deps.cacheFile, 'utf8')) as Cache
+      const cache = JSON.parse(await readFile(this.cacheFile(), 'utf8')) as Cache
       return cache.version === CACHE_VERSION && cache.fingerprint === fingerprint
         ? cache
         : undefined
@@ -204,10 +265,10 @@ export class ModuleCatalog {
 
   private async writeCache(cache: Cache): Promise<void> {
     try {
-      await mkdir(dirname(this.deps.cacheFile), { recursive: true })
-      const temporary = `${this.deps.cacheFile}.tmp`
+      await mkdir(dirname(this.cacheFile()), { recursive: true })
+      const temporary = `${this.cacheFile()}.tmp`
       await writeFile(temporary, JSON.stringify(cache))
-      await rename(temporary, this.deps.cacheFile)
+      await rename(temporary, this.cacheFile())
     } catch (error) {
       log.warn('Could not keep the module index', error)
     }
@@ -227,7 +288,9 @@ export class ModuleCatalog {
       if (!force) {
         const cache = await this.readCache(fingerprint)
         if (cache && !stale()) {
-          this.search = new ModuleSearch(cache.entries, new Map(Object.entries(cache.texts)))
+          const cached = new Map(Object.entries(cache.texts))
+          this.search = new ModuleSearch(cache.entries, cached)
+          this.announce(cache.entries, cached)
           return this.setStatus({
             state: 'ready',
             count: cache.entries.length,
@@ -312,6 +375,7 @@ export class ModuleCatalog {
         entries: list,
         texts: Object.fromEntries(texts),
       })
+      this.announce(list, texts)
       this.setStatus({ state: 'ready', count: list.length, fromCache: false, problems })
     } catch (error) {
       if (stale()) return

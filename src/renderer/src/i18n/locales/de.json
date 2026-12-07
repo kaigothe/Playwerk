@@ -1009,7 +1009,15 @@
     "examples": "Beispiele",
     "returns": "Rückgabewerte",
     "notes": "Hinweise",
-    "authors": "Autoren"
+    "authors": "Autoren",
+    "ai": {
+      "indexing": "KI-Suche: die Bedeutung der Module wird berechnet ({{percent}} %) – bis dahin Stichwortsuche",
+      "waiting": "KI-Suche: bereit, sobald der Modulindex gelesen ist",
+      "warming": "KI-Suche: das Modell wird geladen …",
+      "ready": "KI-Suche aktiv: die Suche versteht auch Alltagssprache",
+      "tag": "KI",
+      "byMeaning": "Nach Bedeutung gefunden, nicht nach Stichwort"
+    }
   },
   "preview": {
     "noTemplate": "Öffne eine Template-Datei (.j2 oder im Ordner templates), um sie für einen Server zu rendern.",

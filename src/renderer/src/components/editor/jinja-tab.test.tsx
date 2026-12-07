@@ -109,6 +109,7 @@ describe('JinjaTab', () => {
         total: 2,
         collections: [],
         status: { state: 'ready', count: 2, fromCache: false, problems: 0 },
+        ai: { state: 'off' },
       },
     })
     render(<JinjaTab />)

@@ -1009,7 +1009,15 @@
     "examples": "Examples",
     "returns": "Return values",
     "notes": "Notes",
-    "authors": "Authors"
+    "authors": "Authors",
+    "ai": {
+      "indexing": "AI search: working out the meaning of the modules ({{percent}} %) – keyword search until then",
+      "waiting": "AI search: ready once the module index is read",
+      "warming": "AI search: loading the model …",
+      "ready": "AI search on: the search understands everyday language too",
+      "tag": "AI",
+      "byMeaning": "Found by meaning, not by keyword"
+    }
   },
   "preview": {
     "noTemplate": "Open a template file (.j2 or in a templates folder) to render it for a server.",
