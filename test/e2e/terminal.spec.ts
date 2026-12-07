@@ -205,7 +205,9 @@ test('a terminal opens from the host explorer and from the command palette, not 
     await expect(page.getByTestId('terminal-tab-dev-box')).toHaveAttribute('data-state', 'open')
     await expect(page.getByTestId('terminal-view')).toContainText('welcome to the test server')
 
-    // From the command palette: a second terminal on the same server.
+    // From the command palette: a second terminal on the same server. (In the terminal itself
+    // Ctrl+K belongs to the shell, so the focus is taken out of it first.)
+    await page.getByTestId('terminal-connected').click()
     await page.keyboard.press('ControlOrMeta+k')
     await page.getByTestId('palette-input').fill('Terminal dev-box')
     await page.keyboard.press('Enter')
