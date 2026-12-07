@@ -187,6 +187,16 @@
   color: #6f42c1 !important;
 }
 
+/* Lines of a difference (the template preview): added and removed. */
+.pw-diff-add {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 15%, transparent);
+}
+.pw-diff-del {
+  color: var(--destructive);
+  background: color-mix(in srgb, var(--destructive) 15%, transparent);
+}
+
 /* Documentation text of a module in the module explorer (Markdown made safe). */
 .pw-doc p,
 .pw-doc ul,

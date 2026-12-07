@@ -2,12 +2,13 @@ import { useTranslation } from 'react-i18next'
 import { Hammer, PanelRightClose } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import { Results } from '@renderer/components/run/check-panel'
+import { PreviewTab } from './preview-tab'
 import { cn } from '@renderer/lib/utils'
 import { useCheckStore } from '@renderer/stores/check-store'
 import { useEditorStore } from '@renderer/stores/editor-store'
 import { useNavigationStore, type EditorPanel } from '@renderer/stores/navigation-store'
 
-const tabs: EditorPanel[] = ['lint', 'search']
+const tabs: EditorPanel[] = ['lint', 'preview', 'search']
 
 function LintTab({ path }: { path: string | undefined }) {
   const { t } = useTranslation()
@@ -67,7 +68,10 @@ export function EditorSidePanel() {
 
   return (
     <aside
-      className="flex w-80 shrink-0 flex-col border-l bg-card"
+      className={cn(
+        'flex shrink-0 flex-col border-l bg-card',
+        panel === 'preview' ? 'w-[460px]' : 'w-80',
+      )}
       aria-label={t('editor.panel.title')}
       data-testid="editor-panel"
     >
@@ -103,7 +107,13 @@ export function EditorSidePanel() {
           <PanelRightClose className="size-4" aria-hidden />
         </button>
       </div>
-      {panel === 'lint' ? <LintTab path={path} /> : <SearchTab />}
+      {panel === 'lint' ? (
+        <LintTab path={path} />
+      ) : panel === 'preview' ? (
+        <PreviewTab path={path} />
+      ) : (
+        <SearchTab />
+      )}
     </aside>
   )
 }

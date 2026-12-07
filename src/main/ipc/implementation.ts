@@ -26,6 +26,7 @@ import type { StoredSettings } from '../settings/store'
 import { isAllowedExternalUrl } from '../security/urls'
 import { ModuleDocs } from '../lsp/docs'
 import { ModuleCatalog } from '../modules/catalog'
+import { TemplateInputError, TemplateService } from '../template/service'
 import { LspService } from '../lsp/service'
 import { createLanguageServerHost } from '../lsp/setup'
 import { mkdir, writeFile, chmod } from 'node:fs/promises'
@@ -258,6 +259,16 @@ const libraryService = new LibraryService({
   docs: (root) => buildVariableDocs(root),
 })
 
+const templateService = new TemplateService({
+  getRoot: async () => (await (await getProjects()).current())?.path,
+  inventory: inventoryService,
+  live: liveService,
+  controller: getController,
+  locateTool,
+  toolEnv: getToolEnv,
+  vaultSession: () => vaultService.session(),
+})
+
 const checkService = new CheckService({
   getRoot: async () => (await (await getProjects()).current())?.path,
   inventory: async () => (await inventoryService.sources().catch(() => undefined))?.preferred,
@@ -355,6 +366,7 @@ async function filesCall<T>(call: () => Promise<T>): Promise<T> {
     if (error instanceof ConfigWriteError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof RunInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof CheckInputError) throw new IpcFailure('invalid-input', error.message)
+    if (error instanceof TemplateInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof InventoryInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof LiveInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof LibraryInputError) throw new IpcFailure('invalid-input', error.message)
@@ -577,6 +589,12 @@ export const ipcImplementation: IpcImplementation = {
       )
       unsubscribe()
     },
+  },
+
+  template: {
+    render: (request) => filesCall(() => templateService.render(request)),
+    diff: (request) => filesCall(() => templateService.diff(request)),
+    context: ({ path }) => filesCall(() => templateService.context(path)),
   },
 
   vault: {

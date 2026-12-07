@@ -16,6 +16,8 @@ import { useCheckStore } from './check-store'
 import { useDocsStore } from './docs-store'
 import { useSecretsStore } from './secrets-store'
 import { useSettingsStore } from './settings-store'
+import { useTemplateStore } from './template-store'
+import { useNavigationStore } from './navigation-store'
 import { useVaultStore } from './vault-store'
 
 /** `vault`: encrypted, its vault is locked. `vault-wrong`: the password we have does not fit. */
@@ -256,6 +258,10 @@ export const useEditorStore = create<EditorState>()((set, get) => {
             }),
       )
       models.markSaved(id)
+      // A template that is shown rendered is rendered again from what was saved.
+      useTemplateStore
+        .getState()
+        .fileSaved(tab.path, useNavigationStore.getState().editorPanel === 'preview')
       if (tab.vaultId === undefined) documentSaved(tab.path)
       useInventoryStore.getState().fileSaved(tab.path)
       // Documentation may have changed with the file.
