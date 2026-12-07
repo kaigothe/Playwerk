@@ -2,6 +2,36 @@
 
 Alle wichtigen Änderungen an Playwerk. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [0.3.0] – nicht veröffentlicht (Entwurf; Version und Tag setzt Kai)
+
+„Am Server“: Terminal, Auslastung, Hintergrundbetrieb und Suche, die Alltagssprache versteht.
+
+### Neu
+
+- **Terminal pro Server:** `zsh` über SSH (Rückfall auf die Standard-Shell des Servers), mehrere Terminals je Server, in der Farbe der Umgebung, bei geschützten Servern mit Bestätigung. Zugang aus dem Inventar, aus dem Host-Explorer und aus der Befehlspalette. Verbindungen lassen sich je Server und alle auf einmal trennen (Menü und Statusleiste). Verbindungsdaten aus dem Inventar, `~/.ssh/config` und den Standardwerten (mit Herkunft je Wert); Anmeldung mit SSH-Agent, Schlüsseldatei (Passphrase auf Wunsch im Schlüsselbund) oder Passwort; `ProxyJump` auch mehrstufig; Host-Schlüssel werden beim ersten Mal erfragt und danach gegen `known_hosts` geprüft.
+- **Aufzeichnung** der Terminal-Sitzungen, lokal und nie im Repository: Liste, Wiedergabe, Export, einstellbare Aufbewahrung; bei geschützten Servern standardmäßig an.
+- **Systeminfo und Auslastung:** feste Daten aus den Facts, dazu Last, Speicher und Festplatten (von Linux-Servern) auf Knopfdruck; auf Wunsch alle 5 Minuten gemessen (nur die gewählten Server) mit 24-Stunden-Diagramm. Warnungen (Benachrichtigung) mit einstellbaren Grenzen für Festplatte, Arbeitsspeicher und Dauerlast der CPU, je mit eigenem Schalter.
+- **Tray und Hintergrund:** Playwerk läuft nach dem Schließen des Fensters im Tray weiter (abschaltbar); Menü mit Fenster öffnen, den letzten fünf Benachrichtigungen (ein Klick führt zum passenden Ort), Pausieren und Beenden; Start beim Anmelden (abschaltbar).
+- **Modul-Explorer:** alle Module und Plugins, die `ansible-doc` kennt, mit Stichwortsuche, Dokumentation und „in den Editor einfügen“ (das Beispiel aus der Dokumentation, am Cursor, mit der richtigen Einrückung).
+- **KI-Suche im Modul-Explorer:** „Datei auf Server kopieren“ findet `copy`. Ein kleines Modell (bekko-embedding a8m, MIT-Lizenz) läuft auf dem eigenen Rechner in einem eigenen Prozess, nichts wird gesendet; einmal 164 MB, geladen beim ersten Öffnen des Modul-Explorers (mit Fortschritt und Abbrechen). In den Einstellungen abschaltbar, testbar und löschbar. Gemessen: 25 von 30 Alltagsanfragen finden das richtige Kernmodul unter den ersten 5, Antwort in unter 110 ms.
+- **Template-Vorschau:** eine Jinja-Vorlage für einen Server gerendert, Fehler mit Zeile, Diff zu der Datei auf dem Server (ändert nichts).
+- **Jinja-Spielwiese:** Ausdrücke und Templates mit den Variablen eines Servers (oder eigenen) auswerten, mit Verlauf und Vervollständigung von Variablen- und Filternamen.
+- **Befehlspalette** (Strg/Cmd+K): Befehle, Dateien, Server und Module.
+- **Projektbaum:** Kontextmenü (Neu, Kopieren, Ausschneiden, Umbenennen, Löschen, im Dateimanager zeigen, neue Rolle), Mehrfachauswahl und Verschieben per Drag and drop.
+- **Editor:** automatisches Speichern (wie in VS Code einstellbar), Dokumentationskommentare (`#|`) im Stil von Xcode, ansible-lint prüft sie nicht, der Language Server erfährt vom Speichern.
+
+### Geändert
+
+- Das Ziel für den Speicher im Tray-Betrieb ohne Fenster ist 350 MB (vorher 200), das Gesamtbudget bleibt 1,5 GB.
+- Der Zwischenspeicher des Modulindex wurde in Tests in den echten Datenordner geschrieben; der Pfad wird jetzt erst beim Gebrauch berechnet.
+
+### Bekannt
+
+- Die KI-Suche liegt bei der vollen Ansible-Installation (9 300 Einträge) nur knapp über dem Ziel (83 % statt 80 %); Unsinnsanfragen können einige zufällige Module mit dem Kennzeichen „KI“ liefern.
+- Im Tray-Betrieb ohne Fenster braucht die App auf macOS rund 350 MB (der GPU-Prozess bleibt); auf Linux misst der Working Set mehr, weil er geteilte Seiten mehrfach zählt.
+- Von Hand zu prüfen: Unicode im Terminal, der Klick im Tray-Menü, Autostart und Tray über einen Tag und eine Woche.
+- Windows/WSL2 weiterhin nicht auf echter Hardware geprüft.
+
 ## [0.2.0] – 2026-12-05 (Tag `v0.2.0`)
 
 „Woher kommt was“: für jeden Server sehen, welcher Wert gilt und aus welcher Datei er kommt.
