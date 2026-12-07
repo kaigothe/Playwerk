@@ -2,6 +2,13 @@ import type { ElectronApplication } from '@playwright/test'
 
 /** RAM budget from docs/ROADMAP.md: at most 1 GB for all app processes, AI included. */
 export const MEMORY_LIMIT_MB = 1536
+/**
+ * Goal for the app in the tray without a window (Kai, 2026-12-07: raised from 200 to 350 MB).
+ * A hard check on macOS only, with a margin for measurement noise: on Linux the working set counts
+ * shared pages once per process, so the same app measures about 100 MB more there.
+ */
+export const TRAY_MEMORY_GOAL_MB = 350
+export const TRAY_MEMORY_NOISE_MB = 50
 /** Above this the tests still pass, but report a warning. */
 export const MEMORY_WARN_MB = 600
 
