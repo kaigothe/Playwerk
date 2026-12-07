@@ -1,14 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { parseChanges } from './changes'
 import { parseDiff } from './diff'
-import {
-  parseBranches,
-  parseLog,
-  parseNameStatus,
-  parseRemotes,
-  parseStashes,
-  stripCredentials,
-} from './history'
+import { parseBranches, parseLog, parseNameStatus, parseRemotes, parseStashes } from './history'
+import { stripCredentials } from './errors'
 
 describe('parseChanges', () => {
   it('reads kinds, staged and unstaged, renames and conflicts', () => {
