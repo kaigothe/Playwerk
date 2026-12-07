@@ -17,6 +17,8 @@ const PLAYBOOK = `- name: Web
 `
 
 async function open(page: Parameters<Parameters<typeof test>[2]>[0]['window']) {
+  // A small window, like the one of the CI runners.
+  await page.setViewportSize({ width: 1000, height: 650 })
   const root = await repoWith({ 'site.yml': PLAYBOOK })
   await openProject(page, root)
   await page.getByTestId('row-site.yml').click()

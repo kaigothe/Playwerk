@@ -20,6 +20,8 @@ test('a playbook built with clicks only: a play, two tasks and a handler, valid 
   window: page,
 }) => {
   test.setTimeout(240_000)
+  // A small window, like the one of the CI runners: the side panel then goes below the flow.
+  await page.setViewportSize({ width: 900, height: 600 })
   const root = await repoWith({ 'neu.yml': '' })
   await openProject(page, root)
   await page.getByTestId('row-neu.yml').click()
