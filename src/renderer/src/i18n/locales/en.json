@@ -319,8 +319,46 @@
         "text": "Install Git (on Windows in the WSL distribution that also runs Ansible) and open the project again."
       }
     },
+    "kind": {
+      "added": "New, staged",
+      "modified": "Modified",
+      "deleted": "Deleted",
+      "renamed": "Renamed",
+      "untracked": "New, not in Git yet",
+      "conflicted": "Conflict"
+    },
+    "changes": {
+      "none": "No changes. Everything is committed.",
+      "summary": "{{checked}} of {{count}} selected",
+      "all": "Select all files",
+      "include": "Include {{name}} in the commit",
+      "openInEditor": "Open in editor",
+      "copyPath": "Copy path",
+      "reveal": "Show in file manager",
+      "ignore": "Add to .gitignore",
+      "discard": "Discard …",
+      "discardAll": "Discard all …"
+    },
+    "diff": {
+      "view": "View",
+      "unified": "Unified",
+      "split": "Side by side",
+      "binary": "Binary file: the difference is not shown.",
+      "empty": "No difference from the last commit.",
+      "too-large": "The difference is too large (over 1 MB or 5,000 lines). Open the file in the editor.",
+      "modeChange": "File mode changed: {{from}} → {{to}}",
+      "noNewline": "no newline at end of file"
+    },
+    "discard": {
+      "title": "Discard changes?",
+      "text": "The changes to “{{name}}” will be lost.",
+      "textMany": "The changes to {{count}} files will be lost.",
+      "trashNote": "New files go to the trash, everything else does not come back.",
+      "noUndo": "This cannot be undone.",
+      "action": "Discard",
+      "failed": "Discarding failed."
+    },
     "soon": {
-      "changes": "The list of changed files with the diff follows with M6-05.",
       "history": "The history follows with M6-07."
     }
   },

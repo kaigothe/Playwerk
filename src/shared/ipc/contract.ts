@@ -715,6 +715,12 @@ export const ipcContract = {
         scope: z.enum(['global', 'local']),
       }),
     ).returns<void>(),
+    /** Takes back the changes of whole files; new files go to the trash. */
+    discard: procedure(
+      z.object({ paths: z.array(z.string().min(1).max(4096)).min(1).max(1000) }),
+    ).returns<void>(),
+    /** Adds a path to the project's .gitignore. */
+    ignore: procedure(z.object({ path: z.string().min(1).max(4096) })).returns<void>(),
     /** The changed files of the project (M6-01); `no-repo` outside a repository. */
     changes: procedure(z.undefined()).returns<GitRead<{ changes: GitChange[] }>>(),
     /** The change of one file against HEAD. Over 1 MB or 5,000 lines: `too-large`. */
