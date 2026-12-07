@@ -982,5 +982,34 @@
     "returns": "Rückgabewerte",
     "notes": "Hinweise",
     "authors": "Autoren"
+  },
+  "palette": {
+    "title": "Befehlspalette",
+    "description": "Suche nach Befehlen, Dateien, Servern und Modulen. Mit den Pfeiltasten wählen, mit Enter ausführen.",
+    "placeholder": "Befehl, Datei, Server oder Modul …",
+    "none": "Nichts gefunden.",
+    "recent": "Zuletzt verwendet",
+    "all": "Alle",
+    "projectOpen": "Projekt öffnen …",
+    "projectClose": "Projekt schließen",
+    "filesRefresh": "Dateiliste aktualisieren",
+    "editorSave": "Datei speichern",
+    "editorCloseTab": "Tab schließen",
+    "editorLintPanel": "Lint-Fenster neben dem Editor zeigen",
+    "runCheck": "Check-Lauf vorbereiten (ohne Änderung)",
+    "runRun": "Playbook ausführen",
+    "runLint": "Projekt mit ansible-lint prüfen",
+    "inventoryReload": "Inventar neu laden",
+    "terminalDisconnectAll": "Alle Server-Verbindungen trennen",
+    "themeToggle": "Hell oder dunkel umschalten",
+    "hostShow": "Server anzeigen: {{host}}",
+    "hostTerminal": "Terminal auf {{host}}",
+    "kind": {
+      "command": "Befehl",
+      "file": "Datei",
+      "host": "Server",
+      "module": "Modul",
+      "goTo": "Gehe zu"
+    }
   }
 }
