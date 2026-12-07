@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type { IpcErrorCode } from '@shared/ipc/contract'
 import type {
   DetailReply,
+  AiSearchState,
   IndexStatus,
   ModuleEntry,
   PluginType,
@@ -17,6 +18,9 @@ interface ModulesState {
   type: PluginType | ''
   reply: SearchReply | undefined
   status: IndexStatus
+  /** What the search by meaning is doing, and which hits it brought in. */
+  ai: AiSearchState
+  aiHits: Set<string>
   error: IpcErrorCode | undefined
   /** The entry whose documentation is shown. */
   selected: Pick<ModuleEntry, 'name' | 'type'> | undefined
@@ -30,6 +34,8 @@ interface ModulesState {
   select: (entry: Pick<ModuleEntry, 'name' | 'type'> | undefined) => Promise<void>
   /** The state of the index changed (from the stream). */
   onStatus: (status: IndexStatus) => void
+  /** The state of the AI search changed (the model came up, the vectors are ready): the search is asked again. */
+  onAi: (ai: AiSearchState) => void
   rebuild: () => Promise<void>
 }
 
@@ -42,6 +48,8 @@ export const useModulesStore = create<ModulesState>()((set, get) => ({
   type: '',
   reply: undefined,
   status: { state: 'idle' },
+  ai: { state: 'off' },
+  aiHits: new Set(),
   error: undefined,
   selected: undefined,
   detail: undefined,
@@ -62,7 +70,14 @@ export const useModulesStore = create<ModulesState>()((set, get) => ({
           limit: 200,
         }),
       )
-      if (serial === searchSerial) set({ reply, error: undefined, status: reply.status })
+      if (serial === searchSerial)
+        set({
+          reply,
+          error: undefined,
+          status: reply.status,
+          ai: reply.ai,
+          aiHits: new Set(reply.aiHits ?? []),
+        })
     } catch (error) {
       if (serial === searchSerial)
         set({ error: error instanceof IpcCallError ? error.code : 'internal' })
@@ -93,6 +108,14 @@ export const useModulesStore = create<ModulesState>()((set, get) => ({
       status.phase === 'details' &&
       !(before.state === 'building' && before.phase === 'details')
     if (namesRead || status.state === 'ready') void get().search()
+  },
+
+  onAi(ai) {
+    const before = get().ai
+    set({ ai })
+    // The meaning can be used now (or no longer): the list is asked for again, if there is a request.
+    if (ai.state === 'ready' && before.state !== 'ready' && get().query.trim() !== '')
+      void get().search()
   },
 
   async rebuild() {

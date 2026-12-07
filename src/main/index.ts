@@ -5,6 +5,8 @@ import {
   ipcImplementation,
   monitorService,
   onSettingsChanged,
+  aiManager,
+  aiSearchService,
   aiService,
   driftService,
   notifier,
@@ -225,6 +227,9 @@ void app.whenReady().then(() => {
     .then((store) => {
       menuLanguage = store.get().language
       applyBackgroundSettings(store.get())
+      // The AI search: what the settings say, and what is on disk (the vectors of the modules follow from it).
+      aiSearchService.setEnabled(store.get().aiSearch)
+      void aiManager.refresh()
       onSettingsChanged(applyBackgroundSettings)
       // Every 5 minutes (and once at the start) the chosen servers are read for the load history.
       scheduler.register('monitor', MEASURE_INTERVAL_MS, () => monitorService.tick(), {

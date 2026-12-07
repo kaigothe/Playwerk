@@ -35,7 +35,13 @@ import type { AppInfo } from '../app-info'
 import type { ConnectionResult, TerminalEvent } from '../terminal'
 import { ALERT_LIMIT_MAX, ALERT_LIMIT_MIN, type Series } from '../monitor'
 import type { DiffReply, EvaluateReply, RenderReply, TemplateContext } from '../template'
-import { PLUGIN_TYPES, type DetailReply, type IndexStatus, type SearchReply } from '../modules'
+import {
+  PLUGIN_TYPES,
+  type AiSearchState,
+  type DetailReply,
+  type IndexStatus,
+  type SearchReply,
+} from '../modules'
 import type { SystemSampleReply } from '../system-info'
 import type { DriftCheckResult, DriftState } from '../drift'
 import type { Snippet, SnippetList } from '../snippet'
@@ -325,6 +331,8 @@ export const ipcContract = {
     rebuild: procedure(z.undefined()).returns<void>(),
     /** The state of the index (reading with progress, ready, failed); the current one first. Ends when cancelled. */
     status: stream(z.object({})).emits<IndexStatus>(),
+    /** What the AI search is doing (model, process, vectors of the modules), now and each time it changes. Ends when cancelled. */
+    ai: stream(z.object({})).emits<AiSearchState>(),
   },
   template: {
     /** A template as Ansible renders it for one server (nothing is changed anywhere). */

@@ -109,6 +109,7 @@ describe('JinjaTab', () => {
         total: 2,
         collections: [],
         status: { state: 'ready', count: 2, fromCache: false, problems: 0 },
+        ai: { state: 'off' },
       },
     })
     render(<JinjaTab />)
@@ -119,6 +120,41 @@ describe('JinjaTab', () => {
     await user.keyboard('{Tab}')
     expect(screen.getByTestId('jinja-input')).toHaveValue("'a' | upper")
   })
+
+  it('asks the module index again while it is still being read, so the list fills by itself', async () => {
+    const user = userEvent.setup()
+    const upper = {
+      name: 'ansible.builtin.upper',
+      type: 'filter' as const,
+      collection: 'ansible.builtin',
+      shortDescription: 'x',
+    }
+    const reply = (hits: (typeof upper)[], state: 'building' | 'ready') => ({
+      ok: true as const,
+      value: {
+        hits,
+        total: hits.length,
+        collections: [],
+        status:
+          state === 'building'
+            ? { state: 'building' as const, phase: 'list' as const, done: 0, total: 0 }
+            : { state: 'ready' as const, count: 1, fromCache: false, problems: 0 },
+        ai: { state: 'off' as const },
+      },
+    })
+    const search = vi
+      .spyOn(window.playwerk.modules, 'search')
+      .mockResolvedValueOnce(reply([], 'building'))
+      .mockResolvedValueOnce(reply([], 'building'))
+      .mockResolvedValue(reply([upper], 'ready'))
+    render(<JinjaTab />)
+    await user.type(screen.getByTestId('jinja-input'), "'a' | up")
+    // Nothing is typed any more, and the list fills by itself once the index is there.
+    expect(
+      await screen.findByTestId('jinja-suggestion-upper', {}, { timeout: 8000 }),
+    ).toBeInTheDocument()
+    expect(search.mock.calls.length).toBeGreaterThanOrEqual(3)
+  }, 15_000)
 
   it('lists what was tried and puts an entry back into the input', async () => {
     const user = userEvent.setup()

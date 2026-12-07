@@ -196,11 +196,18 @@ const playwerk: IpcClient & PlatformApi = {
     search: () =>
       Promise.resolve({
         ok: true,
-        value: { hits: [], total: 0, collections: [], status: { state: 'idle' } },
+        value: {
+          hits: [],
+          total: 0,
+          collections: [],
+          status: { state: 'idle' },
+          ai: { state: 'off' },
+        },
       }),
     detail: () => Promise.resolve({ ok: true, value: { status: 'not-found' } }),
     rebuild: () => Promise.resolve({ ok: true, value: undefined }),
     status: () => () => undefined,
+    ai: () => () => undefined,
   },
   lsp: {
     openDocument: () => Promise.resolve({ ok: true, value: undefined }),

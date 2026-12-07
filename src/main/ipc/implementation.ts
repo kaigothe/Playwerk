@@ -55,6 +55,8 @@ import { Notifier } from '../notify/notifier'
 import { AiService } from '../ai/service'
 import { forkAiWorker } from '../ai/fork'
 import { ModelManager } from '../ai/manager'
+import { AiSearch } from '../modules/ai-search'
+import { SemanticIndex } from '../modules/semantic'
 import { BEKKO_A8M } from '../ai/model'
 import { ModelStore } from '../ai/store'
 import { SnippetError, SnippetService } from '../snippets/service'
@@ -445,12 +447,33 @@ const inventoryEditor = new InventoryEditor({
   inventory: inventoryService,
 })
 
+/** The search by meaning of the module explorer: the vectors of the modules and what is needed to use them. */
+export const aiSearchService = new AiSearch({
+  embed: (texts) => aiService.embed(texts),
+  warmUp: () => aiService.warmUp(),
+  worker: () => aiService.status(),
+  onWorker: (listener) => aiService.onStatus(listener),
+  model: () => aiManager.status(),
+  onModel: (listener) => aiManager.onStatus(listener),
+  index: new SemanticIndex({
+    embed: (texts) => aiService.embed(texts),
+    // Asked for when used: tests set the data folder of the app after this file has been loaded.
+    cacheFile: () => join(app.getPath('userData'), 'module-embeddings'),
+    model: `${BEKKO_A8M.id}@${BEKKO_A8M.baseUrl.split('/').pop()}`,
+    dimension: BEKKO_A8M.dimension,
+  }),
+})
+
 export const moduleCatalog = new ModuleCatalog({
   controller: getController,
   findTool: locateTool,
   env: getToolEnv,
   cwd: async () => (await (await getProjects()).current())?.path,
-  cacheFile: join(app.getPath('userData'), 'module-index.json'),
+  cacheFile: () => join(app.getPath('userData'), 'module-index.json'),
+  semantic: {
+    onIndex: (items) => aiSearchService.onIndex(items),
+    rank: (query, accepts) => aiSearchService.rank(query, accepts),
+  },
 })
 
 export const lspService = new LspService({
@@ -763,6 +786,14 @@ export const ipcImplementation: IpcImplementation = {
       ),
     detail: ({ name, type }) => filesCall(() => moduleCatalog.detail(name, type)),
     rebuild: () => filesCall(() => moduleCatalog.rebuild()),
+    ai: async (_input, sink, signal) => {
+      sink.next(aiSearchService.state())
+      const stop = aiSearchService.onChange((state) => sink.next(state))
+      await new Promise<void>((resolve) =>
+        signal.addEventListener('abort', () => resolve(), { once: true }),
+      )
+      stop()
+    },
     status: async (_input, sink, signal) => {
       sink.next(moduleCatalog.status)
       const unsubscribe = moduleCatalog.subscribe((status) => sink.next(status))
@@ -957,6 +988,7 @@ export const ipcImplementation: IpcImplementation = {
       if (theme !== undefined) applyNativeTheme(stored.theme)
       // Switching the AI search off lets go of the memory of the model at once.
       if (aiSearch === false) aiService.stop()
+      if (aiSearch !== undefined) aiSearchService.setEnabled(aiSearch)
       settingsListener?.(stored)
       return toUserSettings(stored)
     },

@@ -151,6 +151,15 @@ export class AiService {
     }, this.deps.idleMs ?? AI_IDLE_MS)
   }
 
+  /** Starts the process and loads the model, so that the next request is quick (does not wait; failures show at the request). */
+  warmUp(): void {
+    if (this.state === 'ready' || this.starting) return
+    void this.ensureWorker().then(
+      () => this.touch(),
+      () => undefined,
+    )
+  }
+
   /** Ends the process (what it held in memory is free again). */
   stop(): void {
     clearTimeout(this.idleTimer)

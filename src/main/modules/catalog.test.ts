@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { IndexStatus } from '@shared/modules'
 import type { Controller } from '../bridge/controller'
-import { collectionVersions, ModuleCatalog } from './catalog'
+import { collectionVersions, ModuleCatalog, type CatalogDeps } from './catalog'
 
 let dir: string
 beforeEach(async () => {
@@ -66,7 +66,7 @@ function fakeAnsible(options: { galaxy?: boolean } = {}) {
     toControllerPath: (path: string) => Promise.resolve(path),
     realPath: (path: string) => Promise.resolve(path),
   } as unknown as Controller
-  const catalog = () =>
+  const catalog = (extra: Partial<CatalogDeps> = {}) =>
     new ModuleCatalog({
       controller: () => Promise.resolve(controller),
       findTool: (tool) =>
@@ -77,6 +77,7 @@ function fakeAnsible(options: { galaxy?: boolean } = {}) {
       cwd: () => Promise.resolve(undefined),
       cacheFile: join(dir, 'cache', 'index.json'),
       batchSize: 10,
+      ...extra,
     })
   return { calls, catalog }
 }
@@ -191,5 +192,116 @@ describe('ModuleCatalog', () => {
     expect(reply).toMatchObject({ status: 'ok', detail: { name: 'c.d.good', collection: 'c.d' } })
     expect(await index.detail('../etc/passwd')).toEqual({ status: 'not-found' })
     expect(await index.detail('c.d.broken')).toEqual({ status: 'not-found' })
+  })
+})
+
+describe('ModuleCatalog with the search by meaning', () => {
+  const meaningOf = (...keys: Array<[string, number]>) => ({
+    state: { state: 'ready' as const },
+    hits: keys.map(([key, score]) => ({ key, score })),
+  })
+
+  it('tells the search by meaning about every entry with its text, once the index is read, also from the cache', async () => {
+    const { catalog } = fakeAnsible()
+    const seen: Array<Array<{ key: string; text: string }>> = []
+    const semantic = {
+      onIndex: (items: Array<{ key: string; text: string }>) => seen.push(items),
+      rank: async () => ({ state: { state: 'off' as const }, hits: [] }),
+    }
+    await ready(catalog({ semantic }))
+    expect(seen).toHaveLength(1)
+    const copy = seen[0]!.find((item) => item.key === 'module:ansible.builtin.copy')!
+    // The name, the short description and the text of the documentation (the markup stripped).
+    expect(copy.text).toContain('ansible.builtin.copy:')
+    expect(copy.text).toContain('alpha beta')
+    // A second catalog reads the cache and tells it as well.
+    await ready(catalog({ semantic }))
+    expect(seen).toHaveLength(2)
+    expect(seen[1]!.map((item) => item.key)).toEqual(seen[0]!.map((item) => item.key))
+  })
+
+  it('merges the hits by words with those by meaning and says which only the meaning found', async () => {
+    const { catalog } = fakeAnsible()
+    const index = catalog({
+      semantic: {
+        onIndex: () => undefined,
+        // A request in everyday language: the words find nothing, the meaning finds copy.
+        rank: async () => meaningOf(['module:ansible.builtin.copy', 0.5], ['module:c.d.good', 0.4]),
+      },
+    })
+    await ready(index)
+    const reply = await index.query({ query: 'put the thing on the machine' })
+    expect(reply.ai).toEqual({ state: 'ready' })
+    expect(reply.hits.map((hit) => hit.name)).toEqual(['ansible.builtin.copy', 'c.d.good'])
+    expect(reply.aiHits).toEqual(['module:ansible.builtin.copy', 'module:c.d.good'])
+    expect(reply.total).toBe(2)
+  })
+
+  it('puts what both lists have before what only one has, and does not mark it as found by meaning alone', async () => {
+    const { catalog } = fakeAnsible()
+    const index = catalog({
+      semantic: {
+        onIndex: () => undefined,
+        rank: async () =>
+          meaningOf(['module:c.d.other', 0.45], ['module:ansible.builtin.copy', 0.4]),
+      },
+    })
+    await ready(index)
+    // "alpha" is in the text of every module: the words find all of them.
+    const reply = await index.query({ query: 'alpha' })
+    expect(reply.hits.map((hit) => hit.name)).toContain('c.d.other')
+    expect(reply.aiHits).toEqual([])
+    const names = reply.hits.map((hit) => hit.name)
+    expect(names.indexOf('c.d.other')).toBeLessThan(names.indexOf('c.d.good'))
+  })
+
+  it('stays a search by words, and says why, when the meaning is not there (off, warming, indexing)', async () => {
+    const { catalog } = fakeAnsible()
+    for (const state of [
+      { state: 'off' as const },
+      { state: 'warming' as const },
+      { state: 'indexing' as const, done: 3, total: 10 },
+    ]) {
+      const index = catalog({
+        semantic: { onIndex: () => undefined, rank: async () => ({ state, hits: [] }) },
+      })
+      await ready(index)
+      const reply = await index.query({ query: 'copy' })
+      expect(reply.ai).toEqual(state)
+      expect(reply.hits.map((hit) => hit.name)).toContain('ansible.builtin.copy')
+      expect(reply.aiHits).toBeUndefined()
+    }
+  })
+
+  it('does not ask the meaning for the plain list, and hands the filters to it', async () => {
+    const { catalog } = fakeAnsible()
+    const asked: string[] = []
+    let accepted: string[] = []
+    const index = catalog({
+      semantic: {
+        onIndex: () => undefined,
+        rank: async (query, accepts) => {
+          asked.push(query)
+          accepted = ['module:ansible.builtin.copy', 'module:c.d.good', 'filter:x.y.z'].filter(
+            accepts,
+          )
+          return meaningOf()
+        },
+      },
+    })
+    await ready(index)
+    await index.query({ query: '' })
+    await index.query({ query: '  ' })
+    expect(asked).toEqual([])
+    await index.query({ query: 'something', collection: 'c.d', type: 'module' })
+    expect(asked).toEqual(['something'])
+    expect(accepted).toEqual(['module:c.d.good'])
+  })
+
+  it('answers by words only without a search by meaning', async () => {
+    const { catalog } = fakeAnsible()
+    const index = catalog()
+    await ready(index)
+    expect((await index.query({ query: 'copy' })).ai).toEqual({ state: 'off' })
   })
 })

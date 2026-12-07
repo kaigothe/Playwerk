@@ -28,6 +28,7 @@ const reply = (
   total: hits.length,
   collections: [{ name: 'ansible.builtin', count: 2 }],
   status,
+  ai: { state: 'off' },
 })
 
 const detail: DetailReply = {
@@ -190,9 +191,45 @@ describe('ModulesView', () => {
   it('says so when ansible-doc is missing', async () => {
     vi.spyOn(window.playwerk.modules, 'search').mockResolvedValue({
       ok: true,
-      value: { hits: [], total: 0, collections: [], status: { state: 'no-ansible' } },
+      value: {
+        hits: [],
+        total: 0,
+        collections: [],
+        status: { state: 'no-ansible' },
+        ai: { state: 'off' },
+      },
     })
     render(<ModulesView />)
     expect(await screen.findAllByText(/ansible-doc wurde nicht gefunden/)).not.toHaveLength(0)
+  })
+
+  it('says what the AI search is doing, marks the hits it brought in, and asks again when it becomes ready', async () => {
+    const search = vi.spyOn(window.playwerk.modules, 'search').mockResolvedValue({
+      ok: true,
+      value: {
+        ...reply([copy, apt]),
+        ai: { state: 'indexing', done: 40, total: 100 },
+      },
+    })
+    render(<ModulesView />)
+    expect((await screen.findByTestId('modules-ai')).textContent).toContain('40 %')
+    expect(screen.queryByTestId('module-ai-ansible.builtin.copy')).toBeNull()
+
+    // The meaning is ready: the explorer asks again (there is a request) and marks the new hits.
+    await userEvent.type(screen.getByTestId('modules-search'), 'Datei kopieren')
+    search.mockResolvedValue({
+      ok: true,
+      value: { ...reply([copy]), ai: { state: 'ready' }, aiHits: ['module:ansible.builtin.copy'] },
+    })
+    useModulesStore.getState().onAi({ state: 'ready' })
+    expect(await screen.findByTestId('module-ai-ansible.builtin.copy')).toBeTruthy()
+    expect(screen.getByTestId('modules-ai').getAttribute('data-state')).toBe('ready')
+  })
+
+  it('shows nothing about the AI search when it is off', async () => {
+    vi.spyOn(window.playwerk.modules, 'search').mockResolvedValue({ ok: true, value: reply() })
+    render(<ModulesView />)
+    await screen.findByTestId('module-hit-ansible.builtin.copy')
+    expect(screen.queryByTestId('modules-ai')).toBeNull()
   })
 })

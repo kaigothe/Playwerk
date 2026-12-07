@@ -51,6 +51,17 @@ export interface SearchRequest {
   limit?: number
 }
 
+/** What the search by meaning (AI search) is doing for this answer. */
+export type AiSearchState =
+  /** Switched off, or the model is not downloaded: keywords only. */
+  | { state: 'off' }
+  /** The process with the model is starting: this answer is by keywords, the next one is not. */
+  | { state: 'warming' }
+  /** The meaning of every module is being worked out (in the background): keywords only for now. */
+  | { state: 'indexing'; done: number; total: number }
+  /** The answer takes the meaning into account. */
+  | { state: 'ready' }
+
 export interface SearchReply {
   hits: ModuleEntry[]
   /** How many entries matched (the hits are the best of them). */
@@ -58,6 +69,9 @@ export interface SearchReply {
   /** The collections of the index, with the number of entries each, for the filter. */
   collections: Array<{ name: string; count: number }>
   status: IndexStatus
+  ai: AiSearchState
+  /** Names (`type:name`) of the hits that came from the meaning of the request, not from its words. */
+  aiHits?: string[]
 }
 
 /** A parameter of a module (or a plugin), with its sub-parameters. Text is Markdown. */
