@@ -7,7 +7,7 @@ import type {
 } from '@shared/workspace'
 import type { Controller } from '../bridge/controller'
 import { readGitStatus } from '../git/status'
-import { createEntry, renameEntry, revealPath, trashEntry } from './actions'
+import { copyEntry, createEntry, createRole, renameEntry, revealPath, trashEntry } from './actions'
 import { readTextFile, statFiles, writeTextFile, type WriteOptions } from './files'
 import { listDirectory } from './tree'
 import { watchProject } from './watcher'
@@ -55,6 +55,14 @@ export class WorkspaceService {
 
   async rename(from: string, to: string): Promise<void> {
     await renameEntry(await this.root(), from, to)
+  }
+
+  async copy(from: string, to: string): Promise<void> {
+    await copyEntry(await this.root(), from, to)
+  }
+
+  async createRole(dir: string, name: string): Promise<void> {
+    await createRole(await this.root(), dir, name)
   }
 
   async trash(path: string): Promise<void> {

@@ -46,6 +46,8 @@ interface TreeRowProps {
   onOpen: () => void
   onRename: () => void
   onTrash: () => void
+  /** Copy, cut or paste with the keyboard (Cmd or Ctrl with C, X, V). */
+  onClipboardKey: (key: 'c' | 'x' | 'v') => void
 }
 
 export function TreeRow({
@@ -61,6 +63,7 @@ export function TreeRow({
   onOpen,
   onRename,
   onTrash,
+  onClipboardKey,
 }: TreeRowProps) {
   const { t } = useTranslation()
   const Icon = entry.isDirectory
@@ -76,6 +79,12 @@ export function TreeRow({
     if (event.key === 'F2') {
       event.preventDefault()
       onRename()
+    } else if (
+      (event.metaKey || event.ctrlKey) &&
+      ['c', 'x', 'v'].includes(event.key.toLowerCase())
+    ) {
+      event.preventDefault()
+      onClipboardKey(event.key.toLowerCase() as 'c' | 'x' | 'v')
     } else if (event.key === 'Delete' || (event.key === 'Backspace' && event.metaKey)) {
       event.preventDefault()
       onTrash()
@@ -100,6 +109,8 @@ export function TreeRow({
         aria-selected={selected}
         aria-expanded={entry.isDirectory ? expanded : undefined}
         data-testid={`row-${entry.path}`}
+        data-path={entry.path}
+        data-directory={entry.isDirectory || undefined}
         data-kind={entry.kind}
         onClick={() => {
           onSelect()
