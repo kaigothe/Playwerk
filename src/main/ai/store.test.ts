@@ -14,7 +14,7 @@ interface Served {
   requests: Array<{ path: string; range: string | undefined }>
   contents: Record<string, Buffer>
   /** Stop the connection after this many bytes (to simulate a break). */
-  cutAfter?: number
+  cutAfter?: number | undefined
   ignoreRange?: boolean
   server: Server
 }
