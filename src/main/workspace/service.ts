@@ -6,6 +6,7 @@ import type {
   WorkspaceChange,
 } from '@shared/workspace'
 import type { Controller } from '../bridge/controller'
+import { commitFiles, undoLastCommit, type CommitRequest } from '../git/committer'
 import { addToGitignore, discardChanges } from '../git/discard'
 import { GitReader } from '../git/reader'
 import { readGitStatus } from '../git/status'
@@ -104,6 +105,14 @@ export class WorkspaceService {
   /** The reader for Git questions of the project that is open. */
   async gitReader(): Promise<GitReader> {
     return new GitReader(await this.deps.getController(), await this.root())
+  }
+
+  async gitCommit(request: CommitRequest): Promise<string> {
+    return commitFiles(await this.gitWriter(), request)
+  }
+
+  async gitUndoCommit(): Promise<void> {
+    await undoLastCommit(await this.gitWriter())
   }
 
   /** Takes back the changes of whole files; new ones go to the trash. */

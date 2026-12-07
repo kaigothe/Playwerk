@@ -1,7 +1,24 @@
 import { create } from 'zustand'
-import type { FileDiff, GitChange, GitOverview } from '@shared/git'
-import { unwrap } from '@renderer/lib/ipc'
+import type { CommitInfo, FileDiff, GitChange, GitOverview } from '@shared/git'
+import type { SecretFinding } from '@shared/secrets/scan'
+import { IpcCallError, unwrap } from '@renderer/lib/ipc'
 import type { DiffMode } from '@renderer/components/git/diff-view'
+
+export interface CommitFailure {
+  code: string
+  message: string
+}
+
+/** The reason and the words of a failed Git call (`no-identity: Please tell me who you are`). */
+export function failureOf(error: unknown): CommitFailure {
+  const text = error instanceof Error ? error.message : String(error)
+  const match = /^(no-auth|unreachable|rejected|locked|hook|no-identity|unknown): ([\s\S]*)$/.exec(
+    text,
+  )
+  return match
+    ? { code: match[1]!, message: match[2]! }
+    : { code: error instanceof IpcCallError ? error.code : 'unknown', message: text }
+}
 
 export type GitTab = 'changes' | 'history'
 
@@ -29,6 +46,23 @@ interface GitState {
   diffMode: DiffMode
   /** Files taken out of the next commit; everything else is ticked, new files too. */
   unchecked: Record<string, true>
+  /** The last commit and whether the branch has an upstream. */
+  head: { commit: CommitInfo | undefined; hasUpstream: boolean } | undefined
+  /** What the secret scanner found in the ticked files; undefined while it has not answered. */
+  findings: SecretFinding[] | undefined
+  /** A commit was just made: offers to take it back. */
+  committed: { sha: string; subject: string } | undefined
+  /** The paths of the ticked files; a rename brings its old path. */
+  checkedPaths: () => string[]
+  scan: () => Promise<void>
+  /** Commits the ticked files; the error is the reason code (`hook`, `no-identity` …) with Git's words. */
+  commit: (message: {
+    subject: string
+    body: string
+    amend: boolean
+  }) => Promise<CommitFailure | undefined>
+  undoCommit: () => Promise<boolean>
+  clearCommitted: () => void
   setDiffMode: (mode: DiffMode) => void
   select: (path: string | undefined) => Promise<void>
   toggle: (path: string) => void
@@ -47,6 +81,9 @@ const none = {
   selected: undefined,
   diff: undefined,
   unchecked: {},
+  head: undefined,
+  findings: undefined,
+  committed: undefined,
 }
 
 export const useGitStore = create<GitState>()((set, get) => {
@@ -94,6 +131,48 @@ export const useGitStore = create<GitState>()((set, get) => {
         }
       })
     },
+    checkedPaths() {
+      const { changes, unchecked } = get()
+      return changes
+        .filter((change) => !unchecked[change.path])
+        .flatMap((change) => (change.oldPath ? [change.path, change.oldPath] : [change.path]))
+    },
+    async scan() {
+      const paths = get()
+        .changes.filter((change) => !get().unchecked[change.path] && change.kind !== 'deleted')
+        .map((change) => change.path)
+      if (paths.length === 0) return set({ findings: [] })
+      try {
+        const result = await unwrap(window.playwerk.check.secrets({ paths }))
+        // The ticks may have changed while the scan ran.
+        set({ findings: result.status === 'ok' ? result.findings : [] })
+      } catch {
+        set({ findings: [] })
+      }
+    },
+    async commit({ subject, body, amend }) {
+      try {
+        const { sha } = await unwrap(
+          window.playwerk.git.commit({ paths: get().checkedPaths(), subject, body, amend }),
+        )
+        set({ committed: { sha, subject } })
+        await get().load()
+        return undefined
+      } catch (error) {
+        return failureOf(error)
+      }
+    },
+    async undoCommit() {
+      try {
+        await unwrap(window.playwerk.git.undoCommit())
+        set({ committed: undefined })
+        await get().load()
+        return true
+      } catch {
+        return false
+      }
+    },
+    clearCommitted: () => set({ committed: undefined }),
     async discard(paths) {
       await unwrap(window.playwerk.git.discard({ paths }))
       await get().load()
@@ -106,6 +185,7 @@ export const useGitStore = create<GitState>()((set, get) => {
           return
         }
         const overview = await unwrap(window.playwerk.git.overview())
+        const head = await unwrap(window.playwerk.git.head())
         const known = new Set(changes.changes.map((change) => change.path))
         const state = get()
         // The choice survives an update; files that are gone leave it, and the selection moves on.
@@ -118,6 +198,7 @@ export const useGitStore = create<GitState>()((set, get) => {
           changes: changes.changes,
           overview: overview.status === 'ok' ? overview : undefined,
           failed: false,
+          head: head.status === 'ok' ? head : undefined,
           unchecked: Object.fromEntries(
             Object.keys(state.unchecked)
               .filter((path) => known.has(path))

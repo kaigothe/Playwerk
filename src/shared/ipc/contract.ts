@@ -1,5 +1,13 @@
 import type { GitIdentity, GitProgressEvent } from '../git-write'
-import type { CommitFile, FileDiff, GitChange, GitLogPage, GitOverview, GitRead } from '../git'
+import type {
+  CommitFile,
+  CommitInfo,
+  FileDiff,
+  GitChange,
+  GitLogPage,
+  GitOverview,
+  GitRead,
+} from '../git'
 import { z } from 'zod'
 import type {
   CheckResult,
@@ -430,9 +438,13 @@ export const ipcContract = {
   check: {
     /** ansible-lint for the whole project, or for a folder or file (`target`, relative to the project). */
     lint: procedure(z.object({ target: z.string().max(4096).optional() })).returns<CheckResult>(),
-    /** Looks for secrets in the clear: in one file (when it is saved) or in the whole project. */
+    /** Looks for secrets in the clear: in one file (when it is saved), in chosen files or in the whole project. */
     secrets: procedure(
-      z.object({ path: z.string().max(4096).optional() }),
+      z.object({
+        path: z.string().max(4096).optional(),
+        /** Only these files (what a commit would take in). */
+        paths: z.array(z.string().min(1).max(4096)).max(1000).optional(),
+      }),
     ).returns<SecretsResult>(),
     /** Replaces the value of the variable found at that line by its encrypted form. */
     encryptSecret: procedure(
@@ -715,6 +727,21 @@ export const ipcContract = {
         scope: z.enum(['global', 'local']),
       }),
     ).returns<void>(),
+    /** Commits exactly the given files. Hooks run; a refusing hook's output is in the error. */
+    commit: procedure(
+      z.object({
+        paths: z.array(z.string().min(1).max(4096)).max(2000),
+        subject: z.string().min(1).max(500),
+        body: z.string().max(20_000),
+        amend: z.boolean(),
+      }),
+    ).returns<{ sha: string }>(),
+    /** Takes back the last commit, keeping its changes staged; only while it is not pushed. */
+    undoCommit: procedure(z.undefined()).returns<void>(),
+    /** The last commit, and whether the branch has an upstream (so `unpushed` means something). */
+    head: procedure(z.undefined()).returns<
+      GitRead<{ commit: CommitInfo | undefined; hasUpstream: boolean }>
+    >(),
     /** Takes back the changes of whole files; new files go to the trash. */
     discard: procedure(
       z.object({ paths: z.array(z.string().min(1).max(4096)).min(1).max(1000) }),

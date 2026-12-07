@@ -319,6 +319,33 @@
         "text": "Installiere Git (auf Windows in der WSL-Distribution, in der auch Ansible läuft) und öffne das Projekt erneut."
       }
     },
+    "commit": {
+      "summary": "Zusammenfassung",
+      "description": "Beschreibung (optional)",
+      "long": "Die Zusammenfassung hat {{count}} Zeichen; bis 72 liest sie sich überall gut.",
+      "amend": "Letzten Commit ändern (noch nicht gepusht)",
+      "button": "Commit auf {{branch}}",
+      "saveAndCommit": "Speichern und committen",
+      "unsaved": "{{count}} ausgewählte Datei(en) haben ungespeicherte Änderungen im Editor; sie kommen nur mit, wenn du speicherst.",
+      "secrets": "Der Scanner hat {{count}} mögliches Geheimnis in den ausgewählten Dateien gefunden:",
+      "force": "Trotzdem committen, ich habe das geprüft",
+      "done": "Commit erstellt: {{subject}}",
+      "undo": "Rückgängig",
+      "dismiss": "Hinweis schließen",
+      "identity": "Git weiß nicht, wer du bist. Name und E-Mail kommen in jeden Commit.",
+      "identityName": "Name",
+      "identityEmail": "E-Mail",
+      "identityScope": "Gilt für",
+      "identityGlobal": "Alle Repositories dieses Rechners",
+      "identityLocal": "Nur dieses Repository",
+      "identitySave": "Speichern",
+      "identityInvalid": "Name oder E-Mail sind nicht gültig.",
+      "error": {
+        "hook": "Ein Git-Hook hat den Commit abgelehnt:",
+        "locked": "Git ist gerade mit etwas anderem beschäftigt (index.lock). Versuche es gleich noch einmal:",
+        "unknown": "Der Commit ist fehlgeschlagen:"
+      }
+    },
     "kind": {
       "added": "Neu, vorgemerkt",
       "modified": "Geändert",
