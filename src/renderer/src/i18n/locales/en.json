@@ -233,7 +233,8 @@
       "trashAction": "Move to trash",
       "newRoleTitle": "New role",
       "roleAction": "Create role",
-      "roleHint": "Lower case letters, digits and underscores, not starting with a digit (for example web_server)."
+      "roleHint": "Lower case letters, digits and underscores, not starting with a digit (for example web_server).",
+      "trashTextMany": "{{count}} items are moved to the trash. You can restore them there."
     },
     "vaultBadge": "vault",
     "menu": {

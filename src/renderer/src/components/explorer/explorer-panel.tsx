@@ -10,16 +10,59 @@ import {
   Trash2,
 } from 'lucide-react'
 import { stateForPath } from '@shared/git-state'
+import type { DragEvent } from 'react'
 import { Button } from '@renderer/components/ui/button'
 import { Busy } from '@renderer/components/ui/spinner'
 import { errorMessageKey } from '@renderer/lib/ipc'
 import { useEditorStore } from '@renderer/stores/editor-store'
-import { useExplorerStore } from '@renderer/stores/explorer-store'
+import { canDropInto, chosenPaths, useExplorerStore } from '@renderer/stores/explorer-store'
 import { useNavigationStore } from '@renderer/stores/navigation-store'
 import { ExplorerMenu } from './explorer-menu'
 import { NameDialog, type NameAction } from './name-dialog'
 import { TrashDialog } from './trash-dialog'
 import { TreeRow } from './tree-row'
+
+const parentDir = (path: string): string => path.split('/').slice(0, -1).join('/')
+
+/** Copy with Option (macOS) or Ctrl, as in VS Code; otherwise a drop moves. */
+const dropMode = (event: DragEvent): 'move' | 'copy' =>
+  event.altKey || event.ctrlKey ? 'copy' : 'move'
+
+/**
+ * Tells the tree that something is dragged over `dir` ('' is the project): when the folder takes
+ * it, the drop is allowed and the folder shows it; when not, nothing is allowed. Returns whether
+ * a drag of the tree is going on at all (then the event does not go further up).
+ */
+function dragOverDir(event: DragEvent, dir: string): boolean {
+  const state = useExplorerStore.getState()
+  if (state.dragging.length === 0) return false
+  event.stopPropagation()
+  const mode = dropMode(event)
+  if (canDropInto(state.dragging, dir, mode)) {
+    event.preventDefault()
+    event.dataTransfer.dropEffect = mode
+    state.setDropTarget(dir)
+  } else {
+    state.setDropTarget(undefined)
+  }
+  return true
+}
+
+/** What an action on `path` applies to: everything chosen when `path` is part of it, else `path`. */
+function pathsOf(path: string): string[] {
+  const chosen = chosenPaths(useExplorerStore.getState())
+  return chosen.includes(path) ? chosen : [path]
+}
+
+function dropInto(event: DragEvent, dir: string): void {
+  const state = useExplorerStore.getState()
+  if (state.dragging.length === 0) return
+  event.preventDefault()
+  event.stopPropagation()
+  const paths = state.dragging
+  state.endDrag()
+  void state.transfer(paths, dir, dropMode(event))
+}
 
 function Level({
   dir,
@@ -30,12 +73,14 @@ function Level({
   dir: string
   depth: number
   onRename: (path: string) => void
-  onTrash: (path: string) => void
+  onTrash: (paths: string[]) => void
 }) {
   const { t } = useTranslation()
   const listing = useExplorerStore((state) => state.listings[dir])
   const expanded = useExplorerStore((state) => state.expanded)
   const selected = useExplorerStore((state) => state.selected)
+  const selection = useExplorerStore((state) => state.selection)
+  const dropTarget = useExplorerStore((state) => state.dropTarget)
   const git = useExplorerStore((state) => state.git)
   const toggle = useExplorerStore((state) => state.toggle)
   const setClipboard = useExplorerStore((state) => state.setClipboard)
@@ -67,26 +112,45 @@ function Level({
               entry={entry}
               depth={depth}
               expanded={open}
-              selected={selected === entry.path}
+              selected={
+                selected === entry.path ||
+                (selected !== undefined &&
+                  selection.includes(selected) &&
+                  selection.includes(entry.path))
+              }
+              dropTarget={entry.isDirectory && dropTarget === entry.path}
               state={git?.isRepo ? stateForPath(git.files, entry.path) : undefined}
               dirty={git?.dirtyDirs.includes(entry.path) ?? false}
               onToggle={() => void toggle(entry.path)}
               onPrefetch={() => prefetch(entry.path)}
-              onSelect={() => select(entry.path)}
+              onSelect={(mode) => select(entry.path, mode)}
               onOpen={() => {
                 setSection('editor')
                 void openFile(entry.path)
               }}
               onRename={() => onRename(entry.path)}
-              onTrash={() => onTrash(entry.path)}
+              onTrash={() => onTrash(pathsOf(entry.path))}
               onClipboardKey={(key) => {
-                if (key === 'c') setClipboard(entry.path, 'copy')
-                else if (key === 'x') setClipboard(entry.path, 'cut')
-                else {
-                  const parent = entry.path.split('/').slice(0, -1).join('/')
-                  void paste(entry.isDirectory ? entry.path : parent)
-                }
+                if (key === 'c') setClipboard(pathsOf(entry.path), 'copy')
+                else if (key === 'x') setClipboard(pathsOf(entry.path), 'cut')
+                else void paste(entry.isDirectory ? entry.path : parentDir(entry.path))
               }}
+              onDragStart={(event) => {
+                const state = useExplorerStore.getState()
+                const paths = pathsOf(entry.path)
+                if (!chosenPaths(state).includes(entry.path)) state.select(entry.path)
+                state.startDrag(paths)
+                event.dataTransfer.effectAllowed = 'copyMove'
+                event.dataTransfer.setData('text/plain', paths.join('\n'))
+              }}
+              onDragEnd={() => useExplorerStore.getState().endDrag()}
+              // A file takes the drop for the folder it is in.
+              onDragOver={(event) =>
+                dragOverDir(event, entry.isDirectory ? entry.path : parentDir(entry.path))
+              }
+              onDrop={(event) =>
+                dropInto(event, entry.isDirectory ? entry.path : parentDir(entry.path))
+              }
             />
             {entry.isDirectory && open && (
               <li role="none">
@@ -116,12 +180,14 @@ export function ExplorerPanel() {
   const { t } = useTranslation()
   const root = useExplorerStore((state) => state.listings[''])
   const selected = useExplorerStore((state) => state.selected)
+  const selection = useExplorerStore((state) => state.selection)
+  const dropTarget = useExplorerStore((state) => state.dropTarget)
   const listings = useExplorerStore((state) => state.listings)
   const error = useExplorerStore((state) => state.error)
   const refresh = useExplorerStore((state) => state.refresh)
   const reveal = useExplorerStore((state) => state.reveal)
   const [nameAction, setNameAction] = useState<NameAction>()
-  const [trashPath, setTrashPath] = useState<string>()
+  const [trashPaths, setTrashPaths] = useState<string[]>()
 
   const parentOf = (path: string): string => path.split('/').slice(0, -1).join('/')
   const entryOf = (path: string) =>
@@ -133,7 +199,8 @@ export function ExplorerPanel() {
     return entryOf(selected)?.isDirectory ? selected : parentOf(selected)
   }
 
-  const hasSelection = selected !== undefined
+  const chosen = chosenPaths({ selected, selection })
+  const hasSelection = chosen.length > 0
 
   return (
     <aside
@@ -157,7 +224,7 @@ export function ExplorerPanel() {
         </IconButton>
         <IconButton
           label={t('explorer.rename')}
-          disabled={!hasSelection}
+          disabled={chosen.length !== 1}
           onClick={() => selected && setNameAction({ type: 'rename', path: selected })}
         >
           <Pencil />
@@ -165,7 +232,7 @@ export function ExplorerPanel() {
         <IconButton
           label={t('explorer.trash')}
           disabled={!hasSelection}
-          onClick={() => setTrashPath(selected)}
+          onClick={() => setTrashPaths(chosen)}
         >
           <Trash2 />
         </IconButton>
@@ -187,20 +254,30 @@ export function ExplorerPanel() {
         </p>
       )}
 
-      <ExplorerMenu onName={setNameAction} onTrash={setTrashPath}>
-        <div className="min-h-0 flex-1 overflow-auto py-1" data-testid="explorer-scroll">
+      <ExplorerMenu onName={setNameAction} onTrash={setTrashPaths}>
+        <div
+          className={`min-h-0 flex-1 overflow-auto py-1 ${dropTarget === '' ? 'bg-accent/30 ring-1 ring-primary ring-inset' : ''}`}
+          data-testid="explorer-scroll"
+          // The empty part of the tree is the project folder.
+          onDragOver={(event) => dragOverDir(event, '')}
+          onDrop={(event) => dropInto(event, '')}
+          onDragLeave={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+              useExplorerStore.getState().setDropTarget(undefined)
+          }}
+        >
           {!root && (
             <Busy label={t('explorer.loading')} className="px-3 py-2 text-muted-foreground" />
           )}
           {root && root.entries.length === 0 && (
             <p className="px-3 py-2 text-sm text-muted-foreground">{t('explorer.empty')}</p>
           )}
-          <ul role="tree" aria-label={t('explorer.tree')}>
+          <ul role="tree" aria-label={t('explorer.tree')} aria-multiselectable>
             <Level
               dir=""
               depth={0}
               onRename={(path) => setNameAction({ type: 'rename', path })}
-              onTrash={setTrashPath}
+              onTrash={setTrashPaths}
             />
           </ul>
         </div>
@@ -209,7 +286,7 @@ export function ExplorerPanel() {
       <GitFooter />
 
       <NameDialog action={nameAction} onClose={() => setNameAction(undefined)} />
-      <TrashDialog path={trashPath} onClose={() => setTrashPath(undefined)} />
+      <TrashDialog paths={trashPaths} onClose={() => setTrashPaths(undefined)} />
     </aside>
   )
 }

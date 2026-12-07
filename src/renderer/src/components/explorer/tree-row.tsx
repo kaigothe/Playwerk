@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react'
+import type { DragEvent, KeyboardEvent, MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Boxes,
@@ -41,13 +41,20 @@ interface TreeRowProps {
   onToggle: () => void
   /** The pointer or focus is on the row: read a folder ahead of its opening. */
   onPrefetch?: () => void
-  onSelect: () => void
+  /** Chosen alone, as a range (Shift) or added or removed (Cmd/Ctrl); only a single choice opens the entry. */
+  onSelect: (mode: 'single' | 'range' | 'toggle') => void
   /** A file was chosen: open it in the editor. */
   onOpen: () => void
   onRename: () => void
   onTrash: () => void
   /** Copy, cut or paste with the keyboard (Cmd or Ctrl with C, X, V). */
   onClipboardKey: (key: 'c' | 'x' | 'v') => void
+  /** A folder the pointer is over while dragging, and would take the drop. */
+  dropTarget?: boolean
+  onDragStart?: (event: DragEvent) => void
+  onDragEnd?: () => void
+  onDragOver?: (event: DragEvent) => void
+  onDrop?: (event: DragEvent) => void
 }
 
 export function TreeRow({
@@ -64,6 +71,11 @@ export function TreeRow({
   onRename,
   onTrash,
   onClipboardKey,
+  dropTarget,
+  onDragStart,
+  onDragEnd,
+  onDragOver,
+  onDrop,
 }: TreeRowProps) {
   const { t } = useTranslation()
   const Icon = entry.isDirectory
@@ -112,8 +124,16 @@ export function TreeRow({
         data-path={entry.path}
         data-directory={entry.isDirectory || undefined}
         data-kind={entry.kind}
-        onClick={() => {
-          onSelect()
+        draggable
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+        onDragOver={onDragOver}
+        onDrop={onDrop}
+        onClick={(event: MouseEvent) => {
+          // Shift and Cmd/Ctrl choose several; they do not open or close anything.
+          if (event.shiftKey) return onSelect('range')
+          if (event.metaKey || event.ctrlKey) return onSelect('toggle')
+          onSelect('single')
           if (entry.isDirectory) onToggle()
           else onOpen()
         }}
@@ -124,6 +144,7 @@ export function TreeRow({
           'flex w-full items-center gap-1.5 border-l-2 py-[3px] pr-3 text-left text-[13px] outline-none focus-visible:ring-[2px] focus-visible:ring-ring/60',
           selected ? 'pw-active-row' : 'border-transparent text-foreground-soft hover:bg-accent/40',
           state === 'ignored' && 'text-muted-foreground',
+          dropTarget && 'bg-accent ring-1 ring-primary ring-inset',
         )}
         style={{ paddingLeft: `${depth * 0.875 + 0.5}rem` }}
       >

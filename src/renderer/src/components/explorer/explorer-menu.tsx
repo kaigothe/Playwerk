@@ -19,7 +19,7 @@ import {
   ContextMenuTrigger,
 } from '@renderer/components/ui/context-menu'
 import { useAppInfo } from '@renderer/hooks/use-app-info'
-import { useExplorerStore } from '@renderer/stores/explorer-store'
+import { chosenPaths, useExplorerStore } from '@renderer/stores/explorer-store'
 import type { NameAction } from './name-dialog'
 
 /** What the menu was opened on: an entry of the tree, or (empty path) the project itself. */
@@ -29,6 +29,12 @@ interface MenuTarget {
 }
 
 const parentOf = (path: string): string => path.split('/').slice(0, -1).join('/')
+
+/** What copy, cut and delete apply to: everything chosen when the entry is part of it, else the entry. */
+function pathsOf(path: string): string[] {
+  const chosen = chosenPaths(useExplorerStore.getState())
+  return chosen.includes(path) ? chosen : [path]
+}
 
 /** A folder named `roles` is where roles live: it offers to create one. */
 const isRolesFolder = (target: MenuTarget): boolean =>
@@ -46,7 +52,7 @@ export function ExplorerMenu({
 }: {
   children: ReactNode
   onName: (action: NameAction) => void
-  onTrash: (path: string) => void
+  onTrash: (paths: string[]) => void
 }) {
   const { t } = useTranslation()
   const info = useAppInfo()
@@ -56,6 +62,7 @@ export function ExplorerMenu({
   const paste = useExplorerStore((state) => state.paste)
   const reveal = useExplorerStore((state) => state.reveal)
   const select = useExplorerStore((state) => state.select)
+  const [count, setCount] = useState(1)
 
   // New things go into the folder; for a file, into the folder it is in.
   const dir = target.isDirectory ? target.path : parentOf(target.path)
@@ -76,9 +83,13 @@ export function ExplorerMenu({
           if (row) {
             const path = row.dataset['path'] ?? ''
             setTarget({ path, isDirectory: row.dataset['directory'] !== undefined })
-            select(path)
+            // A row inside the selection keeps it (the menu then applies to all of it).
+            const state = useExplorerStore.getState()
+            if (!chosenPaths(state).includes(path)) select(path)
+            setCount(chosenPaths(useExplorerStore.getState()).length)
           } else {
             setTarget({ path: '', isDirectory: true })
+            setCount(1)
           }
         }}
       >
@@ -115,7 +126,7 @@ export function ExplorerMenu({
         <ContextMenuItem
           data-testid="menu-copy"
           disabled={isProject}
-          onSelect={() => setClipboard(target.path, 'copy')}
+          onSelect={() => setClipboard(pathsOf(target.path), 'copy')}
         >
           <Copy className="size-4" aria-hidden />
           {t('explorer.menu.copy')}
@@ -123,7 +134,7 @@ export function ExplorerMenu({
         <ContextMenuItem
           data-testid="menu-cut"
           disabled={isProject}
-          onSelect={() => setClipboard(target.path, 'cut')}
+          onSelect={() => setClipboard(pathsOf(target.path), 'cut')}
         >
           <Scissors className="size-4" aria-hidden />
           {t('explorer.menu.cut')}
@@ -141,12 +152,16 @@ export function ExplorerMenu({
             <ContextMenuSeparator />
             <ContextMenuItem
               data-testid="menu-rename"
+              disabled={count > 1}
               onSelect={() => onName({ type: 'rename', path: target.path })}
             >
               <Pencil className="size-4" aria-hidden />
               {t('explorer.rename')}
             </ContextMenuItem>
-            <ContextMenuItem data-testid="menu-delete" onSelect={() => onTrash(target.path)}>
+            <ContextMenuItem
+              data-testid="menu-delete"
+              onSelect={() => onTrash(pathsOf(target.path))}
+            >
               <Trash2 className="size-4" aria-hidden />
               {t('explorer.menu.delete')}
             </ContextMenuItem>

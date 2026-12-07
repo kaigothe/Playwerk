@@ -10,18 +10,28 @@ import {
 import { useExplorerStore } from '@renderer/stores/explorer-store'
 
 /** Asks before something goes to the trash. It can be restored there, so this is only a safeguard against a slip. */
-export function TrashDialog({ path, onClose }: { path: string | undefined; onClose: () => void }) {
+export function TrashDialog({
+  paths,
+  onClose,
+}: {
+  paths: string[] | undefined
+  onClose: () => void
+}) {
   const { t } = useTranslation()
-  const trash = useExplorerStore((state) => state.trash)
-  const name = path?.split('/').pop() ?? ''
+  const trashMany = useExplorerStore((state) => state.trashMany)
+  const name = paths?.[0]?.split('/').pop() ?? ''
 
   return (
-    <Dialog open={path !== undefined} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={paths !== undefined} onOpenChange={(open) => !open && onClose()}>
       <DialogContent data-testid="trash-dialog">
         <DialogTitle className="font-display text-lg">
           {t('explorer.dialog.trashTitle')}
         </DialogTitle>
-        <DialogDescription>{t('explorer.dialog.trashText', { name })}</DialogDescription>
+        <DialogDescription>
+          {paths && paths.length > 1
+            ? t('explorer.dialog.trashTextMany', { count: paths.length })
+            : t('explorer.dialog.trashText', { name })}
+        </DialogDescription>
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>
             {t('explorer.dialog.cancel')}
@@ -29,7 +39,7 @@ export function TrashDialog({ path, onClose }: { path: string | undefined; onClo
           <Button
             variant="destructive"
             onClick={() => {
-              if (path !== undefined) void trash(path).then(onClose)
+              if (paths !== undefined) void trashMany(paths).then(onClose)
             }}
           >
             {t('explorer.dialog.trashAction')}

@@ -233,7 +233,8 @@
       "trashAction": "In den Papierkorb",
       "newRoleTitle": "Neue Rolle",
       "roleAction": "Rolle anlegen",
-      "roleHint": "Kleinbuchstaben, Ziffern und Unterstriche, nicht mit einer Ziffer beginnend (zum Beispiel web_server)."
+      "roleHint": "Kleinbuchstaben, Ziffern und Unterstriche, nicht mit einer Ziffer beginnend (zum Beispiel web_server).",
+      "trashTextMany": "{{count}} Einträge werden in den Papierkorb verschoben. Dort kannst du sie wiederherstellen."
     },
     "vaultBadge": "vault",
     "menu": {
