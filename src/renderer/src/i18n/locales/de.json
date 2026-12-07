@@ -321,7 +321,8 @@
       "open": "Seitenpanel öffnen",
       "searchText": "Hier soll die KI-Suche zum markierten Text passende Ansible-Module vorschlagen, lokal auf diesem Rechner.",
       "searchPlan": "Geplant in M3-10.",
-      "preview": "Vorschau"
+      "preview": "Vorschau",
+      "jinja": "Jinja"
     }
   },
   "vault": {
@@ -1013,5 +1014,28 @@
     "invalid-extra": "Die eigenen Variablen sind kein YAML mit Name: Wert.",
     "failed": "Ansible konnte es nicht ausführen.",
     "savedNote": "Gerendert wird die gespeicherte Datei."
+  },
+  "jinja": {
+    "host": "Server (seine Variablen gelten)",
+    "noHost": "Kein Server, nur eigene Variablen",
+    "input": "Ausdruck oder Template",
+    "placeholder": "[3, 1, 2] | sort\noder ein Template mit {{ name }} und {% if … %}",
+    "run": "Auswerten",
+    "shortcut": "Strg/Cmd+Enter",
+    "running": "Wird ausgewertet …",
+    "took": "in {{ms}} ms",
+    "line": "Zeile {{line}}",
+    "history": "Zuletzt ausprobiert",
+    "clearHistory": "Verlauf löschen",
+    "suggestions": "Vorschläge (Tab nimmt den ersten)",
+    "type": {
+      "string": "Text",
+      "number": "Zahl",
+      "boolean": "Wahrheitswert",
+      "list": "Liste",
+      "dict": "Wörterbuch",
+      "none": "Nichts (None)",
+      "text": "Gerenderter Text"
+    }
   }
 }

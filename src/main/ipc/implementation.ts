@@ -594,6 +594,7 @@ export const ipcImplementation: IpcImplementation = {
   template: {
     render: (request) => filesCall(() => templateService.render(request)),
     diff: (request) => filesCall(() => templateService.diff(request)),
+    evaluate: (request) => filesCall(() => templateService.evaluate(request)),
     context: ({ path }) => filesCall(() => templateService.context(path)),
   },
 
