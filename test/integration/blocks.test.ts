@@ -49,8 +49,6 @@ const playbook = `---
         msg: tidy
 `
 
-const task = '- name: Added\n  ansible.builtin.debug:\n    msg: added'
-
 /** `ansible-playbook --syntax-check` on a text; the text is written to a file first. */
 async function syntaxOk(text: string): Promise<string | undefined> {
   const dir = await mkdtemp(join(tmpdir(), 'playwerk-blocks-'))
