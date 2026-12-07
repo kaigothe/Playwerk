@@ -755,12 +755,22 @@ export const ipcContract = {
       GitRead<{ diff: FileDiff }>
     >(),
     /** One page (100) of the history of the current branch. */
-    log: procedure(z.object({ skip: z.int().min(0).max(1_000_000) })).returns<
-      GitRead<GitLogPage>
-    >(),
+    log: procedure(
+      z.object({
+        skip: z.int().min(0).max(1_000_000),
+        /** Plain text in the message, or the start of a commit id. */
+        text: z.string().max(200).optional(),
+        author: z.string().max(200).optional(),
+      }),
+    ).returns<GitRead<GitLogPage>>(),
+    /** The files of a commit with the number of added and deleted lines. */
     commitFiles: procedure(z.object({ sha: z.string().regex(/^[0-9a-f]{7,64}$/) })).returns<
-      GitRead<{ files: CommitFile[] }>
+      GitRead<{ files: CommitFile[]; additions: number; deletions: number }>
     >(),
+    /** `git revert --no-edit`: only with a clean work tree and for a commit that is no merge. */
+    revert: procedure(z.object({ sha: z.string().regex(/^[0-9a-f]{7,64}$/) })).returns<{
+      sha: string
+    }>(),
     commitDiff: procedure(
       z.object({ sha: z.string().regex(/^[0-9a-f]{7,64}$/), path: z.string().min(1).max(4096) }),
     ).returns<GitRead<{ diff: FileDiff }>>(),

@@ -86,6 +86,7 @@ const playwerk: IpcClient & PlatformApi = {
     changes: () => Promise.resolve({ ok: true, value: { status: 'no-repo' } }),
     diff: () => Promise.resolve({ ok: true, value: { status: 'no-repo' } }),
     log: () => Promise.resolve({ ok: true, value: { status: 'no-repo' } }),
+    revert: () => Promise.resolve({ ok: true, value: { sha: 'abc' } }),
     commitFiles: () => Promise.resolve({ ok: true, value: { status: 'no-repo' } }),
     commitDiff: () => Promise.resolve({ ok: true, value: { status: 'no-repo' } }),
     overview: () => Promise.resolve({ ok: true, value: { status: 'no-repo' } }),

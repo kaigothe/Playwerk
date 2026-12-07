@@ -7,6 +7,7 @@ import type {
 } from '@shared/workspace'
 import type { Controller } from '../bridge/controller'
 import { commitFiles, undoLastCommit, type CommitRequest } from '../git/committer'
+import { revertCommit } from '../git/revert'
 import { addToGitignore, discardChanges } from '../git/discard'
 import { GitReader } from '../git/reader'
 import { readGitStatus } from '../git/status'
@@ -125,6 +126,10 @@ export class WorkspaceService {
   /** Adds a path to the project's `.gitignore`. */
   async gitIgnore(path: string): Promise<void> {
     await addToGitignore(await this.root(), path)
+  }
+
+  async gitRevert(sha: string): Promise<string> {
+    return revertCommit(await this.gitWriter(), sha)
   }
 
   async gitStatus(): Promise<GitStatus> {

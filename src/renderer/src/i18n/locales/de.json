@@ -346,6 +346,23 @@
         "unknown": "Der Commit ist fehlgeschlagen:"
       }
     },
+    "history": {
+      "filterText": "Text oder Commit-ID",
+      "filterAuthor": "Autor",
+      "none": "Noch keine Commits.",
+      "noMatch": "Kein Commit passt zum Filter.",
+      "more": "Mehr laden",
+      "unpushed": "nicht gepusht",
+      "copySha": "Commit-ID kopieren",
+      "stats": "{{count}} Datei(en)",
+      "revert": "Rückgängig machen …",
+      "revertTitle": "Commit rückgängig machen?",
+      "revertText": "Ein neuer Commit nimmt die Änderungen von „{{subject}}“ zurück. Der alte Commit bleibt im Verlauf.",
+      "revertAction": "Rückgängig machen",
+      "revertMerge": "Ein Merge-Commit lässt sich hier nicht rückgängig machen.",
+      "revertDirty": "Es gibt ungesicherte Änderungen: erst committen oder verwerfen.",
+      "runs": "Läufe mit diesem Stand ({{count}}):"
+    },
     "kind": {
       "added": "Neu, vorgemerkt",
       "modified": "Geändert",
@@ -384,9 +401,6 @@
       "noUndo": "Das lässt sich nicht rückgängig machen.",
       "action": "Verwerfen",
       "failed": "Das Verwerfen ist fehlgeschlagen."
-    },
-    "soon": {
-      "history": "Der Verlauf folgt mit M6-07."
     }
   },
   "editor": {

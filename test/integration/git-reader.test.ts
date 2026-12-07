@@ -129,10 +129,36 @@ describe.skipIf(!gitAvailable && !isCI)('GitReader with real Git', () => {
     expect(await reader(root).commitFiles(root1)).toEqual({
       status: 'ok',
       files: [{ path: 'a.yml', kind: 'added' }],
+      additions: 1,
+      deletions: 0,
     })
     expect(await reader(root).commitDiff(first.commits[0]!.sha, 'a.yml')).toMatchObject({
       diff: { status: 'text', additions: 1, deletions: 1 },
     })
+  })
+
+  it('filters the history by text, author and the start of a commit id', async () => {
+    const root = await repoWith({ 'a.yml': 'a\n' })
+    await writeFile(join(root, 'a.yml'), 'b\n')
+    await git(root, '-c', 'user.name=Anna Ä', 'commit', '-q', '-am', 'Ändere Port [8080]')
+    await writeFile(join(root, 'a.yml'), 'c\n')
+    await git(root, 'commit', '-q', '-am', 'Anderes')
+    const subjects = async (filter: { text?: string; author?: string }) => {
+      const page = await reader(root).log(0, 100, filter)
+      if (page.status !== 'ok') throw new Error('no repo')
+      return page.commits.map((commit) => commit.subject)
+    }
+    // Plain text: brackets are no pattern, case does not matter.
+    expect(await subjects({ text: '[8080]' })).toEqual(['Ändere Port [8080]'])
+    expect(await subjects({ text: 'anderes' })).toEqual(['Anderes'])
+    expect(await subjects({ author: 'anna' })).toEqual(['Ändere Port [8080]'])
+    expect(await subjects({ text: 'nichts', author: 'anna' })).toEqual([])
+    const all = await reader(root).log()
+    if (all.status !== 'ok') throw new Error('no repo')
+    const init = all.commits[2]!
+    expect(await subjects({ text: init.sha.slice(0, 8) })).toEqual(['init'])
+    // An option-looking filter is only text.
+    expect(await subjects({ text: '--all' })).toEqual([])
   })
 
   it('shows a rename and a merge commit against the first parent', async () => {
@@ -149,12 +175,12 @@ describe.skipIf(!gitAvailable && !isCI)('GitReader with real Git', () => {
     if (log.status !== 'ok') throw new Error('no repo')
     const [merge, rename_] = [log.commits[0]!, log.commits[1]!]
     expect(merge.parents).toHaveLength(2)
-    expect(await reader(root).commitFiles(rename_.sha)).toEqual({
+    expect(await reader(root).commitFiles(rename_.sha)).toMatchObject({
       status: 'ok',
       files: [{ path: 'b.yml', kind: 'renamed', oldPath: 'a.yml' }],
     })
     const files = await reader(root).commitFiles(merge.sha)
-    expect(files).toEqual({ status: 'ok', files: [{ path: 'side.yml', kind: 'added' }] })
+    expect(files).toMatchObject({ status: 'ok', files: [{ path: 'side.yml', kind: 'added' }] })
   })
 
   it('knows branches, upstream, ahead/behind, remotes without credentials and stashes', async () => {
