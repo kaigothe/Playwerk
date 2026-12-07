@@ -199,9 +199,21 @@ export function MonacoHost({ tabId, path, onSave }: MonacoHostProps) {
     if (!instance || !jump || jump.tabId !== tabId || shownTab.current !== tabId) return
     const line = Math.max(1, jump.target.line)
     const column = Math.max(1, jump.target.column ?? 1)
-    instance.revealLineInCenter(line)
-    instance.setPosition({ lineNumber: line, column })
-    if (!document.querySelector('[role="dialog"]')) instance.focus()
+    if (jump.target.endLine !== undefined) {
+      const endLine = Math.max(line, jump.target.endLine)
+      // Selected from the end back to the start, so that the cursor stays at the start of the block.
+      instance.setSelection({
+        selectionStartLineNumber: endLine,
+        selectionStartColumn: instance.getModel()?.getLineMaxColumn(endLine) ?? 1,
+        positionLineNumber: line,
+        positionColumn: 1,
+      })
+      instance.revealLinesInCenterIfOutsideViewport(line, endLine)
+    } else {
+      instance.revealLineInCenter(line)
+      instance.setPosition({ lineNumber: line, column })
+    }
+    if (jump.target.focus !== false && !document.querySelector('[role="dialog"]')) instance.focus()
     consumeJump()
   }, [jump, tabId, consumeJump, runtime])
 

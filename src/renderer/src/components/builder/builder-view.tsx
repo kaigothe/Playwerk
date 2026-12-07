@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowDown, ArrowUp, Layers, Plus, Trash2 } from 'lucide-react'
 import { applyField, type FormField } from '@shared/blocks/form'
-import { findBlock, parseBlocks, reconcile, type Block } from '@shared/blocks/model'
+import { findBlock, flatBlocks, parseBlocks, reconcile, type Block } from '@shared/blocks/model'
 import {
   deleteBlock,
   insertBlock,
@@ -21,6 +21,7 @@ import { BlockTree, type TreeActions } from './block-tree'
 import { Palette } from './palette'
 import { TaskForm } from './task-form'
 
+const DEBOUNCE_MS = 120
 /** Below this width the flow and the side panel do not fit next to each other. */
 const NARROW_PX = 760
 
@@ -55,53 +56,76 @@ export function BuilderView({ tabId, path }: { tabId: string; path: string }) {
   const message = useBuilderStore((state) => state.message)
   const setMessage = useBuilderStore((state) => state.setMessage)
   const [view, setView] = useState<View>()
+  const split = useEditorStore((state) => state.view === 'split')
+  const revealLines = useEditorStore((state) => state.revealLines)
+  const cursorLine = useEditorStore((state) => state.cursors[tabId]?.line)
   // With little room (a small window) the side panel goes below the flow, not next to it.
   // (The element is kept in state, not in a ref: it appears only once the text has been read.)
   const [frame, setFrame] = useState<HTMLDivElement | null>(null)
-  const [stacked, setStacked] = useState(false)
+  const [narrow, setNarrow] = useState(false)
   useEffect(() => {
     const element = frame
     if (!element) return
     const observer = new ResizeObserver(([entry]) => {
-      if (entry) setStacked(entry.contentRect.width < NARROW_PX)
+      if (entry) setNarrow(entry.contentRect.width < NARROW_PX)
     })
     observer.observe(element)
     return () => observer.disconnect()
   }, [frame])
+  const stacked = split || narrow
   const [side, setSide] = useState<'form' | 'palette'>('palette')
   const lastBlocks = useRef<Block[]>([])
   /** Where a block that was just added will be: it is selected as soon as the text is read again. */
   const pendingPath = useRef<Block['path'] | undefined>(undefined)
 
-  // Reads the text again after every change, here or in the editor.
-  useEffect(() => {
-    let live = true
-    void readText(tabId).then((text) => {
-      if (!live || text === undefined) return
-      const parsed = parseBlocks(text)
-      if (parsed.error) {
-        setView({ text, blocks: lastBlocks.current, error: parsed.error })
-        return
-      }
-      reconcile(lastBlocks.current, parsed.blocks)
-      lastBlocks.current = parsed.blocks
-      setView({ text, blocks: parsed.blocks, error: undefined })
-      const wanted = pendingPath.current
-      if (wanted) {
-        pendingPath.current = undefined
-        const found = findAt(parsed.blocks, wanted)
-        if (found) {
-          useBuilderStore.getState().select(found.id)
-          setSide('form')
-        }
-      }
-    })
-    return () => {
-      live = false
+  /** Reads the text of the editor and takes it apart; the blocks keep their ids. */
+  const load = useCallback(async () => {
+    const text = await readText(tabId)
+    if (text === undefined) return
+    const parsed = parseBlocks(text)
+    if (parsed.error) {
+      setView({ text, blocks: lastBlocks.current, error: parsed.error })
+      return
     }
-  }, [tabId, version, readText])
+    reconcile(lastBlocks.current, parsed.blocks)
+    lastBlocks.current = parsed.blocks
+    setView({ text, blocks: parsed.blocks, error: undefined })
+    const wanted = pendingPath.current
+    if (wanted) {
+      pendingPath.current = undefined
+      const found = findAt(parsed.blocks, wanted)
+      if (found) {
+        useBuilderStore.getState().select(found.id)
+        setSide('form')
+      }
+    }
+  }, [tabId, readText])
+
+  // After a change in the editor the blocks are read once the typing rests; a change made here is
+  // read at once (see `edit`), so that the next key press works on the new state.
+  useEffect(() => {
+    const timer = setTimeout(() => void load(), DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [version, load])
 
   const selected = view && selectedId ? findBlock(view.blocks, selectedId) : undefined
+
+  // The cursor of the editor selects the block it is in (split view). Only when the cursor moves:
+  // a block that was just added keeps the selection although the cursor is still where it was.
+  const viewRef = useRef<View | undefined>(undefined)
+  useEffect(() => {
+    viewRef.current = view
+  }, [view])
+  useEffect(() => {
+    const current = viewRef.current
+    if (!split || !current || current.error || cursorLine === undefined) return
+    let inner: Block | undefined
+    for (const block of flatBlocks(current.blocks)) {
+      if (cursorLine < block.startLine || cursorLine > block.endLine) continue
+      if (!inner || block.path.length > inner.path.length) inner = block
+    }
+    if (inner && inner.id !== useBuilderStore.getState().selectedId) select(inner.id)
+  }, [split, cursorLine, select])
 
   /** Runs an operation on the text as it is now and writes the result into the editor. */
   const edit = useCallback(
@@ -115,9 +139,11 @@ export function BuilderView({ tabId, path }: { tabId: string; path: string }) {
       }
       setMessage(undefined)
       if (after) pendingPath.current = after
-      return applyText(tabId, result.text)
+      const done = await applyText(tabId, result.text)
+      if (done) await load()
+      return done
     },
-    [tabId, readText, applyText, setMessage],
+    [tabId, readText, applyText, setMessage, load],
   )
 
   const insertModule = useCallback(
@@ -178,6 +204,9 @@ export function BuilderView({ tabId, path }: { tabId: string; path: string }) {
     select: (id) => {
       select(id)
       setSide('form')
+      // In the split view the block's lines are shown (and marked) in the editor.
+      const block = view ? findBlock(view.blocks, id) : undefined
+      if (split && block) revealLines(tabId, block.startLine, block.endLine)
     },
     move: (from, target) => {
       const after = (() => {

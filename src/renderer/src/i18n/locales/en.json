@@ -1267,6 +1267,7 @@
       "number": "That is not a number.",
       "choice": "That is not one of the possible values.",
       "dict": "Expected: name: value"
-    }
+    },
+    "view_split": "Split"
   }
 }

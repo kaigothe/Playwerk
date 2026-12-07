@@ -1267,6 +1267,7 @@
       "number": "Das ist keine Zahl.",
       "choice": "Das ist keine der möglichen Angaben.",
       "dict": "Erwartet: Name: Wert"
-    }
+    },
+    "view_split": "Geteilt"
   }
 }
