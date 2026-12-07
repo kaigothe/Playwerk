@@ -34,7 +34,7 @@ import type { LibraryResult, SetDescriptionResult } from '../var-library'
 import type { AppInfo } from '../app-info'
 import type { ConnectionResult, TerminalEvent } from '../terminal'
 import type { Series } from '../monitor'
-import type { DiffReply, RenderReply, TemplateContext } from '../template'
+import type { DiffReply, EvaluateReply, RenderReply, TemplateContext } from '../template'
 import { PLUGIN_TYPES, type DetailReply, type IndexStatus, type SearchReply } from '../modules'
 import type { SystemSampleReply } from '../system-info'
 import type { RecordingExportResult, RecordingInfo, RecordingReadResult } from '../recording'
@@ -302,6 +302,15 @@ export const ipcContract = {
     diff: procedure(
       templateRequest.extend({ dest: z.string().min(1).max(1024) }),
     ).returns<DiffReply>(),
+    /** An expression or a template typed by the user, for a server or with own values only (the Jinja playground). */
+    evaluate: procedure(
+      z.object({
+        input: z.string().min(1).max(20_000),
+        host: z.string().max(200).optional(),
+        source: z.string().min(1).max(4096).optional(),
+        extraVars: z.string().max(100_000).optional(),
+      }),
+    ).returns<EvaluateReply>(),
     /** The plays of the project and the targets its tasks give for this template. */
     context: procedure(z.object({ path: z.string().min(1).max(4096) })).returns<TemplateContext>(),
   },

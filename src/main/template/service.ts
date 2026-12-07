@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto'
-import { readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { parse, stringify } from 'yaml'
 import type { InventorySources } from '@shared/inventory'
@@ -8,6 +9,9 @@ import {
   roleOfTemplate,
   type DiffReply,
   type DiffRequest,
+  type EvaluateReply,
+  type EvaluateRequest,
+  type ValueType,
   type PlayRef,
   type RenderReply,
   type TemplateContext,
@@ -40,6 +44,8 @@ interface Prepared {
   extra: Record<string, unknown>
   fromRole: string[]
   host: string
+  /** Run on this computer, with no inventory of the project (the playground without a server). */
+  local?: boolean
 }
 
 export interface TemplateDeps {
@@ -68,6 +74,49 @@ export function parseMessage(stdout: string, host: string): string | undefined {
   } catch {
     return undefined
   }
+}
+
+/** The value of `msg` in the result of the generated task: any JSON value; `none` when there is no `msg`. */
+export function parseValue(
+  stdout: string,
+  host: string,
+): { found: true; value: unknown } | { found: false } {
+  const marker = `ok: [${host}] => {`
+  const at = stdout.indexOf(marker)
+  if (at < 0) return { found: false }
+  const start = at + marker.length - 1
+  const end = stdout.indexOf('\n}', start)
+  const close = end < 0 ? stdout.indexOf('}', start) : end + 1
+  if (close < 0) return { found: false }
+  try {
+    const body = JSON.parse(stdout.slice(start, close + 1)) as Record<string, unknown>
+    return { found: true, value: Object.hasOwn(body, 'msg') ? body['msg'] : null }
+  } catch {
+    return { found: false }
+  }
+}
+
+const typeOf = (value: unknown): ValueType =>
+  value === null || value === undefined
+    ? 'none'
+    : Array.isArray(value)
+      ? 'list'
+      : typeof value === 'object'
+        ? 'dict'
+        : typeof value === 'number'
+          ? 'number'
+          : typeof value === 'boolean'
+            ? 'boolean'
+            : 'string'
+
+/** The expression of an input that is one: no tags, or one `{{ … }}` around everything. */
+export function expressionOf(input: string): string | undefined {
+  const text = input.trim()
+  if (text === '') return undefined
+  const whole = /^\{\{([\s\S]*)\}\}$/.exec(text)
+  const inner = whole ? whole[1]!.trim() : text
+  if (/\{\{|\}\}|\{%|%\}|\{#/.test(inner)) return undefined
+  return inner === '' ? undefined : inner
 }
 
 /** What `--diff` printed for the task: the lines between the task's header and its result. */
@@ -192,6 +241,107 @@ export class TemplateService {
     if (text !== undefined)
       return { status: 'ok', text, fromRole: prepared.fromRole, ms: Date.now() - started }
     return this.failure(run.stdout, run.stderr, prepared.template)
+  }
+
+  /**
+   * Evaluates what the user typed: an expression (`[3, 1, 2] | sort`, with or without the braces)
+   * gives a value with its type, a template with text around its tags gives the rendered text.
+   * With a server the values of its inventory are there; without one only the user's own values.
+   */
+  async evaluate(request: EvaluateRequest): Promise<EvaluateReply> {
+    const started = Date.now()
+    if (request.input.length > 20_000) throw new TemplateInputError('The input is too long.')
+    if (request.input.trim() === '') return { status: 'error', message: 'Nothing to evaluate.' }
+    if (request.host && !HOST_NAME.test(request.host))
+      throw new TemplateInputError('That is not a host name.')
+
+    let extra: Record<string, unknown> = {}
+    if (request.extraVars !== undefined && request.extraVars.trim() !== '') {
+      try {
+        const parsed = parse(request.extraVars) as unknown
+        if (!isRecord(parsed))
+          return { status: 'invalid-extra', message: 'Not a mapping (name: value).' }
+        extra = parsed
+      } catch (error) {
+        return {
+          status: 'invalid-extra',
+          message: error instanceof Error ? error.message.split('\n')[0]! : String(error),
+        }
+      }
+    }
+
+    let root: string
+    let source: string
+    let host: string
+    let temporary: string | undefined
+    if (request.host) {
+      root = await this.root()
+      const sources = await this.deps.inventory.sources()
+      const chosen = request.source ?? sources.preferred ?? sources.sources[0]
+      if (chosen === undefined) return { status: 'no-inventory' }
+      const inside = insideProject(root, chosen)
+      if (inside === undefined)
+        throw new TemplateInputError('The inventory must be inside the project.')
+      source = inside
+      host = request.host
+    } else {
+      temporary = await mkdtemp(join(tmpdir(), 'playwerk-jinja-'))
+      root = temporary
+      source = 'localhost,'
+      host = 'localhost'
+    }
+
+    const expression = expressionOf(request.input)
+    const id = randomBytes(4).toString('hex')
+    const templateFile = `.playwerk-playground-${id}.j2`
+    try {
+      const vars: Record<string, unknown> = {}
+      let task: Record<string, unknown>
+      if (expression !== undefined) {
+        task = {
+          name: 'playwerk-evaluate',
+          'ansible.builtin.debug': { msg: `{{ ${expression} }}` },
+        }
+      } else {
+        await writeFile(join(root, templateFile), request.input, { mode: 0o600 })
+        vars['playwerk_template_path'] = join(root, templateFile)
+        task = {
+          name: 'playwerk-evaluate',
+          'ansible.builtin.debug': {
+            msg: "{{ lookup('ansible.builtin.template', playwerk_template_path) }}",
+          },
+        }
+      }
+      const prepared: Prepared = {
+        root,
+        source,
+        template: request.input,
+        absolute: '',
+        dir: '',
+        vars,
+        extra,
+        fromRole: [],
+        host,
+        ...(temporary !== undefined && { local: true }),
+      }
+      const run = await this.run(prepared, task, [])
+      if ('status' in run) return run
+      const parsed = parseValue(run.stdout, host)
+      if (parsed.found) {
+        const type = expression === undefined ? 'text' : typeOf(parsed.value)
+        const text =
+          typeof parsed.value === 'string'
+            ? parsed.value
+            : type === 'none'
+              ? 'None'
+              : JSON.stringify(parsed.value, null, 2)
+        return { status: 'ok', type, value: parsed.value, text, ms: Date.now() - started }
+      }
+      return this.failure(run.stdout, run.stderr, expression === undefined ? request.input : '')
+    } finally {
+      if (temporary) await rm(temporary, { recursive: true, force: true })
+      else await rm(join(root, templateFile), { force: true })
+    }
   }
 
   async diff(request: DiffRequest): Promise<DiffReply> {
@@ -325,7 +475,16 @@ export class TemplateService {
       const result = await runAnsibleWithVaultArgs(this.deps.vaultSession, (extra) =>
         controller.run(
           tool,
-          ['-i', prepared.source, ...extra.args, ...flags, '-e', `@${extraFile}`, helper],
+          [
+            '-i',
+            prepared.source,
+            ...(prepared.local ? ['-c', 'local'] : []),
+            ...extra.args,
+            ...flags,
+            '-e',
+            `@${extraFile}`,
+            helper,
+          ],
           {
             cwd: prepared.root,
             env: {

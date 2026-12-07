@@ -321,7 +321,8 @@
       "open": "Open side panel",
       "searchText": "This is where the AI search is to suggest Ansible modules for the selected text, locally on this computer.",
       "searchPlan": "Planned in M3-10.",
-      "preview": "Preview"
+      "preview": "Preview",
+      "jinja": "Jinja"
     }
   },
   "vault": {
@@ -1014,6 +1015,29 @@
     "invalid-extra": "The own variables are no YAML with name: value.",
     "failed": "Ansible could not run it.",
     "savedNote": "The saved file is what gets rendered."
+  },
+  "jinja": {
+    "host": "Server (its variables apply)",
+    "noHost": "No server, own variables only",
+    "input": "Expression or template",
+    "placeholder": "[3, 1, 2] | sort\nor a template with {{ name }} and {% if … %}",
+    "run": "Evaluate",
+    "shortcut": "Ctrl/Cmd+Enter",
+    "running": "Evaluating …",
+    "took": "in {{ms}} ms",
+    "line": "Line {{line}}",
+    "history": "Recently tried",
+    "clearHistory": "Clear history",
+    "suggestions": "Suggestions (Tab takes the first)",
+    "type": {
+      "string": "Text",
+      "number": "Number",
+      "boolean": "Boolean",
+      "list": "List",
+      "dict": "Dictionary",
+      "none": "Nothing (None)",
+      "text": "Rendered text"
+    }
   },
   "palette": {
     "title": "Command palette",

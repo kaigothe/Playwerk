@@ -145,6 +145,8 @@ const playwerk: IpcClient & PlatformApi = {
   template: {
     render: () => Promise.resolve({ ok: true, value: { status: 'not-found' } }),
     diff: () => Promise.resolve({ ok: true, value: { status: 'not-found' } }),
+    evaluate: () =>
+      Promise.resolve({ ok: true, value: { status: 'error', message: 'not mocked' } }),
     context: () => Promise.resolve({ ok: true, value: { plays: [], dests: [] } }),
   },
   modules: {

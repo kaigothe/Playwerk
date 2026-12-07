@@ -30,6 +30,7 @@ describe.skipIf(!available && !isCI)('template preview with ansible', () => {
     webservers:
       hosts:
         dev-web-01:
+          ansible_host: 10.1.2.3
     dev:
       hosts:
         dev-web-01:
@@ -181,5 +182,101 @@ describe.skipIf(!available && !isCI)('template preview with ansible', () => {
       expect.arrayContaining([{ playbook: 'playbooks/web.yml', play: 'Web play' }]),
     )
     expect(context.dests).toContain('/etc/nginx/conf.d/site.conf')
+  })
+  describe('the Jinja playground', () => {
+    const expression = (input: string, rest: Record<string, unknown> = {}) =>
+      service.evaluate({ input, ...rest })
+
+    it('evaluates an expression with its type, with or without the braces', async () => {
+      expect(await expression('{{ [3,1,2] | sort }}')).toMatchObject({
+        status: 'ok',
+        type: 'list',
+        value: [1, 2, 3],
+      })
+      expect(await expression('[3,1,2] | sort')).toMatchObject({
+        status: 'ok',
+        type: 'list',
+        value: [1, 2, 3],
+      })
+      expect(await expression('1 + 2')).toMatchObject({ status: 'ok', type: 'number', value: 3 })
+      expect(await expression("{'a': 1, 'b': [1, 2]}")).toMatchObject({
+        status: 'ok',
+        type: 'dict',
+        value: { a: 1, b: [1, 2] },
+      })
+      expect(await expression('1 == 1')).toMatchObject({
+        status: 'ok',
+        type: 'boolean',
+        value: true,
+      })
+      expect(await expression("'abc' | upper")).toMatchObject({
+        status: 'ok',
+        type: 'string',
+        value: 'ABC',
+      })
+      expect(await expression('none')).toMatchObject({ status: 'ok', type: 'none', text: 'None' })
+    }, 180_000)
+
+    it('knows the filters by their full name, also of a collection', async () => {
+      expect(await expression("'abc' | ansible.builtin.upper")).toMatchObject({
+        status: 'ok',
+        value: 'ABC',
+      })
+      const collections = await import('node:child_process')
+        .then(({ execFileSync }) =>
+          execFileSync(
+            'ansible-galaxy',
+            ['collection', 'list', 'ansible.utils', '--format', 'json'],
+            { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+          ),
+        )
+        .catch(() => '')
+      if (collections.includes('ansible.utils'))
+        expect(await expression("'10.0.0.1/24' | ansible.utils.ipaddr('address')")).toMatchObject({
+          status: 'ok',
+          value: '10.0.0.1',
+        })
+    }, 180_000)
+
+    it('has the values of a server from the inventory, or the own values only', async () => {
+      const onHost = await expression('{{ hostvars[inventory_hostname].ansible_host }}', {
+        host: 'dev-web-01',
+        source: 'inventory/dev-only.yml',
+      })
+      expect(onHost).toMatchObject({ status: 'ok', type: 'string', value: '10.1.2.3' })
+      expect(await expression('name ~ "!"', { extraVars: 'name: world' })).toMatchObject({
+        status: 'ok',
+        value: 'world!',
+      })
+      // The own values win over the server's.
+      expect(
+        await expression('ansible_host', {
+          host: 'dev-web-01',
+          source: 'inventory/dev-only.yml',
+          extraVars: 'ansible_host: typed',
+        }),
+      ).toMatchObject({ value: 'typed' })
+    }, 180_000)
+
+    it('renders a template with text around its tags as text', async () => {
+      const result = await expression(
+        'Hi {{ name }}!\n{% for i in [1, 2] %}{{ i }}{% endfor %}\n',
+        { extraVars: 'name: you' },
+      )
+      expect(result).toMatchObject({ status: 'ok', type: 'text', text: 'Hi you!\n12\n' })
+    }, 180_000)
+
+    it('says what is wrong, with the line in a template, and keeps nothing behind', async () => {
+      const undefinedName = await expression('nosuch | upper')
+      expect(undefinedName.status).toBe('error')
+      expect(undefinedName.status === 'error' && undefinedName.message).toContain('nosuch')
+      expect(await expression('a\n{{ missing }}\n')).toMatchObject({ status: 'error', line: 2 })
+      expect((await expression('1', { extraVars: '- a' })).status).toBe('invalid-extra')
+      expect(await expression('   ')).toMatchObject({ status: 'error' })
+      expect((await readdir(root)).filter((name) => name.startsWith('.playwerk-'))).toEqual([])
+      expect(
+        (await readdir(tmpdir())).filter((name) => name.startsWith('playwerk-jinja-')),
+      ).toEqual([])
+    }, 180_000)
   })
 })
