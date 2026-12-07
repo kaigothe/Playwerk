@@ -6,8 +6,10 @@ import type {
   WorkspaceChange,
 } from '@shared/workspace'
 import type { Controller } from '../bridge/controller'
+import { addToGitignore, discardChanges } from '../git/discard'
 import { GitReader } from '../git/reader'
 import { readGitStatus } from '../git/status'
+import { writerFor, type GitWriter } from '../git/writer'
 import { copyEntry, createEntry, createRole, renameEntry, revealPath, trashEntry } from './actions'
 import { readTextFile, statFiles, writeTextFile, type WriteOptions } from './files'
 import { listPaths } from './paths'
@@ -30,6 +32,8 @@ export interface WorkspaceDeps {
   trash: (absolute: string) => Promise<void>
   /** Shows an absolute path in the system's file manager. */
   show: (absolute: string) => void
+  /** The environment the tools run with (PATH, SSH agent); empty when unknown. */
+  getEnv?: () => Promise<Record<string, string>>
   debounceMs?: number
 }
 
@@ -91,9 +95,27 @@ export class WorkspaceService {
     return statFiles(await this.root(), paths)
   }
 
+  /** The queue for everything that changes the repository of the project that is open. */
+  async gitWriter(): Promise<GitWriter> {
+    const env = (await this.deps.getEnv?.()) ?? {}
+    return writerFor(await this.root(), await this.deps.getController(), env)
+  }
+
   /** The reader for Git questions of the project that is open. */
   async gitReader(): Promise<GitReader> {
     return new GitReader(await this.deps.getController(), await this.root())
+  }
+
+  /** Takes back the changes of whole files; new ones go to the trash. */
+  async gitDiscard(paths: string[]): Promise<void> {
+    const root = await this.root()
+    const writer = await this.gitWriter()
+    await discardChanges(writer, root, paths, (rel) => this.trash(rel))
+  }
+
+  /** Adds a path to the project's `.gitignore`. */
+  async gitIgnore(path: string): Promise<void> {
+    await addToGitignore(await this.root(), path)
   }
 
   async gitStatus(): Promise<GitStatus> {

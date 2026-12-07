@@ -319,8 +319,46 @@
         "text": "Installiere Git (auf Windows in der WSL-Distribution, in der auch Ansible läuft) und öffne das Projekt erneut."
       }
     },
+    "kind": {
+      "added": "Neu, vorgemerkt",
+      "modified": "Geändert",
+      "deleted": "Gelöscht",
+      "renamed": "Umbenannt",
+      "untracked": "Neu, noch nicht in Git",
+      "conflicted": "Konflikt"
+    },
+    "changes": {
+      "none": "Keine Änderungen. Alles ist committet.",
+      "summary": "{{checked}} von {{count}} ausgewählt",
+      "all": "Alle Dateien auswählen",
+      "include": "{{name}} in den Commit aufnehmen",
+      "openInEditor": "Im Editor öffnen",
+      "copyPath": "Pfad kopieren",
+      "reveal": "Im Dateimanager zeigen",
+      "ignore": "Zu .gitignore hinzufügen",
+      "discard": "Verwerfen …",
+      "discardAll": "Alle verwerfen …"
+    },
+    "diff": {
+      "view": "Darstellung",
+      "unified": "Untereinander",
+      "split": "Nebeneinander",
+      "binary": "Binärdatei: ein Unterschied wird nicht angezeigt.",
+      "empty": "Kein Unterschied zum letzten Commit.",
+      "too-large": "Der Unterschied ist zu groß (über 1 MB oder 5.000 Zeilen). Öffne die Datei im Editor.",
+      "modeChange": "Dateimodus geändert: {{from}} → {{to}}",
+      "noNewline": "kein Zeilenumbruch am Ende"
+    },
+    "discard": {
+      "title": "Änderungen verwerfen?",
+      "text": "Die Änderungen an „{{name}}“ gehen verloren.",
+      "textMany": "Die Änderungen an {{count}} Dateien gehen verloren.",
+      "trashNote": "Neue Dateien landen im Papierkorb, alles andere kommt nicht zurück.",
+      "noUndo": "Das lässt sich nicht rückgängig machen.",
+      "action": "Verwerfen",
+      "failed": "Das Verwerfen ist fehlgeschlagen."
+    },
     "soon": {
-      "changes": "Die Liste der geänderten Dateien mit dem Diff folgt mit M6-05.",
       "history": "Der Verlauf folgt mit M6-07."
     }
   },

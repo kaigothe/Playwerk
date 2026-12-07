@@ -2,6 +2,9 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, GitBranch, GitMerge } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
+import { ChangeList } from '@renderer/components/git/change-list'
+import { openInEditor } from '@renderer/components/git/open-in-editor'
+import { DiffView } from '@renderer/components/git/diff-view'
 import { syncState } from '@renderer/components/git/sync-state'
 import { cn } from '@renderer/lib/utils'
 import { useExplorerStore } from '@renderer/stores/explorer-store'
@@ -68,6 +71,45 @@ function Bar() {
           {t(`gitView.operation.${operation}`)}
         </p>
       )}
+    </div>
+  )
+}
+
+/** The diff of the selected file, with the switch between the two views. */
+function DiffPane() {
+  const { t } = useTranslation()
+  const selected = useGitStore((state) => state.selected)
+  const diff = useGitStore((state) => state.diff)
+  const mode = useGitStore((state) => state.diffMode)
+  const setMode = useGitStore((state) => state.setDiffMode)
+  if (selected === undefined) return <div className="flex-1" />
+  return (
+    <div className="flex min-w-0 flex-1 flex-col" data-testid="diff-pane" data-path={selected}>
+      <div className="flex items-center gap-2 border-b px-3 py-1.5 text-sm">
+        <span className="min-w-0 flex-1 truncate font-medium" data-testid="diff-title">
+          {selected}
+        </span>
+        <Button size="sm" variant="ghost" onClick={() => openInEditor(selected)}>
+          {t('gitView.changes.openInEditor')}
+        </Button>
+        <div role="group" aria-label={t('gitView.diff.view')} className="flex gap-1">
+          {(['unified', 'split'] as const).map((id) => (
+            <Button
+              key={id}
+              size="sm"
+              variant={mode === id ? 'secondary' : 'ghost'}
+              aria-pressed={mode === id}
+              onClick={() => setMode(id)}
+              data-testid={`diff-mode-${id}`}
+            >
+              {t(`gitView.diff.${id}`)}
+            </Button>
+          ))}
+        </div>
+      </div>
+      <div className="min-h-0 flex-1 overflow-auto">
+        {diff && <DiffView diff={diff} mode={mode} onOpenInEditor={() => openInEditor(selected)} />}
+      </div>
     </div>
   )
 }
@@ -146,10 +188,19 @@ export function GitView() {
     <section className="flex h-full flex-col" aria-label={t('nav.git')} data-testid="git-view">
       <Bar />
       <Tabs />
-      <div className="min-h-0 flex-1 overflow-auto p-4 text-sm text-muted-foreground">
-        {/* The file list with the diff is M6-05, the history M6-07. */}
-        <p data-testid={`git-panel-${tab}`}>{t(`gitView.soon.${tab}`)}</p>
-      </div>
+      {tab === 'changes' ? (
+        <div className="flex min-h-0 flex-1" data-testid="git-changes">
+          <div className="flex w-80 shrink-0 flex-col border-r">
+            <ChangeList />
+          </div>
+          <DiffPane />
+        </div>
+      ) : (
+        <div className="min-h-0 flex-1 overflow-auto p-4 text-sm text-muted-foreground">
+          {/* The history is M6-07. */}
+          <p data-testid="git-panel-history">{t('gitView.soon.history')}</p>
+        </div>
+      )}
     </section>
   )
 }

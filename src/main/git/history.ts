@@ -1,3 +1,4 @@
+import { stripCredentials } from './errors'
 import type { BranchInfo, CommitFile, CommitInfo, RemoteInfo, StashInfo } from '@shared/git'
 
 /** Format for `git log`: fields split by NUL, commits by the record separator. */
@@ -87,11 +88,6 @@ export function parseBranches(output: string): BranchInfo[] {
     branches.push(branch)
   }
   return branches
-}
-
-/** A URL without user name and token (`https://user:token@host/x` → `https://host/x`). */
-export function stripCredentials(url: string): string {
-  return url.replace(/^([a-z][a-z0-9+.-]*:\/\/)[^/@\s]*@/i, '$1')
 }
 
 /** Parses `git remote -v`. */
