@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import type { AnsibleEvent } from '@shared/bridge/events'
+import type { RunKind } from '@shared/history'
 import type { RunEvent, RunOptions, TagsResult } from '@shared/run'
 import type { Controller } from '../bridge/controller'
 import { runAnsible } from '../bridge/ansible-runner'
@@ -40,6 +41,7 @@ export interface RunDeps {
     options: RunOptions,
     startedAt: number,
     git: GitCommitInfo | undefined,
+    kind: RunKind,
   ) => Promise<RunRecorder | undefined>
   /** The commit the project is at. */
   gitCommit?: (root: string) => Promise<GitCommitInfo | undefined>
@@ -65,6 +67,7 @@ export class RunService {
     options: RunOptions,
     send: (event: RunEvent) => void,
     signal?: AbortSignal,
+    kind: RunKind = 'run',
   ): Promise<void> {
     const root = await this.root()
     const playbook = insideProject(root, options.playbook)
@@ -101,6 +104,7 @@ export class RunService {
         options,
         startedAt,
         await this.deps.gitCommit?.(root).catch(() => undefined),
+        kind,
       )
     } catch {
       recorder = undefined
@@ -139,7 +143,8 @@ export class RunService {
         timedOut: result.timedOut,
         durationMs,
       })
-      if (!result.aborted) {
+      // A drift check in the background tells about drift itself, not about every check.
+      if (!result.aborted && kind === 'run') {
         const ok = result.exitCode === 0
         this.deps.notify?.({
           title: ok ? 'Playwerk: run finished' : 'Playwerk: run failed',

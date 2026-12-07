@@ -8,6 +8,8 @@ import type { RunEvent, RunOptions } from './run'
 export const runOutcomes = ['ok', 'failed', 'unreachable', 'aborted', 'running'] as const
 export type RunOutcome = (typeof runOutcomes)[number]
 
+export type RunKind = 'run' | 'drift'
+
 export interface RunRecord {
   id: number
   started: number
@@ -19,6 +21,8 @@ export interface RunRecord {
   tags: string[]
   skipTags: string[]
   mode: 'check' | 'run'
+  /** `drift`: a regular check in the background (M4-06), not started by the user. */
+  kind: RunKind
   diff: boolean
   become: boolean
   verbosity: number
@@ -42,6 +46,7 @@ export interface RunFilter {
   host?: string | undefined
   outcome?: RunOutcome | undefined
   mode?: 'check' | 'run' | undefined
+  kind?: RunKind | undefined
   /** Milliseconds since 1970: runs that started in this period. */
   from?: number | undefined
   to?: number | undefined

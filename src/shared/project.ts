@@ -39,6 +39,26 @@ export interface ProjectEnvironment {
 
 export const MAX_ENVIRONMENTS = 20
 
+/** One regular check against the repository: a playbook run in check mode, on some servers. */
+export interface DriftCheck {
+  /** Relative to the project. */
+  playbook: string
+  /** Host or group names, separated by commas; all hosts of the playbook when left out. */
+  limit?: string | undefined
+  /** The inventory (relative to the project); the project's default when left out. */
+  inventory?: string | undefined
+}
+
+export const MAX_DRIFT_CHECKS = 20
+export const DRIFT_INTERVAL_MIN_MINUTES = 15
+export const DRIFT_INTERVAL_MAX_MINUTES = 10_080
+export const DRIFT_INTERVAL_DEFAULT_MINUTES = 360
+
+export interface DriftConfig {
+  checks: DriftCheck[]
+  intervalMinutes: number
+}
+
 /** `.playwerk/project.json` in the project's root folder. */
 export interface ProjectConfig {
   version: 1
@@ -49,6 +69,8 @@ export interface ProjectConfig {
   environments: ProjectEnvironment[]
   /** Servers whose load is measured every 5 minutes (names from the inventory). */
   monitoredHosts?: string[]
+  /** Regular checks whether the servers still match the repository. */
+  drift?: DriftConfig
 }
 
 export type ProjectConfigError =
