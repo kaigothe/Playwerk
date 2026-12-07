@@ -98,10 +98,12 @@ export const DIFF_MAX_BYTES = 1024 * 1024
 export const DIFF_MAX_LINES = 5000
 export const LOG_PAGE_SIZE = 100
 
-/** The answer of every reading call: `no-repo` when the project is not in a repository. */
-export type GitRead<T> = ({ status: 'ok' } & T) | { status: 'no-repo' }
+/** The answer of every reading call: `no-repo` when the project is not in a repository, `no-git` without Git. */
+export type GitRead<T> = ({ status: 'ok' } & T) | { status: 'no-repo' | 'no-git' }
 
 export interface GitOverview {
+  /** Something is half done and waits for the user. */
+  operation?: 'merge' | 'rebase' | 'cherry-pick'
   branches: BranchInfo[]
   remotes: RemoteInfo[]
   stashes: StashInfo[]

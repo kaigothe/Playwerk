@@ -100,6 +100,7 @@
     "label": "Main navigation",
     "project": "Project",
     "editor": "Editor",
+    "git": "Git",
     "inventory": "Inventory",
     "run": "Test & Run",
     "settings": "Settings",
@@ -288,6 +289,40 @@
     "behind": "{{count}} commits behind the remote",
     "footerChanged": "{{branch}} · {{count}} changed",
     "footerClean": "{{branch}} · no changes"
+  },
+  "gitView": {
+    "repository": "Repository",
+    "noCommit": "No commit yet",
+    "tabs": "Git",
+    "tab": { "changes": "Changes", "history": "History" },
+    "sync": {
+      "connect": "Connect remote",
+      "publish": "Publish",
+      "fetch": "Fetch",
+      "pull": "Pull ↓{{count}}",
+      "push": "Push ↑{{count}}"
+    },
+    "detachedHint": "HEAD is detached: new commits belong to no branch.",
+    "operation": {
+      "merge": "A merge is in progress and waits for you.",
+      "rebase": "A rebase is in progress and waits for you.",
+      "cherry-pick": "A cherry-pick is in progress and waits for you."
+    },
+    "empty": {
+      "setup": "Set up repository",
+      "no-repo": {
+        "title": "This project is not a Git repository yet",
+        "text": "With Git you keep track of what you changed and when, and can go back to any state. The setup assistant follows with M6-04."
+      },
+      "no-git": {
+        "title": "Git is not installed",
+        "text": "Install Git (on Windows in the WSL distribution that also runs Ansible) and open the project again."
+      }
+    },
+    "soon": {
+      "changes": "The list of changed files with the diff follows with M6-05.",
+      "history": "The history follows with M6-07."
+    }
   },
   "editor": {
     "appliesEffective": "In effect for {{count}} host(s):",

@@ -100,6 +100,7 @@
     "label": "Hauptnavigation",
     "project": "Projekt",
     "editor": "Editor",
+    "git": "Git",
     "inventory": "Inventar",
     "run": "Testen & Ausführen",
     "settings": "Einstellungen",
@@ -288,6 +289,40 @@
     "behind": "{{count}} Commits hinter dem Remote",
     "footerChanged": "{{branch}} · {{count}} geändert",
     "footerClean": "{{branch}} · keine Änderungen"
+  },
+  "gitView": {
+    "repository": "Repository",
+    "noCommit": "Noch kein Commit",
+    "tabs": "Git",
+    "tab": { "changes": "Änderungen", "history": "Verlauf" },
+    "sync": {
+      "connect": "Remote verbinden",
+      "publish": "Veröffentlichen",
+      "fetch": "Abrufen",
+      "pull": "Pull ↓{{count}}",
+      "push": "Push ↑{{count}}"
+    },
+    "detachedHint": "HEAD ist losgelöst: neue Commits gehören zu keinem Branch.",
+    "operation": {
+      "merge": "Ein Merge läuft und wartet auf dich.",
+      "rebase": "Ein Rebase läuft und wartet auf dich.",
+      "cherry-pick": "Ein Cherry-Pick läuft und wartet auf dich."
+    },
+    "empty": {
+      "setup": "Repository einrichten",
+      "no-repo": {
+        "title": "Dieses Projekt ist noch kein Git-Repository",
+        "text": "Mit Git hältst du fest, was du wann geändert hast, und kannst zu jedem Stand zurück. Der Einrichten-Assistent folgt mit M6-04."
+      },
+      "no-git": {
+        "title": "Git ist nicht installiert",
+        "text": "Installiere Git (auf Windows in der WSL-Distribution, in der auch Ansible läuft) und öffne das Projekt erneut."
+      }
+    },
+    "soon": {
+      "changes": "Die Liste der geänderten Dateien mit dem Diff folgt mit M6-05.",
+      "history": "Der Verlauf folgt mit M6-07."
+    }
   },
   "editor": {
     "appliesEffective": "Wirksam für {{count}} Host(s):",
