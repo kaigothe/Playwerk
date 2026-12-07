@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CircleHelp, Lock, RefreshCw, Search, Zap } from 'lucide-react'
+import { CircleHelp, Lock, RefreshCw, Search, SquareTerminal, Zap } from 'lucide-react'
 import { compareValue, isMagicVariable, type Comparison } from '@shared/live'
 import { titleOf } from '@shared/project-model/precedence-table'
 import type { ResolvedVariable } from '@shared/project-model/precedence'
@@ -10,6 +10,7 @@ import { Busy } from '@renderer/components/ui/spinner'
 import { ComparePanel } from '@renderer/components/variables/compare-panel'
 import { LibraryPanel } from '@renderer/components/variables/library-panel'
 import { ComparisonBadge, FactsPanel, LiveValue } from '@renderer/components/variables/live-parts'
+import { useOpenTerminal } from '@renderer/hooks/use-open-terminal'
 import { cn } from '@renderer/lib/utils'
 import { useEditorStore } from '@renderer/stores/editor-store'
 import { buildProvenanceGraph } from '@shared/project-model/graph'
@@ -174,6 +175,7 @@ function Detail({
 /** Where the variables of a server come from: the winner of each, and what it covers. */
 export function VariablesView() {
   const { t } = useTranslation()
+  const openTerminal = useOpenTerminal()
   const project = useProjectStore((state) => state.project)
   const path = project?.path
   const {
@@ -360,6 +362,18 @@ export function VariablesView() {
             variant="outline"
             size="sm"
             className="ml-auto"
+            onClick={() => host && openTerminal(host)}
+            disabled={!host}
+            data-testid="variables-terminal"
+          >
+            <SquareTerminal aria-hidden />
+            {t('terminal.open')}
+          </Button>
+        )}
+        {tab !== 'library' && (
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => void reload()}
             disabled={!host || loading}
             data-testid="variables-reload"
