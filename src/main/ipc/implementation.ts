@@ -51,6 +51,10 @@ import { getDatabase, projectKey } from '../db/service'
 import { HistoryService } from '../history/service'
 import { DriftService } from '../drift/service'
 import { Notifier } from '../notify/notifier'
+import { AiService } from '../ai/service'
+import { forkAiWorker } from '../ai/fork'
+import { BEKKO_A8M } from '../ai/model'
+import { ModelStore } from '../ai/store'
 import { SnippetError, SnippetService } from '../snippets/service'
 import type { RunEvent } from '@shared/run'
 import { readGitCommit } from '../git/commit'
@@ -221,6 +225,18 @@ export const historyService = new HistoryService({
   db: () => getDatabase(),
   project: currentProjectKey,
   retentionDays: async () => (await getSettings()).get().runHistoryDays,
+})
+
+/** The model of the AI search and the process that runs it (started on demand, ended when idle). */
+export const aiModels = new ModelStore(
+  // Tests keep the model in a folder of their own, never in the user's data.
+  (!app.isPackaged && process.env['PLAYWERK_TEST_AI_MODEL_DIR']) ||
+    join(app.getPath('userData'), 'ai-models', BEKKO_A8M.id),
+  BEKKO_A8M,
+)
+export const aiService = new AiService({
+  store: aiModels,
+  spawn: () => forkAiWorker(join(__dirname, 'ai-worker.js')),
 })
 
 export const snippetService = new SnippetService({
@@ -648,6 +664,17 @@ export const ipcImplementation: IpcImplementation = {
     measureNow: () => monitorService.tick(),
   },
 
+  ai: {
+    status: async (_input, sink, signal) => {
+      sink.next(aiService.status())
+      const stop = aiService.onStatus((status) => sink.next(status))
+      await new Promise<void>((resolve) =>
+        signal.addEventListener('abort', () => resolve(), { once: true }),
+      )
+      stop()
+    },
+    selfTest: () => filesCall(() => aiService.selfTest()),
+  },
   snippets: {
     list: () => filesCall(() => snippetService.list()),
     save: (request) => filesCall(() => snippetService.save(request)),

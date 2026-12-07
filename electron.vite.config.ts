@@ -18,10 +18,12 @@ export default defineConfig({
     },
     build: {
       rolldownOptions: {
-        // Two entries: the app, and the command line (`playwerk scan`, run by the Git hook).
+        // Entries: the app, the command line (`playwerk scan`, run by the Git hook), and the AI process.
         input: {
           index: resolve(__dirname, 'src/main/index.ts'),
           cli: resolve(__dirname, 'src/main/cli.ts'),
+          // The process that runs the AI model (a utility process, see src/main/ai/).
+          'ai-worker': resolve(__dirname, 'src/main/ai/worker.ts'),
         },
       },
     },

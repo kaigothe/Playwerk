@@ -27,3 +27,6 @@ __pycache__/
 
 # GitHub-Pages-Build (scripts/build-site.sh)
 _site/
+
+# The real AI model for the tests (downloaded by test/integration/ai-model.ts)
+test/.cache/

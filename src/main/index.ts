@@ -5,6 +5,7 @@ import {
   ipcImplementation,
   monitorService,
   onSettingsChanged,
+  aiService,
   driftService,
   notifier,
   historyService,
@@ -259,6 +260,7 @@ void app.whenReady().then(() => {
 
 // The language server is a separate process: end it with the app.
 app.on('will-quit', () => {
+  aiService.stop()
   void lspService.stop()
   closeDatabase()
 })

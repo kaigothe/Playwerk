@@ -40,6 +40,7 @@ import type { SystemSampleReply } from '../system-info'
 import type { DriftCheckResult, DriftState } from '../drift'
 import type { Snippet, SnippetList } from '../snippet'
 import type { NotificationTarget } from '../notification'
+import type { AiSelfTest, AiWorkerStatus } from '../ai'
 import type { RunDetailResult, RunHistoryList } from '../history'
 import { runOutcomes } from '../history'
 import type { RecordingExportResult, RecordingInfo, RecordingReadResult } from '../recording'
@@ -615,6 +616,12 @@ export const ipcContract = {
     series: procedure(z.object({ host: z.string().min(1).max(255) })).returns<Series>(),
     /** Reads the chosen servers now, outside the 5-minute rhythm. */
     measureNow: procedure(z.undefined()).returns<void>(),
+  },
+  ai: {
+    /** The state of the process that runs the model, now and each time it changes. Ends when cancelled. */
+    status: stream(z.undefined()).emits<AiWorkerStatus>(),
+    /** Embeds a fixed sentence and says how it went (starts the process if needed). */
+    selfTest: procedure(z.undefined()).returns<AiSelfTest>(),
   },
   snippets: {
     /** The team snippets of the open project and the personal ones. */

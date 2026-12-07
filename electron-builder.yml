@@ -18,7 +18,11 @@ extraResources:
 # server finds its dependencies next to itself.
 asarUnpack:
   - node_modules/**
+# onnxruntime-node (the AI model) brings programs for every system; each package keeps its own.
 mac:
+  files:
+    - '!node_modules/onnxruntime-node/bin/napi-v6/linux/**'
+    - '!node_modules/onnxruntime-node/bin/napi-v6/win32/**'
   category: public.app-category.developer-tools
   icon: build/icon.icns
   target:
@@ -28,6 +32,9 @@ mac:
 dmg:
   artifactName: ${productName}-${version}-${arch}.${ext}
 linux:
+  files:
+    - '!node_modules/onnxruntime-node/bin/napi-v6/darwin/**'
+    - '!node_modules/onnxruntime-node/bin/napi-v6/win32/**'
   icon: build/icons
   category: Development
   maintainer: Kai Gothe
@@ -37,5 +44,8 @@ linux:
     - deb
   artifactName: ${productName}-${version}-${arch}.${ext}
 win:
+  files:
+    - '!node_modules/onnxruntime-node/bin/napi-v6/darwin/**'
+    - '!node_modules/onnxruntime-node/bin/napi-v6/linux/**'
   icon: build/icon.ico
 publish: null
