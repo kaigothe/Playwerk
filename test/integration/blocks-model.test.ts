@@ -2,10 +2,17 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parse } from 'yaml'
-import { findBlock, flatBlocks, parseBlocks, reconcile, type Block } from './model'
-import { deleteBlock, insertBlock, moveBlock, removeKey, setValue, wrapInBlock } from './operations'
+import { findBlock, flatBlocks, parseBlocks, reconcile, type Block } from '@shared/blocks/model'
+import {
+  deleteBlock,
+  insertBlock,
+  moveBlock,
+  removeKey,
+  setValue,
+  wrapInBlock,
+} from '@shared/blocks/operations'
 
-const fixtures = resolve(import.meta.dirname, '../../../test/fixtures')
+const fixtures = resolve(import.meta.dirname, '../fixtures')
 const read = (name: string) => readFileSync(join(fixtures, 'blocks', name), 'utf8')
 
 /** Every YAML file of the test fixtures that is valid and a list on top: the corpus of the round trip. */
