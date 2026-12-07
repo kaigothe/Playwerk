@@ -16,6 +16,7 @@ import { errorMessageKey } from '@renderer/lib/ipc'
 import { useEditorStore } from '@renderer/stores/editor-store'
 import { useExplorerStore } from '@renderer/stores/explorer-store'
 import { useNavigationStore } from '@renderer/stores/navigation-store'
+import { ExplorerMenu } from './explorer-menu'
 import { NameDialog, type NameAction } from './name-dialog'
 import { TrashDialog } from './trash-dialog'
 import { TreeRow } from './tree-row'
@@ -37,6 +38,8 @@ function Level({
   const selected = useExplorerStore((state) => state.selected)
   const git = useExplorerStore((state) => state.git)
   const toggle = useExplorerStore((state) => state.toggle)
+  const setClipboard = useExplorerStore((state) => state.setClipboard)
+  const paste = useExplorerStore((state) => state.paste)
   const prefetch = useExplorerStore((state) => state.prefetch)
   const select = useExplorerStore((state) => state.select)
   const openFile = useEditorStore((state) => state.openFile)
@@ -76,6 +79,14 @@ function Level({
               }}
               onRename={() => onRename(entry.path)}
               onTrash={() => onTrash(entry.path)}
+              onClipboardKey={(key) => {
+                if (key === 'c') setClipboard(entry.path, 'copy')
+                else if (key === 'x') setClipboard(entry.path, 'cut')
+                else {
+                  const parent = entry.path.split('/').slice(0, -1).join('/')
+                  void paste(entry.isDirectory ? entry.path : parent)
+                }
+              }}
             />
             {entry.isDirectory && open && (
               <li role="none">
@@ -176,22 +187,24 @@ export function ExplorerPanel() {
         </p>
       )}
 
-      <div className="min-h-0 flex-1 overflow-auto py-1">
-        {!root && (
-          <Busy label={t('explorer.loading')} className="px-3 py-2 text-muted-foreground" />
-        )}
-        {root && root.entries.length === 0 && (
-          <p className="px-3 py-2 text-sm text-muted-foreground">{t('explorer.empty')}</p>
-        )}
-        <ul role="tree" aria-label={t('explorer.tree')}>
-          <Level
-            dir=""
-            depth={0}
-            onRename={(path) => setNameAction({ type: 'rename', path })}
-            onTrash={setTrashPath}
-          />
-        </ul>
-      </div>
+      <ExplorerMenu onName={setNameAction} onTrash={setTrashPath}>
+        <div className="min-h-0 flex-1 overflow-auto py-1" data-testid="explorer-scroll">
+          {!root && (
+            <Busy label={t('explorer.loading')} className="px-3 py-2 text-muted-foreground" />
+          )}
+          {root && root.entries.length === 0 && (
+            <p className="px-3 py-2 text-sm text-muted-foreground">{t('explorer.empty')}</p>
+          )}
+          <ul role="tree" aria-label={t('explorer.tree')}>
+            <Level
+              dir=""
+              depth={0}
+              onRename={(path) => setNameAction({ type: 'rename', path })}
+              onTrash={setTrashPath}
+            />
+          </ul>
+        </div>
+      </ExplorerMenu>
 
       <GitFooter />
 

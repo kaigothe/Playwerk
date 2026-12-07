@@ -1,11 +1,12 @@
-import { lstat, mkdir, rename, writeFile } from 'node:fs/promises'
+import { cp, lstat, mkdir, rename, writeFile } from 'node:fs/promises'
 import { basename, dirname } from 'node:path'
+import { roleFiles, ROLE_FOLDERS, validRoleName } from '@shared/role'
 import { assertNotProtected, assertValidName, normaliseRelative, resolveInside } from './safe-path'
 
 /** The file operation cannot be done for a reason the user can fix. */
 export class WorkspaceError extends Error {
   constructor(
-    readonly reason: 'exists' | 'not-found',
+    readonly reason: 'exists' | 'not-found' | 'invalid',
     path: string,
   ) {
     super(`${reason}: ${path}`)
@@ -60,7 +61,56 @@ export async function renameEntry(root: string, from: string, to: string): Promi
   if (!(await exists(source))) throw new WorkspaceError('not-found', fromRel)
   if (await exists(target)) throw new WorkspaceError('exists', toRel)
   if (!(await exists(dirname(target)))) throw new WorkspaceError('not-found', dirname(toRel))
+  // A folder cannot be moved into itself.
+  if (toRel.startsWith(`${fromRel}/`)) throw new WorkspaceError('invalid', toRel)
   await rename(source, target)
+}
+
+/**
+ * Copies a file or a folder (with everything in it) within the project. The target must not
+ * exist and its folder must. Links are copied as links, not followed.
+ */
+export async function copyEntry(root: string, from: string, to: string): Promise<void> {
+  const fromRel = normaliseRelative(from)
+  const toRel = normaliseRelative(to)
+  assertNotProtected(fromRel)
+  assertNotProtected(toRel)
+  assertValidName(basename(toRel))
+  const source = await resolveInside(root, fromRel)
+  const target = await resolveInside(root, toRel)
+
+  if (!(await exists(source))) throw new WorkspaceError('not-found', fromRel)
+  if (await exists(target)) throw new WorkspaceError('exists', toRel)
+  if (!(await exists(dirname(target)))) throw new WorkspaceError('not-found', dirname(toRel))
+  if (toRel.startsWith(`${fromRel}/`)) throw new WorkspaceError('invalid', toRel)
+  // `.git` inside a copied folder stays behind: a copy of a repository's internals is no copy.
+  await cp(source, target, {
+    recursive: true,
+    errorOnExist: true,
+    force: false,
+    verbatimSymlinks: true,
+    filter: (path) => basename(path) !== '.git',
+  })
+}
+
+/**
+ * Creates the folders and starter files of an Ansible role in `dir` (a folder named `roles`).
+ * The name is a role name: lower case letters, digits and underscores.
+ */
+export async function createRole(root: string, dir: string, name: string): Promise<void> {
+  const dirRel = normaliseRelative(dir)
+  assertNotProtected(dirRel)
+  if (basename(dirRel) !== 'roles') throw new WorkspaceError('invalid', dirRel)
+  if (!validRoleName(name)) throw new WorkspaceError('invalid', name)
+  const rolesDir = await resolveInside(root, dirRel)
+  const roleDir = await resolveInside(root, `${dirRel}/${name}`)
+
+  if (!(await exists(rolesDir))) throw new WorkspaceError('not-found', dirRel)
+  if (await exists(roleDir)) throw new WorkspaceError('exists', `${dirRel}/${name}`)
+  await mkdir(roleDir)
+  for (const folder of ROLE_FOLDERS) await mkdir(`${roleDir}/${folder}`)
+  for (const [file, content] of Object.entries(roleFiles(name)))
+    await writeFile(`${roleDir}/${file}`, content, { flag: 'wx' })
 }
 
 /** Moves to the system's trash, which can be undone there; nothing is deleted for good. */

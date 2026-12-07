@@ -12,6 +12,8 @@ interface ExplorerState {
   git: GitStatus | undefined
   selected: string | undefined
   error: IpcErrorCode | undefined
+  /** What "copy" or "cut" took; "paste" puts it into a folder. */
+  clipboard: { path: string; mode: 'copy' | 'cut' } | undefined
 
   /** Forget everything; a different project was opened. */
   reset: () => void
@@ -30,6 +32,26 @@ interface ExplorerState {
   rename: (from: string, to: string) => Promise<boolean>
   trash: (path: string) => Promise<boolean>
   reveal: (path: string) => Promise<void>
+  /** Takes a file or folder for pasting; a cut one moves, a copied one is copied. */
+  setClipboard: (path: string, mode: 'copy' | 'cut') => void
+  /** Puts the clipboard into a folder; returns true when it worked. */
+  paste: (dir: string) => Promise<boolean>
+  /** Creates a role (folders and starter files) in a folder named `roles`. */
+  createRole: (dir: string, name: string) => Promise<boolean>
+}
+
+const join = (dir: string, leaf: string) => (dir === '' ? leaf : `${dir}/${leaf}`)
+const parentOf = (path: string) => path.split('/').slice(0, -1).join('/')
+
+/** `site.yml` → `site copy.yml`, `site copy 2.yml`, …: the first name that is not taken. */
+export function freeCopyName(name: string, taken: ReadonlySet<string>): string {
+  if (!taken.has(name)) return name
+  const dot = name.lastIndexOf('.')
+  const [stem, extension] = dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, '']
+  for (let n = 1; ; n++) {
+    const candidate = `${stem} copy${n === 1 ? '' : ` ${n}`}${extension}`
+    if (!taken.has(candidate)) return candidate
+  }
 }
 
 function codeOf(error: unknown): IpcErrorCode {
@@ -69,6 +91,11 @@ export const useExplorerStore = create<ExplorerState>()((set, get) => {
     }
   }
 
+  /** Shows what is in a folder: opens it in the tree (the project itself is always open). */
+  const openFolder = (dir: string): void => {
+    if (dir !== '') set((state) => ({ expanded: { ...state.expanded, [dir]: true as const } }))
+  }
+
   /** Runs a file action, then reads again what may have changed. */
   const act = async (action: () => Promise<unknown>): Promise<boolean> => {
     try {
@@ -88,9 +115,17 @@ export const useExplorerStore = create<ExplorerState>()((set, get) => {
     git: undefined,
     selected: undefined,
     error: undefined,
+    clipboard: undefined,
 
     reset: () =>
-      set({ listings: {}, expanded: {}, git: undefined, selected: undefined, error: undefined }),
+      set({
+        listings: {},
+        expanded: {},
+        git: undefined,
+        selected: undefined,
+        error: undefined,
+        clipboard: undefined,
+      }),
 
     async open() {
       await Promise.all([loadDir(''), loadGit()])
@@ -129,7 +164,11 @@ export const useExplorerStore = create<ExplorerState>()((set, get) => {
     select: (path) => set({ selected: path }),
     clearError: () => set({ error: undefined }),
 
-    create: (path, kind) => act(() => unwrap(window.playwerk.workspace.create({ path, kind }))),
+    async create(path, kind) {
+      const done = await act(() => unwrap(window.playwerk.workspace.create({ path, kind })))
+      if (done) openFolder(parentOf(path))
+      return done
+    },
     rename: (from, to) =>
       act(async () => {
         await unwrap(window.playwerk.workspace.rename({ from, to }))
@@ -142,6 +181,52 @@ export const useExplorerStore = create<ExplorerState>()((set, get) => {
         await unwrap(window.playwerk.workspace.trash({ path }))
         if (get().selected === path) set({ selected: undefined })
       }),
+    setClipboard: (path, mode) => set({ clipboard: { path, mode } }),
+
+    async paste(dir) {
+      const clip = get().clipboard
+      if (!clip) return false
+      const name = clip.path.split('/').pop() ?? ''
+      // A folder cannot go into itself.
+      if (dir === clip.path || dir.startsWith(`${clip.path}/`)) {
+        set({ error: 'invalid-input' })
+        return false
+      }
+      let target: string
+      if (clip.mode === 'cut') {
+        // Cut and pasted into the folder it is in: nothing to do.
+        if (parentOf(clip.path) === dir) {
+          set({ clipboard: undefined })
+          return true
+        }
+        target = join(dir, name)
+      } else {
+        await loadDir(dir)
+        const taken = new Set(get().listings[dir]?.entries.map((entry) => entry.name))
+        target = join(dir, freeCopyName(name, taken))
+      }
+      const done =
+        clip.mode === 'cut'
+          ? await get().rename(clip.path, target)
+          : await act(() => unwrap(window.playwerk.workspace.copy({ from: clip.path, to: target })))
+      if (!done) return false
+      set((state) => ({
+        clipboard: clip.mode === 'cut' ? undefined : state.clipboard,
+        selected: target,
+        ...(dir !== '' && { expanded: { ...state.expanded, [dir]: true as const } }),
+      }))
+      return true
+    },
+
+    async createRole(dir, name) {
+      const done = await act(() => unwrap(window.playwerk.workspace.createRole({ dir, name })))
+      if (done) {
+        openFolder(dir)
+        set({ selected: join(dir, name) })
+      }
+      return done
+    },
+
     async reveal(path) {
       try {
         await unwrap(window.playwerk.workspace.reveal({ path }))

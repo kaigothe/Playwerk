@@ -8,11 +8,15 @@ import {
   DialogFooter,
   DialogTitle,
 } from '@renderer/components/ui/dialog'
+import { validRoleName } from '@shared/role'
 import { errorMessageKey } from '@renderer/lib/ipc'
 import { useExplorerStore } from '@renderer/stores/explorer-store'
 
 export type NameAction =
-  { type: 'create'; kind: 'file' | 'directory'; dir: string } | { type: 'rename'; path: string }
+  | { type: 'create'; kind: 'file' | 'directory'; dir: string }
+  | { type: 'rename'; path: string }
+  /** A new role in a folder named `roles`. */
+  | { type: 'role'; dir: string }
 
 /** Asks for a name, for a new file or folder or a rename; stays open and explains when it fails. */
 export function NameDialog({
@@ -22,9 +26,14 @@ export function NameDialog({
   action: NameAction | undefined
   onClose: () => void
 }) {
+  // An error of this dialog is not kept in the tree after it was closed.
+  const close = () => {
+    useExplorerStore.getState().clearError()
+    onClose()
+  }
   return (
-    <Dialog open={action !== undefined} onOpenChange={(open) => !open && onClose()}>
-      {action && <NameForm key={JSON.stringify(action)} action={action} onClose={onClose} />}
+    <Dialog open={action !== undefined} onOpenChange={(open) => !open && close()}>
+      {action && <NameForm key={JSON.stringify(action)} action={action} onClose={close} />}
     </Dialog>
   )
 }
@@ -33,6 +42,7 @@ function NameForm({ action, onClose }: { action: NameAction; onClose: () => void
   const { t } = useTranslation()
   const create = useExplorerStore((state) => state.create)
   const rename = useExplorerStore((state) => state.rename)
+  const createRole = useExplorerStore((state) => state.createRole)
   const error = useExplorerStore((state) => state.error)
   const clearError = useExplorerStore((state) => state.clearError)
 
@@ -43,9 +53,11 @@ function NameForm({ action, onClose }: { action: NameAction; onClose: () => void
   const title =
     action.type === 'rename'
       ? t('explorer.dialog.renameTitle')
-      : action.kind === 'file'
-        ? t('explorer.dialog.newFileTitle')
-        : t('explorer.dialog.newFolderTitle')
+      : action.type === 'role'
+        ? t('explorer.dialog.newRoleTitle')
+        : action.kind === 'file'
+          ? t('explorer.dialog.newFileTitle')
+          : t('explorer.dialog.newFolderTitle')
 
   const parentOf = (path: string) => path.split('/').slice(0, -1).join('/')
   const join = (dir: string, leaf: string) => (dir === '' ? leaf : `${dir}/${leaf}`)
@@ -58,13 +70,17 @@ function NameForm({ action, onClose }: { action: NameAction; onClose: () => void
     const ok =
       action.type === 'create'
         ? await create(join(action.dir, leaf), action.kind)
-        : await rename(action.path, join(parentOf(action.path), leaf))
+        : action.type === 'role'
+          ? await createRole(action.dir, leaf)
+          : await rename(action.path, join(parentOf(action.path), leaf))
     setBusy(false)
     if (ok) onClose()
   }
 
+  const roleInvalid = action.type === 'role' && name.trim() !== '' && !validRoleName(name.trim())
+
   const where =
-    action.type === 'create'
+    action.type === 'create' || action.type === 'role'
       ? action.dir === ''
         ? t('explorer.dialog.createInProject')
         : t('explorer.dialog.createIn', { dir: action.dir })
@@ -97,6 +113,14 @@ function NameForm({ action, onClose }: { action: NameAction; onClose: () => void
             spellCheck={false}
             className="h-9 rounded-md border bg-background px-3 font-mono text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           />
+          {action.type === 'role' && (
+            <p
+              className={`text-xs ${roleInvalid ? 'text-destructive' : 'text-muted-foreground'}`}
+              data-testid="role-hint"
+            >
+              {t('explorer.dialog.roleHint')}
+            </p>
+          )}
           {error && (
             <p className="text-sm text-destructive" role="alert" data-testid="name-error">
               {t(errorMessageKey(error))}
@@ -107,10 +131,12 @@ function NameForm({ action, onClose }: { action: NameAction; onClose: () => void
           <Button type="button" variant="ghost" onClick={onClose}>
             {t('explorer.dialog.cancel')}
           </Button>
-          <Button type="submit" disabled={name.trim() === '' || busy}>
+          <Button type="submit" disabled={name.trim() === '' || busy || roleInvalid}>
             {action.type === 'rename'
               ? t('explorer.dialog.renameAction')
-              : t('explorer.dialog.create')}
+              : action.type === 'role'
+                ? t('explorer.dialog.roleAction')
+                : t('explorer.dialog.create')}
           </Button>
         </DialogFooter>
       </form>

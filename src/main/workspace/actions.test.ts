@@ -2,7 +2,15 @@ import { mkdir, mkdtemp, readFile, readdir, stat, symlink, writeFile } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createEntry, renameEntry, revealPath, trashEntry, WorkspaceError } from './actions'
+import {
+  copyEntry,
+  createEntry,
+  createRole,
+  renameEntry,
+  revealPath,
+  trashEntry,
+  WorkspaceError,
+} from './actions'
 import { UnsafePathError } from './safe-path'
 
 let base: string
@@ -123,5 +131,81 @@ describe('revealPath', () => {
   it('refuses missing entries and paths outside', async () => {
     await expect(revealPath(root, 'nope')).rejects.toMatchObject({ reason: 'not-found' })
     await expect(revealPath(root, '..')).rejects.toBeInstanceOf(UnsafePathError)
+  })
+})
+
+describe('renameEntry into itself', () => {
+  it('does not move a folder into its own subfolder', async () => {
+    await mkdir(join(root, 'roles/web'), { recursive: true })
+    await expect(renameEntry(root, 'roles', 'roles/web/roles')).rejects.toMatchObject({
+      reason: 'invalid',
+    })
+    expect(await exists(join(root, 'roles/web'))).toBe(true)
+  })
+})
+
+describe('copyEntry', () => {
+  it('copies a file and keeps the original', async () => {
+    await copyEntry(root, 'site.yml', 'site copy.yml')
+    expect(await readFile(join(root, 'site copy.yml'), 'utf8')).toBe('old content')
+    expect(await readFile(join(root, 'site.yml'), 'utf8')).toBe('old content')
+  })
+
+  it('copies a folder with everything in it, but not a .git folder', async () => {
+    await mkdir(join(root, 'roles/web/tasks'), { recursive: true })
+    await mkdir(join(root, 'roles/web/.git'), { recursive: true })
+    await writeFile(join(root, 'roles/web/tasks/main.yml'), 'tasks')
+    await writeFile(join(root, 'roles/web/.git/HEAD'), 'ref')
+    await copyEntry(root, 'roles/web', 'roles/web2')
+    expect(await readFile(join(root, 'roles/web2/tasks/main.yml'), 'utf8')).toBe('tasks')
+    expect(await exists(join(root, 'roles/web2/.git'))).toBe(false)
+  })
+
+  it('never overwrites, needs the source and the target folder, and refuses a copy into itself', async () => {
+    await expect(copyEntry(root, 'site.yml', 'roles')).rejects.toMatchObject({ reason: 'exists' })
+    await expect(copyEntry(root, 'gone.yml', 'x.yml')).rejects.toMatchObject({
+      reason: 'not-found',
+    })
+    await expect(copyEntry(root, 'site.yml', 'nodir/x.yml')).rejects.toMatchObject({
+      reason: 'not-found',
+    })
+    await expect(copyEntry(root, 'roles', 'roles/inner')).rejects.toMatchObject({
+      reason: 'invalid',
+    })
+  })
+
+  it('does not copy out of the project or from .git', async () => {
+    await expect(copyEntry(root, '../x', 'y')).rejects.toBeInstanceOf(UnsafePathError)
+    await expect(copyEntry(root, 'site.yml', '.git/x')).rejects.toBeInstanceOf(UnsafePathError)
+  })
+})
+
+describe('createRole', () => {
+  it('creates the folders and the starter files of a role', async () => {
+    await createRole(root, 'roles', 'web_server')
+    for (const folder of ['tasks', 'handlers', 'defaults', 'vars', 'meta', 'files', 'templates'])
+      expect((await stat(join(root, 'roles/web_server', folder))).isDirectory()).toBe(true)
+    expect(await readFile(join(root, 'roles/web_server/tasks/main.yml'), 'utf8')).toMatch(/^---\n/)
+    expect(await readFile(join(root, 'roles/web_server/README.md'), 'utf8')).toContain('web_server')
+  })
+
+  it('works in a folder named roles anywhere in the project', async () => {
+    await mkdir(join(root, 'collections/x/roles'), { recursive: true })
+    await createRole(root, 'collections/x/roles', 'db')
+    expect(await exists(join(root, 'collections/x/roles/db/tasks/main.yml'))).toBe(true)
+  })
+
+  it('refuses a name that is no role name, an existing role, and a folder not named roles', async () => {
+    for (const name of ['Web', 'a-b', 'a b', '1abc', '', '../x', 'a/b'])
+      await expect(createRole(root, 'roles', name)).rejects.toMatchObject({ reason: 'invalid' })
+    await createRole(root, 'roles', 'web')
+    await expect(createRole(root, 'roles', 'web')).rejects.toMatchObject({ reason: 'exists' })
+    await mkdir(join(root, 'playbooks'))
+    await expect(createRole(root, 'playbooks', 'web')).rejects.toMatchObject({
+      reason: 'invalid',
+    })
+    await expect(createRole(root, 'nope/roles', 'web')).rejects.toMatchObject({
+      reason: 'not-found',
+    })
   })
 })

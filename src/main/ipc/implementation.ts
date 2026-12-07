@@ -359,7 +359,13 @@ async function filesCall<T>(call: () => Promise<T>): Promise<T> {
     if (error instanceof ConflictError) throw new IpcFailure('conflict', 'The file was changed.')
     if (error instanceof NotAFileError) throw new IpcFailure('invalid-input', 'That is a folder.')
     if (error instanceof WorkspaceError) {
-      throw new IpcFailure(error.reason === 'exists' ? 'exists' : 'not-found', error.message)
+      const code =
+        error.reason === 'exists'
+          ? 'exists'
+          : error.reason === 'invalid'
+            ? 'invalid-input'
+            : 'not-found'
+      throw new IpcFailure(code, error.message)
     }
     const code = (error as NodeJS.ErrnoException).code
     if (code === 'ENOENT' || code === 'ENOTDIR') throw new IpcFailure('not-found', 'Not found.')
@@ -469,6 +475,8 @@ export const ipcImplementation: IpcImplementation = {
     list: ({ dir }) => filesCall(() => workspace.list(dir)),
     create: ({ path, kind }) => filesCall(() => workspace.create(path, kind)),
     rename: ({ from, to }) => filesCall(() => workspace.rename(from, to)),
+    copy: ({ from, to }) => filesCall(() => workspace.copy(from, to)),
+    createRole: ({ dir, name }) => filesCall(() => workspace.createRole(dir, name)),
     trash: ({ path }) => filesCall(() => workspace.trash(path)),
     reveal: ({ path }) => filesCall(() => workspace.reveal(path)),
     readFile: ({ path }) => filesCall(() => workspace.readFile(path)),

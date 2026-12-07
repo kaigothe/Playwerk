@@ -230,9 +230,22 @@
       "cancel": "Abbrechen",
       "trashTitle": "In den Papierkorb legen?",
       "trashText": "„{{name}}“ wird in den Papierkorb verschoben. Dort kannst du es wiederherstellen.",
-      "trashAction": "In den Papierkorb"
+      "trashAction": "In den Papierkorb",
+      "newRoleTitle": "Neue Rolle",
+      "roleAction": "Rolle anlegen",
+      "roleHint": "Kleinbuchstaben, Ziffern und Unterstriche, nicht mit einer Ziffer beginnend (zum Beispiel web_server)."
     },
-    "vaultBadge": "vault"
+    "vaultBadge": "vault",
+    "menu": {
+      "newRole": "Neue Rolle …",
+      "copy": "Kopieren",
+      "cut": "Ausschneiden",
+      "paste": "Einfügen",
+      "delete": "Löschen",
+      "revealMac": "Im Finder anzeigen",
+      "revealWindows": "Im Explorer anzeigen",
+      "revealLinux": "Im Dateimanager anzeigen"
+    }
   },
   "git": {
     "state": {

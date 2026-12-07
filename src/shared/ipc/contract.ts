@@ -213,6 +213,14 @@ export const ipcContract = {
     rename: procedure(
       z.object({ from: z.string().min(1).max(4096), to: z.string().min(1).max(4096) }),
     ).returns<void>(),
+    /** Copies a file or folder within the project; fails when the target exists. */
+    copy: procedure(
+      z.object({ from: z.string().min(1).max(4096), to: z.string().min(1).max(4096) }),
+    ).returns<void>(),
+    /** Creates the folders and starter files of a role in a folder named `roles`. */
+    createRole: procedure(
+      z.object({ dir: z.string().min(1).max(4096), name: z.string().min(1).max(100) }),
+    ).returns<void>(),
     /** Moves to the system's trash. */
     trash: procedure(z.object({ path: z.string().min(1).max(4096) })).returns<void>(),
     /** Shows the entry (or, with an empty path, the project) in the system's file manager. */

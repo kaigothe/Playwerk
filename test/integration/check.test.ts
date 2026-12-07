@@ -1,6 +1,7 @@
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { createRole } from '../../src/main/workspace/actions'
 import { describe, expect, it } from 'vitest'
 import { LocalController } from '../../src/main/bridge/local-controller'
 import { CheckInputError, CheckService } from '../../src/main/check/service'
@@ -22,6 +23,26 @@ const service = (overrides: { locateTool?: (tool: string) => Promise<string | un
   })
 
 describe.skipIf(!available && !isCI)('checks with ansible-lint and the syntax check', () => {
+  it('a new role from the file tree has nothing for ansible-lint to find', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pw-role-'))
+    try {
+      await mkdir(join(dir, 'roles'))
+      await createRole(dir, 'roles', 'web_server')
+      const result = await new CheckService({
+        getRoot: () => Promise.resolve(dir),
+        inventory: () => Promise.resolve(undefined),
+        controller: () => Promise.resolve(controller),
+        locateTool: (tool) => controller.which(tool),
+        toolEnv: () => Promise.resolve(env),
+        vaultSession: () => Promise.resolve(undefined),
+      }).lint()
+      if (result.status !== 'ok') throw new Error(JSON.stringify(result))
+      expect(result.findings).toEqual([])
+    } finally {
+      await rm(dir, { recursive: true, force: true })
+    }
+  }, 180_000)
+
   it('says nothing about the #| documentation lines, but still finds other problems', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'pw-doc-'))
     try {
