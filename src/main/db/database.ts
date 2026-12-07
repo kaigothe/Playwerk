@@ -47,6 +47,8 @@ export const MIGRATIONS: readonly string[] = [
      run_id INTEGER NOT NULL REFERENCES runs (id) ON DELETE CASCADE,
      seq INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY (run_id, seq)
    );`,
+  // 4: what kind of run it was (a drift check, M4-06, is told from a run the user started).
+  `ALTER TABLE runs ADD COLUMN kind TEXT NOT NULL DEFAULT 'run';`,
 ]
 
 export interface OpenResult {

@@ -5,6 +5,7 @@ import {
   ipcImplementation,
   monitorService,
   onSettingsChanged,
+  driftService,
   historyService,
   recordingService,
   terminalService,
@@ -12,6 +13,7 @@ import {
 import { appMenuLabels, appMenuTemplate, terminalMenu } from './app-menu'
 import { MEASURE_INTERVAL_MS } from '@shared/monitor'
 import { BackgroundScheduler } from './background/scheduler'
+import { DRIFT_TICK_MS } from './drift/service'
 import { createTray, trayLabels, type TrayController } from './background/tray'
 import { applyAutostart } from './background/autostart-apply'
 import { log } from './log'
@@ -220,6 +222,9 @@ void app.whenReady().then(() => {
       scheduler.register('monitor', MEASURE_INTERVAL_MS, () => monitorService.tick(), {
         runAtStart: true,
       })
+      // Every 15 minutes the drift checks that are due run (a check has its own interval, at least 15 minutes).
+      driftService.setPausedProbe(() => scheduler.paused)
+      scheduler.register('drift', DRIFT_TICK_MS, () => driftService.tick())
       scheduler.start()
     })
     .catch((error: unknown) => log.error('Could not start background mode', error))

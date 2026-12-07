@@ -3,12 +3,13 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   MAX_RECENT_PROJECTS,
+  type DriftConfig,
   type ProjectEnvironment,
   type ProjectInfo,
   type RecentProject,
 } from '@shared/project'
 import { writeTextFile } from '../workspace/files'
-import { CONFIG_FILE, withEnvironments, withMonitoredHosts } from './config'
+import { CONFIG_FILE, withDrift, withEnvironments, withMonitoredHosts } from './config'
 import type { SettingsStore } from '../settings/store'
 import { detectProject, isDirectory } from './detect'
 
@@ -88,6 +89,21 @@ export class ProjectService {
       },
     )
     await writeTextFile(project.path, CONFIG_FILE, withMonitoredHosts(existing, hosts))
+    this.open = await detectProject(project.path)
+    return this.open
+  }
+
+  /** Writes the drift checks (what is checked, and how often); the rest of the file stays. */
+  async saveDrift(drift: DriftConfig): Promise<ProjectInfo> {
+    const project = this.open
+    if (!project) throw new ProjectPathError('not-a-folder', '')
+    const existing = await readFile(join(project.path, CONFIG_FILE), 'utf8').catch(
+      (error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return undefined
+        throw error
+      },
+    )
+    await writeTextFile(project.path, CONFIG_FILE, withDrift(existing, drift))
     this.open = await detectProject(project.path)
     return this.open
   }

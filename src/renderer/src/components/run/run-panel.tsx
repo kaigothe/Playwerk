@@ -28,38 +28,15 @@ import {
 import { EnvironmentBadge } from '@renderer/components/environments/environment-badge'
 import { useProjectEnvironments } from '@renderer/hooks/use-environments'
 import { useNavigationStore } from '@renderer/stores/navigation-store'
-import { useProjectStore } from '@renderer/stores/project-store'
 import { useRunStore } from '@renderer/stores/run-store'
 import { ProtectedRunDialog } from './run-request'
 import { TaskHostMatrix } from './task-host-matrix'
+import { useProjectPlaybooks } from '@renderer/hooks/use-project-playbooks'
 import { useRunRequest } from './use-run-request'
 
 const field =
   'rounded-md border bg-background px-2.5 py-1.5 text-[13px] text-foreground outline-none focus-visible:ring-[2px] focus-visible:ring-ring/60'
 const fieldLabel = 'flex flex-col gap-1 text-xs text-muted-foreground'
-
-/** Playbooks of the project: at the top and in `playbooks/`, as the explorer shows them. */
-function useProjectPlaybooks(): string[] {
-  const path = useProjectStore((state) => state.project?.path)
-  const [playbooks, setPlaybooks] = useState<string[]>([])
-  useEffect(() => {
-    if (!path) return
-    let current = true
-    void Promise.all(
-      ['', 'playbooks'].map((dir) =>
-        unwrap(window.playwerk.workspace.list({ dir })).then(
-          (listing) =>
-            listing.entries.filter((entry) => entry.kind === 'playbook').map((entry) => entry.path),
-          () => [] as string[],
-        ),
-      ),
-    ).then((lists) => current && setPlaybooks([...new Set(lists.flat())].sort()))
-    return () => {
-      current = false
-    }
-  }, [path])
-  return playbooks
-}
 
 function parseExtraVars(text: string): Record<string, string> {
   const vars: Record<string, string> = {}

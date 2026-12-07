@@ -2,6 +2,11 @@ import { readFile, stat } from 'node:fs/promises'
 import { isAbsolute, join, normalize } from 'node:path'
 import { z } from 'zod'
 import {
+  DRIFT_INTERVAL_DEFAULT_MINUTES,
+  DRIFT_INTERVAL_MAX_MINUTES,
+  DRIFT_INTERVAL_MIN_MINUTES,
+  MAX_DRIFT_CHECKS,
+  type DriftConfig,
   environmentColors,
   MAX_ENVIRONMENTS,
   type ProjectConfigState,
@@ -50,6 +55,27 @@ const monitoredHostsSchema = z
   .array(z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,254}$/, 'is not a host name'))
   .max(MAX_MONITORED_HOSTS)
 
+const driftSchema = z.object({
+  checks: z
+    .array(
+      z.object({
+        playbook: relativeInsideProject,
+        limit: z
+          .string()
+          .regex(/^[A-Za-z0-9_.:,!&*[\]-]{1,500}$/, 'is not a host pattern')
+          .optional(),
+        inventory: relativeInsideProject.optional(),
+      }),
+    )
+    .max(MAX_DRIFT_CHECKS)
+    .default([]),
+  intervalMinutes: z
+    .int()
+    .min(DRIFT_INTERVAL_MIN_MINUTES)
+    .max(DRIFT_INTERVAL_MAX_MINUTES)
+    .default(DRIFT_INTERVAL_DEFAULT_MINUTES),
+})
+
 // Unknown keys are kept out of the result but do not fail: a newer app may write more.
 const configSchema = z.object({
   version: z.literal(1),
@@ -57,6 +83,7 @@ const configSchema = z.object({
   vaultIds: z.array(vaultId).default([]),
   environments: environmentsSchema.default([]),
   monitoredHosts: monitoredHostsSchema.default([]),
+  drift: driftSchema.optional(),
 })
 
 /**
@@ -109,6 +136,17 @@ export function parseProjectConfig(text: string): ProjectConfigState {
       ...(parsed.data.monitoredHosts.length > 0 && {
         monitoredHosts: parsed.data.monitoredHosts,
       }),
+      ...(parsed.data.drift &&
+        parsed.data.drift.checks.length > 0 && {
+          drift: {
+            checks: parsed.data.drift.checks.map((check) => ({
+              playbook: check.playbook,
+              ...(check.limit !== undefined && { limit: check.limit }),
+              ...(check.inventory !== undefined && { inventory: check.inventory }),
+            })),
+            intervalMinutes: parsed.data.drift.intervalMinutes,
+          },
+        }),
     },
   }
 }
@@ -138,7 +176,8 @@ export async function readProjectConfig(folder: string): Promise<ProjectConfigSt
 
 export class ConfigWriteError extends Error {
   constructor(
-    readonly reason: 'invalid-environments' | 'invalid-hosts' | 'invalid-config-file',
+    readonly reason:
+      'invalid-environments' | 'invalid-hosts' | 'invalid-drift' | 'invalid-config-file',
     message: string,
   ) {
     super(message)
@@ -186,5 +225,15 @@ export function withMonitoredHosts(existing: string | undefined, hosts: string[]
     throw new ConfigWriteError('invalid-hosts', checked.error.issues[0]?.message ?? 'invalid')
   const next = { ...configObject(existing), version: 1, monitoredHosts: checked.data }
   if (checked.data.length === 0) delete (next as Record<string, unknown>)['monitoredHosts']
+  return `${JSON.stringify(next, null, 2)}\n`
+}
+
+/** The same for the drift checks; an empty list removes the key. */
+export function withDrift(existing: string | undefined, drift: DriftConfig): string {
+  const checked = driftSchema.safeParse(drift)
+  if (!checked.success)
+    throw new ConfigWriteError('invalid-drift', checked.error.issues[0]?.message ?? 'invalid')
+  const next = { ...configObject(existing), version: 1, drift: checked.data }
+  if (checked.data.checks.length === 0) delete (next as Record<string, unknown>)['drift']
   return `${JSON.stringify(next, null, 2)}\n`
 }

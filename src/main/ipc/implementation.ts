@@ -50,6 +50,8 @@ import { TerminalService } from '../ssh/terminal-service'
 import { RecordingService } from '../ssh/recording'
 import { getDatabase, projectKey } from '../db/service'
 import { HistoryService } from '../history/service'
+import { DriftService } from '../drift/service'
+import type { RunEvent } from '@shared/run'
 import { readGitCommit } from '../git/commit'
 import { LibraryInputError, LibraryService } from '../library/service'
 import { InventoryEditor } from '../inventory/editor'
@@ -208,6 +210,39 @@ export const historyService = new HistoryService({
   retentionDays: async () => (await getSettings()).get().runHistoryDays,
 })
 
+export const driftService = new DriftService({
+  project: async () => {
+    const project = await (await getProjects()).current()
+    if (!project) return undefined
+    return {
+      path: project.path,
+      config: project.config.status === 'ok' ? project.config.config.drift : undefined,
+    }
+  },
+  run: async (options) => {
+    const events: RunEvent[] = []
+    try {
+      await runService.start(options, (event) => events.push(event), undefined, 'drift')
+    } catch {
+      return 'failed'
+    }
+    const error = events.find((event) => event.type === 'error')
+    if (error?.type === 'error')
+      return error.reason === 'busy'
+        ? 'busy'
+        : error.reason === 'ansible-not-found'
+          ? 'no-ansible'
+          : 'failed'
+    return events
+  },
+  // A check never asks for a password: with a vault that is not open it is skipped.
+  vaultLocked: async () => (await vaultService.status()).ids.some((id) => !id.unlocked),
+  history: historyService,
+  notify: ({ title, body }) => {
+    if (Notification.isSupported()) new Notification({ title, body }).show()
+  },
+})
+
 export const recordingService = new RecordingService({
   db: () => getDatabase(),
   dir: () => join(app.getPath('userData'), 'recordings'),
@@ -324,7 +359,7 @@ const runService = new RunService({
   toolEnv: getToolEnv,
   vault: vaultService,
   callbackPluginsDir: callbackPluginsDir(),
-  history: (options, startedAt, git) => historyService.begin(options, startedAt, git),
+  history: (options, startedAt, git, kind) => historyService.begin(options, startedAt, git, kind),
   gitCommit: async (root) => readGitCommit(await getController(), root),
   recorded: () =>
     void historyService
@@ -509,6 +544,7 @@ export const ipcImplementation: IpcImplementation = {
     recent: async () => (await getProjects()).recent(),
     saveMonitoredHosts: ({ hosts }) =>
       filesCall(async () => (await getProjects()).saveMonitoredHosts(hosts)),
+    saveDrift: (drift) => filesCall(async () => (await getProjects()).saveDrift(drift)),
     saveEnvironments: ({ environments }) =>
       filesCall(async () => (await getProjects()).saveEnvironments(environments)),
   },
@@ -567,6 +603,10 @@ export const ipcImplementation: IpcImplementation = {
     measureNow: () => monitorService.tick(),
   },
 
+  drift: {
+    state: () => filesCall(() => driftService.state()),
+    check: ({ index }) => filesCall(() => driftService.checkNow(index)),
+  },
   history: {
     list: (filter) => filesCall(() => historyService.list(filter)),
     detail: ({ id }) => filesCall(() => historyService.detail(id)),

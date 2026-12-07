@@ -513,7 +513,8 @@
     "tab": {
       "run": "Run",
       "check": "Check",
-      "history": "History"
+      "history": "History",
+      "drift": "Drift"
     },
     "running": "running",
     "cancel": "Cancel",
@@ -1145,6 +1146,56 @@
     "diff": {
       "task": "Task",
       "host": "Host"
-    }
+    },
+    "driftKind": "Drift check"
+  },
+  "drift": {
+    "intro": "Regularly check whether the servers still match the repository (a check run with diff; it changes nothing).",
+    "interval": "Check",
+    "checkAll": "Check all now",
+    "checkOne": "Check now",
+    "playbook": "Playbook",
+    "limit": "Servers (optional)",
+    "limitPlaceholder": "e.g. web or web-1,web-2",
+    "add": "Add check",
+    "remove": "Remove check",
+    "empty": "No checks yet. Pick a playbook and a range of servers; Playwerk then checks in the background whether anything there differs from the repository.",
+    "status": {
+      "never": "not checked yet",
+      "ok": "no drift",
+      "drift": "drift",
+      "failed": "check failed",
+      "skipped": "skipped"
+    },
+    "skipped": {
+      "vault-locked": "Skipped: the vault is not unlocked. Unlock it and the check will catch up.",
+      "busy": "Skipped: another run was going. The check will catch up soon.",
+      "no-ansible": "Skipped: Ansible was not found.",
+      "failed": "Skipped: the check could not be started."
+    },
+    "refused": {
+      "vault-locked": "The vault is not unlocked: the check was skipped.",
+      "busy": "A check is already running."
+    },
+    "running": "checking …",
+    "next": "next: {{at}}",
+    "openRun": "Open in history",
+    "align": "Run to fix",
+    "tasks_one": "{{count}} task differs",
+    "tasks_other": "{{count}} tasks differ",
+    "failedHosts": "Not checked (failed or unreachable): {{hosts}}",
+    "always": "always reports “changed”",
+    "alwaysHint": "command, shell, raw and script report “changed” on every run unless the task has changed_when. This is probably no drift.",
+    "onlyAlways": "Only tasks that always report “changed” were found (command/shell without changed_when): probably no real drift. With changed_when in the task the check becomes exact.",
+    "summaryDrift_one": "{{count}} check with drift",
+    "summaryDrift_other": "{{count}} checks with drift",
+    "summaryOk": "No drift found.",
+    "paused": "The background checks are paused (tray menu) or the computer is asleep.",
+    "failed": "The state of the checks could not be read.",
+    "every15": "every 15 minutes",
+    "every60": "every hour",
+    "every360": "every 6 hours",
+    "every1440": "every day",
+    "every10080": "every week"
   }
 }

@@ -22,6 +22,8 @@ const playwerk: IpcClient & PlatformApi = {
     recent: () => Promise.resolve({ ok: true, value: [] }),
     saveMonitoredHosts: () =>
       Promise.resolve({ ok: false, error: { code: 'not-found', message: 'not mocked' } }),
+    saveDrift: () =>
+      Promise.resolve({ ok: false, error: { code: 'not-found', message: 'not mocked' } }),
     saveEnvironments: () =>
       Promise.resolve({ ok: false, error: { code: 'not-found', message: 'not mocked' } }),
   },
@@ -73,6 +75,11 @@ const playwerk: IpcClient & PlatformApi = {
   },
   git: {
     status: () => Promise.resolve({ ok: true, value: { isRepo: false, files: {}, dirtyDirs: [] } }),
+  },
+  drift: {
+    state: () =>
+      Promise.resolve({ ok: true, value: { checks: [], intervalMinutes: 360, open: true } }),
+    check: () => Promise.resolve({ ok: true, value: { status: 'no-checks' } }),
   },
   history: {
     list: () => Promise.resolve({ ok: true, value: { runs: [], playbooks: [], hosts: [] } }),
