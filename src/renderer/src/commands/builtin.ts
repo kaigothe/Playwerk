@@ -6,6 +6,7 @@ import { useInventoryStore } from '@renderer/stores/inventory-store'
 import { useProjectStore } from '@renderer/stores/project-store'
 import { useTerminalStore } from '@renderer/stores/terminal-store'
 import { useSettingsStore } from '@renderer/stores/settings-store'
+import { useSnippetStore } from '@renderer/stores/snippet-store'
 import { useThemeStore } from '@renderer/stores/theme-store'
 import { registerCommands, type PaletteItem } from './registry'
 
@@ -137,3 +138,20 @@ registerCommands('app', () => [
     },
   ),
 ])
+
+// Every snippet can be put into the open file from the palette (the placeholders are asked for).
+registerCommands('snippets', () =>
+  (useSnippetStore.getState().list?.snippets ?? []).map((snippet) =>
+    command(
+      `snippet-${snippet.id}`,
+      i18n.t('snippets.insertCommand', { name: snippet.name }),
+      async () => {
+        const filled = await useSnippetStore.getState().fill(snippet)
+        if (filled === undefined) return
+        useNavigationStore.getState().setSection('editor')
+        await useEditorStore.getState().insertTask(filled)
+      },
+      { keywords: `snippet ${snippet.description}` },
+    ),
+  ),
+)

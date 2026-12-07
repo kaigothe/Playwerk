@@ -1269,5 +1269,37 @@
       "dict": "Expected: name: value"
     },
     "view_split": "Split"
+  },
+  "snippets": {
+    "saveTitle": "Save as snippet",
+    "saveHint": "Write placeholders as ${1:default}; the same $1 stands for the same input in several places. A real $1 (in a shell command, say) is written \\$1.",
+    "name": "Name",
+    "description": "Description (optional)",
+    "body": "Tasks (YAML list)",
+    "where": "Where should it be kept?",
+    "team": "In the project (team)",
+    "teamHint": "In .playwerk/snippets/ in the repository: everyone on the team has it.",
+    "personal": "Personal",
+    "personalHint": "In the app data: only for you, in all projects.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "insert": "Insert",
+    "insertNamed": "Insert snippet {{name}}",
+    "delete": "Delete snippet {{name}}",
+    "deleteConfirm": "Delete the snippet “{{name}}”?",
+    "saveAs": "Save as snippet",
+    "saveSelection": "Save selection as snippet",
+    "insertCommand": "Insert snippet: {{name}}",
+    "fillHint": "Fill in the placeholders.",
+    "placeholder": "Placeholder {{number}}",
+    "placeholders_one": "{{count}} placeholder",
+    "placeholders_other": "{{count}} placeholders",
+    "noPlaceholders": "No placeholders: the snippet is inserted as it is.",
+    "kind": "Snippet",
+    "problem": {
+      "empty": "The snippet is empty.",
+      "yaml": "That is not valid YAML (with the defaults of the placeholders filled in).",
+      "not-a-list": "A list of tasks is expected (lines with “- ”)."
+    }
   }
 }

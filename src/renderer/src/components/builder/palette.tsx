@@ -1,11 +1,13 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Plus } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import type { ModuleEntry } from '@shared/modules'
 import { Button } from '@renderer/components/ui/button'
 import { Busy } from '@renderer/components/ui/spinner'
 import { QUICK_MODULES, useBuilderStore } from '@renderer/stores/builder-store'
-import { MODULE_MIME } from './dnd'
+import type { Snippet } from '@shared/snippet'
+import { useSnippetStore } from '@renderer/stores/snippet-store'
+import { MODULE_MIME, SNIPPET_MIME } from './dnd'
 
 function Entry({
   name,
@@ -55,8 +57,61 @@ function Entry({
   )
 }
 
+function SnippetEntry({ snippet, onAdd }: { snippet: Snippet; onAdd: (snippet: Snippet) => void }) {
+  const { t } = useTranslation()
+  const remove = useSnippetStore((state) => state.remove)
+  return (
+    <li
+      draggable
+      onDragStart={(event) => {
+        event.dataTransfer.setData(SNIPPET_MIME, snippet.id)
+        event.dataTransfer.effectAllowed = 'copy'
+      }}
+      className="flex items-center gap-2 rounded-md border border-dashed px-2 py-1.5 text-sm"
+      data-testid="snippet-entry"
+      data-snippet={snippet.id}
+    >
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm">{snippet.name}</p>
+        <p className="truncate text-xs text-muted-foreground">
+          {t(snippet.scope === 'team' ? 'snippets.team' : 'snippets.personal')}
+          {snippet.description && ` · ${snippet.description}`}
+        </p>
+      </div>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => onAdd(snippet)}
+        aria-label={t('snippets.insertNamed', { name: snippet.name })}
+        data-testid="snippet-insert"
+      >
+        <Plus aria-hidden />
+        {t('snippets.insert')}
+      </Button>
+      <Button
+        size="sm"
+        variant="ghost"
+        aria-label={t('snippets.delete', { name: snippet.name })}
+        onClick={() => {
+          if (window.confirm(t('snippets.deleteConfirm', { name: snippet.name })))
+            void remove(snippet.id)
+        }}
+        data-testid="snippet-delete"
+      >
+        <Trash2 aria-hidden />
+      </Button>
+    </li>
+  )
+}
+
 /** The palette: modules to put into the flow, by clicking or dragging; searchable. */
-export function Palette({ onAdd }: { onAdd: (name: string, as: 'task' | 'handler') => void }) {
+export function Palette({
+  onAdd,
+  onAddSnippet,
+}: {
+  onAdd: (name: string, as: 'task' | 'handler') => void
+  onAddSnippet: (snippet: Snippet) => void
+}) {
   const { t } = useTranslation()
   const query = useBuilderStore((state) => state.query)
   const hits = useBuilderStore((state) => state.hits)
@@ -70,6 +125,12 @@ export function Palette({ onAdd }: { onAdd: (name: string, as: 'task' | 'handler
     return () => clearTimeout(timer)
   }, [query, search])
 
+  const snippets = useSnippetStore((state) => state.list?.snippets) ?? []
+  const needle = query.trim().toLowerCase()
+  const matching = snippets.filter(
+    (snippet) =>
+      needle === '' || `${snippet.name} ${snippet.description}`.toLowerCase().includes(needle),
+  )
   const shown: ModuleEntry[] = hits
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2 p-3" data-testid="palette">
@@ -84,6 +145,9 @@ export function Palette({ onAdd }: { onAdd: (name: string, as: 'task' | 'handler
       />
       <p className="text-xs text-muted-foreground">{t('builder.paletteHint')}</p>
       <ul className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-auto">
+        {matching.map((snippet) => (
+          <SnippetEntry key={snippet.id} snippet={snippet} onAdd={onAddSnippet} />
+        ))}
         {query.trim() === '' ? (
           QUICK_MODULES.map((name) => <Entry key={name} name={name} onAdd={onAdd} />)
         ) : searching && shown.length === 0 ? (

@@ -3,6 +3,7 @@ import { jinja2Configuration, jinja2Language } from './jinja2'
 import { registerAppliesHover } from './applies-hover'
 import { registerDocHover } from './doc-hover'
 import { registerLspProviders } from './lsp-providers'
+import { registerSnippetProvider } from './snippet-provider'
 import { registerVaultLenses } from './vault-lens'
 import { installStyleShim } from './style-shim'
 import { darkTheme, DARK_THEME, lightTheme, LIGHT_THEME } from './themes'
@@ -51,6 +52,8 @@ export function loadMonaco(): Promise<MonacoApi> {
     monaco.languages.setLanguageConfiguration('jinja2', jinja2Configuration)
 
     registerLspProviders(monaco as unknown as MonacoApi)
+
+    registerSnippetProvider(monaco as unknown as MonacoApi)
     registerDocHover(monaco as unknown as MonacoApi)
     registerAppliesHover(monaco as unknown as MonacoApi)
     registerVaultLenses(monaco as unknown as MonacoApi)
