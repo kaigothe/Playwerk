@@ -27,6 +27,7 @@ const playwerk: IpcClient & PlatformApi = {
   },
   workspace: {
     list: () => Promise.resolve({ ok: true, value: { dir: '', entries: [], truncated: false } }),
+    paths: () => Promise.resolve({ ok: true, value: [] }),
     create: () => Promise.resolve({ ok: true, value: undefined }),
     rename: () => Promise.resolve({ ok: true, value: undefined }),
     copy: () => Promise.resolve({ ok: true, value: undefined }),

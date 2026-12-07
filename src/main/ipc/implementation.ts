@@ -494,6 +494,7 @@ export const ipcImplementation: IpcImplementation = {
 
   workspace: {
     list: ({ dir }) => filesCall(() => workspace.list(dir)),
+    paths: () => filesCall(() => workspace.paths()),
     create: ({ path, kind }) => filesCall(() => workspace.create(path, kind)),
     rename: ({ from, to }) => filesCall(() => workspace.rename(from, to)),
     copy: ({ from, to }) => filesCall(() => workspace.copy(from, to)),

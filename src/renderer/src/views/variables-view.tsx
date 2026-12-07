@@ -7,6 +7,7 @@ import type { ResolvedVariable } from '@shared/project-model/precedence'
 import type { VarDefinition } from '@shared/project-model/types'
 import { Button } from '@renderer/components/ui/button'
 import { Busy } from '@renderer/components/ui/spinner'
+import { ComparePanel } from '@renderer/components/variables/compare-panel'
 import { LibraryPanel } from '@renderer/components/variables/library-panel'
 import { ComparisonBadge, FactsPanel, LiveValue } from '@renderer/components/variables/live-parts'
 import { cn } from '@renderer/lib/utils'
@@ -324,7 +325,7 @@ export function VariablesView() {
           </>
         )}
         <div role="tablist" className="flex rounded-md border text-sm">
-          {(['variables', 'graph', 'facts', 'library'] as const).map((id) => (
+          {(['variables', 'graph', 'facts', 'library', 'compare'] as const).map((id) => (
             <button
               key={id}
               type="button"
@@ -430,6 +431,7 @@ export function VariablesView() {
       )}
       {tab === 'facts' && <FactsPanel />}
       {tab === 'library' && <LibraryPanel />}
+      {tab === 'compare' && <ComparePanel />}
 
       {loading && !resolution && (
         <Busy

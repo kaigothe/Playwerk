@@ -730,7 +730,8 @@
       "variables": "Variablen",
       "graph": "Graph",
       "facts": "Facts",
-      "library": "Bibliothek"
+      "library": "Bibliothek",
+      "compare": "Vergleich"
     },
     "factsLoad": "Facts erfassen",
     "factsRefresh": "Facts neu erfassen",
@@ -1036,6 +1037,62 @@
       "dict": "Wörterbuch",
       "none": "Nichts (None)",
       "text": "Gerenderter Text"
+    }
+  },
+  "palette": {
+    "title": "Befehlspalette",
+    "description": "Suche nach Befehlen, Dateien, Servern und Modulen. Mit den Pfeiltasten wählen, mit Enter ausführen.",
+    "placeholder": "Befehl, Datei, Server oder Modul …",
+    "none": "Nichts gefunden.",
+    "recent": "Zuletzt verwendet",
+    "all": "Alle",
+    "projectOpen": "Projekt öffnen …",
+    "projectClose": "Projekt schließen",
+    "filesRefresh": "Dateiliste aktualisieren",
+    "editorSave": "Datei speichern",
+    "editorCloseTab": "Tab schließen",
+    "editorLintPanel": "Lint-Fenster neben dem Editor zeigen",
+    "runCheck": "Check-Lauf vorbereiten (ohne Änderung)",
+    "runRun": "Playbook ausführen",
+    "runLint": "Projekt mit ansible-lint prüfen",
+    "inventoryReload": "Inventar neu laden",
+    "terminalDisconnectAll": "Alle Server-Verbindungen trennen",
+    "themeToggle": "Hell oder dunkel umschalten",
+    "hostShow": "Server anzeigen: {{host}}",
+    "hostTerminal": "Terminal auf {{host}}",
+    "kind": {
+      "command": "Befehl",
+      "file": "Datei",
+      "host": "Server",
+      "module": "Modul",
+      "goTo": "Gehe zu"
+    }
+  },
+  "compare": {
+    "pickHost": "Wähle links einen Server, um ihn mit einem anderen zu vergleichen.",
+    "with": "verglichen mit",
+    "other": "Anderer Server",
+    "onlyDifferences": "Nur Unterschiede",
+    "category": "Art",
+    "all": "Alle Arten",
+    "cat": {
+      "variables": "Variablen (aus den Dateien)",
+      "live": "Variablen (von Ansible)",
+      "facts": "Facts"
+    },
+    "search": "Name oder Wert …",
+    "loadLive": "Werte von Ansible laden",
+    "loadFacts": "Facts laden",
+    "loading": "Wird gelesen …",
+    "summary": "{{different}} verschieden, {{onlyLeft}} nur links, {{onlyRight}} nur rechts, {{same}} gleich.",
+    "noDifferences": "Keine Unterschiede in dieser Auswahl.",
+    "name": "Name",
+    "missing": "fehlt",
+    "problem": {
+      "no-inventory": "Es gibt kein Inventar im Projekt.",
+      "vault-locked": "Das Inventar braucht den Vault: entsperre ihn.",
+      "unknown-host": "Diesen Server gibt es im Inventar nicht.",
+      "failed": "Die Variablen ließen sich nicht lesen."
     }
   }
 }

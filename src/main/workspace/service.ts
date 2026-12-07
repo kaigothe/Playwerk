@@ -9,6 +9,7 @@ import type { Controller } from '../bridge/controller'
 import { readGitStatus } from '../git/status'
 import { copyEntry, createEntry, createRole, renameEntry, revealPath, trashEntry } from './actions'
 import { readTextFile, statFiles, writeTextFile, type WriteOptions } from './files'
+import { listPaths } from './paths'
 import { listDirectory } from './tree'
 import { watchProject } from './watcher'
 
@@ -47,6 +48,10 @@ export class WorkspaceService {
 
   async list(dir: string): Promise<DirectoryListing> {
     return listDirectory(await this.root(), dir)
+  }
+
+  async paths(): Promise<string[]> {
+    return listPaths(await this.root())
   }
 
   async create(path: string, kind: 'file' | 'directory'): Promise<void> {

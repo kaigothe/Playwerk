@@ -730,7 +730,8 @@
       "variables": "Variables",
       "graph": "Graph",
       "facts": "Facts",
-      "library": "Library"
+      "library": "Library",
+      "compare": "Compare"
     },
     "factsLoad": "Collect facts",
     "factsRefresh": "Collect facts again",
@@ -1036,6 +1037,62 @@
       "dict": "Dictionary",
       "none": "Nothing (None)",
       "text": "Rendered text"
+    }
+  },
+  "palette": {
+    "title": "Command palette",
+    "description": "Search commands, files, servers and modules. Choose with the arrow keys, run with Enter.",
+    "placeholder": "Command, file, server or module …",
+    "none": "Nothing found.",
+    "recent": "Recently used",
+    "all": "All",
+    "projectOpen": "Open project …",
+    "projectClose": "Close project",
+    "filesRefresh": "Refresh the file list",
+    "editorSave": "Save file",
+    "editorCloseTab": "Close tab",
+    "editorLintPanel": "Show the lint panel next to the editor",
+    "runCheck": "Prepare a check run (no changes)",
+    "runRun": "Run a playbook",
+    "runLint": "Check the project with ansible-lint",
+    "inventoryReload": "Reload the inventory",
+    "terminalDisconnectAll": "Disconnect all servers",
+    "themeToggle": "Switch between light and dark",
+    "hostShow": "Show server: {{host}}",
+    "hostTerminal": "Terminal on {{host}}",
+    "kind": {
+      "command": "Command",
+      "file": "File",
+      "host": "Server",
+      "module": "Module",
+      "goTo": "Go to"
+    }
+  },
+  "compare": {
+    "pickHost": "Pick a server on the left to compare it with another.",
+    "with": "compared with",
+    "other": "Other server",
+    "onlyDifferences": "Only differences",
+    "category": "Kind",
+    "all": "All kinds",
+    "cat": {
+      "variables": "Variables (from the files)",
+      "live": "Variables (from Ansible)",
+      "facts": "Facts"
+    },
+    "search": "Name or value …",
+    "loadLive": "Load values from Ansible",
+    "loadFacts": "Load facts",
+    "loading": "Reading …",
+    "summary": "{{different}} different, {{onlyLeft}} left only, {{onlyRight}} right only, {{same}} the same.",
+    "noDifferences": "No differences in this selection.",
+    "name": "Name",
+    "missing": "missing",
+    "problem": {
+      "no-inventory": "The project has no inventory.",
+      "vault-locked": "The inventory needs the vault: unlock it.",
+      "unknown-host": "The inventory has no such server.",
+      "failed": "The variables could not be read."
     }
   }
 }
