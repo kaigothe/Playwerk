@@ -51,6 +51,7 @@ import { RecordingService } from '../ssh/recording'
 import { getDatabase, projectKey } from '../db/service'
 import { HistoryService } from '../history/service'
 import { DriftService } from '../drift/service'
+import { Notifier } from '../notify/notifier'
 import { SnippetError, SnippetService } from '../snippets/service'
 import type { RunEvent } from '@shared/run'
 import { readGitCommit } from '../git/commit'
@@ -178,15 +179,15 @@ export const monitorService = new MonitorService({
   },
   alertsEnabled: async () => (await getSettings()).get().monitorAlerts,
   alert: (host, percent) => {
-    if (!Notification.isSupported()) return
     void (async () => {
       const german = (await getSettings()).get().language === 'de'
-      new Notification({
+      notifier.notify({
         title: german ? `Festplatte fast voll: ${host}` : `Disk almost full: ${host}`,
         body: german
           ? `${percent} % belegt (Grenze ${DISK_ALERT_PERCENT} %).`
           : `${percent}% used (limit ${DISK_ALERT_PERCENT}%).`,
-      }).show()
+        target: { section: 'inventory', host },
+      })
     })()
   },
 })
@@ -244,9 +245,19 @@ export const driftService = new DriftService({
   // A check never asks for a password: with a vault that is not open it is skipped.
   vaultLocked: async () => (await vaultService.status()).ids.some((id) => !id.unlocked),
   history: historyService,
-  notify: ({ title, body }) => {
-    if (Notification.isSupported()) new Notification({ title, body }).show()
+  notify: ({ title, body }) =>
+    notifier.notify({ title, body, target: { section: 'run', tab: 'drift' } }),
+})
+
+/** Everything the app tells the user from the background goes through here: shown, and kept for the tray menu. */
+export const notifier = new Notifier({
+  show: (notification, activate) => {
+    if (!Notification.isSupported()) return
+    const note = new Notification({ title: notification.title, body: notification.body })
+    note.on('click', activate)
+    note.show()
   },
+  focused: () => BrowserWindow.getFocusedWindow() !== null,
 })
 
 export const recordingService = new RecordingService({
@@ -371,11 +382,14 @@ const runService = new RunService({
     void historyService
       .prune()
       .catch((error: unknown) => log.warn('Pruning the run history failed', error)),
-  notify: ({ title, body }) => {
-    // Only when nobody is looking at the window.
-    if (BrowserWindow.getFocusedWindow() || !Notification.isSupported()) return
-    new Notification({ title, body }).show()
-  },
+  // Only when nobody is looking at the window.
+  notify: ({ title, body }) =>
+    notifier.notify({
+      title,
+      body,
+      target: { section: 'run', tab: 'history' },
+      onlyUnfocused: true,
+    }),
 })
 
 const inventoryEditor = new InventoryEditor({
@@ -522,6 +536,13 @@ export const ipcImplementation: IpcImplementation = {
         node: process.versions.node,
       },
     }),
+    navigation: async (_input, sink, signal) => {
+      const stop = notifier.onNavigate((target) => sink.next(target))
+      await new Promise<void>((resolve) =>
+        signal.addEventListener('abort', () => resolve(), { once: true }),
+      )
+      stop()
+    },
   },
 
   environment: {

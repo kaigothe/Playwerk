@@ -223,6 +223,7 @@ const playwerk: IpcClient & PlatformApi = {
       }),
   },
   app: {
+    navigation: () => () => undefined,
     getInfo: () =>
       Promise.resolve({
         ok: true,
