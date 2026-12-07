@@ -806,7 +806,16 @@ export const ipcImplementation: IpcImplementation = {
     ignore: ({ path }) => filesCall(() => workspace.gitIgnore(path)),
     changes: () => filesCall(() => workspace.gitReader().then((reader) => reader.changes())),
     diff: ({ path }) => filesCall(() => workspace.gitReader().then((reader) => reader.diff(path))),
-    log: ({ skip }) => filesCall(() => workspace.gitReader().then((reader) => reader.log(skip))),
+    log: ({ skip, text, author }) =>
+      filesCall(() =>
+        workspace.gitReader().then((reader) =>
+          reader.log(skip, undefined, {
+            ...(text ? { text } : {}),
+            ...(author ? { author } : {}),
+          }),
+        ),
+      ),
+    revert: ({ sha }) => filesCall(async () => ({ sha: await workspace.gitRevert(sha) })),
     commitFiles: ({ sha }) =>
       filesCall(() => workspace.gitReader().then((reader) => reader.commitFiles(sha))),
     commitDiff: ({ sha, path }) =>

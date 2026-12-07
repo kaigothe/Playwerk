@@ -346,6 +346,23 @@
         "unknown": "The commit failed:"
       }
     },
+    "history": {
+      "filterText": "Text or commit id",
+      "filterAuthor": "Author",
+      "none": "No commits yet.",
+      "noMatch": "No commit matches the filter.",
+      "more": "Load more",
+      "unpushed": "not pushed",
+      "copySha": "Copy commit id",
+      "stats": "{{count}} file(s)",
+      "revert": "Revert …",
+      "revertTitle": "Revert this commit?",
+      "revertText": "A new commit takes back the changes of “{{subject}}”. The old commit stays in the history.",
+      "revertAction": "Revert",
+      "revertMerge": "A merge commit cannot be reverted here.",
+      "revertDirty": "There are uncommitted changes: commit or discard them first.",
+      "runs": "Runs at this state ({{count}}):"
+    },
     "kind": {
       "added": "New, staged",
       "modified": "Modified",
@@ -384,9 +401,6 @@
       "noUndo": "This cannot be undone.",
       "action": "Discard",
       "failed": "Discarding failed."
-    },
-    "soon": {
-      "history": "The history follows with M6-07."
     }
   },
   "editor": {

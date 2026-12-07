@@ -4,6 +4,7 @@ import { AlertTriangle, GitBranch, GitMerge } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import { CommitBox } from '@renderer/components/git/commit-box'
 import { ChangeList } from '@renderer/components/git/change-list'
+import { HistoryPanel } from '@renderer/components/git/history-panel'
 import { openInEditor } from '@renderer/components/git/open-in-editor'
 import { DiffView } from '@renderer/components/git/diff-view'
 import { syncState } from '@renderer/components/git/sync-state'
@@ -198,10 +199,7 @@ export function GitView() {
           <DiffPane />
         </div>
       ) : (
-        <div className="min-h-0 flex-1 overflow-auto p-4 text-sm text-muted-foreground">
-          {/* The history is M6-07. */}
-          <p data-testid="git-panel-history">{t('gitView.soon.history')}</p>
-        </div>
+        <HistoryPanel />
       )}
     </section>
   )

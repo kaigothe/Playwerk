@@ -115,7 +115,11 @@ export class GitReader {
     return { status: 'ok', diff: parseDiff(result.stdout) }
   }
 
-  async log(skip = 0, limit = LOG_PAGE_SIZE): Promise<GitRead<GitLogPage>> {
+  async log(
+    skip = 0,
+    limit = LOG_PAGE_SIZE,
+    filter: { text?: string; author?: string } = {},
+  ): Promise<GitRead<GitLogPage>> {
     const gate = await this.gate()
     if ('status' in gate) return gate
     const { git } = gate
@@ -132,12 +136,31 @@ export class GitReader {
       '--skip',
       String(Math.max(0, Math.trunc(skip))),
       `--format=${LOG_FORMAT}`,
+      // The patterns are plain text, and joined to the option so they can never be taken for one.
+      ...(filter.text ? ['--regexp-ignore-case', '--fixed-strings', `--grep=${filter.text}`] : []),
+      ...(filter.author
+        ? ['--regexp-ignore-case', '--fixed-strings', `--author=${filter.author}`]
+        : []),
     ])
     if (result.exitCode !== 0) throw new GitInputError(result.stderr.trim() || 'git log failed')
     const all = parseLog(result.stdout, unpushed)
+    const commits = all.slice(0, limit)
+    // A (start of a) commit id typed into the filter finds that commit, too, first in the list.
+    if (skip === 0 && filter.text && /^[0-9a-f]{4,40}$/i.test(filter.text)) {
+      const full = await this.run(
+        git,
+        ['rev-parse', '--verify', '--quiet', `${filter.text}^{commit}`],
+        4096,
+      )
+      const sha = full.stdout.trim()
+      if (full.exitCode === 0 && !commits.some((commit) => commit.sha === sha)) {
+        const one = await this.run(git, ['log', '--no-walk', `--format=${LOG_FORMAT}`, sha])
+        commits.unshift(...parseLog(one.stdout, unpushed))
+      }
+    }
     return {
       status: 'ok',
-      commits: all.slice(0, limit),
+      commits,
       hasMore: all.length > limit,
       hasUpstream,
     }
@@ -147,7 +170,9 @@ export class GitReader {
     if (!SHA.test(sha)) throw new GitInputError('Not a commit id.')
   }
 
-  async commitFiles(sha: string): Promise<GitRead<{ files: CommitFile[] }>> {
+  async commitFiles(
+    sha: string,
+  ): Promise<GitRead<{ files: CommitFile[]; additions: number; deletions: number }>> {
     this.checkSha(sha)
     const gate = await this.gate()
     if ('status' in gate) return gate
@@ -164,7 +189,25 @@ export class GitReader {
       sha,
     ])
     if (result.exitCode !== 0) throw new GitInputError(result.stderr.trim() || 'git show failed')
-    return { status: 'ok', files: parseNameStatus(result.stdout) }
+    const numbers = await this.run(git, [
+      'show',
+      '--numstat',
+      '--format=',
+      '--root',
+      '-m',
+      '--first-parent',
+      sha,
+    ])
+    let additions = 0
+    let deletions = 0
+    for (const line of numbers.stdout.split('\n')) {
+      const match = /^(\d+)\t(\d+)\t/.exec(line) // a binary file prints "-"
+      if (match) {
+        additions += Number(match[1])
+        deletions += Number(match[2])
+      }
+    }
+    return { status: 'ok', files: parseNameStatus(result.stdout), additions, deletions }
   }
 
   async commitDiff(sha: string, path: string): Promise<GitRead<{ diff: FileDiff }>> {
