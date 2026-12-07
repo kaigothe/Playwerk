@@ -218,6 +218,8 @@ export const ipcContract = {
   workspace: {
     /** The entries of one folder of the open project (`dir` is relative; empty is the project). */
     list: procedure(z.object({ dir: z.string().max(4096) })).returns<DirectoryListing>(),
+    /** The paths of all files of the project (for the command palette); at most 20000. */
+    paths: procedure(z.undefined()).returns<string[]>(),
     /** Creates an empty file or a folder; fails when the path exists. */
     create: procedure(
       z.object({ path: z.string().min(1).max(4096), kind: z.enum(['file', 'directory']) }),
