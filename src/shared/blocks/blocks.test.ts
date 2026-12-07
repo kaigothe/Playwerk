@@ -161,7 +161,7 @@ describe('operations: what they change', () => {
       '        state: present\n\n    - name: Added\n      ansible.builtin.debug:\n        msg: added\n\n    - name: Write the config',
     )
     // Everything else is as it was.
-    expect(out.replace(/\n    - name: Added[\s\S]*?msg: added\n\n/, '\n')).toBe(text)
+    expect(out.replace(/\n {4}- name: Added[\s\S]*?msg: added\n\n/, '\n')).toBe(text)
     expect(tasksPath(parseBlocks(out).blocks).blocks.map((b) => b.name)[1]).toBe('Added')
     void blocks
   })
