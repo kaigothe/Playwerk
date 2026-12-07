@@ -6,6 +6,7 @@ import {
   monitorService,
   onSettingsChanged,
   driftService,
+  notifier,
   historyService,
   recordingService,
   terminalService,
@@ -86,7 +87,9 @@ function applyBackgroundSettings(settings: StoredSettings): void {
         app.quit()
       },
       onPause: (paused) => scheduler.setPaused(paused),
+      onNotification: (notification) => notifier.activate(notification),
     })
+    tray?.setRecent(notifier.recent())
   } else if (!settings.runInTray && tray) {
     tray.destroy()
     tray = undefined
@@ -191,6 +194,10 @@ async function createMainWindow(): Promise<BrowserWindow> {
 
   return window
 }
+
+// The window comes forward when a notification is chosen; the tray menu lists the last ones.
+notifier.setBringForward(showMainWindow)
+notifier.onChange((items) => tray?.setRecent(items))
 
 void app.whenReady().then(() => {
   // Packaged apps get their icon from the bundle; when run from source the Dock would show Electron's.

@@ -39,6 +39,7 @@ import { PLUGIN_TYPES, type DetailReply, type IndexStatus, type SearchReply } fr
 import type { SystemSampleReply } from '../system-info'
 import type { DriftCheckResult, DriftState } from '../drift'
 import type { Snippet, SnippetList } from '../snippet'
+import type { NotificationTarget } from '../notification'
 import type { RunDetailResult, RunHistoryList } from '../history'
 import { runOutcomes } from '../history'
 import type { RecordingExportResult, RecordingInfo, RecordingReadResult } from '../recording'
@@ -164,6 +165,8 @@ export const ipcContract = {
   app: {
     /** Version and platform facts for the about line and diagnostics. */
     getInfo: procedure(z.undefined()).returns<AppInfo>(),
+    /** Where the window is asked to go (a notification was chosen in the tray menu or on the screen). Ends when cancelled. */
+    navigation: stream(z.undefined()).emits<NotificationTarget>(),
   },
   environment: {
     /** Looks for ansible, git and friends and checks their versions (the "Umgebung" view). */

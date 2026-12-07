@@ -8,6 +8,7 @@ import { useBootstrap } from '@renderer/hooks/use-bootstrap'
 import { EnvironmentFrame } from '@renderer/components/environments/environment-frame'
 import { useInventoryForEnvironments } from '@renderer/hooks/use-environments'
 import { useConnections } from '@renderer/hooks/use-connections'
+import { useNotificationTargets } from '@renderer/hooks/use-notification-targets'
 import { useLsp } from '@renderer/hooks/use-lsp'
 import { useUnsavedGuard } from '@renderer/hooks/use-unsaved-guard'
 import { useWorkspace } from '@renderer/hooks/use-workspace'
@@ -79,6 +80,7 @@ function Shell() {
   useWorkspace()
   useLsp()
   useConnections()
+  useNotificationTargets()
   useInventoryForEnvironments()
   useUnsavedGuard()
   useCommandPaletteShortcut()
