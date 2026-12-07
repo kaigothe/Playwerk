@@ -55,13 +55,20 @@ export class SecretsService {
   }
 
   /** Scans one file (when it is saved) or the whole project, and leaves out what an exception covers. */
-  async scan(path?: string): Promise<SecretsResult> {
+  async scan(path?: string, paths?: string[]): Promise<SecretsResult> {
     const root = await this.root()
     const { exceptions, problems } = await this.exceptions(root)
     const all: SecretFinding[] = []
     let incomplete = false
 
-    if (path !== undefined && path !== '') {
+    if (paths !== undefined) {
+      // A chosen set of files, e.g. what a commit is about to take in.
+      for (const one of paths) {
+        const rel = insideProject(root, one)
+        if (rel === undefined) throw new SecretsInputError('The path must be inside the project.')
+        all.push(...(await this.scanOne(root, rel)))
+      }
+    } else if (path !== undefined && path !== '') {
       const rel = insideProject(root, path)
       if (rel === undefined) throw new SecretsInputError('The path must be inside the project.')
       all.push(...(await this.scanOne(root, rel)))

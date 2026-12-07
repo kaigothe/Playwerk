@@ -319,6 +319,33 @@
         "text": "Install Git (on Windows in the WSL distribution that also runs Ansible) and open the project again."
       }
     },
+    "commit": {
+      "summary": "Summary",
+      "description": "Description (optional)",
+      "long": "The summary has {{count}} characters; up to 72 it reads well everywhere.",
+      "amend": "Amend the last commit (not pushed yet)",
+      "button": "Commit to {{branch}}",
+      "saveAndCommit": "Save and commit",
+      "unsaved": "{{count}} selected file(s) have unsaved changes in the editor; they only come along if you save.",
+      "secrets": "The scanner found {{count}} possible secret in the selected files:",
+      "force": "Commit anyway, I have checked this",
+      "done": "Commit created: {{subject}}",
+      "undo": "Undo",
+      "dismiss": "Dismiss",
+      "identity": "Git does not know who you are. Name and e-mail go into every commit.",
+      "identityName": "Name",
+      "identityEmail": "E-mail",
+      "identityScope": "Applies to",
+      "identityGlobal": "All repositories on this computer",
+      "identityLocal": "This repository only",
+      "identitySave": "Save",
+      "identityInvalid": "Name or e-mail is not valid.",
+      "error": {
+        "hook": "A Git hook rejected the commit:",
+        "locked": "Git is busy with something else (index.lock). Try again in a moment:",
+        "unknown": "The commit failed:"
+      }
+    },
     "kind": {
       "added": "New, staged",
       "modified": "Modified",

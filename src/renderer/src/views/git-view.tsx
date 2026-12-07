@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, GitBranch, GitMerge } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
+import { CommitBox } from '@renderer/components/git/commit-box'
 import { ChangeList } from '@renderer/components/git/change-list'
 import { openInEditor } from '@renderer/components/git/open-in-editor'
 import { DiffView } from '@renderer/components/git/diff-view'
@@ -192,6 +193,7 @@ export function GitView() {
         <div className="flex min-h-0 flex-1" data-testid="git-changes">
           <div className="flex w-80 shrink-0 flex-col border-r">
             <ChangeList />
+            <CommitBox />
           </div>
           <DiffPane />
         </div>

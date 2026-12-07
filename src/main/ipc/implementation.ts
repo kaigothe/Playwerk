@@ -793,6 +793,15 @@ export const ipcImplementation: IpcImplementation = {
       filesCall(() =>
         workspace.gitWriter().then((writer) => writer.setIdentity({ name, email }, scope)),
       ),
+    commit: (request) => filesCall(async () => ({ sha: await workspace.gitCommit(request) })),
+    undoCommit: () => filesCall(() => workspace.gitUndoCommit()),
+    head: () =>
+      filesCall(async () => {
+        const answer = await workspace.gitReader().then((reader) => reader.log(0, 1))
+        return answer.status === 'ok'
+          ? { status: 'ok' as const, commit: answer.commits[0], hasUpstream: answer.hasUpstream }
+          : answer
+      }),
     discard: ({ paths }) => filesCall(() => workspace.gitDiscard(paths)),
     ignore: ({ path }) => filesCall(() => workspace.gitIgnore(path)),
     changes: () => filesCall(() => workspace.gitReader().then((reader) => reader.changes())),
@@ -918,7 +927,7 @@ export const ipcImplementation: IpcImplementation = {
 
   check: {
     lint: ({ target }) => filesCall(() => checkService.lint(target)),
-    secrets: ({ path }) => filesCall(() => secretsService.scan(path)),
+    secrets: ({ path, paths }) => filesCall(() => secretsService.scan(path, paths)),
     hookStatus: () => filesCall(() => hookService.status()),
     installHook: () => filesCall(() => hookService.install()),
     removeHook: () => filesCall(() => hookService.remove()),

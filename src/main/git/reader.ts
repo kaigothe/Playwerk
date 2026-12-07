@@ -115,7 +115,7 @@ export class GitReader {
     return { status: 'ok', diff: parseDiff(result.stdout) }
   }
 
-  async log(skip = 0): Promise<GitRead<GitLogPage>> {
+  async log(skip = 0, limit = LOG_PAGE_SIZE): Promise<GitRead<GitLogPage>> {
     const gate = await this.gate()
     if ('status' in gate) return gate
     const { git } = gate
@@ -128,7 +128,7 @@ export class GitReader {
     const result = await this.run(git, [
       'log',
       `-n`,
-      String(LOG_PAGE_SIZE + 1),
+      String(limit + 1),
       '--skip',
       String(Math.max(0, Math.trunc(skip))),
       `--format=${LOG_FORMAT}`,
@@ -137,8 +137,8 @@ export class GitReader {
     const all = parseLog(result.stdout, unpushed)
     return {
       status: 'ok',
-      commits: all.slice(0, LOG_PAGE_SIZE),
-      hasMore: all.length > LOG_PAGE_SIZE,
+      commits: all.slice(0, limit),
+      hasMore: all.length > limit,
       hasUpstream,
     }
   }
