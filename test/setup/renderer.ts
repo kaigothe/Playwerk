@@ -77,6 +77,12 @@ const playwerk: IpcClient & PlatformApi = {
     identity: () => Promise.resolve({ ok: true, value: {} }),
     setIdentity: () => Promise.resolve({ ok: true, value: undefined }),
     status: () => Promise.resolve({ ok: true, value: { isRepo: false, files: {}, dirtyDirs: [] } }),
+    changes: () => Promise.resolve({ ok: true, value: { status: 'no-repo' } }),
+    diff: () => Promise.resolve({ ok: true, value: { status: 'no-repo' } }),
+    log: () => Promise.resolve({ ok: true, value: { status: 'no-repo' } }),
+    commitFiles: () => Promise.resolve({ ok: true, value: { status: 'no-repo' } }),
+    commitDiff: () => Promise.resolve({ ok: true, value: { status: 'no-repo' } }),
+    overview: () => Promise.resolve({ ok: true, value: { status: 'no-repo' } }),
   },
   ai: {
     status: () => () => undefined,

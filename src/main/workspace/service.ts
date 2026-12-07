@@ -6,6 +6,7 @@ import type {
   WorkspaceChange,
 } from '@shared/workspace'
 import type { Controller } from '../bridge/controller'
+import { GitReader } from '../git/reader'
 import { readGitStatus } from '../git/status'
 import { writerFor, type GitWriter } from '../git/writer'
 import { copyEntry, createEntry, createRole, renameEntry, revealPath, trashEntry } from './actions'
@@ -97,6 +98,11 @@ export class WorkspaceService {
   async gitWriter(): Promise<GitWriter> {
     const env = (await this.deps.getEnv?.()) ?? {}
     return writerFor(await this.root(), await this.deps.getController(), env)
+  }
+
+  /** The reader for Git questions of the project that is open. */
+  async gitReader(): Promise<GitReader> {
+    return new GitReader(await this.deps.getController(), await this.root())
   }
 
   async gitStatus(): Promise<GitStatus> {
