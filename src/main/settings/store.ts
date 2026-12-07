@@ -36,6 +36,7 @@ const settingsSchema = z.object({
   autostart: z.boolean().default(false),
   monitorAlerts: z.boolean().default(true),
   recordingRetentionDays: z.int().min(1).max(3650).default(90),
+  runHistoryDays: z.int().min(1).max(3650).default(90),
   recentProjects: z.array(z.string()).max(MAX_RECENT_PROJECTS).default([]),
   lastProject: z.string().optional(),
   windowBounds: bounds.optional(),

@@ -28,6 +28,25 @@ export const MIGRATIONS: readonly string[] = [
    CREATE INDEX recordings_host ON recordings (project, host, started);`,
   // 2: how long a recording lasted.
   `ALTER TABLE recordings ADD COLUMN duration REAL;`,
+  // 3: the run history (M4-05): what was run, and its events. Values of extra variables are not kept.
+  `ALTER TABLE runs ADD COLUMN inventory TEXT;
+   ALTER TABLE runs ADD COLUMN host_limit TEXT;
+   ALTER TABLE runs ADD COLUMN options TEXT NOT NULL DEFAULT '{}';
+   ALTER TABLE runs ADD COLUMN mode TEXT NOT NULL DEFAULT 'run';
+   ALTER TABLE runs ADD COLUMN git_commit TEXT;
+   ALTER TABLE runs ADD COLUMN git_dirty INTEGER;
+   ALTER TABLE runs ADD COLUMN duration_ms INTEGER;
+   ALTER TABLE runs ADD COLUMN exit_code INTEGER;
+   ALTER TABLE runs ADD COLUMN truncated INTEGER NOT NULL DEFAULT 0;
+   CREATE TABLE run_hosts (
+     run_id INTEGER NOT NULL REFERENCES runs (id) ON DELETE CASCADE,
+     host TEXT NOT NULL, PRIMARY KEY (run_id, host)
+   );
+   CREATE INDEX run_hosts_host ON run_hosts (host);
+   CREATE TABLE run_events (
+     run_id INTEGER NOT NULL REFERENCES runs (id) ON DELETE CASCADE,
+     seq INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY (run_id, seq)
+   );`,
 ]
 
 export interface OpenResult {

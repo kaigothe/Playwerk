@@ -311,6 +311,7 @@ describe('saving', () => {
         autostart: false,
         monitorAlerts: true,
         recordingRetentionDays: 90,
+        runHistoryDays: 90,
       },
     })
     models.type(yaml, 'c: 3  ')
@@ -690,6 +691,7 @@ describe('auto save', () => {
         autostart: false,
         monitorAlerts: true,
         recordingRetentionDays: 90,
+        runHistoryDays: 90,
       },
     })
   const written = () =>

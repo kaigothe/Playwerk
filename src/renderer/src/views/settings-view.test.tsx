@@ -30,6 +30,7 @@ describe('SettingsView', () => {
         autostart: false,
         monitorAlerts: true,
         recordingRetentionDays: 90,
+        runHistoryDays: 90,
       },
       error: undefined,
     })
@@ -66,6 +67,7 @@ describe('SettingsView', () => {
         autostart: false,
         monitorAlerts: true,
         recordingRetentionDays: 90,
+        runHistoryDays: 90,
         ansibleBinDir: '/opt/venv/bin',
       },
     })
@@ -96,6 +98,7 @@ describe('SettingsView', () => {
         autostart: false,
         monitorAlerts: true,
         recordingRetentionDays: 90,
+        runHistoryDays: 90,
         ansibleBinDir: '/opt/venv/bin',
       },
     })

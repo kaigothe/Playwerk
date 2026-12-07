@@ -182,6 +182,9 @@
     "terminal": "Terminal",
     "retention": "Days recordings are kept",
     "retentionHint": "Older recordings are deleted when the app starts.",
+    "history": "Run history",
+    "historyDays": "Days the run history is kept",
+    "historyHint": "Older runs are deleted after each run and when the app starts.",
     "monitor": "Load",
     "monitorAlerts": "Notify when a disk is almost full",
     "monitorAlertsHint": "At 90% or more, once per crossing, for measured servers only.",
@@ -509,7 +512,8 @@
   "run": {
     "tab": {
       "run": "Run",
-      "check": "Check"
+      "check": "Check",
+      "history": "History"
     },
     "running": "running",
     "cancel": "Cancel",
@@ -1093,6 +1097,54 @@
       "vault-locked": "The inventory needs the vault: unlock it.",
       "unknown-host": "The inventory has no such server.",
       "failed": "The variables could not be read."
+    }
+  },
+  "history": {
+    "filter": {
+      "playbook": "Playbook",
+      "anyPlaybook": "All playbooks",
+      "host": "Host",
+      "anyHost": "All hosts",
+      "outcome": "Result",
+      "anyOutcome": "All results",
+      "mode": "Mode",
+      "anyMode": "Check and run",
+      "period": "Period",
+      "anyTime": "Any time",
+      "today": "Today",
+      "week": "Last 7 days",
+      "month": "Last 30 days"
+    },
+    "outcome": {
+      "ok": "succeeded",
+      "failed": "failed",
+      "unreachable": "host unreachable",
+      "aborted": "aborted",
+      "running": "running"
+    },
+    "col": {
+      "started": "Started",
+      "playbook": "Playbook",
+      "mode": "Mode",
+      "outcome": "Result",
+      "duration": "Duration",
+      "commit": "Commit",
+      "hosts": "Hosts"
+    },
+    "tick": "Mark {{playbook}} for comparison",
+    "compare": "Compare",
+    "compareHint": "Tick two runs to see what changed between them.",
+    "empty": "No runs yet. Every run and check is kept here.",
+    "failed": "The history could not be read.",
+    "back": "Back to the list",
+    "extraVars": "extra variables (names only)",
+    "truncated": "events cut",
+    "remove": "Delete",
+    "removeConfirm": "Delete this run from the history?",
+    "noDifferences": "Both runs have the same result on every host.",
+    "diff": {
+      "task": "Task",
+      "host": "Host"
     }
   }
 }

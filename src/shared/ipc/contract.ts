@@ -37,6 +37,8 @@ import type { Series } from '../monitor'
 import type { DiffReply, EvaluateReply, RenderReply, TemplateContext } from '../template'
 import { PLUGIN_TYPES, type DetailReply, type IndexStatus, type SearchReply } from '../modules'
 import type { SystemSampleReply } from '../system-info'
+import type { RunDetailResult, RunHistoryList } from '../history'
+import { runOutcomes } from '../history'
 import type { RecordingExportResult, RecordingInfo, RecordingReadResult } from '../recording'
 import type { EnvironmentReport } from '../bridge/environment'
 import {
@@ -586,6 +588,23 @@ export const ipcContract = {
     /** Reads the chosen servers now, outside the 5-minute rhythm. */
     measureNow: procedure(z.undefined()).returns<void>(),
   },
+  history: {
+    /** The runs of the open project, newest first, filtered. */
+    list: procedure(
+      z.object({
+        playbook: z.string().max(1024).optional(),
+        host: z.string().max(255).optional(),
+        outcome: z.enum(runOutcomes).optional(),
+        mode: z.enum(['check', 'run']).optional(),
+        from: z.number().optional(),
+        to: z.number().optional(),
+        limit: z.int().min(1).max(500).optional(),
+      }),
+    ).returns<RunHistoryList>(),
+    /** One run with all its events. */
+    detail: procedure(z.object({ id: z.int().min(1) })).returns<RunDetailResult>(),
+    remove: procedure(z.object({ id: z.int().min(1) })).returns<void>(),
+  },
   recordings: {
     /** The recordings of the open project, newest first; of one server when `host` is given. */
     list: procedure(z.object({ host: z.string().min(1).max(255).optional() })).returns<
@@ -616,6 +635,7 @@ export const ipcContract = {
         autostart: z.boolean().optional(),
         monitorAlerts: z.boolean().optional(),
         recordingRetentionDays: z.int().min(1).max(3650).optional(),
+        runHistoryDays: z.int().min(1).max(3650).optional(),
         ansibleBinDir: z.string().min(1).max(4096).nullable().optional(),
       }),
     ).returns<UserSettings>(),
