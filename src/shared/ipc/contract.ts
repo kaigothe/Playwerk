@@ -33,7 +33,7 @@ import type { LiveFactsResult, LiveHostResult, LiveRevealResult } from '../live'
 import type { LibraryResult, SetDescriptionResult } from '../var-library'
 import type { AppInfo } from '../app-info'
 import type { ConnectionResult, TerminalEvent } from '../terminal'
-import type { Series } from '../monitor'
+import { ALERT_LIMIT_MAX, ALERT_LIMIT_MIN, type Series } from '../monitor'
 import type { DiffReply, EvaluateReply, RenderReply, TemplateContext } from '../template'
 import { PLUGIN_TYPES, type DetailReply, type IndexStatus, type SearchReply } from '../modules'
 import type { SystemSampleReply } from '../system-info'
@@ -159,6 +159,11 @@ const templateRequest = z.object({
     .object({ playbook: z.string().min(1).max(4096), play: z.string().min(1).max(500) })
     .optional(),
   extraVars: z.string().max(100_000).optional(),
+})
+
+const alertLimitSchema = z.object({
+  enabled: z.boolean(),
+  percent: z.int().min(ALERT_LIMIT_MIN).max(ALERT_LIMIT_MAX),
 })
 
 export const ipcContract = {
@@ -681,6 +686,13 @@ export const ipcContract = {
         runInTray: z.boolean().optional(),
         autostart: z.boolean().optional(),
         monitorAlerts: z.boolean().optional(),
+        monitorLimits: z
+          .object({
+            disk: alertLimitSchema,
+            mem: alertLimitSchema,
+            cpu: alertLimitSchema,
+          })
+          .optional(),
         recordingRetentionDays: z.int().min(1).max(3650).optional(),
         runHistoryDays: z.int().min(1).max(3650).optional(),
         ansibleBinDir: z.string().min(1).max(4096).nullable().optional(),

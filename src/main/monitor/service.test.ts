@@ -1,15 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import type { SystemSample, SystemSampleResult } from '@shared/system-info'
 import { openDatabase } from '../db/database'
+import { DEFAULT_ALERT_LIMITS, type AlertLimits } from '@shared/monitor'
 import { MonitorService } from './service'
 
 const MIN = 60_000
-const sample = (diskPercent: number, load = 1): SystemSampleResult => ({
+const sample = (diskPercent: number, load = 1, memUsedPercent = 50): SystemSampleResult => ({
   status: 'ok',
   sample: {
     load: [load, 0, 0],
     cpus: 2,
-    memory: { totalKb: 1000, availableKb: 500, swapTotalKb: 0, swapFreeKb: 0 },
+    memory: {
+      totalKb: 1000,
+      availableKb: 1000 - memUsedPercent * 10,
+      swapTotalKb: 0,
+      swapFreeKb: 0,
+    },
     disks: [
       {
         filesystem: 'a',
@@ -31,8 +37,9 @@ function setup(
 ) {
   const { db } = openDatabase(':memory:')
   let now = 1_700_000_000_000
-  const alerts: [string, number][] = []
+  const alerts: Array<[string, string, number]> = []
   let alertsOn = true
+  let limits: AlertLimits = DEFAULT_ALERT_LIMITS
   let project: string | undefined = 'p1'
   const service = new MonitorService({
     db: () => db,
@@ -43,7 +50,8 @@ function setup(
       return reading
     },
     alertsEnabled: async () => alertsOn,
-    alert: (host, percent) => alerts.push([host, percent]),
+    alertLimits: async () => limits,
+    alert: ({ host, metric, percent }) => alerts.push([host, metric, percent]),
     now: () => now,
     timeoutMs: 20,
   })
@@ -54,6 +62,7 @@ function setup(
     advance: (ms: number) => (now += ms),
     readings,
     setAlerts: (on: boolean) => (alertsOn = on),
+    setLimits: (value: AlertLimits) => (limits = value),
     switchProject: (key: string | undefined) => (project = key),
   }
 }
@@ -109,8 +118,8 @@ describe('MonitorService', () => {
     await reading(70)
     await reading(92)
     expect(t.alerts).toEqual([
-      ['web1', 91],
-      ['web1', 92],
+      ['web1', 'disk', 91],
+      ['web1', 'disk', 92],
     ])
   })
 
@@ -122,6 +131,76 @@ describe('MonitorService', () => {
     t.switchProject('p2')
     expect((await t.service.series('web1')).points).toEqual([])
     t.switchProject(undefined)
+    await t.service.tick()
+    expect(t.alerts).toEqual([])
+  })
+
+  it('alerts for memory like for the disk: once per crossing', async () => {
+    const t = setup({ web1: sample(10) })
+    const reading = (mem: number) => {
+      t.readings['web1'] = sample(10, 1, mem)
+      return t.service.tick()
+    }
+    await reading(50)
+    await reading(93)
+    await reading(95)
+    await reading(60)
+    await reading(91)
+    expect(t.alerts).toEqual([
+      ['web1', 'mem', 93],
+      ['web1', 'mem', 91],
+    ])
+  })
+
+  it('alerts for the CPU only when the load stays high for three measurements (15 minutes), once', async () => {
+    const t = setup({ web1: sample(10) })
+    const reading = (load: number) => {
+      t.readings['web1'] = sample(10, load)
+      return t.service.tick()
+    }
+    // A short peak: two high values and down again.
+    await reading(1.9)
+    await reading(1.9)
+    await reading(0.5)
+    expect(t.alerts).toEqual([])
+    // Three in a row.
+    await reading(1.9)
+    await reading(1.95)
+    expect(t.alerts).toEqual([])
+    await reading(2)
+    expect(t.alerts).toEqual([['web1', 'cpu', 100]])
+    // Staying high does not alert again.
+    await reading(2)
+    await reading(2)
+    expect(t.alerts).toHaveLength(1)
+  })
+
+  it('uses the limit that was set, and nothing for a measure that is switched off', async () => {
+    const t = setup({ web1: sample(80, 1, 80) })
+    await t.service.tick()
+    expect(t.alerts).toEqual([])
+    t.setLimits({
+      ...DEFAULT_ALERT_LIMITS,
+      disk: { enabled: true, percent: 75 },
+      mem: { enabled: false, percent: 75 },
+    })
+    t.readings['web1'] = sample(80, 1, 80)
+    // The values were noted while no limit was crossed: 80 was above 75 already, so no new crossing.
+    await t.service.tick()
+    expect(t.alerts).toEqual([])
+    t.readings['web1'] = sample(70, 1, 80)
+    await t.service.tick()
+    t.readings['web1'] = sample(80, 1, 80)
+    await t.service.tick()
+    // Disk crossed 75 from below: one alert; memory is off: none.
+    expect(t.alerts).toEqual([['web1', 'disk', 80]])
+  })
+
+  it('does not alert for what was already high when alerts are switched on', async () => {
+    const t = setup({ web1: sample(99) })
+    t.setAlerts(false)
+    await t.service.tick()
+    t.setAlerts(true)
     await t.service.tick()
     expect(t.alerts).toEqual([])
   })

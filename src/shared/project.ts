@@ -1,3 +1,5 @@
+import type { AlertLimits } from './monitor'
+
 /*
  * Types for a project folder (a Git repository with Ansible content) and the app settings,
  * shared by the main process and the renderer.
@@ -136,6 +138,8 @@ export interface UserSettings {
   runHistoryDays: number
   /** Tell the user (a system notification) when a measured server's disk is almost full. On unless switched off. */
   monitorAlerts: boolean
+  /** Which measures of a measured server alert, and from what percentage (disk, memory, CPU). */
+  monitorLimits: AlertLimits
 }
 
 /** When a changed file is saved without the user asking (like VS Code's `files.autoSave`). */

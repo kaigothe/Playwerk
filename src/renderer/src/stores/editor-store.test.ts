@@ -312,6 +312,11 @@ describe('saving', () => {
         monitorAlerts: true,
         recordingRetentionDays: 90,
         runHistoryDays: 90,
+        monitorLimits: {
+          disk: { enabled: true, percent: 90 },
+          mem: { enabled: true, percent: 90 },
+          cpu: { enabled: true, percent: 90 },
+        },
       },
     })
     models.type(yaml, 'c: 3  ')
@@ -692,6 +697,11 @@ describe('auto save', () => {
         monitorAlerts: true,
         recordingRetentionDays: 90,
         runHistoryDays: 90,
+        monitorLimits: {
+          disk: { enabled: true, percent: 90 },
+          mem: { enabled: true, percent: 90 },
+          cpu: { enabled: true, percent: 90 },
+        },
       },
     })
   const written = () =>

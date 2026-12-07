@@ -15,6 +15,7 @@ type Patch = {
   runInTray?: boolean
   autostart?: boolean
   monitorAlerts?: boolean
+  monitorLimits?: UserSettings['monitorLimits']
   recordingRetentionDays?: number
   runHistoryDays?: number
 }

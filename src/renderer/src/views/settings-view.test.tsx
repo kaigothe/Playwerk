@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import i18n from '@renderer/i18n'
 import { EnvironmentProvider } from '@renderer/components/environment-context'
@@ -31,6 +31,11 @@ describe('SettingsView', () => {
         monitorAlerts: true,
         recordingRetentionDays: 90,
         runHistoryDays: 90,
+        monitorLimits: {
+          disk: { enabled: true, percent: 90 },
+          mem: { enabled: true, percent: 90 },
+          cpu: { enabled: true, percent: 90 },
+        },
       },
       error: undefined,
     })
@@ -68,6 +73,11 @@ describe('SettingsView', () => {
         monitorAlerts: true,
         recordingRetentionDays: 90,
         runHistoryDays: 90,
+        monitorLimits: {
+          disk: { enabled: true, percent: 90 },
+          mem: { enabled: true, percent: 90 },
+          cpu: { enabled: true, percent: 90 },
+        },
         ansibleBinDir: '/opt/venv/bin',
       },
     })
@@ -99,6 +109,11 @@ describe('SettingsView', () => {
         monitorAlerts: true,
         recordingRetentionDays: 90,
         runHistoryDays: 90,
+        monitorLimits: {
+          disk: { enabled: true, percent: 90 },
+          mem: { enabled: true, percent: 90 },
+          cpu: { enabled: true, percent: 90 },
+        },
         ansibleBinDir: '/opt/venv/bin',
       },
     })
@@ -124,5 +139,44 @@ describe('SettingsView', () => {
   it('includes the environment view', async () => {
     renderView()
     expect(await screen.findByRole('heading', { name: 'Umgebung' })).toBeVisible()
+  })
+
+  it('sets the limit of an alert and switches one off, keeping the others', async () => {
+    const update = vi.spyOn(window.playwerk.settings, 'update')
+    renderView()
+    const user = userEvent.setup()
+    const percent = screen.getByTestId('limit-disk-percent')
+    fireEvent.change(percent, { target: { value: '85' } })
+    expect(update).toHaveBeenLastCalledWith({
+      monitorLimits: {
+        disk: { enabled: true, percent: 85 },
+        mem: { enabled: true, percent: 90 },
+        cpu: { enabled: true, percent: 90 },
+      },
+    })
+    await user.click(screen.getByTestId('limit-cpu-on'))
+    expect(update).toHaveBeenLastCalledWith({
+      monitorLimits: {
+        disk: { enabled: true, percent: 90 },
+        mem: { enabled: true, percent: 90 },
+        cpu: { enabled: false, percent: 90 },
+      },
+    })
+  })
+
+  it('does not take a limit outside 50 to 100', async () => {
+    const update = vi.spyOn(window.playwerk.settings, 'update')
+    renderView()
+    const percent = screen.getByTestId('limit-mem-percent')
+    fireEvent.change(percent, { target: { value: '10' } })
+    expect(update).not.toHaveBeenCalled()
+  })
+
+  it('leaves the limits alone while the alerts as a whole are off', () => {
+    useSettingsStore.setState({
+      settings: { ...useSettingsStore.getState().settings!, monitorAlerts: false },
+    })
+    renderView()
+    expect(screen.getByTestId('limit-disk-on').closest('fieldset')).toBeDisabled()
   })
 })

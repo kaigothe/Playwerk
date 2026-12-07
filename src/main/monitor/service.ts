@@ -1,10 +1,12 @@
 import type { DatabaseSync } from 'node:sqlite'
 import {
-  DISK_ALERT_PERCENT,
+  alertDue,
+  CPU_SUSTAINED_SAMPLES,
+  type AlertLimits,
+  type Metric,
   HISTORY_MS,
   MEASURE_INTERVAL_MS,
   METRICS,
-  crossesLimit,
   measurementOf,
   type Series,
   type SeriesPoint,
@@ -17,8 +19,11 @@ export interface MonitorDeps {
   project: () => Promise<{ key: string; hosts: string[]; source?: string } | undefined>
   /** Reads the server; undefined when it cannot be reached (that is a gap, not an error). */
   sample: (host: string, source?: string) => Promise<SystemSampleResult | undefined>
+  /** The master switch of the alerts. */
   alertsEnabled: () => Promise<boolean>
-  alert: (host: string, diskPercent: number) => void
+  /** Which measures alert, and at what percentage. */
+  alertLimits: () => Promise<AlertLimits>
+  alert: (alert: { host: string; metric: Metric; percent: number; limit: number }) => void
   now?: () => number
   /** At most this many servers are read at the same time. */
   concurrency?: number
@@ -40,8 +45,8 @@ async function inParallel<T>(items: T[], limit: number, task: (item: T) => Promi
  * reading and forgets what is older than 24 hours. A server that does not answer leaves a gap.
  */
 export class MonitorService {
-  /** The last disk value per server, to alert once per crossing of the limit. */
-  private readonly lastDisk = new Map<string, number>()
+  /** The latest values per server and measure, to alert once per crossing of a limit. */
+  private readonly recent = new Map<string, number[]>()
 
   constructor(private readonly deps: MonitorDeps) {}
 
@@ -58,7 +63,7 @@ export class MonitorService {
         const result = await this.read(host, project.source)
         if (result?.status !== 'ok') return
         this.store(project.key, host, at, result)
-        await this.checkAlert(project.key, host, measurementOf(result.sample).disk)
+        await this.checkAlerts(project.key, host, measurementOf(result.sample))
       })
     }
     this.cleanup(at)
@@ -92,12 +97,26 @@ export class MonitorService {
     for (const metric of METRICS) insert.run(project, host, at, metric, values[metric])
   }
 
-  private async checkAlert(project: string, host: string, disk: number): Promise<void> {
-    const key = `${project}\n${host}`
-    const previous = this.lastDisk.get(key)
-    this.lastDisk.set(key, disk)
-    if (crossesLimit(previous, disk, DISK_ALERT_PERCENT) && (await this.deps.alertsEnabled()))
-      this.deps.alert(host, disk)
+  private async checkAlerts(
+    project: string,
+    host: string,
+    values: Record<Metric, number>,
+  ): Promise<void> {
+    // The values are noted even while alerts are off, so that switching them on does not alert for what was already high.
+    const due: Metric[] = []
+    const limits = await this.deps.alertLimits()
+    for (const metric of ['disk', 'mem', 'cpu'] as const) {
+      const key = `${project}\n${host}\n${metric}`
+      const history = [...(this.recent.get(key) ?? []), values[metric]].slice(
+        -(CPU_SUSTAINED_SAMPLES + 1),
+      )
+      this.recent.set(key, history)
+      const limit = limits[metric]
+      if (limit.enabled && alertDue(metric, history, limit.percent)) due.push(metric)
+    }
+    if (due.length === 0 || !(await this.deps.alertsEnabled())) return
+    for (const metric of due)
+      this.deps.alert({ host, metric, percent: values[metric], limit: limits[metric].percent })
   }
 
   /** Deletes everything older than the history window (all projects). */

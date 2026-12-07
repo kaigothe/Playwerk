@@ -2,6 +2,7 @@ import { mkdirSync, renameSync, writeFileSync } from 'node:fs'
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { z } from 'zod'
+import { ALERT_LIMIT_MAX, ALERT_LIMIT_MIN, DEFAULT_ALERT_LIMITS } from '@shared/monitor'
 import {
   AUTO_SAVE_DELAY_MAX_MS,
   AUTO_SAVE_DELAY_MIN_MS,
@@ -23,6 +24,11 @@ const bounds = z.object({
 })
 export type WindowBounds = z.infer<typeof bounds>
 
+const alertLimit = z.object({
+  enabled: z.boolean(),
+  percent: z.int().min(ALERT_LIMIT_MIN).max(ALERT_LIMIT_MAX),
+})
+
 const settingsSchema = z.object({
   schemaVersion: z.literal(SETTINGS_SCHEMA_VERSION),
   theme: z.enum(themes).default('dark'),
@@ -35,6 +41,9 @@ const settingsSchema = z.object({
   runInTray: z.boolean().default(true),
   autostart: z.boolean().default(false),
   monitorAlerts: z.boolean().default(true),
+  monitorLimits: z
+    .object({ disk: alertLimit, mem: alertLimit, cpu: alertLimit })
+    .default(DEFAULT_ALERT_LIMITS),
   recordingRetentionDays: z.int().min(1).max(3650).default(90),
   runHistoryDays: z.int().min(1).max(3650).default(90),
   recentProjects: z.array(z.string()).max(MAX_RECENT_PROJECTS).default([]),

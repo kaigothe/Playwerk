@@ -1,3 +1,10 @@
+import {
+  ALERT_LIMIT_MAX,
+  ALERT_LIMIT_MIN,
+  DEFAULT_ALERT_LIMITS,
+  type AlertLimit,
+  type Metric,
+} from '@shared/monitor'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18n from '@renderer/i18n'
@@ -244,7 +251,10 @@ function HistorySettings() {
 function MonitorSettings() {
   const { t } = useTranslation()
   const alerts = useSettingsStore((state) => state.settings?.monitorAlerts !== false)
+  const limits = useSettingsStore((state) => state.settings?.monitorLimits ?? DEFAULT_ALERT_LIMITS)
   const update = useSettingsStore((state) => state.update)
+  const change = (metric: Metric, patch: Partial<AlertLimit>) =>
+    void update({ monitorLimits: { ...limits, [metric]: { ...limits[metric], ...patch } } })
   return (
     <div className="flex flex-col gap-2">
       <h2 className="font-display text-base">{t('settings.monitor')}</h2>
@@ -263,6 +273,45 @@ function MonitorSettings() {
           </span>
         </span>
       </label>
+      <fieldset className="flex flex-col gap-1.5 pl-6" disabled={!alerts}>
+        <legend className="sr-only">{t('settings.monitorLimits')}</legend>
+        {(['disk', 'mem', 'cpu'] as const).map((metric) => (
+          <div
+            key={metric}
+            className="flex items-center gap-2 text-sm"
+            data-testid={`limit-${metric}`}
+          >
+            <label className="flex w-56 items-center gap-2">
+              <input
+                type="checkbox"
+                checked={limits[metric].enabled}
+                onChange={(event) => change(metric, { enabled: event.target.checked })}
+                data-testid={`limit-${metric}-on`}
+              />
+              {t(`settings.limit.${metric}`)}
+            </label>
+            <input
+              type="number"
+              min={ALERT_LIMIT_MIN}
+              max={ALERT_LIMIT_MAX}
+              value={limits[metric].percent}
+              disabled={!limits[metric].enabled}
+              onChange={(event) => {
+                const value = Number(event.target.value)
+                if (Number.isInteger(value) && value >= ALERT_LIMIT_MIN && value <= ALERT_LIMIT_MAX)
+                  change(metric, { percent: value })
+              }}
+              aria-label={t('settings.limitPercent', { name: t(`settings.limit.${metric}`) })}
+              className="h-8 w-20 rounded-md border bg-background px-2"
+              data-testid={`limit-${metric}-percent`}
+            />
+            <span className="text-muted-foreground">%</span>
+            {metric === 'cpu' && (
+              <span className="text-xs text-muted-foreground">{t('settings.limitCpuHint')}</span>
+            )}
+          </div>
+        ))}
+      </fieldset>
     </div>
   )
 }

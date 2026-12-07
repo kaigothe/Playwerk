@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { DISK_ALERT_PERCENT, gaps, segments, type Metric, type Series } from '@shared/monitor'
+import { DEFAULT_ALERT_LIMITS, gaps, segments, type Metric, type Series } from '@shared/monitor'
 import { cn } from '@renderer/lib/utils'
+import { useSettingsStore } from '@renderer/stores/settings-store'
 
 const W = 320
 const H = 72
@@ -18,6 +19,9 @@ const colour: Record<Metric, string> = {
  */
 export function LoadChart({ series, metric }: { series: Series; metric: Metric }) {
   const { t } = useTranslation()
+  const limit = useSettingsStore(
+    (state) => (state.settings?.monitorLimits ?? DEFAULT_ALERT_LIMITS)[metric],
+  )
   const points = series.points.filter((p) => p[metric] !== undefined)
   const top = Math.max(100, ...points.map((p) => p[metric] ?? 0))
   const x = (at: number) =>
@@ -73,12 +77,12 @@ export function LoadChart({ series, metric }: { series: Series; metric: Metric }
             </text>
           </g>
         ))}
-        {metric === 'disk' && (
+        {limit.enabled && (
           <line
             x1={PAD.left}
             x2={W - PAD.right}
-            y1={y(DISK_ALERT_PERCENT)}
-            y2={y(DISK_ALERT_PERCENT)}
+            y1={y(limit.percent)}
+            y2={y(limit.percent)}
             className="stroke-destructive"
             strokeWidth={0.5}
             strokeDasharray="3 2"
