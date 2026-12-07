@@ -122,7 +122,8 @@ test('with the AI search switched off nothing is downloaded when the explorer op
     await page.waitForLoadState('domcontentloaded')
     await openProject(page, await repoWith({ 'site.yml': '- hosts: all\n  tasks: []\n' }))
     await page.getByTestId('nav-settings').click()
-    await page.getByTestId('settings-ai-search').uncheck()
+    // The box follows the saved setting, so it changes after the answer of the main process: click, then wait.
+    await page.getByTestId('settings-ai-search').click()
     await expect(page.getByTestId('settings-ai-search')).not.toBeChecked()
     await page.getByTestId('nav-modules').click()
     await expect(page.getByTestId('modules-view')).toBeVisible()
