@@ -11,6 +11,12 @@ export interface GitIdentity {
 
 export type GitIdentityScope = 'global' | 'local'
 
+/** One event of a long Git command's stream. */
+export interface GitProgressEvent {
+  type: 'progress'
+  progress: GitProgress
+}
+
 /** Progress of a long command (fetch, pull, push, clone), read from Git's `--progress` output. */
 export interface GitProgress {
   phase: string

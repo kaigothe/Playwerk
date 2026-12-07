@@ -779,6 +779,15 @@ export const ipcImplementation: IpcImplementation = {
 
   git: {
     status: () => filesCall(() => workspace.gitStatus()),
+    fetch: (_input, sink, signal) =>
+      filesCall(async () => {
+        const writer = await workspace.gitWriter()
+        await writer.exec(['fetch', '--prune', '--progress'], {
+          signal,
+          timeoutMs: 10 * 60_000,
+          onProgress: (progress) => sink.next({ type: 'progress', progress }),
+        })
+      }),
     identity: () => filesCall(() => workspace.gitWriter().then((writer) => writer.identity())),
     setIdentity: ({ name, email, scope }) =>
       filesCall(() =>

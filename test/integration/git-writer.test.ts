@@ -145,6 +145,26 @@ describe.skipIf(!gitAvailable && !isCI)('GitWriter with real Git', () => {
     expect(Array.isArray(seen)).toBe(true) // a fetch with nothing new may print none
   })
 
+  it('stops a long command when it is cancelled', async () => {
+    const bare = await tempDir('bare')
+    await git(bare, 'init', '-q', '--bare', '-b', 'main')
+    const root = await repoWith({ 'a.yml': 'a\n' })
+    await git(root, 'remote', 'add', 'origin', bare)
+    const { writer } = await writerIn(root)
+    const controller = new AbortController()
+    // The remote's upload-pack never answers.
+    const running = failure(
+      writer.exec(['-c', 'remote.origin.uploadpack=sleep 30 #', 'fetch', 'origin'], {
+        signal: controller.signal,
+      }),
+    )
+    setTimeout(() => controller.abort(), 400)
+    const error = await running
+    expect(error.message).toBe('Cancelled.')
+    // The queue goes on afterwards.
+    expect((await writer.exec(['status', '--short'])).exitCode).toBe(0)
+  })
+
   it('reads and writes the identity, for this repository or for all', async () => {
     const root = await repoWith({ 'a.yml': 'a\n' })
     const { writer, home } = await writerIn(root)
