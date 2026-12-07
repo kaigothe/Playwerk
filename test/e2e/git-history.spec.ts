@@ -12,6 +12,9 @@ test('history: 300 commits load while scrolling, the filter finds one, a commit 
 }) => {
   test.setTimeout(120_000)
   const root = await repoWith({ 'a.yml': 'one\n' })
+  // The CI machine has no Git identity of its own; the revert makes a commit.
+  await git(root, 'config', '--local', 'user.name', 'Test')
+  await git(root, 'config', '--local', 'user.email', 'test@example.com')
   // 299 more commits in one go, from a stream, so the test does not spend minutes on process starts.
   const stream: string[] = []
   for (let i = 1; i <= 299; i++) {
