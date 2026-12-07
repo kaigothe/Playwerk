@@ -37,6 +37,7 @@ import type { Series } from '../monitor'
 import type { DiffReply, EvaluateReply, RenderReply, TemplateContext } from '../template'
 import { PLUGIN_TYPES, type DetailReply, type IndexStatus, type SearchReply } from '../modules'
 import type { SystemSampleReply } from '../system-info'
+import type { DriftCheckResult, DriftState } from '../drift'
 import type { RunDetailResult, RunHistoryList } from '../history'
 import { runOutcomes } from '../history'
 import type { RecordingExportResult, RecordingInfo, RecordingReadResult } from '../recording'
@@ -50,6 +51,9 @@ import {
   MAX_ENVIRONMENTS,
   themes,
   type ProjectInfo,
+  DRIFT_INTERVAL_MAX_MINUTES,
+  DRIFT_INTERVAL_MIN_MINUTES,
+  MAX_DRIFT_CHECKS,
   type RecentProject,
   type UserSettings,
 } from '../project'
@@ -200,6 +204,21 @@ export const ipcContract = {
     /** Saves which servers have their load measured, in `.playwerk/project.json`. */
     saveMonitoredHosts: procedure(
       z.object({ hosts: z.array(z.string().min(1).max(255)).max(200) }),
+    ).returns<ProjectInfo>(),
+    /** Saves the drift checks (which playbooks on which servers, how often) in `.playwerk/project.json`. */
+    saveDrift: procedure(
+      z.object({
+        checks: z
+          .array(
+            z.object({
+              playbook: z.string().min(1).max(1024),
+              limit: z.string().min(1).max(500).optional(),
+              inventory: z.string().min(1).max(1024).optional(),
+            }),
+          )
+          .max(MAX_DRIFT_CHECKS),
+        intervalMinutes: z.int().min(DRIFT_INTERVAL_MIN_MINUTES).max(DRIFT_INTERVAL_MAX_MINUTES),
+      }),
     ).returns<ProjectInfo>(),
     /** Saves the environments (colour and protection of groups of servers) in `.playwerk/project.json`. */
     saveEnvironments: procedure(
@@ -588,6 +607,14 @@ export const ipcContract = {
     /** Reads the chosen servers now, outside the 5-minute rhythm. */
     measureNow: procedure(z.undefined()).returns<void>(),
   },
+  drift: {
+    /** The checks of the open project with their latest result. */
+    state: procedure(z.undefined()).returns<DriftState>(),
+    /** Starts the checks in the background (all, or the one at `index`); see `state` for the result. */
+    check: procedure(
+      z.object({ index: z.int().min(0).max(19).optional() }),
+    ).returns<DriftCheckResult>(),
+  },
   history: {
     /** The runs of the open project, newest first, filtered. */
     list: procedure(
@@ -596,6 +623,7 @@ export const ipcContract = {
         host: z.string().max(255).optional(),
         outcome: z.enum(runOutcomes).optional(),
         mode: z.enum(['check', 'run']).optional(),
+        kind: z.enum(['run', 'drift']).optional(),
         from: z.number().optional(),
         to: z.number().optional(),
         limit: z.int().min(1).max(500).optional(),

@@ -12,6 +12,8 @@ import { TerminalService } from '../../src/main/ssh/terminal-service'
 import { LiveService } from '../../src/main/live/service'
 import { TemplateService } from '../../src/main/template/service'
 import { RunService } from '../../src/main/run/service'
+import { DriftService } from '../../src/main/drift/service'
+import { HistoryService } from '../../src/main/history/service'
 import { LocalController } from '../../src/main/bridge/local-controller'
 import { testConnection } from '../../src/main/inventory/connection-test'
 import { execFileAsync, repoRoot } from './helpers'
@@ -472,5 +474,103 @@ describe.runIf(process.env['PLAYWERK_TEST_HOSTS'] === '1')('SSH test hosts', () 
       const rendered = await service.render({ path: 'templates/motd.j2', host: 'th-rocky' })
       expect(rendered).toMatchObject({ status: 'ok', text: 'Welcome to th-rocky\nline two\n' })
     }, 180_000)
+  })
+  describe('drift detection', () => {
+    it('finds a file changed by hand on a server, with the difference, and does not repair it', async () => {
+      const base = await mkdtemp(join(tmpdir(), 'playwerk-drift-hosts-'))
+      const root = join(base, 'project')
+      await mkdir(join(root, 'inventory'), { recursive: true })
+      await cp(inventory, join(root, 'inventory/hosts.yml'))
+      await cp(resolve(repoRoot, 'test/hosts/.keys'), join(root, 'inventory/.keys'), {
+        recursive: true,
+      })
+      const dest = '/tmp/playwerk-drift-test.txt'
+      await writeFile(
+        join(root, 'site.yml'),
+        `- name: Keep the file
+  hosts: th-debian
+  gather_facts: false
+  tasks:
+    - name: Managed file
+      ansible.builtin.copy:
+        content: "as in the repository\\n"
+        dest: ${dest}
+        mode: "0644"
+`,
+      )
+      const controller = new LocalController(process.env as Record<string, string>)
+      const toolEnv = () => Promise.resolve(process.env as Record<string, string>)
+      const { db } = openDatabase(':memory:')
+      const history = new HistoryService({
+        db: () => db,
+        project: () => Promise.resolve('p'),
+        retentionDays: () => Promise.resolve(90),
+      })
+      const runService = new RunService({
+        getRoot: () => Promise.resolve(root),
+        defaultInventory: () => Promise.resolve('inventory/hosts.yml'),
+        controller: () => Promise.resolve(controller),
+        locateTool: (tool) => controller.which(tool),
+        toolEnv,
+        vault: { session: () => Promise.resolve(undefined) },
+        callbackPluginsDir: join(repoRoot, 'resources/ansible/callback_plugins'),
+        history: (options, startedAt, git, kind) => history.begin(options, startedAt, git, kind),
+      })
+      const drift = new DriftService({
+        project: () =>
+          Promise.resolve({
+            path: root,
+            config: { checks: [{ playbook: 'site.yml', limit: 'th-debian' }], intervalMinutes: 60 },
+          }),
+        run: async (options) => {
+          const events: RunEvent[] = []
+          await runService.start(options, (event) => events.push(event), undefined, 'drift')
+          return events
+        },
+        vaultLocked: () => Promise.resolve(false),
+        history,
+        notify: () => undefined,
+      })
+      const check = async () => {
+        await drift.checkNow()
+        await drift.idle()
+        return (await drift.state()).checks[0]!
+      }
+      const onServer = async (content: string) =>
+        execFileAsync('ansible', [
+          '-i',
+          inventory,
+          'th-debian',
+          '-m',
+          'ansible.builtin.copy',
+          '-a',
+          `content="${content}" dest=${dest} mode=0644`,
+        ])
+
+      // The file is as the playbook wants it: no drift.
+      await onServer('as in the repository\n')
+      expect((await check()).status).toBe('ok')
+
+      // Changed by hand on the server: the next check says so, with the difference.
+      await onServer('changed by hand\n')
+      const found = await check()
+      expect(found.status).toBe('drift')
+      const task = found.analysis!.hosts.find((host) => host.host === 'th-debian')!.tasks[0]!
+      expect(task.task).toBe('Managed file')
+      expect(task.diff).toContain('-changed by hand')
+      expect(task.diff).toContain('+as in the repository')
+
+      // The check changed nothing on the server.
+      const { stdout } = await execFileAsync('ansible', [
+        '-i',
+        inventory,
+        'th-debian',
+        '-m',
+        'ansible.builtin.command',
+        '-a',
+        `cat ${dest}`,
+      ])
+      expect(stdout).toContain('changed by hand')
+    }, 240_000)
   })
 })

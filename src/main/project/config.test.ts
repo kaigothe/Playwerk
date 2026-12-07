@@ -7,6 +7,7 @@ import {
   describeSyntaxError,
   parseProjectConfig,
   readProjectConfig,
+  withDrift,
   withEnvironments,
 } from './config'
 
@@ -233,5 +234,59 @@ describe('withEnvironments', () => {
     expect(() => withEnvironments(undefined, [{ ...prod, color: 'x' as never }])).toThrow(
       ConfigWriteError,
     )
+  })
+})
+
+describe('drift checks in the project file', () => {
+  const file = (drift: unknown) => JSON.stringify({ version: 1, drift })
+
+  it('reads the checks and the interval', () => {
+    const state = parseProjectConfig(
+      file({
+        checks: [{ playbook: 'site.yml', limit: 'web,!web-3', inventory: 'inventory/hosts.yml' }],
+        intervalMinutes: 60,
+      }),
+    )
+    expect(state).toMatchObject({
+      status: 'ok',
+      config: {
+        drift: {
+          checks: [{ playbook: 'site.yml', limit: 'web,!web-3', inventory: 'inventory/hosts.yml' }],
+          intervalMinutes: 60,
+        },
+      },
+    })
+  })
+
+  it('takes six hours when the interval is left out', () => {
+    const state = parseProjectConfig(file({ checks: [{ playbook: 'site.yml' }] }))
+    expect(state).toMatchObject({ status: 'ok', config: { drift: { intervalMinutes: 360 } } })
+  })
+
+  it('refuses a playbook outside the project, a bad pattern and an interval that is too short', () => {
+    for (const drift of [
+      { checks: [{ playbook: '../x.yml' }] },
+      { checks: [{ playbook: '/etc/x.yml' }] },
+      { checks: [{ playbook: 'a.yml', limit: 'web; rm -rf /' }] },
+      { checks: [{ playbook: 'a.yml' }], intervalMinutes: 1 },
+    ])
+      expect(parseProjectConfig(file(drift))).toMatchObject({ status: 'invalid', error: 'schema' })
+  })
+
+  it('writes the checks and leaves the rest of the file alone; no checks remove the key', () => {
+    const existing = JSON.stringify({ version: 1, vaultIds: ['dev'] })
+    const written = withDrift(existing, { checks: [{ playbook: 'site.yml' }], intervalMinutes: 15 })
+    expect(JSON.parse(written)).toEqual({
+      version: 1,
+      vaultIds: ['dev'],
+      drift: { checks: [{ playbook: 'site.yml' }], intervalMinutes: 15 },
+    })
+    expect(JSON.parse(withDrift(written, { checks: [], intervalMinutes: 15 }))).toEqual({
+      version: 1,
+      vaultIds: ['dev'],
+    })
+    expect(() =>
+      withDrift(existing, { checks: [{ playbook: '../x' }], intervalMinutes: 60 }),
+    ).toThrow(ConfigWriteError)
   })
 })

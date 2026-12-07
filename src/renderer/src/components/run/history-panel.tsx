@@ -147,7 +147,11 @@ function Row({ run }: { run: RunRecord }) {
         </button>
         {run.limit && <span className="ml-1 text-muted-foreground">({run.limit})</span>}
       </td>
-      <td className="px-2 py-1.5">{t(run.mode === 'check' ? 'run.form.check' : 'run.form.run')}</td>
+      <td className="px-2 py-1.5">
+        {run.kind === 'drift'
+          ? t('history.driftKind')
+          : t(run.mode === 'check' ? 'run.form.check' : 'run.form.run')}
+      </td>
       <td className={cn('px-2 py-1.5', OUTCOME_COLOR[run.outcome])} data-testid="history-outcome">
         {t(`history.outcome.${run.outcome}`)}
       </td>

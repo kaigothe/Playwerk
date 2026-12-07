@@ -6,6 +6,7 @@ import {
   type RunDetailResult,
   type RunFilter,
   type RunHistoryList,
+  type RunKind,
   type RunOutcome,
   type RunRecord,
 } from '@shared/history'
@@ -50,6 +51,7 @@ interface Row {
   mode: string
   git_commit: string | null
   git_dirty: number | null
+  kind: string
   duration_ms: number | null
   exit_code: number | null
   outcome: string | null
@@ -83,6 +85,7 @@ export class HistoryService {
     options: RunOptions,
     startedAt: number,
     git: GitCommitInfo | undefined,
+    kind: RunKind = 'run',
   ): Promise<RunRecorder | undefined> {
     const project = await this.deps.project()
     if (!project) return undefined
@@ -91,8 +94,8 @@ export class HistoryService {
       db
         .prepare(
           `INSERT INTO runs (project, started, playbook, target, inventory, host_limit, options, mode,
-                             git_commit, git_dirty, outcome)
-           VALUES (?,?,?,?,?,?,?,?,?,?,'running')`,
+                             git_commit, git_dirty, kind, outcome)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,'running')`,
         )
         .run(
           project,
@@ -105,6 +108,7 @@ export class HistoryService {
           options.mode,
           git?.commit ?? null,
           git === undefined ? null : git.dirty ? 1 : 0,
+          kind,
         ).lastInsertRowid,
     )
     let seq = 0
@@ -188,6 +192,7 @@ export class HistoryService {
       tags: options.tags ?? [],
       skipTags: options.skipTags ?? [],
       mode: row.mode === 'check' ? 'check' : 'run',
+      kind: row.kind === 'drift' ? 'drift' : 'run',
       diff: options.diff ?? false,
       become: options.become ?? false,
       verbosity: options.verbosity ?? 0,
@@ -228,6 +233,7 @@ export class HistoryService {
     }
     if (filter.playbook) add('playbook = ?', filter.playbook)
     if (filter.mode) add('mode = ?', filter.mode)
+    if (filter.kind) add('kind = ?', filter.kind)
     if (filter.outcome) add('outcome = ?', filter.outcome)
     if (filter.from !== undefined) add('started >= ?', filter.from)
     if (filter.to !== undefined) add('started <= ?', filter.to)

@@ -78,7 +78,7 @@ describe.skipIf(!available && !isCI)('the run history of real runs', () => {
       toolEnv: () => Promise.resolve(env),
       vault,
       callbackPluginsDir: join(repoRoot, 'resources/ansible/callback_plugins'),
-      history: (opts, startedAt, info) => history.begin(opts, startedAt, info),
+      history: (opts, startedAt, info, kind) => history.begin(opts, startedAt, info, kind),
       gitCommit: (folder) => readGitCommit(controller, folder),
     })
 

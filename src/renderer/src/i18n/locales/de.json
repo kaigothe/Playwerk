@@ -513,7 +513,8 @@
     "tab": {
       "run": "Ausführen",
       "check": "Prüfen",
-      "history": "Verlauf"
+      "history": "Verlauf",
+      "drift": "Drift"
     },
     "running": "läuft",
     "cancel": "Abbrechen",
@@ -1145,7 +1146,57 @@
     "diff": {
       "task": "Task",
       "host": "Host"
-    }
+    },
+    "driftKind": "Drift-Prüfung"
+  },
+  "drift": {
+    "intro": "Regelmäßig prüfen, ob die Server noch dem Stand im Repository entsprechen (Prüflauf mit Diff, ändert nichts).",
+    "interval": "Prüfen",
+    "checkAll": "Alle jetzt prüfen",
+    "checkOne": "Jetzt prüfen",
+    "playbook": "Playbook",
+    "limit": "Server (optional)",
+    "limitPlaceholder": "z. B. web oder web-1,web-2",
+    "add": "Prüfung hinzufügen",
+    "remove": "Prüfung entfernen",
+    "empty": "Noch keine Prüfungen. Wähle ein Playbook und einen Bereich von Servern aus; Playwerk prüft dann im Hintergrund, ob dort etwas vom Repository abweicht.",
+    "status": {
+      "never": "noch nicht geprüft",
+      "ok": "kein Drift",
+      "drift": "Drift",
+      "failed": "Prüfung fehlgeschlagen",
+      "skipped": "übersprungen"
+    },
+    "skipped": {
+      "vault-locked": "Übersprungen: der Vault ist nicht entsperrt. Entsperre ihn, dann wird die Prüfung nachgeholt.",
+      "busy": "Übersprungen: es lief gerade ein anderer Lauf. Die Prüfung wird bald nachgeholt.",
+      "no-ansible": "Übersprungen: Ansible wurde nicht gefunden.",
+      "failed": "Übersprungen: die Prüfung ließ sich nicht starten."
+    },
+    "refused": {
+      "vault-locked": "Der Vault ist nicht entsperrt: die Prüfung wurde übersprungen.",
+      "busy": "Es läuft schon eine Prüfung."
+    },
+    "running": "prüfe …",
+    "next": "nächste: {{at}}",
+    "openRun": "Im Verlauf öffnen",
+    "align": "Run zum Angleichen",
+    "tasks_one": "{{count}} Task weicht ab",
+    "tasks_other": "{{count}} Tasks weichen ab",
+    "failedHosts": "Nicht geprüft (Fehler oder nicht erreichbar): {{hosts}}",
+    "always": "meldet immer „changed“",
+    "alwaysHint": "command, shell, raw und script melden bei jedem Lauf „changed“, solange der Task kein changed_when hat. Das ist vermutlich kein Drift.",
+    "onlyAlways": "Gemeldet wurden nur Tasks, die immer „changed“ melden (command/shell ohne changed_when): vermutlich kein echter Drift. Mit changed_when im Task wird die Prüfung genau.",
+    "summaryDrift_one": "{{count}} Prüfung mit Drift",
+    "summaryDrift_other": "{{count}} Prüfungen mit Drift",
+    "summaryOk": "Kein Drift gefunden.",
+    "paused": "Die Hintergrundprüfungen sind pausiert (Tray-Menü) oder der Rechner schläft.",
+    "failed": "Der Stand der Prüfungen ließ sich nicht lesen.",
+    "every15": "alle 15 Minuten",
+    "every60": "stündlich",
+    "every360": "alle 6 Stunden",
+    "every1440": "täglich",
+    "every10080": "wöchentlich"
   },
   "builder": {
     "view": "Ansicht",

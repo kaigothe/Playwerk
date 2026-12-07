@@ -23,7 +23,7 @@ export function isPlanned(section: Section): section is PlannedSection {
 }
 
 export type EditorPanel = 'lint' | 'preview' | 'jinja' | 'search'
-export type RunTab = 'run' | 'check' | 'history'
+export type RunTab = 'run' | 'check' | 'history' | 'drift'
 export type RunMode = 'check' | 'run'
 
 interface NavigationState {
