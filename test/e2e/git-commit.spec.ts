@@ -7,6 +7,9 @@ test('commit: only the ticked files, the scanner stops a secret until it is conf
   window: page,
 }) => {
   const root = await repoWith({ 'a.yml': 'a\n', 'b.yml': 'b\n', 'vars.yml': 'x: 1\n' })
+  // The CI machine has no Git identity of its own.
+  await git(root, 'config', '--local', 'user.name', 'Test')
+  await git(root, 'config', '--local', 'user.email', 'test@example.com')
   await openProject(page, root)
   await page.getByTestId('nav-git').click()
 
