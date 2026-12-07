@@ -76,6 +76,15 @@ interface EditorState {
   setCursor: (tabId: string, line: number, column: number) => void
   /** Puts a task (YAML at indent 0) into the active file at the cursor; says why when it cannot. */
   insertTask: (snippet: string) => Promise<'inserted' | 'no-file' | 'not-yaml'>
+  /** Which view of a YAML file is shown: the text, or the building blocks (M4-02). */
+  view: 'editor' | 'builder'
+  setView: (view: 'editor' | 'builder') => void
+  /** Goes up with every change of a text (typing, undo, the building blocks); the builder reads again then. */
+  versions: Record<string, number>
+  /** The text of a tab as it is now. */
+  readText: (tabId: string) => Promise<string | undefined>
+  /** Makes the text of a tab this one, as one edit that the user can undo; false when it cannot be done. */
+  applyText: (tabId: string, text: string) => Promise<boolean>
   /** Looks at which open files changed on disk. */
   checkExternal: () => Promise<void>
   /** A file or folder was renamed; its tabs follow. */
@@ -150,6 +159,7 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     models.onDirtyChange((id, dirty) => patch(id, { dirty }))
     // The language server follows what is typed.
     models.onContentChange((id) => {
+      set((state) => ({ versions: { ...state.versions, [id]: (state.versions[id] ?? 0) + 1 } }))
       const tab = find(id)
       if (!tab || tab.status !== 'text' || tab.vaultId !== undefined) return
       scheduleAutoSave(id)
@@ -301,6 +311,23 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     closing: undefined,
     jump: undefined,
     cursors: {},
+    view: 'editor',
+    setView: (view) => set({ view }),
+    versions: {},
+
+    async readText(tabId) {
+      const { models } = await getRuntime()
+      return models.has(tabId) ? models.getValue(tabId) : undefined
+    },
+
+    async applyText(tabId, text) {
+      const tab = find(tabId)
+      if (!tab || tab.status !== 'text') return false
+      const { models } = await getRuntime()
+      if (!models.setText || !models.has(tabId)) return false
+      models.setText(tabId, text)
+      return true
+    },
 
     setCursor: (tabId, line, column) =>
       set((state) => ({ cursors: { ...state.cursors, [tabId]: { line, column } } })),

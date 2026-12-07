@@ -11,6 +11,8 @@ import { useVaultStore } from '@renderer/stores/vault-store'
 import { EncryptValueDialog, ShowValueDialog } from '@renderer/components/vault/value-dialogs'
 import { CloseDialog } from './close-dialog'
 import { EditorSidePanel } from './side-panel'
+import { BuilderView } from '@renderer/components/builder/builder-view'
+import { languageFor } from '@renderer/editor/languages'
 import { MonacoHost } from './monaco-host'
 
 function TabBar() {
@@ -76,7 +78,45 @@ function TabBar() {
           </div>
         )
       })}
+      <ViewSwitch />
       <PanelToggle />
+    </div>
+  )
+}
+
+/** Text or building blocks, for a YAML file that is shown as text. */
+function ViewSwitch() {
+  const { t } = useTranslation()
+  const tabs = useEditorStore((state) => state.tabs)
+  const activeId = useEditorStore((state) => state.activeId)
+  const view = useEditorStore((state) => state.view)
+  const setView = useEditorStore((state) => state.setView)
+  const active = tabs.find((tab) => tab.id === activeId)
+  if (!active || active.status !== 'text' || active.vaultId !== undefined) return null
+  if (languageFor(active.path) !== 'yaml') return null
+  return (
+    <div
+      role="group"
+      aria-label={t('builder.view')}
+      className="ml-auto flex items-center gap-1 px-2"
+    >
+      {(['editor', 'builder'] as const).map((id) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={view === id}
+          onClick={() => setView(id)}
+          data-testid={`view-${id}`}
+          className={cn(
+            'rounded-md px-2 py-0.5 text-xs outline-none focus-visible:ring-[2px] focus-visible:ring-ring/60',
+            view === id
+              ? 'bg-accent text-accent-foreground'
+              : 'text-muted-foreground hover:bg-accent/50',
+          )}
+        >
+          {t(`builder.view_${id}`)}
+        </button>
+      ))}
     </div>
   )
 }
@@ -94,7 +134,7 @@ function PanelToggle() {
       aria-label={t('editor.panel.open')}
       title={t('editor.panel.open')}
       data-testid="panel-open"
-      className="ml-auto px-3 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[2px] focus-visible:ring-ring/60"
+      className="px-3 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[2px] focus-visible:ring-ring/60"
     >
       <PanelRightOpen className="size-4" aria-hidden />
     </button>
@@ -185,6 +225,12 @@ export function EditorView() {
   const activeId = useEditorStore((state) => state.activeId)
   const save = useEditorStore((state) => state.save)
   const active = tabs.find((tab) => tab.id === activeId)
+  const view = useEditorStore((state) => state.view)
+  const showBuilder =
+    view === 'builder' &&
+    active?.status === 'text' &&
+    active.vaultId === undefined &&
+    languageFor(active.path) === 'yaml'
 
   // Cmd/Ctrl+S also when the focus is not in the text (on a tab, a banner).
   useEffect(() => {
@@ -213,7 +259,10 @@ export function EditorView() {
           </div>
         )}
         {active && <ExternalBanner tab={active} />}
-        {active && active.status === 'text' && (
+        {active && active.status === 'text' && showBuilder && (
+          <BuilderView key={active.id} tabId={active.id} path={active.path} />
+        )}
+        {active && active.status === 'text' && !showBuilder && (
           <MonacoHost
             key="host"
             tabId={active.id}
