@@ -3,6 +3,7 @@ import { create } from 'zustand'
 export const sections = [
   'project',
   'editor',
+  'git',
   'inventory',
   'variables',
   'modules',
