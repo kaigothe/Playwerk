@@ -40,7 +40,7 @@ import type { SystemSampleReply } from '../system-info'
 import type { DriftCheckResult, DriftState } from '../drift'
 import type { Snippet, SnippetList } from '../snippet'
 import type { NotificationTarget } from '../notification'
-import type { AiSelfTest, AiWorkerStatus } from '../ai'
+import type { AiModelStatus, AiSelfTest, AiWorkerStatus } from '../ai'
 import type { RunDetailResult, RunHistoryList } from '../history'
 import { runOutcomes } from '../history'
 import type { RecordingExportResult, RecordingInfo, RecordingReadResult } from '../recording'
@@ -620,6 +620,18 @@ export const ipcContract = {
   ai: {
     /** The state of the process that runs the model, now and each time it changes. Ends when cancelled. */
     status: stream(z.undefined()).emits<AiWorkerStatus>(),
+    /** The model on disk and its download, now and each time it changes. Ends when cancelled. */
+    model: stream(z.undefined()).emits<AiModelStatus>(),
+    /** The first opening of the module explorer: starts the download once by itself, if the search is on. */
+    ensureModel: procedure(z.undefined()).returns<AiModelStatus>(),
+    /** Starts (or goes on with) the download. */
+    download: procedure(z.undefined()).returns<AiModelStatus>(),
+    /** Stops the download; what arrived stays. */
+    cancelDownload: procedure(z.undefined()).returns<AiModelStatus>(),
+    /** Deletes the model (and ends the process that holds it). */
+    removeModel: procedure(z.undefined()).returns<AiModelStatus>(),
+    /** Shows the folder of the model in the file manager. */
+    revealModel: procedure(z.undefined()).returns<void>(),
     /** Embeds a fixed sentence and says how it went (starts the process if needed). */
     selfTest: procedure(z.undefined()).returns<AiSelfTest>(),
   },
@@ -702,6 +714,7 @@ export const ipcContract = {
           .optional(),
         recordingRetentionDays: z.int().min(1).max(3650).optional(),
         runHistoryDays: z.int().min(1).max(3650).optional(),
+        aiSearch: z.boolean().optional(),
         ansibleBinDir: z.string().min(1).max(4096).nullable().optional(),
       }),
     ).returns<UserSettings>(),

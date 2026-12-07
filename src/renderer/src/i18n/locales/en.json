@@ -204,7 +204,19 @@
       "cpu": "Sustained CPU load from"
     },
     "limitPercent": "Limit for {{name}} in percent",
-    "limitCpuHint": "Only when the load stays that high for 15 minutes."
+    "limitCpuHint": "Only when the load stays that high for 15 minutes.",
+    "ai": "AI search",
+    "aiSearch": "Search modules by meaning (AI search)",
+    "aiSearchHint": "The model runs on this computer, nothing is sent. It is downloaded once when the module explorer is first opened (164 MB). Off: the explorer searches by keywords only.",
+    "aiLocation": "Kept in",
+    "aiReveal": "Show folder",
+    "aiTest": "Test model",
+    "aiTesting": "Testing …",
+    "aiTestOk": "Works: a vector of {{dimension}} values in {{ms}} ms.",
+    "aiTestNoModel": "The model is not (completely) downloaded yet.",
+    "aiTestFailed": "The test failed.",
+    "aiDelete": "Delete model",
+    "aiDeleteConfirm": "Delete the AI model (164 MB) from this computer? It can be downloaded again later."
   },
   "explorer": {
     "title": "Files",
@@ -1309,5 +1321,23 @@
       "yaml": "That is not valid YAML (with the defaults of the placeholders filled in).",
       "not-a-list": "A list of tasks is expected (lines with “- ”)."
     }
+  },
+  "ai": {
+    "ready": "AI model ready.",
+    "downloading": "Downloading the AI model: {{done}} of {{total}} MB ({{percent}} %)",
+    "partial": "AI model incomplete: {{done}} of {{total}} MB downloaded.",
+    "failed": "The AI model could not be downloaded: {{reason}}",
+    "absent": "The AI search (search in everyday language) needs its model ({{total}} MB, runs on this computer only).",
+    "error": {
+      "network": "no connection",
+      "http": "the server refused",
+      "checksum": "checksum does not match",
+      "size": "wrong file size",
+      "disk": "could not be saved"
+    },
+    "download": "Download model",
+    "resume": "Resume",
+    "retry": "Try again",
+    "cancel": "Cancel"
   }
 }

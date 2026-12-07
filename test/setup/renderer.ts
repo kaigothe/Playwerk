@@ -78,6 +78,28 @@ const playwerk: IpcClient & PlatformApi = {
   },
   ai: {
     status: () => () => undefined,
+    model: () => () => undefined,
+    ensureModel: () =>
+      Promise.resolve({
+        ok: true,
+        value: { state: 'absent', doneBytes: 0, totalBytes: 100, dir: '/models' },
+      }),
+    download: () =>
+      Promise.resolve({
+        ok: true,
+        value: { state: 'downloading', doneBytes: 0, totalBytes: 100, dir: '/models' },
+      }),
+    cancelDownload: () =>
+      Promise.resolve({
+        ok: true,
+        value: { state: 'partial', doneBytes: 10, totalBytes: 100, dir: '/models' },
+      }),
+    removeModel: () =>
+      Promise.resolve({
+        ok: true,
+        value: { state: 'absent', doneBytes: 0, totalBytes: 100, dir: '/models' },
+      }),
+    revealModel: () => Promise.resolve({ ok: true, value: undefined }),
     selfTest: () => Promise.resolve({ ok: true, value: { status: 'no-model' } }),
   },
   snippets: {
@@ -206,6 +228,7 @@ const playwerk: IpcClient & PlatformApi = {
           monitorAlerts: true,
           recordingRetentionDays: 90,
           runHistoryDays: 90,
+          aiSearch: true,
           monitorLimits: {
             disk: { enabled: true, percent: 90 },
             mem: { enabled: true, percent: 90 },
@@ -228,6 +251,7 @@ const playwerk: IpcClient & PlatformApi = {
           monitorAlerts: true,
           recordingRetentionDays: 90,
           runHistoryDays: 90,
+          aiSearch: true,
           monitorLimits: {
             disk: { enabled: true, percent: 90 },
             mem: { enabled: true, percent: 90 },
