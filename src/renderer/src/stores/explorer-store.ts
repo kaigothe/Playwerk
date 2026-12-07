@@ -10,10 +10,19 @@ interface ExplorerState {
   /** Folders that are open in the tree. */
   expanded: Record<string, true>
   git: GitStatus | undefined
+  /** The entry last chosen (the one the toolbar and the editor follow). */
   selected: string | undefined
+  /** Everything that is chosen, with Shift or Cmd/Ctrl held; holds `selected` when set by `select`. */
+  selection: string[]
+  /** Where a range with Shift starts. */
+  anchor: string | undefined
   error: IpcErrorCode | undefined
   /** What "copy" or "cut" took; "paste" puts it into a folder. */
-  clipboard: { path: string; mode: 'copy' | 'cut' } | undefined
+  clipboard: { paths: string[]; mode: 'copy' | 'cut' } | undefined
+  /** What is being dragged (the entries of this tree), until it is dropped or the drag ends. */
+  dragging: string[]
+  /** The folder the pointer is over while dragging ('' is the project), if it accepts the drop. */
+  dropTarget: string | undefined
 
   /** Forget everything; a different project was opened. */
   reset: () => void
@@ -24,16 +33,24 @@ interface ExplorerState {
   toggle: (dir: string) => Promise<void>
   /** Reads a folder ahead of time (the pointer is over it), so opening it shows the entries at once. */
   prefetch: (dir: string) => void
-  select: (path: string | undefined) => void
+  /** Chooses an entry: alone, as a range from the anchor (Shift), or added or removed (Cmd/Ctrl). */
+  select: (path: string | undefined, mode?: 'single' | 'range' | 'toggle') => void
+  /** Moves or copies entries into a folder (drag and drop, paste); true when all of them worked. */
+  transfer: (paths: string[], dir: string, mode: 'move' | 'copy') => Promise<boolean>
+  startDrag: (paths: string[]) => void
+  endDrag: () => void
+  /** The pointer is over a folder ('' for the project) while dragging; undefined when it leaves. */
+  setDropTarget: (dir: string | undefined) => void
   clearError: () => void
 
   /** The file actions return true when they worked; on failure `error` says why. */
   create: (path: string, kind: 'file' | 'directory') => Promise<boolean>
   rename: (from: string, to: string) => Promise<boolean>
   trash: (path: string) => Promise<boolean>
+  trashMany: (paths: string[]) => Promise<boolean>
   reveal: (path: string) => Promise<void>
-  /** Takes a file or folder for pasting; a cut one moves, a copied one is copied. */
-  setClipboard: (path: string, mode: 'copy' | 'cut') => void
+  /** Takes files or folders for pasting; cut ones move, copied ones are copied. */
+  setClipboard: (paths: string[], mode: 'copy' | 'cut') => void
   /** Puts the clipboard into a folder; returns true when it worked. */
   paste: (dir: string) => Promise<boolean>
   /** Creates a role (folders and starter files) in a folder named `roles`. */
@@ -42,6 +59,46 @@ interface ExplorerState {
 
 const join = (dir: string, leaf: string) => (dir === '' ? leaf : `${dir}/${leaf}`)
 const parentOf = (path: string) => path.split('/').slice(0, -1).join('/')
+
+/** Without the entries that lie inside another one of the list: moving a folder moves what is in it. */
+export function topLevel(paths: readonly string[]): string[] {
+  const unique = [...new Set(paths)]
+  return unique.filter((path) => !unique.some((other) => path.startsWith(`${other}/`)))
+}
+
+/** What is chosen: the selection when it holds the chosen entry, else just that entry. */
+export function chosenPaths(state: {
+  selected: string | undefined
+  selection: readonly string[]
+}): string[] {
+  if (state.selected === undefined) return []
+  return state.selection.includes(state.selected) ? [...state.selection] : [state.selected]
+}
+
+/** Can these entries go into `dir`? Not into themselves, and not when they are all there already (a move). */
+export function canDropInto(paths: readonly string[], dir: string, mode: 'move' | 'copy'): boolean {
+  const items = topLevel(paths)
+  if (items.length === 0) return false
+  if (items.some((path) => dir === path || dir.startsWith(`${path}/`))) return false
+  return mode === 'copy' || items.some((path) => parentOf(path) !== dir)
+}
+
+/** The entries in the order the tree shows them: open folders are followed into. */
+function visibleOrder(state: Pick<ExplorerState, 'listings' | 'expanded'>): string[] {
+  const out: string[] = []
+  const walk = (dir: string) => {
+    for (const entry of state.listings[dir]?.entries ?? []) {
+      out.push(entry.path)
+      if (entry.isDirectory && state.expanded[entry.path]) walk(entry.path)
+    }
+  }
+  walk('')
+  return out
+}
+
+/** How long a folder must be hovered while dragging before it opens. */
+const SPRING_LOAD_MS = 700
+let springTimer: ReturnType<typeof setTimeout> | undefined
 
 /** `site.yml` → `site copy.yml`, `site copy 2.yml`, …: the first name that is not taken. */
 export function freeCopyName(name: string, taken: ReadonlySet<string>): string {
@@ -114,8 +171,12 @@ export const useExplorerStore = create<ExplorerState>()((set, get) => {
     expanded: {},
     git: undefined,
     selected: undefined,
+    selection: [],
+    anchor: undefined,
     error: undefined,
     clipboard: undefined,
+    dragging: [],
+    dropTarget: undefined,
 
     reset: () =>
       set({
@@ -123,8 +184,12 @@ export const useExplorerStore = create<ExplorerState>()((set, get) => {
         expanded: {},
         git: undefined,
         selected: undefined,
+        selection: [],
+        anchor: undefined,
         error: undefined,
         clipboard: undefined,
+        dragging: [],
+        dropTarget: undefined,
       }),
 
     async open() {
@@ -161,7 +226,91 @@ export const useExplorerStore = create<ExplorerState>()((set, get) => {
       void loadDir(dir).finally(() => prefetching.delete(dir))
     },
 
-    select: (path) => set({ selected: path }),
+    select(path, mode = 'single') {
+      if (path === undefined) {
+        set({ selected: undefined, selection: [], anchor: undefined })
+        return
+      }
+      const state = get()
+      if (mode === 'range' && state.anchor !== undefined) {
+        const order = visibleOrder(state)
+        const from = order.indexOf(state.anchor)
+        const to = order.indexOf(path)
+        if (from !== -1 && to !== -1) {
+          const [start, end] = from < to ? [from, to] : [to, from]
+          set({ selected: path, selection: order.slice(start, end + 1) })
+          return
+        }
+      }
+      if (mode === 'toggle') {
+        const current = chosenPaths(state)
+        const next = current.includes(path)
+          ? current.filter((other) => other !== path)
+          : [...current, path]
+        set({ selected: next.includes(path) ? path : next.at(-1), selection: next, anchor: path })
+        return
+      }
+      set({ selected: path, selection: [path], anchor: path })
+    },
+
+    startDrag: (paths) => set({ dragging: paths, dropTarget: undefined }),
+    endDrag() {
+      clearTimeout(springTimer)
+      set({ dragging: [], dropTarget: undefined })
+    },
+    setDropTarget(dir) {
+      if (get().dropTarget === dir) return
+      clearTimeout(springTimer)
+      set({ dropTarget: dir })
+      // A closed folder opens when the pointer stays on it, so the way into it can be followed.
+      if (dir !== undefined && dir !== '' && !get().expanded[dir]) {
+        springTimer = setTimeout(() => {
+          if (get().dropTarget === dir) void get().toggle(dir)
+        }, SPRING_LOAD_MS)
+      }
+    },
+
+    async transfer(paths, dir, mode) {
+      const items = topLevel(paths)
+      if (!canDropInto(items, dir, mode)) {
+        // Into itself is a mistake worth saying; "already there" is not.
+        if (items.some((path) => dir === path || dir.startsWith(`${path}/`)))
+          set({ error: 'invalid-input' })
+        return items.length > 0 && !items.some((path) => dir === path || dir.startsWith(`${path}/`))
+      }
+      if (mode === 'copy') await loadDir(dir)
+      const taken = new Set(get().listings[dir]?.entries.map((entry) => entry.name))
+      const done: string[] = []
+      let failure: IpcErrorCode | undefined
+      for (const path of items) {
+        const name = path.split('/').pop() ?? ''
+        try {
+          if (mode === 'move') {
+            if (parentOf(path) === dir) continue
+            const target = join(dir, name)
+            await unwrap(window.playwerk.workspace.rename({ from: path, to: target }))
+            // Open tabs of the file (or of files in a moved folder) follow it.
+            useEditorStore.getState().renamePath(path, target)
+            done.push(target)
+          } else {
+            const free = freeCopyName(name, taken)
+            taken.add(free)
+            const target = join(dir, free)
+            await unwrap(window.playwerk.workspace.copy({ from: path, to: target }))
+            done.push(target)
+          }
+        } catch (error) {
+          failure ??= codeOf(error)
+        }
+      }
+      openFolder(dir)
+      set({
+        error: failure,
+        ...(done.length > 0 && { selected: done.at(-1), selection: done, anchor: done[0] }),
+      })
+      await get().refresh()
+      return failure === undefined
+    },
     clearError: () => set({ error: undefined }),
 
     async create(path, kind) {
@@ -174,55 +323,33 @@ export const useExplorerStore = create<ExplorerState>()((set, get) => {
         await unwrap(window.playwerk.workspace.rename({ from, to }))
         // Open tabs of the file (or of files in a renamed folder) follow it.
         useEditorStore.getState().renamePath(from, to)
-        if (get().selected === from) set({ selected: to })
+        if (get().selected === from) set({ selected: to, selection: [to], anchor: to })
       }),
-    trash: (path) =>
-      act(async () => {
-        await unwrap(window.playwerk.workspace.trash({ path }))
-        if (get().selected === path) set({ selected: undefined })
-      }),
-    setClipboard: (path, mode) => set({ clipboard: { path, mode } }),
+    trash: (path) => get().trashMany([path]),
+    async trashMany(paths) {
+      const done = await act(async () => {
+        for (const path of topLevel(paths)) await unwrap(window.playwerk.workspace.trash({ path }))
+      })
+      // What was chosen may be gone now; the tree has been read again by then.
+      if (done) set({ selected: undefined, selection: [], anchor: undefined })
+      return done
+    },
+    setClipboard: (paths, mode) => set({ clipboard: { paths: topLevel(paths), mode } }),
 
     async paste(dir) {
       const clip = get().clipboard
       if (!clip) return false
-      const name = clip.path.split('/').pop() ?? ''
-      // A folder cannot go into itself.
-      if (dir === clip.path || dir.startsWith(`${clip.path}/`)) {
-        set({ error: 'invalid-input' })
-        return false
-      }
-      let target: string
-      if (clip.mode === 'cut') {
-        // Cut and pasted into the folder it is in: nothing to do.
-        if (parentOf(clip.path) === dir) {
-          set({ clipboard: undefined })
-          return true
-        }
-        target = join(dir, name)
-      } else {
-        await loadDir(dir)
-        const taken = new Set(get().listings[dir]?.entries.map((entry) => entry.name))
-        target = join(dir, freeCopyName(name, taken))
-      }
-      const done =
-        clip.mode === 'cut'
-          ? await get().rename(clip.path, target)
-          : await act(() => unwrap(window.playwerk.workspace.copy({ from: clip.path, to: target })))
-      if (!done) return false
-      set((state) => ({
-        clipboard: clip.mode === 'cut' ? undefined : state.clipboard,
-        selected: target,
-        ...(dir !== '' && { expanded: { ...state.expanded, [dir]: true as const } }),
-      }))
-      return true
+      const ok = await get().transfer(clip.paths, dir, clip.mode === 'cut' ? 'move' : 'copy')
+      // A cut is used up when it was pasted; a copy can be pasted again.
+      if (ok && clip.mode === 'cut') set({ clipboard: undefined })
+      return ok
     },
 
     async createRole(dir, name) {
       const done = await act(() => unwrap(window.playwerk.workspace.createRole({ dir, name })))
       if (done) {
         openFolder(dir)
-        set({ selected: join(dir, name) })
+        set({ selected: join(dir, name), selection: [join(dir, name)] })
       }
       return done
     },
