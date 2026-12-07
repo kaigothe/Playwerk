@@ -9,6 +9,7 @@ import { useEditorStore, type EditorTab } from '@renderer/stores/editor-store'
 import { useNavigationStore } from '@renderer/stores/navigation-store'
 import { useVaultStore } from '@renderer/stores/vault-store'
 import { EncryptValueDialog, ShowValueDialog } from '@renderer/components/vault/value-dialogs'
+import { SnippetDialogs } from '@renderer/components/snippets/snippet-dialogs'
 import { CloseDialog } from './close-dialog'
 import { EditorSidePanel } from './side-panel'
 import { BuilderView } from '@renderer/components/builder/builder-view'
@@ -295,6 +296,7 @@ export function EditorView() {
         )}
       </div>
       <EditorSidePanel />
+      <SnippetDialogs />
       <CloseDialog />
       <ShowValueDialog />
       <EncryptValueDialog />

@@ -16,7 +16,7 @@ import type { Block, BlockType } from '@shared/blocks/model'
 import type { Target } from '@shared/blocks/operations'
 import { cn } from '@renderer/lib/utils'
 
-import { BLOCK_MIME, MODULE_MIME, visibleBlocks } from './dnd'
+import { BLOCK_MIME, MODULE_MIME, SNIPPET_MIME, visibleBlocks } from './dnd'
 
 const ICON: Record<BlockType, typeof Play> = {
   play: Play,
@@ -43,6 +43,8 @@ export interface TreeActions {
   move: (from: Block['path'], target: Target) => void
   /** Puts a module from the palette there. */
   insertModule: (name: string, target: Target) => void
+  /** Puts a snippet (by its id) there. */
+  insertSnippet: (id: string, target: Target) => void
   remove: (block: Block) => void
 }
 
@@ -58,7 +60,9 @@ function DropZone({
 }) {
   const [over, setOver] = useState(false)
   const accepts = (event: DragEvent) =>
-    event.dataTransfer.types.includes(BLOCK_MIME) || event.dataTransfer.types.includes(MODULE_MIME)
+    event.dataTransfer.types.includes(BLOCK_MIME) ||
+    event.dataTransfer.types.includes(MODULE_MIME) ||
+    event.dataTransfer.types.includes(SNIPPET_MIME)
   return (
     <div
       aria-hidden
@@ -78,9 +82,11 @@ function DropZone({
         setOver(false)
         const block = event.dataTransfer.getData(BLOCK_MIME)
         const module = event.dataTransfer.getData(MODULE_MIME)
-        if (!block && !module) return
+        const snippet = event.dataTransfer.getData(SNIPPET_MIME)
+        if (!block && !module && !snippet) return
         event.preventDefault()
         if (block) actions.move(JSON.parse(block) as Block['path'], target)
+        else if (snippet) actions.insertSnippet(snippet, target)
         else actions.insertModule(module, target)
       }}
     />

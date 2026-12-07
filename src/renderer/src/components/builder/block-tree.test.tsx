@@ -31,6 +31,7 @@ function setup(over: { diagnostics?: EditorDiagnostic[] } = {}) {
     select: vi.fn(),
     move: vi.fn(),
     insertModule: vi.fn(),
+    insertSnippet: vi.fn(),
     remove: vi.fn(),
   }
   render(

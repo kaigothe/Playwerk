@@ -38,6 +38,7 @@ import type { DiffReply, EvaluateReply, RenderReply, TemplateContext } from '../
 import { PLUGIN_TYPES, type DetailReply, type IndexStatus, type SearchReply } from '../modules'
 import type { SystemSampleReply } from '../system-info'
 import type { DriftCheckResult, DriftState } from '../drift'
+import type { Snippet, SnippetList } from '../snippet'
 import type { RunDetailResult, RunHistoryList } from '../history'
 import { runOutcomes } from '../history'
 import type { RecordingExportResult, RecordingInfo, RecordingReadResult } from '../recording'
@@ -606,6 +607,21 @@ export const ipcContract = {
     series: procedure(z.object({ host: z.string().min(1).max(255) })).returns<Series>(),
     /** Reads the chosen servers now, outside the 5-minute rhythm. */
     measureNow: procedure(z.undefined()).returns<void>(),
+  },
+  snippets: {
+    /** The team snippets of the open project and the personal ones. */
+    list: procedure(z.undefined()).returns<SnippetList>(),
+    /** Saves a snippet (a new file, or replaces one). */
+    save: procedure(
+      z.object({
+        scope: z.enum(['team', 'personal']),
+        name: z.string().min(1).max(200),
+        description: z.string().max(2000),
+        body: z.string().min(1).max(65_536),
+        replaceId: z.string().max(100).optional(),
+      }),
+    ).returns<Snippet>(),
+    remove: procedure(z.object({ id: z.string().min(1).max(100) })).returns<void>(),
   },
   drift: {
     /** The checks of the open project with their latest result. */

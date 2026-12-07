@@ -1269,5 +1269,37 @@
       "dict": "Erwartet: Name: Wert"
     },
     "view_split": "Geteilt"
+  },
+  "snippets": {
+    "saveTitle": "Als Snippet speichern",
+    "saveHint": "Platzhalter schreibst du als ${1:Vorgabe}; mit demselben Zeichen $1 steht dieselbe Eingabe an mehreren Stellen. Ein echtes $1 (z. B. in einem Shell-Befehl) schreibst du \\$1.",
+    "name": "Name",
+    "description": "Beschreibung (optional)",
+    "body": "Tasks (YAML-Liste)",
+    "where": "Wo soll es liegen?",
+    "team": "Im Projekt (Team)",
+    "teamHint": "In .playwerk/snippets/ im Repository: alle im Team haben es.",
+    "personal": "Persönlich",
+    "personalHint": "In den App-Daten: nur für dich, in allen Projekten.",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "insert": "Einfügen",
+    "insertNamed": "Snippet {{name}} einfügen",
+    "delete": "Snippet {{name}} löschen",
+    "deleteConfirm": "Das Snippet „{{name}}“ löschen?",
+    "saveAs": "Als Snippet speichern",
+    "saveSelection": "Auswahl als Snippet speichern",
+    "insertCommand": "Snippet einfügen: {{name}}",
+    "fillHint": "Fülle die Platzhalter aus.",
+    "placeholder": "Platzhalter {{number}}",
+    "placeholders_one": "{{count}} Platzhalter",
+    "placeholders_other": "{{count}} Platzhalter",
+    "noPlaceholders": "Keine Platzhalter: das Snippet wird so eingefügt.",
+    "kind": "Snippet",
+    "problem": {
+      "empty": "Das Snippet ist leer.",
+      "yaml": "Das ist (mit den Vorgaben der Platzhalter) kein gültiges YAML.",
+      "not-a-list": "Erwartet wird eine Liste von Tasks (Zeilen mit „- “)."
+    }
   }
 }

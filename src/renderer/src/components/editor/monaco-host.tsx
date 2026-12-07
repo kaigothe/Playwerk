@@ -1,3 +1,5 @@
+import { dedentLines } from '@shared/snippet'
+import { useSnippetStore } from '@renderer/stores/snippet-store'
 import { useEffect, useRef, useState } from 'react'
 import type { editor } from 'monaco-editor'
 import i18n from '@renderer/i18n'
@@ -151,6 +153,27 @@ export function MonacoHost({ tabId, path, onSave }: MonacoHostProps) {
       openLink: (url) => void window.playwerk.shell.openExternal({ url }),
     })
     const unwatchSettings = useSettingsStore.subscribe(() => docBlocks.refresh())
+    // "Save selection as snippet" in the context menu (and F1): the lines of the selection.
+    const saveSnippet = instance.addAction({
+      id: 'playwerk.saveSnippet',
+      label: i18n.t('snippets.saveSelection'),
+      contextMenuGroupId: '9_playwerk',
+      contextMenuOrder: 1,
+      run: (editor) => {
+        const model = editor.getModel()
+        const selection = editor.getSelection()
+        if (!model || !selection) return
+        // Whole lines; a selection that ends at the start of a line does not take that line.
+        const last =
+          selection.endColumn === 1 && selection.endLineNumber > selection.startLineNumber
+            ? selection.endLineNumber - 1
+            : selection.endLineNumber
+        const lines: string[] = []
+        for (let line = selection.startLineNumber; line <= last; line++)
+          lines.push(model.getLineContent(line))
+        useSnippetStore.getState().openSave(dedentLines(lines))
+      },
+    })
     const subscription = instance.onDidChangeCursorPosition((event) => {
       const tab = shownTab.current ?? ''
       setCursor({ tabId: tab, line: event.position.lineNumber, column: event.position.column })
@@ -164,6 +187,7 @@ export function MonacoHost({ tabId, path, onSave }: MonacoHostProps) {
       unwatchSettings()
       docBlocks.dispose()
       subscription.dispose()
+      saveSnippet.dispose()
       instance.dispose()
       editorRef.current = undefined
       shownTab.current = undefined

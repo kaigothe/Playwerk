@@ -11,12 +11,14 @@ import {
   type OperationResult,
   type Target,
 } from '@shared/blocks/operations'
+import type { Snippet } from '@shared/snippet'
 import { exampleTask } from '@shared/task-insert'
 import { Button } from '@renderer/components/ui/button'
 import { cn } from '@renderer/lib/utils'
 import { useBuilderStore } from '@renderer/stores/builder-store'
 import { useEditorStore } from '@renderer/stores/editor-store'
 import { useLspStore } from '@renderer/stores/lsp-store'
+import { useSnippetStore } from '@renderer/stores/snippet-store'
 import { BlockTree, type TreeActions } from './block-tree'
 import { Palette } from './palette'
 import { TaskForm } from './task-form'
@@ -28,6 +30,17 @@ const NARROW_PX = 760
 /** Where the path of the block that is put at `target` will be. */
 const pathOf = (target: Target): Block['path'] =>
   target.parent ? [...target.parent, target.section!, target.index] : [target.index]
+
+/** A target whose index may be past the end ("at the end"), as the index of the last place there is. */
+function clampTarget(text: string, target: Target): Target {
+  const blocks = parseBlocks(text).blocks
+  if (target.parent) {
+    const owner = findAt(blocks, target.parent)
+    const section = owner?.sections.find((candidate) => candidate.key === target.section)
+    return { ...target, index: Math.min(target.index, section?.blocks.length ?? 0) }
+  }
+  return { ...target, index: Math.min(target.index, blocks.length) }
+}
 
 /** Markdown-free first line of a short description. */
 const plain = (text: string): string => text.replace(/[`*_]/g, '').trim()
@@ -155,21 +168,40 @@ export function BuilderView({ tabId, path }: { tabId: string; path: string }) {
       }
       const snippet = exampleTask(doc.examples, doc.name, plain(doc.shortDescription), doc.options)
       const text = (await readText(tabId)) ?? ''
-      // The index may be past the end ("at the end"): the new block is then the last of its list.
-      let index = target.index
-      if (target.parent) {
-        const owner = findAt(parseBlocks(text).blocks, target.parent)
-        const section = owner?.sections.find((candidate) => candidate.key === target.section)
-        index = Math.min(index, section?.blocks.length ?? 0)
-      } else {
-        index = Math.min(index, parseBlocks(text).blocks.length)
-      }
-      await edit(
-        (current) => insertBlock(current, { ...target, index }, snippet),
-        pathOf({ ...target, index }),
-      )
+      const place = clampTarget(text, target)
+      await edit((current) => insertBlock(current, place, snippet), pathOf(place))
     },
     [edit, loadDoc, readText, tabId, setMessage, t],
+  )
+
+  const fillSnippet = useSnippetStore((state) => state.fill)
+  const insertSnippet = useCallback(
+    async (snippet: Snippet, target: Target) => {
+      const filled = await fillSnippet(snippet)
+      if (filled === undefined) return
+      const parsed = parseBlocks(filled)
+      if (parsed.error || parsed.blocks.length === 0) {
+        setMessage(t('snippets.problem.yaml'))
+        return
+      }
+      const lines = filled.replace(/\r/g, '').split('\n')
+      const chunks = parsed.blocks.map((block) =>
+        lines.slice(block.startLine - 1, block.endLine).join('\n'),
+      )
+      const place = clampTarget((await readText(tabId)) ?? '', target)
+      await edit((current) => {
+        // One task after the other, each behind the one before.
+        let out = current
+        let at = place.index
+        for (const chunk of chunks) {
+          const result = insertBlock(out, { ...place, index: at++ }, chunk)
+          if (!result.ok) return result
+          out = result.text
+        }
+        return { ok: true, text: out }
+      }, pathOf(place))
+    },
+    [fillSnippet, edit, readText, tabId, setMessage, t],
   )
 
   /** The place an added module goes: after the selected block, or into the (only) play. */
@@ -199,6 +231,8 @@ export function BuilderView({ tabId, path }: { tabId: string; path: string }) {
 
   const addModule = (name: string, as: 'task' | 'handler') =>
     void insertModule(name, targetFor(as, view?.blocks ?? []))
+  const addSnippet = (snippet: Snippet) =>
+    void insertSnippet(snippet, targetFor('task', view?.blocks ?? []))
 
   const actions: TreeActions = {
     select: (id) => {
@@ -222,6 +256,10 @@ export function BuilderView({ tabId, path }: { tabId: string; path: string }) {
       void edit((text) => moveBlock(text, from, target), after)
     },
     insertModule: (name, target) => void insertModule(name, target),
+    insertSnippet: (id, target) => {
+      const snippet = useSnippetStore.getState().list?.snippets.find((entry) => entry.id === id)
+      if (snippet) void insertSnippet(snippet, target)
+    },
     remove: (block) => {
       void edit((text) => deleteBlock(text, block.path))
       if (block.id === selectedId) select(undefined)
@@ -314,6 +352,25 @@ export function BuilderView({ tabId, path }: { tabId: string; path: string }) {
               <Button
                 size="sm"
                 variant="ghost"
+                onClick={() => {
+                  // The block as a snippet: its lines, moved to column 0.
+                  const lines = view.text.replace(/\r/g, '').split('\n')
+                  useSnippetStore.getState().openSave(
+                    lines
+                      .slice(selected.startLine - 1, selected.endLine)
+                      .map((line) =>
+                        line.slice(Math.min(selected.indent, /^ */.exec(line)![0].length)),
+                      )
+                      .join('\n'),
+                  )
+                }}
+                data-testid="builder-save-snippet"
+              >
+                {t('snippets.saveAs')}
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
                 onClick={() => move(-1)}
                 aria-label={t('builder.moveUp')}
                 data-testid="builder-up"
@@ -400,7 +457,7 @@ export function BuilderView({ tabId, path }: { tabId: string; path: string }) {
           ))}
         </div>
         <div className="flex min-h-0 flex-1 flex-col overflow-auto">
-          {side === 'palette' && <Palette onAdd={addModule} />}
+          {side === 'palette' && <Palette onAdd={addModule} onAddSnippet={addSnippet} />}
           {side === 'form' &&
             (selected && selected.type !== 'play' && selected.type !== 'raw' ? (
               <TaskForm text={text} block={selected} onChange={onField} />

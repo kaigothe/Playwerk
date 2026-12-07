@@ -51,6 +51,7 @@ import { RecordingService } from '../ssh/recording'
 import { getDatabase, projectKey } from '../db/service'
 import { HistoryService } from '../history/service'
 import { DriftService } from '../drift/service'
+import { SnippetError, SnippetService } from '../snippets/service'
 import type { RunEvent } from '@shared/run'
 import { readGitCommit } from '../git/commit'
 import { LibraryInputError, LibraryService } from '../library/service'
@@ -208,6 +209,11 @@ export const historyService = new HistoryService({
   db: () => getDatabase(),
   project: currentProjectKey,
   retentionDays: async () => (await getSettings()).get().runHistoryDays,
+})
+
+export const snippetService = new SnippetService({
+  projectRoot: async () => (await (await getProjects()).current())?.path,
+  personalDir: () => join(app.getPath('userData'), 'snippets'),
 })
 
 export const driftService = new DriftService({
@@ -419,6 +425,13 @@ async function filesCall<T>(call: () => Promise<T>): Promise<T> {
     if (error instanceof UnsafePathError)
       throw new IpcFailure('forbidden', `Path not allowed (${error.reason}).`)
     if (error instanceof SecretsInputError) throw new IpcFailure('invalid-input', error.message)
+    if (error instanceof SnippetError)
+      throw new IpcFailure(
+        error.reason === 'not-found' || error.reason === 'no-project'
+          ? 'not-found'
+          : 'invalid-input',
+        error.message,
+      )
     if (error instanceof ConfigWriteError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof RunInputError) throw new IpcFailure('invalid-input', error.message)
     if (error instanceof CheckInputError) throw new IpcFailure('invalid-input', error.message)
@@ -603,6 +616,11 @@ export const ipcImplementation: IpcImplementation = {
     measureNow: () => monitorService.tick(),
   },
 
+  snippets: {
+    list: () => filesCall(() => snippetService.list()),
+    save: (request) => filesCall(() => snippetService.save(request)),
+    remove: ({ id }) => filesCall(() => snippetService.remove(id)),
+  },
   drift: {
     state: () => filesCall(() => driftService.state()),
     check: ({ index }) => filesCall(() => driftService.checkNow(index)),
