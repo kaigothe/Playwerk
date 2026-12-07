@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Git – Verlauf</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@600&amp;display=swap">
+<style>
+body{margin:0;background:#0f1115}
+a{color:#3fb8af}a:hover{color:#6fd3cb}
+button{font:inherit;color:inherit}
+input,textarea{font:inherit}
+</style>
+</helmet>
+<div style="width: 100%; height: 900px; display: flex; flex-direction: column; background: #0f1115; color: #e6e8eb; font-family: Inter, system-ui, sans-serif; font-size: 13px; overflow: hidden">
+
+<header style="height: 40px; flex-shrink: 0; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: #0b0d10; border-bottom: 1px solid #262c36">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 120 120"><path d="M22 28C22 54 34 60 52 60" fill="none" stroke="#e6e8eb" stroke-width="13" stroke-linecap="round"></path><circle cx="22" cy="24" r="14" fill="#e6e8eb"></circle><rect x="54" y="44" width="54" height="32" rx="9" fill="#3fb8af"></rect><circle cx="94" cy="60" r="7" fill="#ef4b4b"></circle></svg>
+<b style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600">Playwerk<span style="color: #ef4b4b">.</span></b>
+<span style="color: #8b93a1">homelab-infra · Git · Verlauf</span>
+<div style="flex: 1"></div>
+<span style="color: #8b93a1">Ziel-Host:</span><span style="padding: 4px 10px; border: 1px solid #262c36; border-radius: 6px; background: #161a21">alle ▾</span>
+<span style="padding: 6px 12px; border-radius: 6px; border: 1px solid #3fb8af; color: #3fb8af; font-weight: 500">Check (--diff)</span>
+<span style="padding: 6px 12px; border-radius: 6px; background: #3fb8af; color: #0b0d10; font-weight: 600">▶ Ausführen</span>
+</header>
+
+<div style="flex: 1; display: flex; min-height: 0">
+
+<nav aria-label="Ansichten" style="width: 52px; flex-shrink: 0; background: #0b0d10; border-right: 1px solid #262c36; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 0">
+<span title="Projekt" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg></span>
+<span title="Editor" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6M10 13l-2 2 2 2M14 13l2 2-2 2"></path></svg></span>
+<span title="Git (neu)" aria-current="page" style="position: relative; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #23303a; color: #e6e8eb"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="5" r="2"></circle><circle cx="6" cy="19" r="2"></circle><circle cx="18" cy="7" r="2"></circle><path d="M6 7v10M18 9c0 5-6 4-11.5 8.5"></path></svg><span style="position: absolute; left: -6px; top: 10px; width: 3px; height: 20px; border-radius: 2px; background: #3fb8af"></span></span>
+<span title="Inventar" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="1.5"></rect><rect x="3" y="13" width="18" height="7" rx="1.5"></rect><path d="M7 7.5h.01M7 16.5h.01"></path></svg></span>
+<span title="Variablen" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4c-2 3-2 13 0 16M16 4c2 3 2 13 0 16M10 9l4 6M14 9l-4 6"></path></svg></span>
+<span title="Module" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"></path><path d="M4 7.5l8 4.5 8-4.5M12 12v9"></path></svg></span>
+<span title="Baukasten" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="8" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect><rect x="13" y="13" width="8" height="8" rx="1.5"></rect></svg></span>
+<span title="Ausführen" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4l12 8-12 8z"></path></svg></span>
+<span title="Terminal" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 9l3 3-3 3M12 15h5"></path></svg></span>
+<span title="Vault" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span>
+<div style="flex: 1"></div>
+<span title="Einstellungen" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #8b93a1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></span>
+</nav>
+
+<main style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+
+<div style="height: 56px; flex-shrink: 0; display: flex; border-bottom: 1px solid #262c36; background: #161a21">
+<button type="button" style="width: 260px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border: 0; border-right: 1px solid #262c36; background: transparent; text-align: left; cursor: pointer">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b93a1" stroke-width="1.8"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"></path><path d="M5 17a3 3 0 0 1 3-3h11"></path></svg>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; color: #8b93a1">Repository</span><b style="font-weight: 600">homelab-infra</b></span>
+<span style="color: #8b93a1">▾</span>
+</button>
+<a href="Branches.dc.html" style="width: 280px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-right: 1px solid #262c36; color: #e6e8eb; text-decoration: none">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b93a1" stroke-width="1.8"><circle cx="6" cy="5" r="2"></circle><circle cx="6" cy="19" r="2"></circle><circle cx="18" cy="7" r="2"></circle><path d="M6 7v10M18 9c0 5-6 4-11.5 8.5"></path></svg>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; color: #8b93a1">Aktueller Branch</span><b style="font-weight: 600">feature/nginx-tls</b></span>
+<span style="color: #8b93a1">▾</span>
+</a>
+<button type="button" style="width: 260px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border: 0; border-right: 1px solid #262c36; background: transparent; text-align: left; cursor: pointer">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3fb8af" stroke-width="1.8"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Push nach origin</span><span style="font-size: 11px; color: #8b93a1">Zuletzt abgerufen vor 5 Minuten</span></span>
+<span style="padding: 2px 7px; border-radius: 10px; background: #23303a; color: #3fb8af; font-size: 11px; font-weight: 600">↑1</span>
+</button>
+<div style="flex: 1"></div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 0 16px; color: #8b93a1; font-size: 12px">
+<span style="width: 8px; height: 8px; border-radius: 4px; background: #f0a35e"></span>Umgebung: <b style="color: #f0a35e; font-weight: 600">staging</b>
+</div>
+</div>
+
+<div style="flex: 1; min-height: 0; display: flex">
+
+<section aria-label="Verlauf" style="width: 340px; flex-shrink: 0; display: flex; flex-direction: column; border-right: 1px solid #262c36">
+<div role="tablist" style="display: flex; border-bottom: 1px solid #262c36">
+<a href="Main.dc.html" role="tab" aria-selected="false" style="flex: 1; padding: 10px 0; text-align: center; color: #8b93a1; text-decoration: none; border-bottom: 2px solid transparent">Änderungen <span style="margin-left: 4px; padding: 1px 6px; border-radius: 8px; background: #1d232c; font-size: 11px">5</span></a>
+<span role="tab" aria-selected="true" style="flex: 1; padding: 10px 0; text-align: center; font-weight: 600; border-bottom: 2px solid #3fb8af">Verlauf</span>
+</div>
+<div style="padding: 8px 14px; border-bottom: 1px solid #262c36">
+<input type="search" aria-label="Commits filtern" placeholder="Commits filtern (Text, Autor, SHA)" style="width: 100%; height: 30px; box-sizing: border-box; padding: 0 10px; border: 1px solid #262c36; border-radius: 6px; background: #161a21; color: #e6e8eb; font-size: 12px">
+</div>
+<div style="flex: 1; overflow-y: auto">
+<sc-for list="{{commits}}" as="c" hint-placeholder-count="7">
+<button type="button" onClick="{{c.pick}}" style="{{c.rowStyle}}">
+<span style="display: flex; align-items: center; gap: 6px"><span style="flex: 1; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.title}}</span>
+<sc-if value="{{c.unpushed}}" hint-placeholder-val="{{false}}"><span title="Noch nicht gepusht" style="padding: 1px 6px; border-radius: 8px; background: #23303a; color: #3fb8af; font-size: 10px; font-weight: 600">↑</span></sc-if>
+<sc-if value="{{c.tag}}" hint-placeholder-val="{{false}}"><span style="padding: 1px 6px; border-radius: 8px; border: 1px solid #3fb8af; color: #3fb8af; font-size: 10px">{{c.tag}}</span></sc-if>
+</span>
+<span style="display: flex; align-items: center; gap: 6px; color: #8b93a1; font-size: 11px"><span style="width: 16px; height: 16px; border-radius: 8px; background: #2a8a83; color: #e6e8eb; font-size: 8px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{c.ini}}</span>{{c.author}} · {{c.when}}</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<section aria-label="Commit" style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<div style="flex-shrink: 0; padding: 14px 18px; border-bottom: 1px solid #262c36; background: #161a21; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: flex-start; gap: 12px">
+<h1 style="flex: 1; margin: 0; font-size: 16px; font-weight: 600">{{sel.title}}</h1>
+<button type="button" style="padding: 5px 10px; border: 1px solid #262c36; border-radius: 6px; background: transparent; font-size: 12px; cursor: pointer">SHA kopieren</button>
+<button type="button" style="padding: 5px 10px; border: 1px solid #262c36; border-radius: 6px; background: transparent; font-size: 12px; cursor: pointer">Rückgängig machen…</button>
+</div>
+<p style="margin: 0; color: #b8bfca; line-height: 1.5">{{sel.body}}</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; color: #8b93a1; font-size: 12px">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 18px; border-radius: 9px; background: #2a8a83; color: #e6e8eb; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{sel.ini}}</span>{{sel.author}}</span>
+<span style="font-family: 'JetBrains Mono', monospace">{{sel.sha}}</span>
+<span>{{sel.files}} Dateien</span>
+<span><b style="color: #4cc38a">+{{sel.add}}</b> <b style="color: #ef6b6b">−{{sel.del}}</b></span>
+<span style="display: flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 10px; background: rgba(76,195,138,0.10); color: #4cc38a">✓ {{sel.run}}</span>
+</div>
+</div>
+
+<div style="flex: 1; min-height: 0; display: flex">
+<div style="width: 260px; flex-shrink: 0; border-right: 1px solid #262c36; overflow-y: auto; font-size: 12px">
+<div style="display: flex; align-items: center; gap: 8px; padding: 7px 14px; background: #23303a"><span style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"><span style="color: #8b93a1">host_vars/</span>web01.yml</span><span style="width: 16px; height: 16px; border-radius: 4px; background: #f0a35e; color: #0b0d10; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">M</span></div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 7px 14px"><span style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"><span style="color: #8b93a1">files/certs/</span>web01.pem</span><span style="width: 16px; height: 16px; border-radius: 4px; background: #4cc38a; color: #0b0d10; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">A</span></div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 7px 14px"><span style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"><span style="color: #8b93a1">group_vars/staging/</span>vault.yml</span><span style="width: 16px; height: 16px; border-radius: 4px; background: #f0a35e; color: #0b0d10; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">M</span></div>
+</div>
+<div style="flex: 1; min-width: 0; overflow: auto; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 20px">
+<div style="display: flex; background: #161d26; color: #8b93a1"><span style="width: 104px; flex-shrink: 0"></span><span style="white-space: pre">@@ -1,6 +1,8 @@</span></div>
+<div style="display: flex"><span style="width: 44px; padding-right: 8px; text-align: right; color: #8b93a1">1</span><span style="width: 44px; padding-right: 8px; text-align: right; color: #8b93a1; border-right: 1px solid #262c36">1</span><span style="width: 20px; text-align: center"></span><span style="white-space: pre">ansible_host: 10.0.20.11</span></div>
+<div style="display: flex"><span style="width: 44px; padding-right: 8px; text-align: right; color: #8b93a1">2</span><span style="width: 44px; padding-right: 8px; text-align: right; color: #8b93a1; border-right: 1px solid #262c36">2</span><span style="width: 20px; text-align: center"></span><span style="white-space: pre">ansible_user: deploy</span></div>
+<div style="display: flex; background: rgba(239,75,75,0.12)"><span style="width: 44px; padding-right: 8px; text-align: right; color: #8b93a1">3</span><span style="width: 44px; padding-right: 8px; text-align: right; color: #8b93a1; border-right: 1px solid #262c36"></span><span style="width: 20px; text-align: center; color: #ef6b6b">−</span><span style="white-space: pre">nginx_tls_enabled: false</span></div>
+<div style="display: flex; background: rgba(76,195,138,0.12)"><span style="width: 44px; padding-right: 8px; text-align: right; color: #8b93a1"></span><span style="width: 44px; padding-right: 8px; text-align: right; color: #8b93a1; border-right: 1px solid #262c36">3</span><span style="width: 20px; text-align: center; color: #4cc38a">+</span><span style="white-space: pre">nginx_tls_enabled: true</span></div>
+<div style="display: flex; background: rgba(76,195,138,0.12)"><span style="width: 44px; padding-right: 8px; text-align: right; color: #8b93a1"></span><span style="width: 44px; padding-right: 8px; text-align: right; color: #8b93a1; border-right: 1px solid #262c36">4</span><span style="width: 20px; text-align: center; color: #4cc38a">+</span><span style="white-space: pre">nginx_tls_cert: "{{certLookup}}"</span></div>
+<div style="display: flex; background: rgba(76,195,138,0.12)"><span style="width: 44px; padding-right: 8px; text-align: right; color: #8b93a1"></span><span style="width: 44px; padding-right: 8px; text-align: right; color: #8b93a1; border-right: 1px solid #262c36">5</span><span style="width: 20px; text-align: center; color: #4cc38a">+</span><span style="white-space: pre">nginx_tls_key: "{{keyRef}}"</span></div>
+<div style="display: flex"><span style="width: 44px; padding-right: 8px; text-align: right; color: #8b93a1">4</span><span style="width: 44px; padding-right: 8px; text-align: right; color: #8b93a1; border-right: 1px solid #262c36">6</span><span style="width: 20px; text-align: center"></span><span style="white-space: pre">backup_enabled: true</span></div>
+<div style="display: flex"><span style="width: 44px; padding-right: 8px; text-align: right; color: #8b93a1">5</span><span style="width: 44px; padding-right: 8px; text-align: right; color: #8b93a1; border-right: 1px solid #262c36">7</span><span style="width: 20px; text-align: center"></span><span style="white-space: pre">monitoring_node_exporter: true</span></div>
+</div>
+</div>
+</section>
+
+</div>
+</main>
+</div>
+
+<footer style="height: 24px; flex-shrink: 0; display: flex; align-items: center; gap: 16px; padding: 0 12px; border-top: 1px solid #262c36; background: #0b0d10; color: #8b93a1; font-size: 11px">
+<span>⎇ feature/nginx-tls ↑1 ↓0</span><span>origin: github.com/kai/homelab-infra</span><div style="flex: 1"></div><span>git 2.39 · über die Ansible-Brücke</span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { selected: 0 };
+  }
+  renderVals() {
+    var self = this;
+    var data = [
+      { title: 'TLS für web01 aktiviert', body: 'Zertifikat liegt verschlüsselt im Vault, nginx_tls_enabled pro Host eingeschaltet.', author: 'Kai Gothe', ini: 'KG', when: 'vor 20 Min.', sha: 'a3f9c21', files: 3, add: 18, del: 1, run: 'Check auf staging ohne Änderungen · vor 15 Min.', unpushed: true },
+      { title: 'nginx: worker_processes aus dem Inventar', body: 'Der Wert kommt jetzt aus host_vars statt fest aus den defaults.', author: 'Kai Gothe', ini: 'KG', when: 'vor 2 Std.', sha: '7be04d9', files: 2, add: 4, del: 3, run: 'Run auf staging erfolgreich · vor 2 Std.' },
+      { title: "Merge branch 'feature/monitoring'", body: 'Node-Exporter und Prometheus-Ziele.', author: 'Kai Gothe', ini: 'KG', when: 'gestern', sha: '19d2e6a', files: 6, add: 112, del: 4, run: 'Run auf prod erfolgreich · gestern' },
+      { title: 'Rolle node_exporter angelegt', body: 'Systemd-Dienst, Firewall-Regel, Version als Variable.', author: 'Mia Berg', ini: 'MB', when: 'gestern', sha: 'c47aa10', files: 5, add: 98, del: 0, run: 'Check auf staging ohne Fehler · gestern' },
+      { title: 'group_vars/prod: Backup-Zeitplan', body: 'Backups nachts um 02:30 statt 00:00.', author: 'Kai Gothe', ini: 'KG', when: 'vor 3 Tagen', sha: 'e0b5f73', files: 1, add: 1, del: 1, run: 'Run auf prod erfolgreich · vor 3 Tagen' },
+      { title: 'Inventar nach YAML umgestellt', body: 'hosts.ini durch hosts.yml ersetzt, Gruppen unverändert.', author: 'Kai Gothe', ini: 'KG', when: 'vor 4 Tagen', sha: '5d1c8e2', files: 2, add: 41, del: 33, run: 'Check auf allen Hosts ohne Änderungen · vor 4 Tagen', tag: 'v0.3.0' },
+      { title: 'Erste Rollen: common, ssh-hardening', body: 'Grundausstattung für alle Server.', author: 'Kai Gothe', ini: 'KG', when: 'vor 1 Woche', sha: '0a9f4b6', files: 14, add: 286, del: 0, run: 'Run auf allen Hosts erfolgreich · vor 1 Woche' }
+    ];
+    var base = 'width: 100%; display: flex; flex-direction: column; gap: 4px; padding: 9px 14px; border: 0; border-bottom: 1px solid #1d232c; text-align: left; cursor: pointer; ';
+    var commits = data.map(function (c, i) {
+      return Object.assign({}, c, {
+        unpushed: !!c.unpushed,
+        tag: c.tag || false,
+        rowStyle: base + (self.state.selected === i ? 'background: #23303a;' : 'background: transparent;'),
+        pick: function () { self.setState({ selected: i }); }
+      });
+    });
+    return {
+      commits: commits,
+      sel: commits[this.state.selected],
+      certLookup: '{' + '{ vault_nginx_tls_cert }' + '}',
+      keyRef: '{' + '{ vault_nginx_tls_key }' + '}'
+    };
+  }
+}
+</script>
+</body>
+</html>

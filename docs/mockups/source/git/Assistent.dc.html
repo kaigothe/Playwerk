@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Git einrichten – Assistent</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@600&amp;display=swap">
+<style>
+body{margin:0;background:#0f1115}
+a{color:#3fb8af}a:hover{color:#6fd3cb}
+button{font:inherit;color:inherit}
+input{font:inherit}
+</style>
+</helmet>
+<div style="position: relative; width: 100%; height: 900px; overflow: hidden; background: #0f1115; color: #e6e8eb; font-family: Inter, system-ui, sans-serif; font-size: 13px">
+<sc-if value="{{remoteOnly}}" hint-placeholder-val="{{false}}"><dc-import name="Main" hint-size="100%,900px"></dc-import></sc-if>
+<sc-if value="{{initMode}}" hint-placeholder-val="{{true}}"><dc-import name="Leer" hint-size="100%,900px"></dc-import></sc-if>
+<div style="position: absolute; inset: 0; background: rgba(5,6,8,0.6)"></div>
+
+<div role="dialog" aria-modal="true" aria-labelledby="wiz-title" style="position: absolute; top: 90px; left: 50%; transform: translateX(-50%); width: 640px; max-width: calc(100% - 32px); display: flex; flex-direction: column; border: 1px solid #262c36; border-radius: 12px; background: #161a21; box-shadow: 0 24px 60px rgba(0,0,0,0.55)">
+
+<div style="display: flex; align-items: center; gap: 12px; padding: 18px 22px 14px">
+<h1 id="wiz-title" style="flex: 1; margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 18px; font-weight: 600">{{title}}</h1>
+<a href="{{closeHref}}" aria-label="Schließen" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 6px; color: #8b93a1; text-decoration: none">✕</a>
+</div>
+
+<ol aria-label="Schritte" style="display: flex; gap: 8px; margin: 0; padding: 0 22px 16px; list-style: none; border-bottom: 1px solid #262c36">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+<li style="flex: 1"><button type="button" onClick="{{s.go}}" aria-current="{{s.current}}" style="{{s.style}}"><span style="{{s.dotStyle}}">{{s.mark}}</span>{{s.label}}</button></li>
+</sc-for>
+</ol>
+
+<sc-if value="{{step1}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 14px; padding: 18px 22px">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 11px; color: #8b93a1">Projektordner (wird das Repository)</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">/Users/kai/Projekte/homelab-infra</span></div>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #8b93a1">Name des ersten Branches
+<input type="text" value="main" style="width: 200px; height: 32px; box-sizing: border-box; padding: 0 10px; border: 1px solid #262c36; border-radius: 6px; background: #0f1115; color: #e6e8eb; font-family: 'JetBrains Mono', monospace; font-size: 12px">
+</label>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label style="display: flex; align-items: center; gap: 8px"><input type="checkbox" checked style="accent-color: #3fb8af; margin: 0">.gitignore für Ansible-Projekte anlegen</label>
+<div style="margin-left: 22px; padding: 8px 10px; border-radius: 6px; background: #0f1115; font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.6; color: #b8bfca">*.retry · .vault_pass* · .venv/ · __pycache__/ · *.pyc · .DS_Store</div>
+<label style="display: flex; align-items: center; gap: 8px"><input type="checkbox" checked style="accent-color: #3fb8af; margin: 0">Git-Hook des Secret-Scanners installieren</label>
+<label style="display: flex; align-items: center; gap: 8px"><input type="checkbox" checked style="accent-color: #3fb8af; margin: 0">Ersten Commit mit allen Dateien anlegen</label>
+<div style="margin-left: 22px; display: flex; flex-direction: column; gap: 6px">
+<input type="text" aria-label="Commit-Nachricht" value="Erster Stand" style="height: 30px; box-sizing: border-box; padding: 0 10px; border: 1px solid #262c36; border-radius: 6px; background: #0f1115; color: #e6e8eb; font-size: 12px">
+<span style="display: flex; align-items: center; gap: 6px; color: #4cc38a; font-size: 12px">✓ Secret-Scanner: 38 Dateien geprüft, keine Funde</span>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px; background: #1d232c; color: #b8bfca; font-size: 12px">Autor: <b style="color: #e6e8eb; font-weight: 600">Kai Gothe</b> aus der globalen Git-Konfiguration<span style="flex: 1"></span><button type="button" style="padding: 0; border: 0; background: transparent; color: #3fb8af; font-size: 12px; cursor: pointer">Ändern</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{step2}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 14px; padding: 18px 22px">
+<p style="margin: 0; color: #b8bfca; line-height: 1.5">Verbinde das Repository mit einem leeren Repository auf GitHub, GitLab, Gitea oder einem eigenen Server. Du kannst das auch überspringen und später über „Remote verbinden“ nachholen.</p>
+<div style="display: flex; gap: 12px">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #8b93a1">Name
+<input type="text" value="origin" style="width: 110px; height: 32px; box-sizing: border-box; padding: 0 10px; border: 1px solid #262c36; border-radius: 6px; background: #0f1115; color: #e6e8eb; font-family: 'JetBrains Mono', monospace; font-size: 12px">
+</label>
+<label style="flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #8b93a1">URL (SSH oder HTTPS)
+<input type="text" value="git@github.com:kai/homelab-infra.git" style="height: 32px; box-sizing: border-box; padding: 0 10px; border: 1px solid #3fb8af; border-radius: 6px; background: #0f1115; color: #e6e8eb; font-family: 'JetBrains Mono', monospace; font-size: 12px; outline: none">
+</label>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<button type="button" onClick="{{check}}" style="height: 32px; padding: 0 12px; border: 1px solid #3fb8af; border-radius: 6px; background: transparent; color: #3fb8af; font-weight: 500; cursor: pointer">Verbindung prüfen</button>
+<sc-if value="{{checked}}" hint-placeholder-val="{{false}}"><span style="color: #4cc38a; font-size: 12px">✓ Erreichbar über deinen SSH-Schlüssel · Repository ist leer</span></sc-if>
+</div>
+<label style="display: flex; align-items: center; gap: 8px"><input type="checkbox" checked style="accent-color: #3fb8af; margin: 0">Branch <b style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500">main</b> hochladen und als Upstream setzen</label>
+<label style="display: flex; align-items: center; gap: 8px"><input type="checkbox" checked style="accent-color: #3fb8af; margin: 0">Pull per Rebase für dieses Repository (pull.rebase = true)</label>
+<div style="padding: 8px 10px; border-radius: 6px; background: #1d232c; color: #b8bfca; font-size: 12px; line-height: 1.5">Die Anmeldung läuft über deinen SSH-Agent oder den Credential-Helper von Git. Playwerk speichert keine Zugangsdaten.</div>
+</div>
+</sc-if>
+
+<sc-if value="{{step3}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 18px 22px">
+<sc-for list="{{summary}}" as="r" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 20px; height: 20px; border-radius: 10px; background: rgba(76,195,138,0.15); color: #4cc38a; font-size: 11px; display: flex; align-items: center; justify-content: center">✓</span><span style="flex: 1">{{r.text}}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8b93a1">{{r.detail}}</span></div>
+</sc-for>
+</div>
+</sc-if>
+
+<div style="display: flex; align-items: center; gap: 8px; padding: 14px 22px; border-top: 1px solid #262c36">
+<sc-if value="{{showBack}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{back}}" style="height: 34px; padding: 0 14px; border: 1px solid #262c36; border-radius: 6px; background: transparent; cursor: pointer">Zurück</button></sc-if>
+<span style="flex: 1"></span>
+<sc-if value="{{step2}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{skip}}" style="height: 34px; padding: 0 14px; border: 0; border-radius: 6px; background: transparent; color: #8b93a1; cursor: pointer">Später verbinden</button></sc-if>
+<sc-if value="{{notDone}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{next}}" style="height: 34px; padding: 0 16px; border: 0; border-radius: 6px; background: #3fb8af; color: #0b0d10; font-weight: 600; cursor: pointer">{{nextLabel}}</button></sc-if>
+<sc-if value="{{step3}}" hint-placeholder-val="{{false}}"><a href="Main.dc.html" style="height: 34px; padding: 0 16px; display: flex; align-items: center; border-radius: 6px; background: #3fb8af; color: #0b0d10; font-weight: 600; text-decoration: none">Zur Git-Ansicht</a></sc-if>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["Neu einrichten","Nur Remote verbinden"],"default":"Neu einrichten"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: undefined, checked: false, skipped: false };
+  }
+  renderVals() {
+    var self = this;
+    var remoteOnly = (this.props.mode ?? 'Neu einrichten') === 'Nur Remote verbinden';
+    var first = remoteOnly ? 2 : 1;
+    var step = this.state.step || first;
+    var labels = remoteOnly ? [null, 'Remote verbinden', 'Fertig'] : ['Repository anlegen', 'Remote verbinden', 'Fertig'];
+    var steps = [];
+    labels.forEach(function (label, i) {
+      if (!label) return;
+      var n = i + 1;
+      var done = n < step;
+      var cur = n === step;
+      steps.push({
+        label: label,
+        mark: done ? '✓' : String(steps.length + 1),
+        current: cur ? 'step' : 'false',
+        go: function () { if (n <= step) self.setState({ step: n }); },
+        style: 'width: 100%; display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 0; border-radius: 6px; text-align: left; cursor: pointer; font-size: 12px; ' + (cur ? 'background: #23303a; color: #e6e8eb; font-weight: 600;' : 'background: transparent; color: #8b93a1;'),
+        dotStyle: 'width: 20px; height: 20px; flex-shrink: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; ' + (done ? 'background: rgba(76,195,138,0.15); color: #4cc38a;' : cur ? 'background: #3fb8af; color: #0b0d10;' : 'background: #1d232c; color: #8b93a1;')
+      });
+    });
+    var skipped = this.state.skipped;
+    var summary = remoteOnly ? [] : [
+      { text: 'Repository im Projektordner angelegt', detail: 'main' },
+      { text: '.gitignore für Ansible-Projekte', detail: '6 Einträge' },
+      { text: 'Git-Hook des Secret-Scanners installiert', detail: 'pre-commit' },
+      { text: 'Erster Commit: „Erster Stand“', detail: '9c41e0b · 38 Dateien' }
+    ];
+    if (skipped) summary.push({ text: 'Remote übersprungen, später über „Remote verbinden“', detail: '' });
+    else summary = summary.concat([
+      { text: 'Remote origin verbunden', detail: 'github.com:kai/homelab-infra' },
+      { text: 'main hochgeladen und als Upstream gesetzt', detail: 'origin/main' }
+    ]);
+    return {
+      remoteOnly: remoteOnly,
+      initMode: !remoteOnly,
+      title: remoteOnly ? 'Remote verbinden' : 'Git einrichten',
+      closeHref: remoteOnly ? 'Main.dc.html' : 'Leer.dc.html',
+      steps: steps,
+      step1: step === 1, step2: step === 2, step3: step === 3,
+      notDone: step < 3,
+      showBack: step > first && step < 3,
+      checked: this.state.checked,
+      summary: summary,
+      nextLabel: step === 1 ? 'Repository anlegen' : 'Verbinden und hochladen',
+      next: function () { self.setState({ step: step + 1, skipped: false }); },
+      back: function () { self.setState({ step: step - 1 }); },
+      skip: function () { self.setState({ step: 3, skipped: true }); },
+      check: function () { self.setState({ checked: true }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
