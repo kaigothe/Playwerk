@@ -185,6 +185,39 @@ test('opens a terminal on a server, with the host key asked once and the output 
   }
 })
 
+test('a terminal opens from the host explorer and from the command palette, not only from the inventory', async ({
+  userDataDir,
+}) => {
+  const { server, port } = await startShellServer()
+  const sshDir = await mkdtemp(join(tmpdir(), 'playwerk-e2e-ssh-'))
+  const app = await launchApp(userDataDir, { PLAYWERK_TEST_SSH_DIR: sshDir })
+  try {
+    const page = await app.firstWindow()
+    await page.waitForLoadState('domcontentloaded')
+    await openProject(page, await terminalProject(port))
+
+    // From the host explorer (Variablen): the server chosen there.
+    await page.getByTestId('nav-variables').click()
+    await page.getByTestId('variables-host').selectOption('dev-box')
+    await page.getByTestId('variables-terminal').click()
+    await expect(page.getByTestId('host-key-dialog')).toBeVisible()
+    await page.getByTestId('host-key-accept').click()
+    await expect(page.getByTestId('terminal-tab-dev-box')).toHaveAttribute('data-state', 'open')
+    await expect(page.getByTestId('terminal-view')).toContainText('welcome to the test server')
+
+    // From the command palette: a second terminal on the same server. (In the terminal itself
+    // Ctrl+K belongs to the shell, so the focus is taken out of it first.)
+    await page.getByTestId('terminal-connected').click()
+    await page.keyboard.press('ControlOrMeta+k')
+    await page.getByTestId('palette-input').fill('Terminal dev-box')
+    await page.keyboard.press('Enter')
+    await expect(page.getByTestId('terminal-tab-dev-box')).toHaveCount(2)
+  } finally {
+    await app.close()
+    server.close()
+  }
+})
+
 test('a protected environment asks before a terminal opens', async ({ userDataDir }) => {
   const { server, port } = await startShellServer()
   const sshDir = await mkdtemp(join(tmpdir(), 'playwerk-e2e-ssh-'))

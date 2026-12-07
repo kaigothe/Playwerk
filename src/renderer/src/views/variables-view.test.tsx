@@ -8,6 +8,7 @@ import { useEditorStore } from '@renderer/stores/editor-store'
 import { useInventoryStore } from '@renderer/stores/inventory-store'
 import { useNavigationStore } from '@renderer/stores/navigation-store'
 import { useProjectStore } from '@renderer/stores/project-store'
+import { useTerminalStore } from '@renderer/stores/terminal-store'
 import { useVariablesStore } from '@renderer/stores/variables-store'
 import { VariablesView } from './variables-view'
 
@@ -115,6 +116,17 @@ describe('VariablesView', () => {
     )
     expect(within(row).getByTestId('variable-covered').textContent).toBe('1')
     expect(screen.getByTestId('variables-groups').textContent).toContain('all → web')
+  })
+
+  it('opens a terminal on the chosen host from the host explorer', async () => {
+    serve({ ok: true, value: { status: 'ok', resolution } })
+    useTerminalStore.setState({ tabs: [], activeKey: undefined })
+    useNavigationStore.getState().setSection('variables')
+    render(<VariablesView />)
+    await screen.findByTestId('variable-port')
+    await userEvent.click(screen.getByTestId('variables-terminal'))
+    expect(useTerminalStore.getState().tabs.map((tab) => tab.host)).toEqual(['web-1'])
+    expect(useNavigationStore.getState().section).toBe('terminal')
   })
 
   it('never shows an encrypted value, and marks an uncertain variable', async () => {
