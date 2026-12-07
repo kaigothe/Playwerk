@@ -6,6 +6,7 @@ import type {
   WorkspaceChange,
 } from '@shared/workspace'
 import type { Controller } from '../bridge/controller'
+import { addToGitignore, discardChanges } from '../git/discard'
 import { GitReader } from '../git/reader'
 import { readGitStatus } from '../git/status'
 import { writerFor, type GitWriter } from '../git/writer'
@@ -103,6 +104,18 @@ export class WorkspaceService {
   /** The reader for Git questions of the project that is open. */
   async gitReader(): Promise<GitReader> {
     return new GitReader(await this.deps.getController(), await this.root())
+  }
+
+  /** Takes back the changes of whole files; new ones go to the trash. */
+  async gitDiscard(paths: string[]): Promise<void> {
+    const root = await this.root()
+    const writer = await this.gitWriter()
+    await discardChanges(writer, root, paths, (rel) => this.trash(rel))
+  }
+
+  /** Adds a path to the project's `.gitignore`. */
+  async gitIgnore(path: string): Promise<void> {
+    await addToGitignore(await this.root(), path)
   }
 
   async gitStatus(): Promise<GitStatus> {

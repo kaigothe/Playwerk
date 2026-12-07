@@ -784,6 +784,8 @@ export const ipcImplementation: IpcImplementation = {
       filesCall(() =>
         workspace.gitWriter().then((writer) => writer.setIdentity({ name, email }, scope)),
       ),
+    discard: ({ paths }) => filesCall(() => workspace.gitDiscard(paths)),
+    ignore: ({ path }) => filesCall(() => workspace.gitIgnore(path)),
     changes: () => filesCall(() => workspace.gitReader().then((reader) => reader.changes())),
     diff: ({ path }) => filesCall(() => workspace.gitReader().then((reader) => reader.diff(path))),
     log: ({ skip }) => filesCall(() => workspace.gitReader().then((reader) => reader.log(skip))),
