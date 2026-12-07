@@ -728,7 +728,8 @@
       "variables": "Variables",
       "graph": "Graph",
       "facts": "Facts",
-      "library": "Library"
+      "library": "Library",
+      "compare": "Compare"
     },
     "factsLoad": "Collect facts",
     "factsRefresh": "Collect facts again",
@@ -1010,6 +1011,33 @@
       "host": "Server",
       "module": "Module",
       "goTo": "Go to"
+    }
+  },
+  "compare": {
+    "pickHost": "Pick a server on the left to compare it with another.",
+    "with": "compared with",
+    "other": "Other server",
+    "onlyDifferences": "Only differences",
+    "category": "Kind",
+    "all": "All kinds",
+    "cat": {
+      "variables": "Variables (from the files)",
+      "live": "Variables (from Ansible)",
+      "facts": "Facts"
+    },
+    "search": "Name or value …",
+    "loadLive": "Load values from Ansible",
+    "loadFacts": "Load facts",
+    "loading": "Reading …",
+    "summary": "{{different}} different, {{onlyLeft}} left only, {{onlyRight}} right only, {{same}} the same.",
+    "noDifferences": "No differences in this selection.",
+    "name": "Name",
+    "missing": "missing",
+    "problem": {
+      "no-inventory": "The project has no inventory.",
+      "vault-locked": "The inventory needs the vault: unlock it.",
+      "unknown-host": "The inventory has no such server.",
+      "failed": "The variables could not be read."
     }
   }
 }
