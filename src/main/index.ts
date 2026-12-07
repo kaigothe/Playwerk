@@ -5,6 +5,7 @@ import {
   ipcImplementation,
   monitorService,
   onSettingsChanged,
+  historyService,
   recordingService,
   terminalService,
 } from './ipc/implementation'
@@ -196,6 +197,10 @@ void app.whenReady().then(() => {
   // Open (and migrate or repair) the local database at start, so a problem shows up in the log early.
   try {
     getDatabase()
+    historyService.abandonUnfinished()
+    void historyService
+      .prune()
+      .catch((error: unknown) => log.warn('Pruning the run history failed', error))
     void recordingService
       .cleanup()
       .catch((error: unknown) => log.warn('Cleaning up recordings failed', error))

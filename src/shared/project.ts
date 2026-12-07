@@ -110,6 +110,8 @@ export interface UserSettings {
   autostart: boolean
   /** Days terminal recordings are kept before they are deleted. */
   recordingRetentionDays: number
+  /** Days the run history is kept before it is deleted. */
+  runHistoryDays: number
   /** Tell the user (a system notification) when a measured server's disk is almost full. On unless switched off. */
   monitorAlerts: boolean
 }

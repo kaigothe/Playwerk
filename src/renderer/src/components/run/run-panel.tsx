@@ -529,7 +529,8 @@ function Summary({ run }: { run: RunState }) {
   )
 }
 
-function LiveView({ run }: { run: RunState }) {
+/** The live view of a run; `readOnly` for a run from the history (nothing to stop, nothing to start). */
+export function LiveView({ run, readOnly = false }: { run: RunState; readOnly?: boolean }) {
   const { t } = useTranslation()
   const cancel = useRunStore((state) => state.cancel)
   const clear = useRunStore((state) => state.clear)
@@ -548,7 +549,7 @@ function LiveView({ run }: { run: RunState }) {
 
   const seconds = Math.round((run.finished?.durationMs ?? now - run.startedAt) / 1000)
   // After a check that went well, the same run can be started for real with one click.
-  const canRunForReal = run.options.mode === 'check' && outcome === 'success'
+  const canRunForReal = !readOnly && run.options.mode === 'check' && outcome === 'success'
 
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid="run-live">
@@ -570,7 +571,7 @@ function LiveView({ run }: { run: RunState }) {
             · {seconds} s
           </span>
         </p>
-        {running && (
+        {running && !readOnly && (
           <>
             <Busy label="" />
             <Button
@@ -604,7 +605,7 @@ function LiveView({ run }: { run: RunState }) {
         >
           {t(showLog ? 'run.showTasks' : 'run.showLog')}
         </Button>
-        {!running && (
+        {!running && !readOnly && (
           <Button size="sm" variant="ghost" onClick={clear} data-testid="run-new">
             {t('run.new')}
           </Button>

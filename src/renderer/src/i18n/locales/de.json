@@ -182,6 +182,9 @@
     "terminal": "Terminal",
     "retention": "Tage, die Aufzeichnungen aufbewahrt werden",
     "retentionHint": "Ältere Aufzeichnungen werden beim Start der App gelöscht.",
+    "history": "Run-Verlauf",
+    "historyDays": "Tage, die der Run-Verlauf aufbewahrt wird",
+    "historyHint": "Ältere Läufe werden nach jedem Lauf und beim Start der App gelöscht.",
     "monitor": "Auslastung",
     "monitorAlerts": "Benachrichtigen, wenn eine Festplatte fast voll ist",
     "monitorAlertsHint": "Bei mindestens 90 % einmal je Überschreitung, nur für gemessene Server.",
@@ -508,7 +511,8 @@
   "run": {
     "tab": {
       "run": "Ausführen",
-      "check": "Prüfen"
+      "check": "Prüfen",
+      "history": "Verlauf"
     },
     "running": "läuft",
     "cancel": "Abbrechen",
@@ -1069,6 +1073,54 @@
       "vault-locked": "Das Inventar braucht den Vault: entsperre ihn.",
       "unknown-host": "Diesen Server gibt es im Inventar nicht.",
       "failed": "Die Variablen ließen sich nicht lesen."
+    }
+  },
+  "history": {
+    "filter": {
+      "playbook": "Playbook",
+      "anyPlaybook": "Alle Playbooks",
+      "host": "Host",
+      "anyHost": "Alle Hosts",
+      "outcome": "Ergebnis",
+      "anyOutcome": "Alle Ergebnisse",
+      "mode": "Modus",
+      "anyMode": "Prüfen und Ausführen",
+      "period": "Zeitraum",
+      "anyTime": "Jederzeit",
+      "today": "Heute",
+      "week": "Letzte 7 Tage",
+      "month": "Letzte 30 Tage"
+    },
+    "outcome": {
+      "ok": "erfolgreich",
+      "failed": "Fehler",
+      "unreachable": "Host nicht erreichbar",
+      "aborted": "abgebrochen",
+      "running": "läuft"
+    },
+    "col": {
+      "started": "Start",
+      "playbook": "Playbook",
+      "mode": "Modus",
+      "outcome": "Ergebnis",
+      "duration": "Dauer",
+      "commit": "Commit",
+      "hosts": "Hosts"
+    },
+    "tick": "{{playbook}} zum Vergleichen markieren",
+    "compare": "Vergleichen",
+    "compareHint": "Zwei Läufe markieren, um zu sehen, was sich geändert hat.",
+    "empty": "Noch keine Läufe. Jeder Lauf und jede Prüfung landet hier.",
+    "failed": "Der Verlauf ließ sich nicht lesen.",
+    "back": "Zurück zur Liste",
+    "extraVars": "Extra-Variablen (nur Namen)",
+    "truncated": "Ereignisse gekürzt",
+    "remove": "Löschen",
+    "removeConfirm": "Diesen Lauf aus dem Verlauf löschen?",
+    "noDifferences": "Beide Läufe haben auf allen Hosts dasselbe Ergebnis.",
+    "diff": {
+      "task": "Task",
+      "host": "Host"
     }
   }
 }

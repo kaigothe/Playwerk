@@ -211,6 +211,36 @@ function TerminalSettings() {
   )
 }
 
+function HistorySettings() {
+  const { t } = useTranslation()
+  const days = useSettingsStore((state) => state.settings?.runHistoryDays ?? 90)
+  const update = useSettingsStore((state) => state.update)
+  return (
+    <div className="flex flex-col gap-2">
+      <h2 className="font-display text-base">{t('settings.history')}</h2>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="number"
+          min={1}
+          max={3650}
+          value={days}
+          onChange={(event) => {
+            const value = Number(event.target.value)
+            if (Number.isInteger(value) && value >= 1 && value <= 3650)
+              void update({ runHistoryDays: value })
+          }}
+          className="h-8 w-20 rounded-md border bg-background px-2"
+          data-testid="settings-history-days"
+        />
+        <span>
+          {t('settings.historyDays')}
+          <span className="block text-xs text-muted-foreground">{t('settings.historyHint')}</span>
+        </span>
+      </label>
+    </div>
+  )
+}
+
 function MonitorSettings() {
   const { t } = useTranslation()
   const alerts = useSettingsStore((state) => state.settings?.monitorAlerts !== false)
@@ -337,6 +367,7 @@ export function SettingsView() {
       <EditorSettings />
       <BackgroundSettings />
       <TerminalSettings />
+      <HistorySettings />
       <MonitorSettings />
 
       <AnsiblePath />

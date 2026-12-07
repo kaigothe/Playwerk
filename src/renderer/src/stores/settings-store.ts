@@ -16,6 +16,7 @@ type Patch = {
   autostart?: boolean
   monitorAlerts?: boolean
   recordingRetentionDays?: number
+  runHistoryDays?: number
 }
 
 interface SettingsState {

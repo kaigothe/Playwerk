@@ -10,6 +10,8 @@ import type { VaultService } from '../vault/service'
 import { createHash } from 'node:crypto'
 import { readdir, stat } from 'node:fs/promises'
 import type { HostsResult, ProjectFingerprint } from '@shared/run'
+import type { GitCommitInfo } from '../git/commit'
+import type { RunRecorder } from '../history/service'
 import { buildRunArgs, parseListHosts, parseTags, RunInputError } from './args'
 
 export { RunInputError }
@@ -33,6 +35,16 @@ export interface RunDeps {
   toolEnv: () => Promise<Record<string, string>>
   vault: Pick<VaultService, 'session'>
   callbackPluginsDir: string
+  /** Starts the record of a run in the history; without it nothing is kept. */
+  history?: (
+    options: RunOptions,
+    startedAt: number,
+    git: GitCommitInfo | undefined,
+  ) => Promise<RunRecorder | undefined>
+  /** The commit the project is at. */
+  gitCommit?: (root: string) => Promise<GitCommitInfo | undefined>
+  /** After a run's record is complete (the history is cleaned up here). */
+  recorded?: () => void
   /** Tells the user a run has ended while the window is in the background. */
   notify?: (summary: { title: string; body: string }) => void
 }
@@ -51,7 +63,7 @@ export class RunService {
 
   async start(
     options: RunOptions,
-    emit: (event: RunEvent) => void,
+    send: (event: RunEvent) => void,
     signal?: AbortSignal,
   ): Promise<void> {
     const root = await this.root()
@@ -67,12 +79,12 @@ export class RunService {
     const args = buildRunArgs(options, playbook, source)
 
     if (this.running) {
-      emit({ type: 'error', reason: 'busy', message: 'A run is already in progress.' })
+      send({ type: 'error', reason: 'busy', message: 'A run is already in progress.' })
       return
     }
     const tool = await this.deps.locateTool('ansible-playbook')
     if (!tool) {
-      emit({
+      send({
         type: 'error',
         reason: 'ansible-not-found',
         message: 'ansible-playbook was not found.',
@@ -82,6 +94,25 @@ export class RunService {
 
     this.running = true
     const startedAt = Date.now()
+    let recorder: RunRecorder | undefined
+    try {
+      // The record must never keep a run from starting: a problem with the database is logged, not fatal.
+      recorder = await this.deps.history?.(
+        options,
+        startedAt,
+        await this.deps.gitCommit?.(root).catch(() => undefined),
+      )
+    } catch {
+      recorder = undefined
+    }
+    const emit = (event: RunEvent) => {
+      try {
+        recorder?.add(event)
+      } catch {
+        recorder = undefined
+      }
+      send(event)
+    }
     emit({ type: 'started', startedAt })
     const controller = await this.deps.controller()
     try {
@@ -117,6 +148,7 @@ export class RunService {
       }
     } finally {
       this.running = false
+      this.deps.recorded?.()
     }
   }
 

@@ -49,6 +49,8 @@ import { SYSTEM_SAMPLE_COMMAND, parseSystemSample } from '@shared/system-info'
 import { TerminalService } from '../ssh/terminal-service'
 import { RecordingService } from '../ssh/recording'
 import { getDatabase, projectKey } from '../db/service'
+import { HistoryService } from '../history/service'
+import { readGitCommit } from '../git/commit'
 import { LibraryInputError, LibraryService } from '../library/service'
 import { InventoryEditor } from '../inventory/editor'
 import { InventoryInputError, InventoryService } from '../inventory/service'
@@ -73,6 +75,7 @@ function toUserSettings(stored: {
   autostart: boolean
   monitorAlerts: boolean
   recordingRetentionDays: number
+  runHistoryDays: number
 }): UserSettings {
   return {
     theme: stored.theme,
@@ -85,6 +88,7 @@ function toUserSettings(stored: {
     autostart: stored.autostart,
     monitorAlerts: stored.monitorAlerts,
     recordingRetentionDays: stored.recordingRetentionDays,
+    runHistoryDays: stored.runHistoryDays,
     ...(stored.ansibleBinDir && { ansibleBinDir: stored.ansibleBinDir }),
   }
 }
@@ -192,6 +196,17 @@ export function onSettingsChanged(listener: (stored: StoredSettings) => void): v
 
 // E2E tests keep known_hosts and ssh config in their own folder, never in the real ~/.ssh.
 const testSshDir = !app.isPackaged ? process.env['PLAYWERK_TEST_SSH_DIR'] : undefined
+
+const currentProjectKey = async () => {
+  const path = (await (await getProjects()).current())?.path
+  return path ? projectKey(path) : undefined
+}
+
+export const historyService = new HistoryService({
+  db: () => getDatabase(),
+  project: currentProjectKey,
+  retentionDays: async () => (await getSettings()).get().runHistoryDays,
+})
 
 export const recordingService = new RecordingService({
   db: () => getDatabase(),
@@ -309,6 +324,12 @@ const runService = new RunService({
   toolEnv: getToolEnv,
   vault: vaultService,
   callbackPluginsDir: callbackPluginsDir(),
+  history: (options, startedAt, git) => historyService.begin(options, startedAt, git),
+  gitCommit: async (root) => readGitCommit(await getController(), root),
+  recorded: () =>
+    void historyService
+      .prune()
+      .catch((error: unknown) => log.warn('Pruning the run history failed', error)),
   notify: ({ title, body }) => {
     // Only when nobody is looking at the window.
     if (BrowserWindow.getFocusedWindow() || !Notification.isSupported()) return
@@ -546,6 +567,11 @@ export const ipcImplementation: IpcImplementation = {
     measureNow: () => monitorService.tick(),
   },
 
+  history: {
+    list: (filter) => filesCall(() => historyService.list(filter)),
+    detail: ({ id }) => filesCall(() => historyService.detail(id)),
+    remove: ({ id }) => filesCall(() => historyService.remove(id)),
+  },
   recordings: {
     list: ({ host }) => filesCall(() => recordingService.list(host)),
     read: ({ id }) => filesCall(() => recordingService.read(id)),
@@ -743,6 +769,7 @@ export const ipcImplementation: IpcImplementation = {
       autostart,
       monitorAlerts,
       recordingRetentionDays,
+      runHistoryDays,
     }) => {
       const settings = await getSettings()
       if (ansibleBinDir) {
@@ -762,6 +789,7 @@ export const ipcImplementation: IpcImplementation = {
         ...(autostart !== undefined && { autostart }),
         ...(monitorAlerts !== undefined && { monitorAlerts }),
         ...(recordingRetentionDays !== undefined && { recordingRetentionDays }),
+        ...(runHistoryDays !== undefined && { runHistoryDays }),
         // null removes the setting, undefined leaves it alone.
         ...(ansibleBinDir !== undefined && { ansibleBinDir: ansibleBinDir ?? undefined }),
       })

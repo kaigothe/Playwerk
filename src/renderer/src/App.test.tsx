@@ -158,6 +158,7 @@ describe('App', () => {
         autostart: false,
         monitorAlerts: true,
         recordingRetentionDays: 90,
+        runHistoryDays: 90,
       },
     })
     render(<App />)

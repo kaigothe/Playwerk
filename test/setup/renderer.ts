@@ -74,6 +74,11 @@ const playwerk: IpcClient & PlatformApi = {
   git: {
     status: () => Promise.resolve({ ok: true, value: { isRepo: false, files: {}, dirtyDirs: [] } }),
   },
+  history: {
+    list: () => Promise.resolve({ ok: true, value: { runs: [], playbooks: [], hosts: [] } }),
+    detail: () => Promise.resolve({ ok: true, value: { status: 'gone' } }),
+    remove: () => Promise.resolve({ ok: true, value: undefined }),
+  },
   vault: {
     status: () => Promise.resolve({ ok: true, value: { ids: [], storage: 'keychain' } }),
     unlock: () => Promise.resolve({ ok: true, value: { status: 'verified' } }),
@@ -182,6 +187,7 @@ const playwerk: IpcClient & PlatformApi = {
           autostart: false,
           monitorAlerts: true,
           recordingRetentionDays: 90,
+          runHistoryDays: 90,
         },
       }),
     update: () =>
@@ -198,6 +204,7 @@ const playwerk: IpcClient & PlatformApi = {
           autostart: false,
           monitorAlerts: true,
           recordingRetentionDays: 90,
+          runHistoryDays: 90,
         },
       }),
   },

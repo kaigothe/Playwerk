@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckPanel } from '@renderer/components/run/check-panel'
+import { HistoryPanel } from '@renderer/components/run/history-panel'
 import { RunPanel } from '@renderer/components/run/run-panel'
 import { cn } from '@renderer/lib/utils'
 import { useRunStore } from '@renderer/stores/run-store'
@@ -40,7 +41,7 @@ export function RunView() {
       <div className="flex items-center gap-4 border-b px-3 py-2">
         <h1 className="font-display text-lg">{t('nav.run')}</h1>
         <div role="tablist" aria-label={t('nav.run')} className="flex gap-1">
-          {(['run', 'check'] as const).map((id) => (
+          {(['run', 'check', 'history'] as const).map((id) => (
             <button
               key={id}
               type="button"
@@ -65,7 +66,7 @@ export function RunView() {
           ))}
         </div>
       </div>
-      {tab === 'run' ? <RunPanel /> : <CheckPanel />}
+      {tab === 'run' ? <RunPanel /> : tab === 'check' ? <CheckPanel /> : <HistoryPanel />}
     </section>
   )
 }
