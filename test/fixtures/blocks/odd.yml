@@ -1,0 +1,24 @@
+- hosts: all
+  gather_facts: false
+  vars:
+    common: &common
+      mode: "0644"
+      owner: root
+  tasks:
+      - name: Four-space indent
+        ansible.builtin.file:
+            path: /tmp/a
+            state: touch
+            <<: *common
+
+      - {name: Flow style, ansible.builtin.debug: {msg: flow}}
+
+      - name: Anchored item &x
+        ansible.builtin.debug:
+          msg: "{{ secret }}"
+        vars:
+          secret: !vault |
+            $ANSIBLE_VAULT;1.1;AES256
+            6162636465666768
+      - ansible.builtin.ping:
+      - "just a string"

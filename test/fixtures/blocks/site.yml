@@ -1,0 +1,73 @@
+---
+# A playbook with the usual parts.
+- name: Web servers
+  hosts: webservers
+  become: true
+  vars:
+    http_port: 8080
+
+  pre_tasks:
+    - name: Update the cache
+      ansible.builtin.apt:
+        update_cache: true
+      when: ansible_os_family == "Debian"
+
+  roles:
+    - common
+
+  tasks:
+    # Install what we need
+    - name: Install packages
+      ansible.builtin.package:
+        name:
+          - nginx
+          - curl
+        state: present
+
+    - name: Write the config
+      ansible.builtin.template:
+        src: site.conf.j2
+        dest: /etc/nginx/conf.d/site.conf   # the main file
+        mode: "0644"
+      notify: Restart nginx
+
+    - name: Careful part
+      block:
+        - name: Try it
+          ansible.builtin.command: /usr/bin/true
+          changed_when: false
+        - name: Then this
+          ansible.builtin.debug:
+            msg: >-
+              A folded message
+              over two lines
+      rescue:
+        - name: Recover
+          ansible.builtin.debug:
+            msg: recovered
+      always:
+        - name: Always
+          ansible.builtin.debug:
+            msg: done
+
+    - name: More tasks
+      ansible.builtin.include_tasks: more.yml
+
+    - name: Script
+      ansible.builtin.shell: |
+        echo one
+        echo two
+      args:
+        executable: /bin/bash
+
+  handlers:
+    - name: Restart nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted
+
+- name: Database
+  hosts: dbservers
+  tasks:
+    - name: Ping
+      ansible.builtin.ping:

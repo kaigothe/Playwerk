@@ -1,0 +1,12 @@
+---
+# tasks file of a role
+- name: First
+  ansible.builtin.debug:
+    msg: one
+
+- name: Second
+  ansible.builtin.debug:
+    msg: two
+- name: Third (no empty line before)
+  ansible.builtin.debug:
+    msg: three
