@@ -104,6 +104,8 @@ export type GitRead<T> = ({ status: 'ok' } & T) | { status: 'no-repo' | 'no-git'
 export interface GitOverview {
   /** Something is half done and waits for the user. */
   operation?: 'merge' | 'rebase' | 'cherry-pick'
+  /** Which commit of a rebase is being applied (`step` of `total`). */
+  progress?: { step: number; total: number }
   branches: BranchInfo[]
   remotes: RemoteInfo[]
   stashes: StashInfo[]

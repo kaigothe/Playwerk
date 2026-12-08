@@ -4,6 +4,7 @@ import { registerAppliesHover } from './applies-hover'
 import { registerDocHover } from './doc-hover'
 import { registerLspProviders } from './lsp-providers'
 import { registerSnippetProvider } from './snippet-provider'
+import { registerConflictLenses } from './conflict-lens'
 import { registerVaultLenses } from './vault-lens'
 import { installStyleShim } from './style-shim'
 import { darkTheme, DARK_THEME, lightTheme, LIGHT_THEME } from './themes'
@@ -57,6 +58,7 @@ export function loadMonaco(): Promise<MonacoApi> {
     registerDocHover(monaco as unknown as MonacoApi)
     registerAppliesHover(monaco as unknown as MonacoApi)
     registerVaultLenses(monaco as unknown as MonacoApi)
+    registerConflictLenses(monaco as unknown as MonacoApi)
 
     monaco.editor.defineTheme(DARK_THEME, darkTheme)
     monaco.editor.defineTheme(LIGHT_THEME, lightTheme)

@@ -15,6 +15,7 @@ import {
   switchBranch,
   type SwitchChanges,
 } from '../git/branches'
+import { abortOperation, continueOperation, markResolved, mergeBranch } from '../git/operations'
 import { checkRemote, connectRemote, type ConnectRequest } from '../git/remote'
 import { setupInfo, setupRepository, type SetupDeps, type SetupRequest } from '../git/setup'
 import { commitFiles, undoLastCommit, type CommitRequest } from '../git/committer'
@@ -141,6 +142,22 @@ export class WorkspaceService {
 
   async gitRevert(sha: string): Promise<string> {
     return revertCommit(await this.gitWriter(), sha)
+  }
+
+  async gitMarkResolved(paths: string[]) {
+    await markResolved(await this.gitWriter(), paths)
+  }
+
+  async gitContinue() {
+    return continueOperation(await this.gitWriter())
+  }
+
+  async gitAbort() {
+    await abortOperation(await this.gitWriter())
+  }
+
+  async gitMerge(name: string) {
+    return mergeBranch(await this.gitWriter(), name)
   }
 
   async gitSetupInfo() {

@@ -134,6 +134,20 @@
   }
 }
 
+/* The two parts and the marker lines of a merge or rebase conflict in the editor. */
+.playwerk-conflict-marker {
+  background: color-mix(in srgb, var(--color-warning, #d97706) 25%, transparent);
+}
+.playwerk-conflict-upper {
+  background: color-mix(in srgb, var(--color-info, #2563eb) 14%, transparent);
+}
+.playwerk-conflict-base {
+  background: color-mix(in srgb, var(--color-muted-foreground, #888) 14%, transparent);
+}
+.playwerk-conflict-lower {
+  background: color-mix(in srgb, var(--color-success, #16a34a) 14%, transparent);
+}
+
 /* Lines of `#|` documentation in the editor: quieter than code. */
 .playwerk-doc-line {
   font-style: italic;

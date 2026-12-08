@@ -6,7 +6,7 @@ export type SwitchChanges = 'park' | 'carry'
 const PARK_PREFIX = 'playwerk:'
 
 /** A branch name Git accepts, checked by Git itself (`check-ref-format --branch`). */
-async function checkedName(writer: GitWriter, name: string): Promise<string> {
+export async function checkedName(writer: GitWriter, name: string): Promise<string> {
   const trimmed = name.trim()
   if (
     trimmed === '' ||

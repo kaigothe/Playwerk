@@ -134,9 +134,37 @@ function Row({
               {letter}
             </span>
           </button>
+          {change.kind === 'conflicted' && (
+            <>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => openInEditor(change.path)}
+                data-testid="change-conflict-open"
+              >
+                {t('gitView.changes.openInEditor')}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => run(() => useGitStore.getState().markResolved([change.path]))}
+                data-testid="change-resolved-button"
+              >
+                {t('gitView.conflict.markResolved')}
+              </Button>
+            </>
+          )}
         </li>
       </ContextMenuTrigger>
       <ContextMenuContent>
+        {change.kind === 'conflicted' && (
+          <ContextMenuItem
+            onSelect={() => run(() => useGitStore.getState().markResolved([change.path]))}
+            data-testid="change-resolved"
+          >
+            {t('gitView.conflict.markResolved')}
+          </ContextMenuItem>
+        )}
         <ContextMenuItem
           disabled={change.kind === 'deleted'}
           onSelect={() => openInEditor(change.path)}
@@ -192,7 +220,7 @@ export function ChangeList() {
     )
   }
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-40 flex-1 flex-col">
       <div className="flex items-center gap-2 border-b px-3 py-1.5 text-sm">
         <input
           type="checkbox"
@@ -218,9 +246,11 @@ export function ChangeList() {
         </Button>
       </div>
       <ul className="min-h-0 flex-1 overflow-auto" data-testid="change-list">
-        {changes.map((change) => (
-          <Row key={change.path} change={change} onDiscard={setDiscarding} />
-        ))}
+        {[...changes]
+          .sort((a, b) => Number(b.kind === 'conflicted') - Number(a.kind === 'conflicted'))
+          .map((change) => (
+            <Row key={change.path} change={change} onDiscard={setDiscarding} />
+          ))}
       </ul>
       <DiscardDialog changes={discarding} onClose={() => setDiscarding(undefined)} />
     </div>

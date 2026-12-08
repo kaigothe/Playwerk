@@ -448,7 +448,8 @@
       "deleteForce": "Delete anyway",
       "parkedBanner": "Changes are parked on this branch.",
       "restore": "Restore",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "merge": "Merge into the current branch"
     },
     "setup": {
       "title": "Set up a Git repository",
@@ -494,6 +495,17 @@
         "hook": "Secret hook set up",
         "commit": "First commit made"
       }
+    },
+    "conflict": {
+      "mine": "Take mine",
+      "theirs": "Take theirs",
+      "both": "Take both",
+      "progress": "Commit {{step}} of {{total}}.",
+      "open": "{{count}} file(s) with conflicts.",
+      "none": "All conflicts resolved.",
+      "continue": "Continue",
+      "abort": "Cancel",
+      "markResolved": "Mark as resolved"
     }
   },
   "editor": {

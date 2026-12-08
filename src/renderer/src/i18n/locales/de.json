@@ -448,7 +448,8 @@
       "deleteForce": "Trotzdem löschen",
       "parkedBanner": "Auf diesem Branch liegen geparkte Änderungen.",
       "restore": "Wiederherstellen",
-      "cancel": "Abbrechen"
+      "cancel": "Abbrechen",
+      "merge": "In den aktuellen Branch mergen"
     },
     "setup": {
       "title": "Git-Repository einrichten",
@@ -494,6 +495,17 @@
         "hook": "Geheimnis-Hook eingerichtet",
         "commit": "Erster Commit gemacht"
       }
+    },
+    "conflict": {
+      "mine": "Meine übernehmen",
+      "theirs": "Ihre übernehmen",
+      "both": "Beide übernehmen",
+      "progress": "Commit {{step}} von {{total}}.",
+      "open": "{{count}} Datei(en) mit Konflikten.",
+      "none": "Alle Konflikte gelöst.",
+      "continue": "Weiter",
+      "abort": "Abbrechen",
+      "markResolved": "Als gelöst markieren"
     }
   },
   "editor": {

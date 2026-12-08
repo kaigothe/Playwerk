@@ -62,6 +62,11 @@ interface GitState {
   renameBranch: (from: string, to: string) => Promise<CommitFailure | undefined>
   deleteBranch: (name: string, force: boolean) => Promise<CommitFailure | undefined>
   restoreParked: () => Promise<CommitFailure | undefined>
+  /** Merge, rebase or cherry-pick that waits (M6-11): tell Git a file is resolved, go on, cancel. */
+  markResolved: (paths: string[]) => Promise<CommitFailure | undefined>
+  continueOperation: () => Promise<CommitFailure | undefined>
+  abortOperation: () => Promise<CommitFailure | undefined>
+  mergeBranch: (name: string) => Promise<CommitFailure | undefined>
   scan: () => Promise<void>
   /** Commits the ticked files; the error is the reason code (`hook`, `no-identity` …) with Git's words. */
   commit: (message: {
@@ -94,6 +99,8 @@ const none = {
   findings: undefined,
   committed: undefined,
 }
+
+let loadCount = 0
 
 export const useGitStore = create<GitState>()((set, get) => {
   const loadDiff = async (path: string | undefined): Promise<void> => {
@@ -164,6 +171,10 @@ export const useGitStore = create<GitState>()((set, get) => {
     deleteBranch: (name, force) =>
       afterBranchCall(window.playwerk.git.deleteBranch({ name, force })),
     restoreParked: () => afterBranchCall(window.playwerk.git.restoreParked()),
+    markResolved: (paths) => afterBranchCall(window.playwerk.git.markResolved({ paths })),
+    continueOperation: () => afterBranchCall(window.playwerk.git.continueOperation()),
+    abortOperation: () => afterBranchCall(window.playwerk.git.abortOperation()),
+    mergeBranch: (name) => afterBranchCall(window.playwerk.git.mergeBranch({ name })),
     async scan() {
       const paths = get()
         .changes.filter((change) => !get().unchecked[change.path] && change.kind !== 'deleted')
@@ -205,8 +216,12 @@ export const useGitStore = create<GitState>()((set, get) => {
       await get().load()
     },
     async load() {
+      // Loads overlap (the view reloads on every change of the repository, an action reloads once
+      // more): only the newest one may write its answer, or an old one could bring a stale state back.
+      const mine = ++loadCount
       try {
         const changes = await unwrap(window.playwerk.git.changes())
+        if (mine !== loadCount) return
         if (changes.status !== 'ok') {
           set({ ...none, repo: changes.status })
           return
@@ -214,6 +229,7 @@ export const useGitStore = create<GitState>()((set, get) => {
         const overview = await unwrap(window.playwerk.git.overview())
         const head = await unwrap(window.playwerk.git.head())
         const parked = await unwrap(window.playwerk.git.parked()).catch(() => [] as string[])
+        if (mine !== loadCount) return
         const known = new Set(changes.changes.map((change) => change.path))
         const state = get()
         // The choice survives an update; files that are gone leave it, and the selection moves on.
