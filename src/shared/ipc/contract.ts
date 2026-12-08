@@ -12,6 +12,7 @@ import type {
   GitChange,
   GitLogPage,
   GitOverview,
+  VaultDiffResult,
   GitRead,
 } from '../git'
 import { z } from 'zod'
@@ -812,6 +813,13 @@ export const ipcContract = {
         pullRebase: z.boolean(),
       }),
     ).returns<{ published: boolean; url: string }>(),
+    /**
+     * The diff of a file with encrypted values, values hidden (`••••••••`); `reveal` shows them for
+     * this one answer. `plain` when nothing in the file is encrypted.
+     */
+    vaultDiff: procedure(
+      z.object({ path: z.string().min(1).max(4096), reveal: z.boolean() }),
+    ).returns<VaultDiffResult>(),
     /** Tells Git the conflicts of these files are resolved (`add`). */
     markResolved: procedure(
       z.object({ paths: z.array(z.string().min(1).max(4096)).min(1).max(1000) }),

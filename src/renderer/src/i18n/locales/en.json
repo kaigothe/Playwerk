@@ -506,6 +506,16 @@
       "continue": "Continue",
       "abort": "Cancel",
       "markResolved": "Mark as resolved"
+    },
+    "vault": {
+      "hidden": "Encrypted values are hidden. Changed means the value is a different one.",
+      "shown": "The values are visible – in this view only.",
+      "show": "Show values",
+      "hide": "Hide values",
+      "locked": "Encrypted file changed. Unlock “{{id}}” to see what changed.",
+      "someLocked": "Some values are still encrypted. Unlock “{{id}}” to compare them.",
+      "unlock": "Unlock",
+      "lockedFile": "The comparison needs the password of the vault."
     }
   },
   "editor": {

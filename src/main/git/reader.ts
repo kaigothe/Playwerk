@@ -118,6 +118,15 @@ export class GitReader {
     return { status: 'ok', diff: parseDiff(result.stdout) }
   }
 
+  /** The text of a file in the last commit; undefined when there is none (new file, no commit yet). */
+  async headText(path: string): Promise<string | undefined> {
+    const rel = normaliseRelative(path)
+    const gate = await this.gate()
+    if ('status' in gate || !(await this.hasHead(gate.git))) return undefined
+    const result = await this.run(gate.git, ['show', `HEAD:./${rel}`], DIFF_MAX_BYTES + 1)
+    return result.exitCode === 0 && !result.truncated ? result.stdout : undefined
+  }
+
   async log(
     skip = 0,
     limit = LOG_PAGE_SIZE,
