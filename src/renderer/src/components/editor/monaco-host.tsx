@@ -12,6 +12,7 @@ import { useThemeStore } from '@renderer/stores/theme-store'
 import { useVaultStore } from '@renderer/stores/vault-store'
 import { docCommentLines } from '@shared/doc-comments'
 import { styleDocLines } from '@shared/doc-markdown-style'
+import { attachConflictDecorations } from '@renderer/editor/conflict-decorations'
 import { attachDocBlocks } from '@renderer/editor/doc-render'
 import { useSettingsStore } from '@renderer/stores/settings-store'
 import { LspStatusLine } from './lsp-status-line'
@@ -142,6 +143,7 @@ export function MonacoHost({ tabId, path, onSave }: MonacoHostProps) {
         })),
       )
     }
+    const conflicts = attachConflictDecorations(instance)
     const docWatchers = [
       instance.onDidChangeModel(markDocLines),
       instance.onDidChangeModelContent(markDocLines),
@@ -184,6 +186,7 @@ export function MonacoHost({ tabId, path, onSave }: MonacoHostProps) {
     })
     return () => {
       docWatchers.forEach((watcher) => watcher.dispose())
+      conflicts.dispose()
       unwatchSettings()
       docBlocks.dispose()
       subscription.dispose()

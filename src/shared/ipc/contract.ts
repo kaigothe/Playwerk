@@ -812,6 +812,18 @@ export const ipcContract = {
         pullRebase: z.boolean(),
       }),
     ).returns<{ published: boolean; url: string }>(),
+    /** Tells Git the conflicts of these files are resolved (`add`). */
+    markResolved: procedure(
+      z.object({ paths: z.array(z.string().min(1).max(4096)).min(1).max(1000) }),
+    ).returns<void>(),
+    /** Goes on with the running merge, rebase or cherry-pick; refuses while conflicts are left. */
+    continueOperation: procedure(z.undefined()).returns<{ status: 'done' | 'conflicts' }>(),
+    /** Cancels the running merge, rebase or cherry-pick. */
+    abortOperation: procedure(z.undefined()).returns<void>(),
+    /** Merges a local branch into the current one; a conflict leaves the merge running. */
+    mergeBranch: procedure(z.object({ name: z.string().min(1).max(255) })).returns<{
+      status: 'done' | 'conflicts'
+    }>(),
     /** Switches branch; open changes are parked in a stash or carried along. */
     switchBranch: procedure(
       z.object({ name: z.string().min(1).max(255), changes: z.enum(['park', 'carry']) }),

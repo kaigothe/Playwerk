@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import type { Controller } from '../bridge/controller'
 import {
   DIFF_MAX_BYTES,
@@ -10,6 +12,7 @@ import {
   type GitRead,
 } from '@shared/git'
 import { normaliseRelative } from '../workspace/safe-path'
+import { rebaseRunning } from './operation-state'
 import { parseChanges } from './changes'
 import { parseDiff } from './diff'
 import {
@@ -239,6 +242,22 @@ export class GitReader {
     return { status: 'ok', diff: parseDiff(result.stdout) }
   }
 
+  /** "Commit n of m" of a rebase: Git keeps the numbers in files of its own folder. */
+  private async rebaseProgress(git: string): Promise<{ step: number; total: number } | undefined> {
+    const number = async (name: string): Promise<number | undefined> => {
+      const path = await this.run(git, ['rev-parse', '--git-path', name], 4096)
+      if (path.exitCode !== 0) return undefined
+      const text = await readFile(resolve(this.folder, path.stdout.trim()), 'utf8').catch(
+        () => undefined,
+      )
+      const value = Number.parseInt(text ?? '', 10)
+      return Number.isFinite(value) ? value : undefined
+    }
+    const step = (await number('rebase-merge/msgnum')) ?? (await number('rebase-apply/next'))
+    const total = (await number('rebase-merge/end')) ?? (await number('rebase-apply/last'))
+    return step !== undefined && total !== undefined ? { step, total } : undefined
+  }
+
   async overview(): Promise<GitRead<GitOverview>> {
     const gate = await this.gate()
     if ('status' in gate) return gate
@@ -253,14 +272,19 @@ export class GitReader {
       (await this.run(git, ['rev-parse', '--verify', '--quiet', ref], 4096)).exitCode === 0
     const operation = (await marker('MERGE_HEAD'))
       ? ('merge' as const)
-      : (await marker('REBASE_HEAD'))
+      : (await rebaseRunning(this.folder, async (name) => {
+            const path = await this.run(git, ['rev-parse', '--git-path', name], 4096)
+            return path.exitCode === 0 ? path.stdout.trim() : undefined
+          }))
         ? ('rebase' as const)
         : (await marker('CHERRY_PICK_HEAD'))
           ? ('cherry-pick' as const)
           : undefined
+    const progress = operation === 'rebase' ? await this.rebaseProgress(git) : undefined
     return {
       status: 'ok',
       ...(operation ? { operation } : {}),
+      ...(progress ? { progress } : {}),
       branches: branches.exitCode === 0 ? parseBranches(branches.stdout) : [],
       remotes: remotes.exitCode === 0 ? parseRemotes(remotes.stdout) : [],
       stashes: stashes.exitCode === 0 ? parseStashes(stashes.stdout) : [],

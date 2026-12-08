@@ -49,6 +49,11 @@ export class GitWriter {
     private readonly baseEnv: Readonly<Record<string, string>> = {},
   ) {}
 
+  /** The project folder this writer works in. */
+  get directory(): string {
+    return this.folder
+  }
+
   get busy(): boolean {
     return this.pending > 0
   }

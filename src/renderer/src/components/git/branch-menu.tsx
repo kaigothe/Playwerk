@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { GitBranch, Pencil, Trash2 } from 'lucide-react'
+import { GitBranch, GitMerge, Pencil, Trash2 } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import {
   Dialog,
@@ -23,11 +23,13 @@ function Row({
   onSwitch,
   onRename,
   onDelete,
+  onMerge,
 }: {
   entry: BranchEntry
   onSwitch: () => void
   onRename: () => void
   onDelete: () => void
+  onMerge: () => void
 }) {
   const { t } = useTranslation()
   const locked = entry.current || entry.isDefault || entry.remoteOnly
@@ -60,6 +62,17 @@ function Row({
             onClick={onRename}
           >
             <Pencil className="size-3.5" aria-hidden />
+          </Button>
+          <Button
+            size="icon"
+            variant="ghost"
+            aria-label={t('gitView.branch.merge')}
+            title={t('gitView.branch.merge')}
+            disabled={entry.current}
+            data-testid="branch-merge"
+            onClick={onMerge}
+          >
+            <GitMerge className="size-3.5" aria-hidden />
           </Button>
           <Button
             size="icon"
@@ -155,6 +168,7 @@ export function BranchMenu({ open, onClose }: { open: boolean; onClose: () => vo
                               setFailure(undefined)
                               setStep({ kind: 'rename', name: entry.name })
                             }}
+                            onMerge={() => void run(() => store().mergeBranch(entry.name), finish)}
                             onDelete={() => {
                               setFailure(undefined)
                               setStep({ kind: 'delete', name: entry.name, notMerged: false })

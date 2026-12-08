@@ -123,6 +123,67 @@ function ParkDialog() {
   )
 }
 
+/** A merge, rebase or cherry-pick that waits: how far it is, what is left, go on or cancel (M6-11). */
+function OperationBanner({ operation }: { operation: 'merge' | 'rebase' | 'cherry-pick' }) {
+  const { t } = useTranslation()
+  const progress = useGitStore((state) => state.overview?.progress)
+  const conflicts = useGitStore(
+    (state) => state.changes.filter((c) => c.kind === 'conflicted').length,
+  )
+  const continueOperation = useGitStore((state) => state.continueOperation)
+  const abortOperation = useGitStore((state) => state.abortOperation)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | undefined>()
+  const act = (call: () => Promise<{ message: string } | undefined>) => {
+    setBusy(true)
+    setError(undefined)
+    void call().then((problem) => {
+      setBusy(false)
+      setError(problem?.message)
+    })
+  }
+  return (
+    <div
+      className="flex flex-wrap items-center gap-2 bg-warning/10 px-4 py-1.5 text-sm"
+      data-testid="git-operation"
+      data-operation={operation}
+    >
+      <GitMerge className="size-4" aria-hidden />
+      <span>
+        {t(`gitView.operation.${operation}`)}
+        {progress && ` ${t('gitView.conflict.progress', progress)}`}{' '}
+        <span data-testid="git-conflict-count">
+          {conflicts > 0
+            ? t('gitView.conflict.open', { count: conflicts })
+            : t('gitView.conflict.none')}
+        </span>
+      </span>
+      <Button
+        size="sm"
+        disabled={busy || conflicts > 0}
+        data-testid="git-operation-continue"
+        onClick={() => act(continueOperation)}
+      >
+        {t('gitView.conflict.continue')}
+      </Button>
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={busy}
+        data-testid="git-operation-abort"
+        onClick={() => act(abortOperation)}
+      >
+        {t('gitView.conflict.abort')}
+      </Button>
+      {error && (
+        <span className="text-destructive" data-testid="git-operation-error">
+          {error}
+        </span>
+      )}
+    </div>
+  )
+}
+
 /** The bar on top: the repository (always the open project), the branch and the sync button. */
 function Bar() {
   const { t } = useTranslation()
@@ -190,16 +251,7 @@ function Bar() {
           {t('gitView.detachedHint')}
         </p>
       )}
-      {operation && (
-        <p
-          className="flex items-center gap-2 bg-warning/10 px-4 py-1.5 text-sm"
-          data-testid="git-operation"
-          data-operation={operation}
-        >
-          <GitMerge className="size-4" aria-hidden />
-          {t(`gitView.operation.${operation}`)}
-        </p>
-      )}
+      {operation && <OperationBanner operation={operation} />}
     </div>
   )
 }
