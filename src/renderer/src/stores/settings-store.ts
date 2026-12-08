@@ -19,6 +19,7 @@ type Patch = {
   recordingRetentionDays?: number
   runHistoryDays?: number
   aiSearch?: boolean
+  gitAutoFetch?: boolean
 }
 
 interface SettingsState {

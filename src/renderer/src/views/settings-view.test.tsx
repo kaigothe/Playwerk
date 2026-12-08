@@ -33,6 +33,7 @@ describe('SettingsView', () => {
         recordingRetentionDays: 90,
         runHistoryDays: 90,
         aiSearch: true,
+        gitAutoFetch: true,
         monitorLimits: {
           disk: { enabled: true, percent: 90 },
           mem: { enabled: true, percent: 90 },
@@ -76,6 +77,7 @@ describe('SettingsView', () => {
         recordingRetentionDays: 90,
         runHistoryDays: 90,
         aiSearch: true,
+        gitAutoFetch: true,
         monitorLimits: {
           disk: { enabled: true, percent: 90 },
           mem: { enabled: true, percent: 90 },
@@ -113,6 +115,7 @@ describe('SettingsView', () => {
         recordingRetentionDays: 90,
         runHistoryDays: 90,
         aiSearch: true,
+        gitAutoFetch: true,
         monitorLimits: {
           disk: { enabled: true, percent: 90 },
           mem: { enabled: true, percent: 90 },

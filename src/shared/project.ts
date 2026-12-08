@@ -138,6 +138,8 @@ export interface UserSettings {
   runHistoryDays: number
   /** Search the modules by meaning (the AI model runs on this computer). On unless switched off. */
   aiSearch: boolean
+  /** Fetches the Git remote in the background every 15 minutes while the window is active. */
+  gitAutoFetch: boolean
   /** Tell the user (a system notification) when a measured server's disk is almost full. On unless switched off. */
   monitorAlerts: boolean
   /** Which measures of a measured server alert, and from what percentage (disk, memory, CPU). */

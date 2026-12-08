@@ -717,6 +717,14 @@ export const ipcContract = {
      * ends the stream with an error whose text starts with the reason (`no-auth`, `unreachable` …).
      */
     fetch: stream(z.undefined()).emits<GitProgressEvent>(),
+    /**
+     * Pull as a rebase (a merge only when the user's own Git configuration says `pull.rebase=false`).
+     * Open changes: without `park` the stream fails with `dirty:`, with it they are put aside and
+     * brought back afterwards.
+     */
+    pull: stream(z.object({ park: z.boolean() })).emits<GitProgressEvent>(),
+    /** Push of the current branch; publishes it (`-u`) when it has no upstream; never forced. */
+    push: stream(z.undefined()).emits<GitProgressEvent>(),
     /** The name and e-mail Git would use for a commit here. */
     identity: procedure(z.undefined()).returns<GitIdentity>(),
     /** Writes the identity for all repositories or only this one. */
@@ -818,6 +826,7 @@ export const ipcContract = {
         recordingRetentionDays: z.int().min(1).max(3650).optional(),
         runHistoryDays: z.int().min(1).max(3650).optional(),
         aiSearch: z.boolean().optional(),
+        gitAutoFetch: z.boolean().optional(),
         ansibleBinDir: z.string().min(1).max(4096).nullable().optional(),
       }),
     ).returns<UserSettings>(),
