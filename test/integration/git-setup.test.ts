@@ -104,7 +104,7 @@ describe.skipIf(!gitAvailable && !isCI)('setup assistant with real Git', () => {
 describe.skipIf(!gitAvailable && !isCI)('connecting a remote with real Git', () => {
   const bareRepo = async () => {
     const bare = join(await mkdtemp(join(tmpdir(), 'pw-setup-bare-')), 'remote.git')
-    await git(tmpdir(), 'init', '-q', '--bare', bare)
+    await git(tmpdir(), 'init', '-q', '--bare', '-b', 'main', bare)
     return bare
   }
 

@@ -11,7 +11,7 @@ test('setup assistant: from the empty state to a push into a bare repository, th
   const root = await tempDir('setup')
   await writeFiles(root, { 'site.yml': '- hosts: all\n', '.vault_pass': 'x\n' })
   const bare = join(await mkdtemp(join(tmpdir(), 'pw-e2e-setup-')), 'remote.git')
-  await git(tmpdir(), 'init', '-q', '--bare', bare)
+  await git(tmpdir(), 'init', '-q', '--bare', '-b', 'main', bare)
   await openProject(page, root)
   await page.getByTestId('nav-git').click()
   await page.getByTestId('git-setup').click()
