@@ -24,7 +24,7 @@ const writerIn = (root: string) => {
 async function twoClones() {
   const first = await repoWith({ 'a.yml': 'a\n' })
   const bare = join(await mkdtemp(join(tmpdir(), 'pw-bare-')), 'remote.git')
-  await git(first, 'init', '-q', '--bare', bare)
+  await git(first, 'init', '-q', '--bare', '-b', 'main', bare)
   await git(first, 'remote', 'add', 'origin', bare)
   const other = join(await mkdtemp(join(tmpdir(), 'pw-clone-')), 'second')
   await git(first, 'push', '-q', '-u', 'origin', 'main')

@@ -13,7 +13,7 @@ test('sync: publish, fetch shows Pull, pull with open changes parks them, push, 
   await git(root, 'config', '--local', 'user.name', 'Test')
   await git(root, 'config', '--local', 'user.email', 'test@example.com')
   const bare = join(await mkdtemp(join(tmpdir(), 'pw-e2e-bare-')), 'remote.git')
-  await git(root, 'init', '-q', '--bare', bare)
+  await git(root, 'init', '-q', '--bare', '-b', 'main', bare)
   await git(root, 'remote', 'add', 'origin', bare)
   await openProject(page, root)
   await page.getByTestId('nav-git').click()
