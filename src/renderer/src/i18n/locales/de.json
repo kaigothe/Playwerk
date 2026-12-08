@@ -294,7 +294,10 @@
     "repository": "Repository",
     "noCommit": "Noch kein Commit",
     "tabs": "Git",
-    "tab": { "changes": "Änderungen", "history": "Verlauf" },
+    "tab": {
+      "changes": "Änderungen",
+      "history": "Verlauf"
+    },
     "sync": {
       "connect": "Remote verbinden",
       "publish": "Veröffentlichen",
@@ -401,6 +404,36 @@
       "noUndo": "Das lässt sich nicht rückgängig machen.",
       "action": "Verwerfen",
       "failed": "Das Verwerfen ist fehlgeschlagen."
+    },
+    "branch": {
+      "menu": "Branches",
+      "filter": "Branches filtern",
+      "standard": "Standard",
+      "recent": "Zuletzt",
+      "other": "Weitere",
+      "remoteOnly": "nur auf dem Remote",
+      "current": "aktuell",
+      "new": "Neuer Branch",
+      "newName": "Name des neuen Branches",
+      "create": "Anlegen",
+      "rename": "Umbenennen",
+      "delete": "Löschen",
+      "protected": "Der aktuelle und der Standard-Branch sind geschützt.",
+      "close": "Schließen",
+      "changesTitle": "Offene Änderungen",
+      "changesText": "Du hast {{count}} geänderte Datei(en). Was soll beim Wechsel zu „{{name}}“ damit geschehen?",
+      "park": "Auf diesem Branch parken",
+      "parkHint": "Die Änderungen werden weggelegt und beim Zurückwechseln zur Wiederherstellung angeboten.",
+      "carry": "Mitnehmen",
+      "carryHint": "Nur möglich, wenn Git den Wechsel ohne Konflikt erlaubt.",
+      "renameTitle": "„{{name}}“ umbenennen",
+      "deleteTitle": "„{{name}}“ löschen?",
+      "deleteText": "Der Branch wird gelöscht; seine Commits bleiben, solange ein anderer Branch sie enthält.",
+      "notMerged": "„{{name}}“ hat Commits, die auf keinem anderen Branch sind. Wirklich löschen? Sie sind danach nur noch schwer zu finden.",
+      "deleteForce": "Trotzdem löschen",
+      "parkedBanner": "Auf diesem Branch liegen geparkte Änderungen.",
+      "restore": "Wiederherstellen",
+      "cancel": "Abbrechen"
     }
   },
   "editor": {

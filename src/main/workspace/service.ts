@@ -6,6 +6,15 @@ import type {
   WorkspaceChange,
 } from '@shared/workspace'
 import type { Controller } from '../bridge/controller'
+import {
+  createBranch,
+  deleteBranch,
+  parkedBranches,
+  renameBranch,
+  restoreParked,
+  switchBranch,
+  type SwitchChanges,
+} from '../git/branches'
 import { commitFiles, undoLastCommit, type CommitRequest } from '../git/committer'
 import { revertCommit } from '../git/revert'
 import { addToGitignore, discardChanges } from '../git/discard'
@@ -130,6 +139,30 @@ export class WorkspaceService {
 
   async gitRevert(sha: string): Promise<string> {
     return revertCommit(await this.gitWriter(), sha)
+  }
+
+  async gitSwitchBranch(name: string, changes: SwitchChanges): Promise<void> {
+    await switchBranch(await this.gitWriter(), name, changes)
+  }
+
+  async gitCreateBranch(name: string): Promise<void> {
+    await createBranch(await this.gitWriter(), name)
+  }
+
+  async gitRenameBranch(from: string, to: string): Promise<void> {
+    await renameBranch(await this.gitWriter(), from, to)
+  }
+
+  async gitDeleteBranch(name: string, force: boolean): Promise<void> {
+    await deleteBranch(await this.gitWriter(), name, force)
+  }
+
+  async gitParkedBranches(): Promise<string[]> {
+    return parkedBranches(await this.gitWriter())
+  }
+
+  async gitRestoreParked(): Promise<void> {
+    await restoreParked(await this.gitWriter())
   }
 
   async gitStatus(): Promise<GitStatus> {

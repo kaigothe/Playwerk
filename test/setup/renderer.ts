@@ -90,6 +90,12 @@ const playwerk: IpcClient & PlatformApi = {
     commitFiles: () => Promise.resolve({ ok: true, value: { status: 'no-repo' } }),
     commitDiff: () => Promise.resolve({ ok: true, value: { status: 'no-repo' } }),
     overview: () => Promise.resolve({ ok: true, value: { status: 'no-repo' } }),
+    switchBranch: () => Promise.resolve({ ok: true, value: undefined }),
+    createBranch: () => Promise.resolve({ ok: true, value: undefined }),
+    renameBranch: () => Promise.resolve({ ok: true, value: undefined }),
+    deleteBranch: () => Promise.resolve({ ok: true, value: undefined }),
+    parked: () => Promise.resolve({ ok: true, value: [] }),
+    restoreParked: () => Promise.resolve({ ok: true, value: undefined }),
   },
   ai: {
     status: () => () => undefined,

@@ -1,7 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, GitBranch, GitMerge } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
+import { BranchMenu } from '@renderer/components/git/branch-menu'
 import { CommitBox } from '@renderer/components/git/commit-box'
 import { ChangeList } from '@renderer/components/git/change-list'
 import { HistoryPanel } from '@renderer/components/git/history-panel'
@@ -20,6 +21,10 @@ function Bar() {
   const status = useExplorerStore((state) => state.git)
   const remotes = useGitStore((state) => state.overview?.remotes.length ?? 0)
   const operation = useGitStore((state) => state.overview?.operation)
+  const parkedHere = useGitStore((state) => state.parked.includes(status?.branch ?? ''))
+  const restoreParked = useGitStore((state) => state.restoreParked)
+  const [menu, setMenu] = useState(false)
+  const [restoreError, setRestoreError] = useState<string | undefined>()
   const branch = status?.branch
   const sync = status ? syncState(status, remotes) : undefined
 
@@ -30,11 +35,13 @@ function Bar() {
           <span className="text-muted-foreground">{t('gitView.repository')}</span>{' '}
           <span className="font-medium">{projectName}</span>
         </span>
-        {/* The branch menu comes with M6-08. */}
-        <span
-          className="flex items-center gap-1.5 rounded-md border px-2 py-1 text-sm"
+        <button
+          type="button"
+          className="flex items-center gap-1.5 rounded-md border px-2 py-1 text-sm outline-none hover:bg-accent/40 focus-visible:ring-[3px] focus-visible:ring-ring/50"
           data-testid="git-branch"
           data-detached={status?.detached || undefined}
+          aria-label={t('gitView.branch.menu')}
+          onClick={() => setMenu(true)}
         >
           <GitBranch className="size-4" aria-hidden />
           {branch === undefined
@@ -42,7 +49,8 @@ function Bar() {
             : status?.detached
               ? t('git.detached', { commit: branch })
               : branch}
-        </span>
+        </button>
+        <BranchMenu open={menu} onClose={() => setMenu(false)} />
         {sync && (
           // Fetch, pull and push come with M6-09, the assistant for "connect" with M6-04.
           <Button size="sm" variant="outline" disabled data-testid="git-sync" data-kind={sync.kind}>
@@ -54,6 +62,25 @@ function Bar() {
           </Button>
         )}
       </div>
+      {parkedHere && (
+        <p
+          className="flex items-center gap-2 bg-warning/10 px-4 py-1.5 text-sm"
+          data-testid="git-parked"
+        >
+          {t('gitView.branch.parkedBanner')}
+          <Button
+            size="sm"
+            variant="outline"
+            data-testid="git-restore-parked"
+            onClick={() =>
+              void restoreParked().then((problem) => setRestoreError(problem?.message))
+            }
+          >
+            {t('gitView.branch.restore')}
+          </Button>
+          {restoreError && <span className="text-destructive">{restoreError}</span>}
+        </p>
+      )}
       {status?.detached && (
         <p
           className="flex items-center gap-2 bg-warning/10 px-4 py-1.5 text-sm"

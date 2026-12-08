@@ -820,6 +820,12 @@ export const ipcImplementation: IpcImplementation = {
       filesCall(() => workspace.gitReader().then((reader) => reader.commitFiles(sha))),
     commitDiff: ({ sha, path }) =>
       filesCall(() => workspace.gitReader().then((reader) => reader.commitDiff(sha, path))),
+    switchBranch: ({ name, changes }) => filesCall(() => workspace.gitSwitchBranch(name, changes)),
+    createBranch: ({ name }) => filesCall(() => workspace.gitCreateBranch(name)),
+    renameBranch: ({ from, to }) => filesCall(() => workspace.gitRenameBranch(from, to)),
+    deleteBranch: ({ name, force }) => filesCall(() => workspace.gitDeleteBranch(name, force)),
+    parked: () => filesCall(() => workspace.gitParkedBranches()),
+    restoreParked: () => filesCall(() => workspace.gitRestoreParked()),
     overview: () => filesCall(() => workspace.gitReader().then((reader) => reader.overview())),
   },
 

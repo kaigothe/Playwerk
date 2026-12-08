@@ -54,6 +54,14 @@ interface GitState {
   committed: { sha: string; subject: string } | undefined
   /** The paths of the ticked files; a rename brings its old path. */
   checkedPaths: () => string[]
+  /** The branches that have changes parked on them. */
+  parked: string[]
+  /** Branch actions; each answers undefined on success or the reason and Git's words. */
+  switchBranch: (name: string, changes: 'park' | 'carry') => Promise<CommitFailure | undefined>
+  createBranch: (name: string) => Promise<CommitFailure | undefined>
+  renameBranch: (from: string, to: string) => Promise<CommitFailure | undefined>
+  deleteBranch: (name: string, force: boolean) => Promise<CommitFailure | undefined>
+  restoreParked: () => Promise<CommitFailure | undefined>
   scan: () => Promise<void>
   /** Commits the ticked files; the error is the reason code (`hook`, `no-identity` …) with Git's words. */
   commit: (message: {
@@ -82,6 +90,7 @@ const none = {
   diff: undefined,
   unchecked: {},
   head: undefined,
+  parked: [] as string[],
   findings: undefined,
   committed: undefined,
 }
@@ -95,6 +104,17 @@ export const useGitStore = create<GitState>()((set, get) => {
       if (get().selected === path) set({ diff: answer.status === 'ok' ? answer.diff : undefined })
     } catch {
       if (get().selected === path) set({ diff: undefined })
+    }
+  }
+
+  const afterBranchCall = async (call: Promise<unknown>): Promise<CommitFailure | undefined> => {
+    try {
+      await unwrap(call as never)
+      await get().load()
+      return undefined
+    } catch (error) {
+      await get().load()
+      return failureOf(error)
     }
   }
 
@@ -137,6 +157,13 @@ export const useGitStore = create<GitState>()((set, get) => {
         .filter((change) => !unchecked[change.path])
         .flatMap((change) => (change.oldPath ? [change.path, change.oldPath] : [change.path]))
     },
+    switchBranch: (name, changes) =>
+      afterBranchCall(window.playwerk.git.switchBranch({ name, changes })),
+    createBranch: (name) => afterBranchCall(window.playwerk.git.createBranch({ name })),
+    renameBranch: (from, to) => afterBranchCall(window.playwerk.git.renameBranch({ from, to })),
+    deleteBranch: (name, force) =>
+      afterBranchCall(window.playwerk.git.deleteBranch({ name, force })),
+    restoreParked: () => afterBranchCall(window.playwerk.git.restoreParked()),
     async scan() {
       const paths = get()
         .changes.filter((change) => !get().unchecked[change.path] && change.kind !== 'deleted')
@@ -186,6 +213,7 @@ export const useGitStore = create<GitState>()((set, get) => {
         }
         const overview = await unwrap(window.playwerk.git.overview())
         const head = await unwrap(window.playwerk.git.head())
+        const parked = await unwrap(window.playwerk.git.parked()).catch(() => [] as string[])
         const known = new Set(changes.changes.map((change) => change.path))
         const state = get()
         // The choice survives an update; files that are gone leave it, and the selection moves on.
@@ -199,6 +227,7 @@ export const useGitStore = create<GitState>()((set, get) => {
           overview: overview.status === 'ok' ? overview : undefined,
           failed: false,
           head: head.status === 'ok' ? head : undefined,
+          parked,
           unchecked: Object.fromEntries(
             Object.keys(state.unchecked)
               .filter((path) => known.has(path))
