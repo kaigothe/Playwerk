@@ -774,6 +774,23 @@ export const ipcContract = {
     commitDiff: procedure(
       z.object({ sha: z.string().regex(/^[0-9a-f]{7,64}$/), path: z.string().min(1).max(4096) }),
     ).returns<GitRead<{ diff: FileDiff }>>(),
+    /** Switches branch; open changes are parked in a stash or carried along. */
+    switchBranch: procedure(
+      z.object({ name: z.string().min(1).max(255), changes: z.enum(['park', 'carry']) }),
+    ).returns<void>(),
+    /** A new branch from the current state, and switches to it. */
+    createBranch: procedure(z.object({ name: z.string().min(1).max(255) })).returns<void>(),
+    renameBranch: procedure(
+      z.object({ from: z.string().min(1).max(255), to: z.string().min(1).max(255) }),
+    ).returns<void>(),
+    /** `-d`; `force` is `-D` for a branch that is not merged (the error then starts `not-merged:`). */
+    deleteBranch: procedure(
+      z.object({ name: z.string().min(1).max(255), force: z.boolean() }),
+    ).returns<void>(),
+    /** The branches that have changes parked on them by Playwerk. */
+    parked: procedure(z.undefined()).returns<string[]>(),
+    /** Brings back the newest parked changes of the current branch. */
+    restoreParked: procedure(z.undefined()).returns<void>(),
     /** Branches, remotes and stashes. */
     overview: procedure(z.undefined()).returns<GitRead<GitOverview>>(),
   },

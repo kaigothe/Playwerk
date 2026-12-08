@@ -294,7 +294,10 @@
     "repository": "Repository",
     "noCommit": "No commit yet",
     "tabs": "Git",
-    "tab": { "changes": "Changes", "history": "History" },
+    "tab": {
+      "changes": "Changes",
+      "history": "History"
+    },
     "sync": {
       "connect": "Connect remote",
       "publish": "Publish",
@@ -401,6 +404,36 @@
       "noUndo": "This cannot be undone.",
       "action": "Discard",
       "failed": "Discarding failed."
+    },
+    "branch": {
+      "menu": "Branches",
+      "filter": "Filter branches",
+      "standard": "Default",
+      "recent": "Recent",
+      "other": "Others",
+      "remoteOnly": "remote only",
+      "current": "current",
+      "new": "New branch",
+      "newName": "Name of the new branch",
+      "create": "Create",
+      "rename": "Rename",
+      "delete": "Delete",
+      "protected": "The current and the default branch are protected.",
+      "close": "Close",
+      "changesTitle": "Open changes",
+      "changesText": "You have {{count}} changed file(s). What should happen to them when you switch to “{{name}}”?",
+      "park": "Park on this branch",
+      "parkHint": "The changes are put aside and offered for restoring when you switch back.",
+      "carry": "Take along",
+      "carryHint": "Only possible when Git allows the switch without a conflict.",
+      "renameTitle": "Rename “{{name}}”",
+      "deleteTitle": "Delete “{{name}}”?",
+      "deleteText": "The branch is deleted; its commits stay as long as another branch contains them.",
+      "notMerged": "“{{name}}” has commits that are on no other branch. Really delete it? They are hard to find afterwards.",
+      "deleteForce": "Delete anyway",
+      "parkedBanner": "Changes are parked on this branch.",
+      "restore": "Restore",
+      "cancel": "Cancel"
     }
   },
   "editor": {
