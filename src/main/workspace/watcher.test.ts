@@ -10,6 +10,8 @@ describe('isIgnoredPath', () => {
     ['/work/project/node_modules/x/index.js', true],
     ['/work/project/sub/node_modules', true],
     ['/work/project/.venv/lib/python3', true],
+    ['/work/project/.ansible/collections/ansible_collections/x', true],
+    ['/work/project/roles/a/__pycache__/m.pyc', true],
     ['/work/project/.git/objects/ab/cdef', true],
     ['/work/project/.git/index.lock', true],
     ['/work/project/.git/refs/heads/main.lock', true],
@@ -109,4 +111,19 @@ describe('watchProject', () => {
     await new Promise((resolve) => setTimeout(resolve, 500))
     expect(onChange).not.toHaveBeenCalled()
   })
+
+  // On macOS every watched folder was a handle of its own, and closing them blocked the main
+  // process for tens of seconds with a project like a local `.ansible/collections` (1,500 folders):
+  // the window closed, the tray menu froze.
+  it('closes quickly even with thousands of folders', async () => {
+    const root = await project()
+    for (let i = 0; i < 1500; i++) {
+      await mkdir(join(root, 'tree', `a${i % 30}`, `b${i}`), { recursive: true })
+    }
+    const watcher = watchProject(root, () => undefined, { debounceMs: 50 })
+    await new Promise((resolve) => setTimeout(resolve, 3000))
+    const started = Date.now()
+    await watcher.close()
+    expect(Date.now() - started).toBeLessThan(3000)
+  }, 120_000)
 })
