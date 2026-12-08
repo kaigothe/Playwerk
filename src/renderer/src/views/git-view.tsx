@@ -20,6 +20,8 @@ import { syncState, type SyncState } from '@renderer/components/git/sync-state'
 import { cn } from '@renderer/lib/utils'
 import { useExplorerStore } from '@renderer/stores/explorer-store'
 import { useGitStore, type GitTab } from '@renderer/stores/git-store'
+import { useGitSetupStore } from '@renderer/stores/git-setup-store'
+import { SetupAssistant } from '@renderer/components/git/setup-assistant'
 import { useGitSyncStore } from '@renderer/stores/git-sync-store'
 import { useProjectStore } from '@renderer/stores/project-store'
 
@@ -32,7 +34,7 @@ function SyncControl({ sync }: { sync: SyncState }) {
   const run = useGitSyncStore((state) => state.run)
   const cancel = useGitSyncStore((state) => state.cancel)
   const dismiss = useGitSyncStore((state) => state.dismiss)
-  const [note, setNote] = useState(false)
+  const showSetup = useGitSetupStore((state) => state.show)
   const label =
     sync.kind === 'pull'
       ? t('gitView.sync.pull', { count: sync.behind })
@@ -66,7 +68,7 @@ function SyncControl({ sync }: { sync: SyncState }) {
         data-kind={sync.kind}
         onClick={() => {
           // "Connect a remote" is the assistant of M6-04.
-          if (sync.kind === 'connect') setNote(true)
+          if (sync.kind === 'connect') showSetup('remote')
           else void run(kind)
         }}
       >
@@ -83,7 +85,6 @@ function SyncControl({ sync }: { sync: SyncState }) {
               })}
         </span>
       )}
-      {note && <span className="text-xs text-muted-foreground">{t('gitView.sync.setup')}</span>}
       {failure && (
         <span className="text-xs text-destructive" data-testid="git-sync-error" role="alert">
           {failure.kind === 'push' && failure.error.code === 'rejected'
@@ -280,6 +281,7 @@ function Tabs() {
 /** The project is not in a repository (or Git is missing): says so and what to do. */
 function Empty({ reason }: { reason: 'no-repo' | 'no-git' }) {
   const { t } = useTranslation()
+  const showSetup = useGitSetupStore((state) => state.show)
   return (
     <section
       className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center"
@@ -289,8 +291,7 @@ function Empty({ reason }: { reason: 'no-repo' | 'no-git' }) {
       <h1 className="font-display text-2xl">{t(`gitView.empty.${reason}.title`)}</h1>
       <p className="max-w-md text-sm text-muted-foreground">{t(`gitView.empty.${reason}.text`)}</p>
       {reason === 'no-repo' && (
-        // The assistant is M6-04.
-        <Button disabled data-testid="git-setup">
+        <Button data-testid="git-setup" onClick={() => showSetup('repo')}>
           {t('gitView.empty.setup')}
         </Button>
       )}
@@ -311,23 +312,30 @@ export function GitView() {
     void load()
   }, [load, status, project])
 
-  if (repo === 'no-repo' || repo === 'no-git') return <Empty reason={repo} />
+  // The assistant stays mounted when the repository it creates replaces the empty state.
   return (
-    <section className="flex h-full flex-col" aria-label={t('nav.git')} data-testid="git-view">
-      <Bar />
-      <ParkDialog />
-      <Tabs />
-      {tab === 'changes' ? (
-        <div className="flex min-h-0 flex-1" data-testid="git-changes">
-          <div className="flex w-80 shrink-0 flex-col border-r">
-            <ChangeList />
-            <CommitBox />
-          </div>
-          <DiffPane />
-        </div>
+    <>
+      {repo === 'no-repo' || repo === 'no-git' ? (
+        <Empty reason={repo} />
       ) : (
-        <HistoryPanel />
+        <section className="flex h-full flex-col" aria-label={t('nav.git')} data-testid="git-view">
+          <Bar />
+          <ParkDialog />
+          <Tabs />
+          {tab === 'changes' ? (
+            <div className="flex min-h-0 flex-1" data-testid="git-changes">
+              <div className="flex w-80 shrink-0 flex-col border-r">
+                <ChangeList />
+                <CommitBox />
+              </div>
+              <DiffPane />
+            </div>
+          ) : (
+            <HistoryPanel />
+          )}
+        </section>
       )}
-    </section>
+      <SetupAssistant />
+    </>
   )
 }

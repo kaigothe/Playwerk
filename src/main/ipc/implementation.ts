@@ -840,6 +840,19 @@ export const ipcImplementation: IpcImplementation = {
       filesCall(() => workspace.gitReader().then((reader) => reader.commitFiles(sha))),
     commitDiff: ({ sha, path }) =>
       filesCall(() => workspace.gitReader().then((reader) => reader.commitDiff(sha, path))),
+    setupInfo: () => filesCall(() => workspace.gitSetupInfo()),
+    setup: (request) =>
+      filesCall(() =>
+        workspace.gitSetup(request, {
+          scan: async (paths) => {
+            const result = await secretsService.scan(undefined, paths)
+            return result.status === 'ok' ? result.findings : []
+          },
+          installHook: () => hookService.install(),
+        }),
+      ),
+    checkRemote: ({ url }) => filesCall(() => workspace.gitCheckRemote(url)),
+    connectRemote: (request) => filesCall(() => workspace.gitConnectRemote(request)),
     switchBranch: ({ name, changes }) => filesCall(() => workspace.gitSwitchBranch(name, changes)),
     createBranch: ({ name }) => filesCall(() => workspace.gitCreateBranch(name)),
     renameBranch: ({ from, to }) => filesCall(() => workspace.gitRenameBranch(from, to)),

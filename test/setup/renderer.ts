@@ -92,6 +92,22 @@ const playwerk: IpcClient & PlatformApi = {
     commitFiles: () => Promise.resolve({ ok: true, value: { status: 'no-repo' } }),
     commitDiff: () => Promise.resolve({ ok: true, value: { status: 'no-repo' } }),
     overview: () => Promise.resolve({ ok: true, value: { status: 'no-repo' } }),
+    setupInfo: () =>
+      Promise.resolve({
+        ok: true,
+        value: {
+          defaultBranch: 'main',
+          identity: { name: 'T', email: 't@example.com' },
+          hasRepo: false,
+          hasCommits: false,
+          hasRemote: false,
+        },
+      }),
+    setup: () =>
+      Promise.resolve({ ok: true, value: { status: 'done', steps: ['init'], sha: 'abc' } }),
+    checkRemote: () => Promise.resolve({ ok: true, value: { state: 'empty' } }),
+    connectRemote: () =>
+      Promise.resolve({ ok: true, value: { published: false, url: 'https://example.com/x.git' } }),
     switchBranch: () => Promise.resolve({ ok: true, value: undefined }),
     createBranch: () => Promise.resolve({ ok: true, value: undefined }),
     renameBranch: () => Promise.resolve({ ok: true, value: undefined }),

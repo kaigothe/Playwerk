@@ -318,8 +318,7 @@
       "dirtyTitle": "Offene Änderungen",
       "dirtyText": "Für den Pull müssen die Änderungen kurz weggelegt werden. Sie kommen danach zurück; passt das nicht mehr, bleiben sie geparkt.",
       "dirtyPark": "Parken und pullen",
-      "rejected": "Der Push wurde abgelehnt: auf dem Remote gibt es neue Commits. Hole sie zuerst mit Pull.",
-      "setup": "Der Einrichten-Assistent für „Remote verbinden“ folgt mit M6-04."
+      "rejected": "Der Push wurde abgelehnt: auf dem Remote gibt es neue Commits. Hole sie zuerst mit Pull."
     },
     "detachedHint": "HEAD ist losgelöst: neue Commits gehören zu keinem Branch.",
     "operation": {
@@ -331,7 +330,7 @@
       "setup": "Repository einrichten",
       "no-repo": {
         "title": "Dieses Projekt ist noch kein Git-Repository",
-        "text": "Mit Git hältst du fest, was du wann geändert hast, und kannst zu jedem Stand zurück. Der Einrichten-Assistent folgt mit M6-04."
+        "text": "Mit Git hältst du fest, was du wann geändert hast, und kannst zu jedem Stand zurück."
       },
       "no-git": {
         "title": "Git ist nicht installiert",
@@ -450,6 +449,51 @@
       "parkedBanner": "Auf diesem Branch liegen geparkte Änderungen.",
       "restore": "Wiederherstellen",
       "cancel": "Abbrechen"
+    },
+    "setup": {
+      "title": "Git-Repository einrichten",
+      "intro": {
+        "repo": "Schritt 1 von 3: Das Repository anlegen und den ersten Stand festhalten.",
+        "remote": "Schritt 2 von 3: Mit einem Remote (zum Beispiel GitHub) verbinden. Das kannst du auch später tun.",
+        "summary": "Schritt 3 von 3: Das ist passiert."
+      },
+      "folder": "Ordner",
+      "branch": "Name des ersten Branches",
+      "gitignore": ".gitignore für Ansible-Projekte anlegen (fehlende Zeilen werden ergänzt)",
+      "hook": "Hook einrichten, der vor jedem Commit nach Geheimnissen sucht",
+      "message": "Nachricht des ersten Commits",
+      "firstMessage": "Erster Stand",
+      "identity": "Commits erscheinen unter {{name}} <{{email}}>.",
+      "secrets": "Der Scanner hat {{count}} mögliche Geheimnisse gefunden; der erste Commit wurde nicht gemacht. Verschlüssele oder entferne sie und starte erneut:",
+      "failedAt": "Gestoppt bei: {{step}}.",
+      "alreadyDone": "Schon erledigt: {{steps}}.",
+      "create": "Anlegen",
+      "retry": "Erneut versuchen",
+      "working": "Einen Moment …",
+      "failedInfo": "Git konnte nicht befragt werden.",
+      "remoteName": "Name des Remotes",
+      "remoteUrl": "Adresse des Repositorys",
+      "pullRebase": "Pull per Rebase einstellen (empfohlen)",
+      "check": "Verbindung prüfen",
+      "skip": "Später verbinden",
+      "connectUpload": "Verbinden und hochladen",
+      "connectOnly": "Nur verbinden",
+      "checkEmpty": "Erreichbar und leer: der Branch kann hochgeladen werden.",
+      "checkContent": "Erreichbar, aber dort liegt schon etwas. Playwerk lädt nichts hoch und führt keine fremden Historien zusammen. Du kannst nur verbinden oder abbrechen.",
+      "reason": {
+        "no-auth": "Anmeldung fehlgeschlagen (SSH-Agent oder Credential-Helper prüfen).",
+        "unreachable": "Nicht erreichbar."
+      },
+      "hookNote": "Hook nicht eingerichtet ({{note}})",
+      "connected": "Mit {{url}} verbunden.",
+      "published": "Branch hochgeladen und als Upstream gesetzt.",
+      "later": "Kein Remote verbunden; der Sync-Knopf bietet „Remote verbinden“ an.",
+      "steps": {
+        "init": "Repository angelegt",
+        "gitignore": ".gitignore ergänzt",
+        "hook": "Geheimnis-Hook eingerichtet",
+        "commit": "Erster Commit gemacht"
+      }
     }
   },
   "editor": {
