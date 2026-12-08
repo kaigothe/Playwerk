@@ -12,6 +12,7 @@ import { useConnections } from '@renderer/hooks/use-connections'
 import { useNotificationTargets } from '@renderer/hooks/use-notification-targets'
 import { useLsp } from '@renderer/hooks/use-lsp'
 import { useUnsavedGuard } from '@renderer/hooks/use-unsaved-guard'
+import { useGitAutoFetch } from '@renderer/hooks/use-git-auto-fetch'
 import { useWorkspace } from '@renderer/hooks/use-workspace'
 import { useNavigationStore } from '@renderer/stores/navigation-store'
 import { getRuntime } from '@renderer/editor/runtime'
@@ -89,6 +90,7 @@ function Shell() {
   useInventoryForEnvironments()
   useUnsavedGuard()
   useCommandPaletteShortcut()
+  useGitAutoFetch()
 
   // The editor is big; it loads while the user looks at the project, not at the first file.
   useEffect(() => {

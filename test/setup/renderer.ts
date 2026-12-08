@@ -75,6 +75,8 @@ const playwerk: IpcClient & PlatformApi = {
   },
   git: {
     fetch: () => () => undefined,
+    pull: () => () => undefined,
+    push: () => () => undefined,
     identity: () => Promise.resolve({ ok: true, value: {} }),
     setIdentity: () => Promise.resolve({ ok: true, value: undefined }),
     status: () => Promise.resolve({ ok: true, value: { isRepo: false, files: {}, dirtyDirs: [] } }),
@@ -257,6 +259,7 @@ const playwerk: IpcClient & PlatformApi = {
           recordingRetentionDays: 90,
           runHistoryDays: 90,
           aiSearch: true,
+          gitAutoFetch: true,
           monitorLimits: {
             disk: { enabled: true, percent: 90 },
             mem: { enabled: true, percent: 90 },
@@ -280,6 +283,7 @@ const playwerk: IpcClient & PlatformApi = {
           recordingRetentionDays: 90,
           runHistoryDays: 90,
           aiSearch: true,
+          gitAutoFetch: true,
           monitorLimits: {
             disk: { enabled: true, percent: 90 },
             mem: { enabled: true, percent: 90 },

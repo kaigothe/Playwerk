@@ -250,6 +250,32 @@ function HistorySettings() {
   )
 }
 
+function GitSettings() {
+  const { t } = useTranslation()
+  const enabled = useSettingsStore((state) => state.settings?.gitAutoFetch !== false)
+  const update = useSettingsStore((state) => state.update)
+  return (
+    <div className="flex flex-col gap-2">
+      <h2 className="font-display text-base">{t('settings.git')}</h2>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={enabled}
+          onChange={(event) => void update({ gitAutoFetch: event.target.checked })}
+          className="mt-1"
+          data-testid="settings-git-auto-fetch"
+        />
+        <span>
+          {t('settings.gitAutoFetch')}
+          <span className="block text-xs text-muted-foreground">
+            {t('settings.gitAutoFetchHint')}
+          </span>
+        </span>
+      </label>
+    </div>
+  )
+}
+
 function AiSettings() {
   const { t } = useTranslation()
   const enabled = useSettingsStore((state) => state.settings?.aiSearch !== false)
@@ -501,6 +527,7 @@ export function SettingsView() {
       <TerminalSettings />
       <HistorySettings />
       <MonitorSettings />
+      <GitSettings />
       <AiSettings />
 
       <AnsiblePath />

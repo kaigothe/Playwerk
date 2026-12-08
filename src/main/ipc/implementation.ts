@@ -17,6 +17,7 @@ import {
   languageServerEntry,
   vaultClientProgram,
 } from '../bridge/resources'
+import { pullRemote, pushBranch } from '../git/sync'
 import { GitCommandError, GitWriteInputError } from '../git/writer'
 import { GitInputError } from '../git/reader'
 import { getController, getToolEnv, locateTool } from '../bridge/service'
@@ -91,6 +92,7 @@ function toUserSettings(stored: {
   recordingRetentionDays: number
   runHistoryDays: number
   aiSearch: boolean
+  gitAutoFetch: boolean
 }): UserSettings {
   return {
     theme: stored.theme,
@@ -106,6 +108,7 @@ function toUserSettings(stored: {
     recordingRetentionDays: stored.recordingRetentionDays,
     runHistoryDays: stored.runHistoryDays,
     aiSearch: stored.aiSearch,
+    gitAutoFetch: stored.gitAutoFetch,
     ...(stored.ansibleBinDir && { ansibleBinDir: stored.ansibleBinDir }),
   }
 }
@@ -788,6 +791,23 @@ export const ipcImplementation: IpcImplementation = {
           onProgress: (progress) => sink.next({ type: 'progress', progress }),
         })
       }),
+    pull: ({ park }, sink, signal) =>
+      filesCall(async () => {
+        const writer = await workspace.gitWriter()
+        await pullRemote(writer, {
+          park,
+          signal,
+          onProgress: (progress) => sink.next({ type: 'progress', progress }),
+        })
+      }),
+    push: (_input, sink, signal) =>
+      filesCall(async () => {
+        const writer = await workspace.gitWriter()
+        await pushBranch(writer, {
+          signal,
+          onProgress: (progress) => sink.next({ type: 'progress', progress }),
+        })
+      }),
     identity: () => filesCall(() => workspace.gitWriter().then((writer) => writer.identity())),
     setIdentity: ({ name, email, scope }) =>
       filesCall(() =>
@@ -1014,6 +1034,7 @@ export const ipcImplementation: IpcImplementation = {
       recordingRetentionDays,
       runHistoryDays,
       aiSearch,
+      gitAutoFetch,
     }) => {
       const settings = await getSettings()
       if (ansibleBinDir) {
@@ -1036,6 +1057,7 @@ export const ipcImplementation: IpcImplementation = {
         ...(recordingRetentionDays !== undefined && { recordingRetentionDays }),
         ...(runHistoryDays !== undefined && { runHistoryDays }),
         ...(aiSearch !== undefined && { aiSearch }),
+        ...(gitAutoFetch !== undefined && { gitAutoFetch }),
         // null removes the setting, undefined leaves it alone.
         ...(ansibleBinDir !== undefined && { ansibleBinDir: ansibleBinDir ?? undefined }),
       })

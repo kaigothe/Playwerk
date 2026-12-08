@@ -217,7 +217,10 @@
     "aiTestNoModel": "The model is not (completely) downloaded yet.",
     "aiTestFailed": "The test failed.",
     "aiDelete": "Delete model",
-    "aiDeleteConfirm": "Delete the AI model (164 MB) from this computer? It can be downloaded again later."
+    "aiDeleteConfirm": "Delete the AI model (164 MB) from this computer? It can be downloaded again later.",
+    "git": "Git",
+    "gitAutoFetch": "Fetch the remote in the background",
+    "gitAutoFetchHint": "Every 15 minutes while the window is active; it only fetches, nothing is changed."
   },
   "explorer": {
     "title": "Files",
@@ -303,7 +306,20 @@
       "publish": "Publish",
       "fetch": "Fetch",
       "pull": "Pull ↓{{count}}",
-      "push": "Push ↑{{count}}"
+      "push": "Push ↑{{count}}",
+      "running": {
+        "fetch": "Rufe ab …",
+        "pull": "Pull läuft …",
+        "push": "Push läuft …"
+      },
+      "cancel": "Abbrechen",
+      "lastFetch": "Last fetched {{when}}",
+      "never": "not fetched yet",
+      "dirtyTitle": "Open changes",
+      "dirtyText": "The changes must be put aside for the pull. They come back afterwards; if they no longer fit, they stay parked.",
+      "dirtyPark": "Park and pull",
+      "rejected": "The push was rejected: the remote has new commits. Pull them first.",
+      "setup": "The setup assistant for “connect a remote” follows with M6-04."
     },
     "detachedHint": "HEAD is detached: new commits belong to no branch.",
     "operation": {

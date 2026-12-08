@@ -113,7 +113,7 @@ describe.skipIf(!gitAvailable && !isCI)('branches with real Git', () => {
     const root = await repoWith({ 'a.yml': 'a\n' })
     const writer = writerIn(root)
     const bare = `${root}-bare.git`
-    await git(root, 'init', '-q', '--bare', bare)
+    await git(root, 'init', '-q', '--bare', '-b', 'main', bare)
     await git(root, 'remote', 'add', 'origin', bare)
     await createBranch(writer, 'remote-only')
     await git(root, 'push', '-q', 'origin', 'remote-only', 'main')

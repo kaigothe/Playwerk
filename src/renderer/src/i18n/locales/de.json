@@ -217,7 +217,10 @@
     "aiTestNoModel": "Das Modell ist noch nicht (vollständig) geladen.",
     "aiTestFailed": "Der Test ist fehlgeschlagen.",
     "aiDelete": "Modell löschen",
-    "aiDeleteConfirm": "Das KI-Modell (164 MB) von diesem Rechner löschen? Es lässt sich später wieder laden."
+    "aiDeleteConfirm": "Das KI-Modell (164 MB) von diesem Rechner löschen? Es lässt sich später wieder laden.",
+    "git": "Git",
+    "gitAutoFetch": "Remote im Hintergrund abrufen",
+    "gitAutoFetchHint": "Alle 15 Minuten, solange das Fenster aktiv ist; es wird nur abgerufen, nichts verändert."
   },
   "explorer": {
     "title": "Dateien",
@@ -303,7 +306,20 @@
       "publish": "Veröffentlichen",
       "fetch": "Abrufen",
       "pull": "Pull ↓{{count}}",
-      "push": "Push ↑{{count}}"
+      "push": "Push ↑{{count}}",
+      "running": {
+        "fetch": "Rufe ab …",
+        "pull": "Pull läuft …",
+        "push": "Push läuft …"
+      },
+      "cancel": "Abbrechen",
+      "lastFetch": "Zuletzt abgerufen {{when}}",
+      "never": "noch nicht abgerufen",
+      "dirtyTitle": "Offene Änderungen",
+      "dirtyText": "Für den Pull müssen die Änderungen kurz weggelegt werden. Sie kommen danach zurück; passt das nicht mehr, bleiben sie geparkt.",
+      "dirtyPark": "Parken und pullen",
+      "rejected": "Der Push wurde abgelehnt: auf dem Remote gibt es neue Commits. Hole sie zuerst mit Pull.",
+      "setup": "Der Einrichten-Assistent für „Remote verbinden“ folgt mit M6-04."
     },
     "detachedHint": "HEAD ist losgelöst: neue Commits gehören zu keinem Branch.",
     "operation": {

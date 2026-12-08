@@ -2,17 +2,125 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, GitBranch, GitMerge } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
+import { Busy } from '@renderer/components/ui/spinner'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogTitle,
+} from '@renderer/components/ui/dialog'
 import { BranchMenu } from '@renderer/components/git/branch-menu'
 import { CommitBox } from '@renderer/components/git/commit-box'
 import { ChangeList } from '@renderer/components/git/change-list'
 import { HistoryPanel } from '@renderer/components/git/history-panel'
 import { openInEditor } from '@renderer/components/git/open-in-editor'
 import { DiffView } from '@renderer/components/git/diff-view'
-import { syncState } from '@renderer/components/git/sync-state'
+import { syncState, type SyncState } from '@renderer/components/git/sync-state'
 import { cn } from '@renderer/lib/utils'
 import { useExplorerStore } from '@renderer/stores/explorer-store'
 import { useGitStore, type GitTab } from '@renderer/stores/git-store'
+import { useGitSyncStore } from '@renderer/stores/git-sync-store'
 import { useProjectStore } from '@renderer/stores/project-store'
+
+/** The sync button (M6-09): fetch, pull, push or publish; while it runs, progress and cancel. */
+function SyncControl({ sync }: { sync: SyncState }) {
+  const { t, i18n } = useTranslation()
+  const running = useGitSyncStore((state) => state.running)
+  const failure = useGitSyncStore((state) => state.failure)
+  const lastFetch = useGitSyncStore((state) => state.lastFetch)
+  const run = useGitSyncStore((state) => state.run)
+  const cancel = useGitSyncStore((state) => state.cancel)
+  const dismiss = useGitSyncStore((state) => state.dismiss)
+  const [note, setNote] = useState(false)
+  const label =
+    sync.kind === 'pull'
+      ? t('gitView.sync.pull', { count: sync.behind })
+      : sync.kind === 'push'
+        ? t('gitView.sync.push', { count: sync.ahead })
+        : t(`gitView.sync.${sync.kind}`)
+  const kind = sync.kind === 'pull' ? 'pull' : sync.kind === 'fetch' ? 'fetch' : 'push'
+  if (running) {
+    const progress = running.progress
+    return (
+      <span className="flex items-center gap-2" data-testid="git-sync-running">
+        <Busy
+          label={`${t(`gitView.sync.running.${running.kind}`)}${
+            progress
+              ? ` ${progress.phase}${progress.percent !== undefined ? ` ${progress.percent} %` : ''}`
+              : ''
+          }`}
+        />
+        <Button size="sm" variant="ghost" data-testid="git-sync-cancel" onClick={cancel}>
+          {t('gitView.sync.cancel')}
+        </Button>
+      </span>
+    )
+  }
+  return (
+    <span className="flex items-center gap-2">
+      <Button
+        size="sm"
+        variant="outline"
+        data-testid="git-sync"
+        data-kind={sync.kind}
+        onClick={() => {
+          // "Connect a remote" is the assistant of M6-04.
+          if (sync.kind === 'connect') setNote(true)
+          else void run(kind)
+        }}
+      >
+        {label}
+      </Button>
+      {sync.kind === 'fetch' && (
+        <span className="text-xs text-muted-foreground" data-testid="git-last-fetch">
+          {lastFetch === undefined
+            ? t('gitView.sync.never')
+            : t('gitView.sync.lastFetch', {
+                when: new Intl.DateTimeFormat(i18n.language, { timeStyle: 'short' }).format(
+                  lastFetch,
+                ),
+              })}
+        </span>
+      )}
+      {note && <span className="text-xs text-muted-foreground">{t('gitView.sync.setup')}</span>}
+      {failure && (
+        <span className="text-xs text-destructive" data-testid="git-sync-error" role="alert">
+          {failure.kind === 'push' && failure.error.code === 'rejected'
+            ? t('gitView.sync.rejected')
+            : failure.error.message}{' '}
+          <button type="button" className="underline" onClick={dismiss}>
+            ✕
+          </button>
+        </span>
+      )}
+    </span>
+  )
+}
+
+/** Open changes before a pull: park them for the pull or cancel. */
+function ParkDialog() {
+  const { t } = useTranslation()
+  const open = useGitSyncStore((state) => state.askPark)
+  const run = useGitSyncStore((state) => state.run)
+  const dismiss = useGitSyncStore((state) => state.dismiss)
+  return (
+    <Dialog open={open} onOpenChange={(next) => !next && dismiss()}>
+      <DialogContent data-testid="pull-park-dialog">
+        <DialogTitle className="font-display text-lg">{t('gitView.sync.dirtyTitle')}</DialogTitle>
+        <DialogDescription>{t('gitView.sync.dirtyText')}</DialogDescription>
+        <DialogFooter>
+          <Button variant="ghost" onClick={dismiss}>
+            {t('gitView.branch.cancel')}
+          </Button>
+          <Button data-testid="pull-park" onClick={() => void run('pull', { park: true })}>
+            {t('gitView.sync.dirtyPark')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
 
 /** The bar on top: the repository (always the open project), the branch and the sync button. */
 function Bar() {
@@ -51,16 +159,7 @@ function Bar() {
               : branch}
         </button>
         <BranchMenu open={menu} onClose={() => setMenu(false)} />
-        {sync && (
-          // Fetch, pull and push come with M6-09, the assistant for "connect" with M6-04.
-          <Button size="sm" variant="outline" disabled data-testid="git-sync" data-kind={sync.kind}>
-            {sync.kind === 'pull'
-              ? t('gitView.sync.pull', { count: sync.behind })
-              : sync.kind === 'push'
-                ? t('gitView.sync.push', { count: sync.ahead })
-                : t(`gitView.sync.${sync.kind}`)}
-          </Button>
-        )}
+        {sync && <SyncControl sync={sync} />}
       </div>
       {parkedHere && (
         <p
@@ -216,6 +315,7 @@ export function GitView() {
   return (
     <section className="flex h-full flex-col" aria-label={t('nav.git')} data-testid="git-view">
       <Bar />
+      <ParkDialog />
       <Tabs />
       {tab === 'changes' ? (
         <div className="flex min-h-0 flex-1" data-testid="git-changes">
