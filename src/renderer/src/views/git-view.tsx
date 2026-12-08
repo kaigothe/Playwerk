@@ -86,10 +86,18 @@ function SyncControl({ sync }: { sync: SyncState }) {
         </span>
       )}
       {failure && (
-        <span className="text-xs text-destructive" data-testid="git-sync-error" role="alert">
-          {failure.kind === 'push' && failure.error.code === 'rejected'
-            ? t('gitView.sync.rejected')
-            : failure.error.message}{' '}
+        <span
+          className="flex max-w-xl items-center gap-1 text-xs text-destructive"
+          data-testid="git-sync-error"
+          role="alert"
+          // Git's own text can be long (hints for the user); the bar shows the first lines only.
+          title={failure.error.message}
+        >
+          <span className="line-clamp-2">
+            {failure.kind === 'push' && failure.error.code === 'rejected'
+              ? t('gitView.sync.rejected')
+              : failure.error.message}
+          </span>
           <button type="button" className="underline" onClick={dismiss}>
             ✕
           </button>
@@ -376,7 +384,7 @@ export function GitView() {
           <Tabs />
           {tab === 'changes' ? (
             <div className="flex min-h-0 flex-1" data-testid="git-changes">
-              <div className="flex w-80 shrink-0 flex-col border-r">
+              <div className="flex w-80 shrink-0 flex-col overflow-y-auto border-r">
                 <ChangeList />
                 <CommitBox />
               </div>
