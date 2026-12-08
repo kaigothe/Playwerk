@@ -92,6 +92,7 @@ const playwerk: IpcClient & PlatformApi = {
     commitFiles: () => Promise.resolve({ ok: true, value: { status: 'no-repo' } }),
     commitDiff: () => Promise.resolve({ ok: true, value: { status: 'no-repo' } }),
     overview: () => Promise.resolve({ ok: true, value: { status: 'no-repo' } }),
+    vaultDiff: () => Promise.resolve({ ok: true, value: { status: 'plain' } }),
     markResolved: () => Promise.resolve({ ok: true, value: undefined }),
     continueOperation: () => Promise.resolve({ ok: true, value: { status: 'done' } }),
     abortOperation: () => Promise.resolve({ ok: true, value: undefined }),

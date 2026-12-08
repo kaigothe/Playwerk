@@ -116,3 +116,22 @@ export interface GitLogPage {
   hasMore: boolean
   hasUpstream: boolean
 }
+
+/**
+ * The diff of a file that holds encrypted values (M6-10), as readable text with the values hidden
+ * (`••••••••`); only an explicit "show values" brings them. `plain`: nothing encrypted in it, show
+ * the ordinary diff.
+ */
+export type VaultDiffResult =
+  | { status: 'plain' }
+  /** An encrypted file whose vault is locked (or the password is wrong): only "changed" is known. */
+  | { status: 'locked'; id: string }
+  | {
+      status: 'ok'
+      diff: FileDiff
+      /** The whole file is encrypted, or single `!vault` values in it are. */
+      encrypted: 'file' | 'values'
+      /** Vault IDs whose values could not be decrypted (locked); their lines show as changed blobs. */
+      lockedIds: string[]
+      revealed: boolean
+    }

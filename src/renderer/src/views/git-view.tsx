@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, GitBranch, GitMerge } from 'lucide-react'
+import { AlertTriangle, GitBranch, GitMerge, Lock } from 'lucide-react'
 import { Button } from '@renderer/components/ui/button'
 import { Busy } from '@renderer/components/ui/spinner'
 import {
@@ -24,6 +24,7 @@ import { useGitSetupStore } from '@renderer/stores/git-setup-store'
 import { SetupAssistant } from '@renderer/components/git/setup-assistant'
 import { useGitSyncStore } from '@renderer/stores/git-sync-store'
 import { useProjectStore } from '@renderer/stores/project-store'
+import { useVaultStore } from '@renderer/stores/vault-store'
 
 /** The sync button (M6-09): fetch, pull, push or publish; while it runs, progress and cancel. */
 function SyncControl({ sync }: { sync: SyncState }) {
@@ -264,6 +265,61 @@ function Bar() {
   )
 }
 
+/** Above a diff with encrypted values: they are hidden, show them, or unlock the vault first (M6-10). */
+function VaultNotice() {
+  const { t } = useTranslation()
+  const vault = useGitStore((state) => state.vaultDiff)
+  const reveal = useGitStore((state) => state.revealValues)
+  const setReveal = useGitStore((state) => state.setRevealValues)
+  const reload = useGitStore((state) => state.reloadVaultDiff)
+  const ask = useVaultStore((state) => state.ask)
+  // An unlock in the dialog changes this; the diff is read again with the password.
+  const unlockedIds = useVaultStore((state) =>
+    (state.status?.ids ?? [])
+      .filter((id) => id.unlocked)
+      .map((id) => id.id)
+      .join(','),
+  )
+  useEffect(() => {
+    void reload()
+  }, [unlockedIds, reload])
+  if (vault === undefined || vault.status === 'plain') return null
+  const lockedId = vault.status === 'locked' ? vault.id : vault.lockedIds[0]
+  return (
+    <div
+      className="flex flex-wrap items-center gap-2 border-b bg-muted/40 px-3 py-1.5 text-sm"
+      data-testid="vault-diff-notice"
+    >
+      <Lock className="size-4" aria-hidden />
+      <span className="flex-1">
+        {vault.status === 'locked'
+          ? t('gitView.vault.locked', { id: vault.id })
+          : lockedId
+            ? t('gitView.vault.someLocked', { id: lockedId })
+            : reveal
+              ? t('gitView.vault.shown')
+              : t('gitView.vault.hidden')}
+      </span>
+      {lockedId !== undefined && (
+        <Button size="sm" data-testid="vault-diff-unlock" onClick={() => ask(lockedId)}>
+          {t('gitView.vault.unlock')}
+        </Button>
+      )}
+      {vault.status === 'ok' && (
+        <Button
+          size="sm"
+          variant="outline"
+          aria-pressed={reveal}
+          data-testid="vault-diff-reveal"
+          onClick={() => void setReveal(!reveal)}
+        >
+          {reveal ? t('gitView.vault.hide') : t('gitView.vault.show')}
+        </Button>
+      )}
+    </div>
+  )
+}
+
 /** The diff of the selected file, with the switch between the two views. */
 function DiffPane() {
   const { t } = useTranslation()
@@ -271,6 +327,7 @@ function DiffPane() {
   const diff = useGitStore((state) => state.diff)
   const mode = useGitStore((state) => state.diffMode)
   const setMode = useGitStore((state) => state.setDiffMode)
+  const vault = useGitStore((state) => state.vaultDiff)
   if (selected === undefined) return <div className="flex-1" />
   return (
     <div className="flex min-w-0 flex-1 flex-col" data-testid="diff-pane" data-path={selected}>
@@ -296,8 +353,17 @@ function DiffPane() {
           ))}
         </div>
       </div>
+      <VaultNotice />
       <div className="min-h-0 flex-1 overflow-auto">
-        {diff && <DiffView diff={diff} mode={mode} onOpenInEditor={() => openInEditor(selected)} />}
+        {vault?.status === 'locked' ? (
+          <p className="p-4 text-sm text-muted-foreground" data-testid="vault-diff-locked">
+            {t('gitView.vault.lockedFile')}
+          </p>
+        ) : vault?.status === 'ok' ? (
+          <DiffView diff={vault.diff} mode={mode} onOpenInEditor={() => openInEditor(selected)} />
+        ) : (
+          diff && <DiffView diff={diff} mode={mode} onOpenInEditor={() => openInEditor(selected)} />
+        )}
       </div>
     </div>
   )

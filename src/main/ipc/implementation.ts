@@ -840,6 +840,10 @@ export const ipcImplementation: IpcImplementation = {
       filesCall(() => workspace.gitReader().then((reader) => reader.commitFiles(sha))),
     commitDiff: ({ sha, path }) =>
       filesCall(() => workspace.gitReader().then((reader) => reader.commitDiff(sha, path))),
+    vaultDiff: ({ path, reveal }) =>
+      filesCall(() =>
+        workspace.gitVaultDiff(path, reveal, (cipher) => vaultService.decryptValue(cipher)),
+      ),
     markResolved: ({ paths }) => filesCall(() => workspace.gitMarkResolved(paths)),
     continueOperation: () => filesCall(() => workspace.gitContinue()),
     abortOperation: () => filesCall(() => workspace.gitAbort()),

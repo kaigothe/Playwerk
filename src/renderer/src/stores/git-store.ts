@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { CommitInfo, FileDiff, GitChange, GitOverview } from '@shared/git'
+import type { CommitInfo, FileDiff, GitChange, GitOverview, VaultDiffResult } from '@shared/git'
 import type { SecretFinding } from '@shared/secrets/scan'
 import { IpcCallError, unwrap } from '@renderer/lib/ipc'
 import type { DiffMode } from '@renderer/components/git/diff-view'
@@ -43,6 +43,13 @@ interface GitState {
   /** The file whose diff is shown. */
   selected: string | undefined
   diff: FileDiff | undefined
+  /** The diff with encrypted values hidden, when the file has any; `plain` or undefined otherwise. */
+  vaultDiff: VaultDiffResult | undefined
+  /** The values of that diff are shown; only for the file on screen, never remembered. */
+  revealValues: boolean
+  setRevealValues: (on: boolean) => Promise<void>
+  /** Reads the vault diff of the selected file again (after an unlock). */
+  reloadVaultDiff: () => Promise<void>
   diffMode: DiffMode
   /** Files taken out of the next commit; everything else is ticked, new files too. */
   unchecked: Record<string, true>
@@ -103,8 +110,18 @@ const none = {
 let loadCount = 0
 
 export const useGitStore = create<GitState>()((set, get) => {
+  const loadVault = async (path: string, reveal: boolean): Promise<void> => {
+    try {
+      const answer = await unwrap(window.playwerk.git.vaultDiff({ path, reveal }))
+      if (get().selected === path) set({ vaultDiff: answer })
+    } catch {
+      if (get().selected === path) set({ vaultDiff: undefined })
+    }
+  }
+
   const loadDiff = async (path: string | undefined): Promise<void> => {
-    if (path === undefined) return set({ diff: undefined })
+    if (path === undefined) return set({ diff: undefined, vaultDiff: undefined })
+    void loadVault(path, get().revealValues)
     try {
       const answer = await unwrap(window.playwerk.git.diff({ path }))
       // The selection may have moved on while Git was answering.
@@ -138,8 +155,20 @@ export const useGitStore = create<GitState>()((set, get) => {
       }
       set({ diffMode })
     },
+    vaultDiff: undefined,
+    revealValues: false,
+    async setRevealValues(on) {
+      set({ revealValues: on })
+      const path = get().selected
+      if (path !== undefined) await loadVault(path, on)
+    },
+    async reloadVaultDiff() {
+      const path = get().selected
+      if (path !== undefined) await loadVault(path, get().revealValues)
+    },
     async select(path) {
-      set({ selected: path, diff: undefined })
+      // The values were shown for the file that was on screen; a new file starts hidden again.
+      set({ selected: path, diff: undefined, vaultDiff: undefined, revealValues: false })
       await loadDiff(path)
     },
     toggle(path) {

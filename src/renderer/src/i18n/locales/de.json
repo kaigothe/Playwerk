@@ -506,6 +506,16 @@
       "continue": "Weiter",
       "abort": "Abbrechen",
       "markResolved": "Als gelöst markieren"
+    },
+    "vault": {
+      "hidden": "Verschlüsselte Werte sind verdeckt. Geändert heißt: der Wert ist ein anderer.",
+      "shown": "Die Werte sind sichtbar – nur in dieser Ansicht.",
+      "show": "Werte zeigen",
+      "hide": "Werte verbergen",
+      "locked": "Verschlüsselte Datei geändert. Mit dem Entsperren von „{{id}}“ siehst du, was sich geändert hat.",
+      "someLocked": "Einige Werte sind noch verschlüsselt. Entsperre „{{id}}“, um sie zu vergleichen.",
+      "unlock": "Entsperren",
+      "lockedFile": "Der Vergleich braucht das Passwort des Vaults."
     }
   },
   "editor": {

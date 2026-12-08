@@ -1,3 +1,6 @@
+import { readFile, stat } from 'node:fs/promises'
+import { normaliseRelative, resolveInside } from './safe-path'
+import { DIFF_MAX_BYTES, type VaultDiffResult } from '@shared/git'
 import type {
   DirectoryListing,
   FileContent,
@@ -16,6 +19,7 @@ import {
   type SwitchChanges,
 } from '../git/branches'
 import { abortOperation, continueOperation, markResolved, mergeBranch } from '../git/operations'
+import { vaultDiff, type VaultDiffDeps } from '../git/vault-diff'
 import { checkRemote, connectRemote, type ConnectRequest } from '../git/remote'
 import { setupInfo, setupRepository, type SetupDeps, type SetupRequest } from '../git/setup'
 import { commitFiles, undoLastCommit, type CommitRequest } from '../git/committer'
@@ -142,6 +146,22 @@ export class WorkspaceService {
 
   async gitRevert(sha: string): Promise<string> {
     return revertCommit(await this.gitWriter(), sha)
+  }
+
+  /** The diff of a file with encrypted values; both states are read here and never leave unhidden. */
+  async gitVaultDiff(
+    path: string,
+    reveal: boolean,
+    decrypt: VaultDiffDeps['decrypt'],
+  ): Promise<VaultDiffResult> {
+    const root = await this.root()
+    const rel = normaliseRelative(path)
+    const absolute = await resolveInside(root, rel)
+    const info = await stat(absolute).catch(() => undefined)
+    if (info && info.size > DIFF_MAX_BYTES) return { status: 'plain' }
+    const after = info?.isFile() ? await readFile(absolute, 'utf8') : ''
+    const before = await (await this.gitReader()).headText(rel)
+    return vaultDiff(before, after, { decrypt }, reveal)
   }
 
   async gitMarkResolved(paths: string[]) {
