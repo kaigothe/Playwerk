@@ -1,4 +1,10 @@
-import type { GitIdentity, GitProgressEvent } from '../git-write'
+import type {
+  GitIdentity,
+  GitProgressEvent,
+  GitRemoteCheck,
+  GitSetupInfo,
+  GitSetupResult,
+} from '../git-write'
 import type {
   CommitFile,
   CommitInfo,
@@ -782,6 +788,30 @@ export const ipcContract = {
     commitDiff: procedure(
       z.object({ sha: z.string().regex(/^[0-9a-f]{7,64}$/), path: z.string().min(1).max(4096) }),
     ).returns<GitRead<{ diff: FileDiff }>>(),
+    /** What the setup assistant needs: default branch name, identity, whether there is a repository. */
+    setupInfo: procedure(z.undefined()).returns<GitSetupInfo>(),
+    /** `git init`, `.gitignore`, hook and first commit; the answer says what was done or what stopped it. */
+    setup: procedure(
+      z.object({
+        branch: z.string().min(1).max(255),
+        message: z.string().min(1).max(500),
+        gitignore: z.boolean(),
+        hook: z.boolean(),
+      }),
+    ).returns<GitSetupResult>(),
+    /** `git ls-remote --heads` with a time limit: reachable and empty, with content, or not reachable. */
+    checkRemote: procedure(
+      z.object({ url: z.string().min(1).max(2048) }),
+    ).returns<GitRemoteCheck>(),
+    /** Adds the remote; with `publish` and an empty remote, uploads the branch and sets the upstream. */
+    connectRemote: procedure(
+      z.object({
+        name: z.string().min(1).max(64),
+        url: z.string().min(1).max(2048),
+        publish: z.boolean(),
+        pullRebase: z.boolean(),
+      }),
+    ).returns<{ published: boolean; url: string }>(),
     /** Switches branch; open changes are parked in a stash or carried along. */
     switchBranch: procedure(
       z.object({ name: z.string().min(1).max(255), changes: z.enum(['park', 'carry']) }),

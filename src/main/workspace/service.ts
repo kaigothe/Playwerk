@@ -15,6 +15,8 @@ import {
   switchBranch,
   type SwitchChanges,
 } from '../git/branches'
+import { checkRemote, connectRemote, type ConnectRequest } from '../git/remote'
+import { setupInfo, setupRepository, type SetupDeps, type SetupRequest } from '../git/setup'
 import { commitFiles, undoLastCommit, type CommitRequest } from '../git/committer'
 import { revertCommit } from '../git/revert'
 import { addToGitignore, discardChanges } from '../git/discard'
@@ -139,6 +141,22 @@ export class WorkspaceService {
 
   async gitRevert(sha: string): Promise<string> {
     return revertCommit(await this.gitWriter(), sha)
+  }
+
+  async gitSetupInfo() {
+    return setupInfo(await this.gitWriter(), await this.root())
+  }
+
+  async gitSetup(request: SetupRequest, deps: SetupDeps) {
+    return setupRepository(await this.gitWriter(), await this.root(), request, deps)
+  }
+
+  async gitCheckRemote(url: string) {
+    return checkRemote(await this.gitWriter(), url)
+  }
+
+  async gitConnectRemote(request: ConnectRequest) {
+    return connectRemote(await this.gitWriter(), request)
   }
 
   async gitSwitchBranch(name: string, changes: SwitchChanges): Promise<void> {

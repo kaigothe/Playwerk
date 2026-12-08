@@ -318,8 +318,7 @@
       "dirtyTitle": "Open changes",
       "dirtyText": "The changes must be put aside for the pull. They come back afterwards; if they no longer fit, they stay parked.",
       "dirtyPark": "Park and pull",
-      "rejected": "The push was rejected: the remote has new commits. Pull them first.",
-      "setup": "The setup assistant for “connect a remote” follows with M6-04."
+      "rejected": "The push was rejected: the remote has new commits. Pull them first."
     },
     "detachedHint": "HEAD is detached: new commits belong to no branch.",
     "operation": {
@@ -331,7 +330,7 @@
       "setup": "Set up repository",
       "no-repo": {
         "title": "This project is not a Git repository yet",
-        "text": "With Git you keep track of what you changed and when, and can go back to any state. The setup assistant follows with M6-04."
+        "text": "With Git you record what you changed and when, and can go back to any state."
       },
       "no-git": {
         "title": "Git is not installed",
@@ -450,6 +449,51 @@
       "parkedBanner": "Changes are parked on this branch.",
       "restore": "Restore",
       "cancel": "Cancel"
+    },
+    "setup": {
+      "title": "Set up a Git repository",
+      "intro": {
+        "repo": "Step 1 of 3: Create the repository and record the first state.",
+        "remote": "Step 2 of 3: Connect a remote (GitHub, for example). You can also do this later.",
+        "summary": "Step 3 of 3: This is what happened."
+      },
+      "folder": "Folder",
+      "branch": "Name of the first branch",
+      "gitignore": "Create a .gitignore for Ansible projects (missing lines are added)",
+      "hook": "Set up a hook that looks for secrets before every commit",
+      "message": "Message of the first commit",
+      "firstMessage": "First state",
+      "identity": "Commits appear as {{name}} <{{email}}>.",
+      "secrets": "The scanner found {{count}} possible secrets; the first commit was not made. Encrypt or remove them and start again:",
+      "failedAt": "Stopped at: {{step}}.",
+      "alreadyDone": "Already done: {{steps}}.",
+      "create": "Create",
+      "retry": "Try again",
+      "working": "One moment …",
+      "failedInfo": "Git could not be asked.",
+      "remoteName": "Name of the remote",
+      "remoteUrl": "Address of the repository",
+      "pullRebase": "Set pull to rebase (recommended)",
+      "check": "Check connection",
+      "skip": "Connect later",
+      "connectUpload": "Connect and upload",
+      "connectOnly": "Only connect",
+      "checkEmpty": "Reachable and empty: the branch can be uploaded.",
+      "checkContent": "Reachable, but there is something there already. Playwerk uploads nothing and does not merge foreign histories. You can only connect, or cancel.",
+      "reason": {
+        "no-auth": "Sign-in failed (check the SSH agent or the credential helper).",
+        "unreachable": "Not reachable."
+      },
+      "hookNote": "Hook not set up ({{note}})",
+      "connected": "Connected to {{url}}.",
+      "published": "Branch uploaded and set as upstream.",
+      "later": "No remote connected; the sync button offers “Connect remote”.",
+      "steps": {
+        "init": "Repository created",
+        "gitignore": ".gitignore completed",
+        "hook": "Secret hook set up",
+        "commit": "First commit made"
+      }
     }
   },
   "editor": {
