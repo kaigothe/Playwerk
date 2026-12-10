@@ -8,6 +8,7 @@ import type { VarDefinition } from '@shared/project-model/types'
 import { Button } from '@renderer/components/ui/button'
 import { Busy } from '@renderer/components/ui/spinner'
 import { ComparePanel } from '@renderer/components/variables/compare-panel'
+import { CleanupPanel } from '@renderer/components/variables/cleanup-panel'
 import { LibraryPanel } from '@renderer/components/variables/library-panel'
 import { ComparisonBadge, FactsPanel, LiveValue } from '@renderer/components/variables/live-parts'
 import { useOpenTerminal } from '@renderer/hooks/use-open-terminal'
@@ -274,7 +275,7 @@ export function VariablesView() {
     <section className="flex h-full min-w-0 flex-col" aria-label={t('nav.variables')}>
       <div className="flex flex-wrap items-center gap-3 border-b px-3 py-2">
         <h1 className="font-display text-lg">{t('nav.variables')}</h1>
-        {tab !== 'library' && (
+        {tab !== 'library' && tab !== 'cleanup' && (
           <>
             <label className="flex items-center gap-2 text-sm">
               {t('variables.host')}
@@ -327,7 +328,7 @@ export function VariablesView() {
           </>
         )}
         <div role="tablist" className="flex rounded-md border text-sm">
-          {(['variables', 'graph', 'facts', 'library', 'compare'] as const).map((id) => (
+          {(['variables', 'graph', 'facts', 'library', 'compare', 'cleanup'] as const).map((id) => (
             <button
               key={id}
               type="button"
@@ -357,7 +358,7 @@ export function VariablesView() {
             {live?.status === 'ok' ? t('variables.liveRefresh') : t('variables.liveLoad')}
           </Button>
         )}
-        {tab !== 'library' && (
+        {tab !== 'library' && tab !== 'cleanup' && (
           <Button
             variant="outline"
             size="sm"
@@ -370,7 +371,7 @@ export function VariablesView() {
             {t('terminal.open')}
           </Button>
         )}
-        {tab !== 'library' && (
+        {tab !== 'library' && tab !== 'cleanup' && (
           <Button
             variant="outline"
             size="sm"
@@ -445,6 +446,7 @@ export function VariablesView() {
       )}
       {tab === 'facts' && <FactsPanel />}
       {tab === 'library' && <LibraryPanel />}
+      {tab === 'cleanup' && <CleanupPanel />}
       {tab === 'compare' && <ComparePanel />}
 
       {loading && !resolution && (

@@ -40,6 +40,7 @@ import { appliesTo } from '@shared/project-model/applies'
 import { encryptedFilesFor, resolveHost } from '@shared/project-model/precedence'
 import { lookup, summarize } from '@shared/project-model/query'
 import { ModelService } from '../model/service'
+import { CleanupService } from '../cleanup/service'
 import { buildVariableDocs } from '../docs/variable-docs'
 import { HookService, launcherScript } from '../secrets/hook'
 import { SecretsInputError, SecretsService } from '../secrets/service'
@@ -410,6 +411,12 @@ const modelService = new ModelService({
   getRoot: async () => (await (await getProjects()).current())?.path,
   inventorySources: async () =>
     (await inventoryService.sources().catch(() => undefined))?.sources ?? [],
+})
+
+const cleanupService = new CleanupService({
+  getRoot: async () => (await (await getProjects()).current())?.path,
+  // With the vault open, the names inside encrypted files count as definitions.
+  model: () => modelService.modelWithVaultNames(vaultNamesOf),
 })
 
 const hookService = new HookService({
@@ -938,6 +945,10 @@ export const ipcImplementation: IpcImplementation = {
     host: ({ host, source, play }) => filesCall(() => liveService.host(host, source, play)),
     reveal: ({ host, name }) => filesCall(() => Promise.resolve(liveService.reveal(host, name))),
     facts: ({ host, source, refresh }) => filesCall(() => liveService.facts(host, source, refresh)),
+  },
+
+  cleanup: {
+    report: () => filesCall(() => cleanupService.report()),
   },
 
   model: {
