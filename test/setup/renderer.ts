@@ -161,6 +161,9 @@ const playwerk: IpcClient & PlatformApi = {
     detail: () => Promise.resolve({ ok: true, value: { status: 'gone' } }),
     remove: () => Promise.resolve({ ok: true, value: undefined }),
   },
+  cleanup: {
+    report: () => Promise.resolve({ ok: true, value: { findings: [], incomplete: false } }),
+  },
   vault: {
     status: () => Promise.resolve({ ok: true, value: { ids: [], storage: 'keychain' } }),
     overview: () =>

@@ -1,3 +1,4 @@
+import type { CleanupReport } from '../cleanup'
 import type {
   GitIdentity,
   GitProgressEvent,
@@ -581,6 +582,10 @@ export const ipcContract = {
     ).returns<AppliesToResult>(),
     /** Every definition (file, line, level, scope, certainty) and use of one variable. */
     lookup: procedure(z.object({ name: z.string().min(1).max(256) })).returns<VariableInfo>(),
+  },
+  cleanup: {
+    /** What is left over in the project: unused and undefined variables, redundant definitions, unused roles, templates and files. */
+    report: procedure(z.undefined()).returns<CleanupReport>(),
   },
   terminal: {
     /**

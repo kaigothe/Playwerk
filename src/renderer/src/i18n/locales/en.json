@@ -1037,7 +1037,8 @@
       "graph": "Graph",
       "facts": "Facts",
       "library": "Library",
-      "compare": "Compare"
+      "compare": "Compare",
+      "cleanup": "Clean up"
     },
     "factsLoad": "Collect facts",
     "factsRefresh": "Collect facts again",
@@ -1680,5 +1681,54 @@
     "resume": "Resume",
     "retry": "Try again",
     "cancel": "Cancel"
+  },
+  "cleanup": {
+    "title": "Clean up",
+    "intro": "What is left over in the project. Something is only called unused when that is certain: what this analysis cannot see (a name made at run time, a role for other projects, a template with a computed path) is marked “not certain” and says why.",
+    "filterKind": "Filter by kind",
+    "allKinds": "All kinds",
+    "filterCertainty": "Filter by certainty",
+    "allCertainty": "Certain and not certain",
+    "sure": "certain",
+    "unsure": "not certain",
+    "refresh": "Search again",
+    "loading": "Searching …",
+    "failed": "The project could not be examined.",
+    "incomplete": "The project is bigger than what is looked at: the report may miss things.",
+    "none": "Nothing matches this filter.",
+    "kind": {
+      "unused-variable": "Unused variables",
+      "undefined-variable": "Undefined variables",
+      "redundant-definition": "Redundant definitions",
+      "unused-role": "Unused roles",
+      "unused-template": "Unused templates",
+      "unused-file": "Unused files"
+    },
+    "kindHint": {
+      "unused-variable": "Defined, but read nowhere.",
+      "undefined-variable": "Read, but defined in no file. It may come from -e, from facts or from a loop_var.",
+      "redundant-definition": "Sets the same value that another scope already sets.",
+      "unused-role": "No play, include or dependency names it.",
+      "unused-template": "No file of the project names this template.",
+      "unused-file": "No file of the project names this file."
+    },
+    "reason": {
+      "no-use": "Nothing in the project reads it.",
+      "role-interface": "A role default: other projects may use the role with this variable.",
+      "dynamic-access": "The project reaches variables by a computed name elsewhere (lookup('vars', …), for example): it may be read there.",
+      "no-definition": "Defined in no file.",
+      "same-value": "The same value is already set in another scope.",
+      "no-reference": "No file names it.",
+      "dynamic-reference": "The project picks roles or files by a computed name elsewhere: it may be meant there.",
+      "encrypted-files": "The project has encrypted files whose names are not known: it may be defined there (unlock the vault and search again)."
+    },
+    "detail": {
+      "unused-variable": "({{detail}} definitions)",
+      "undefined-variable": "({{detail}} places)",
+      "redundant-definition": "Already set in {{detail}}.",
+      "unused-role": "",
+      "unused-template": "",
+      "unused-file": ""
+    }
   }
 }

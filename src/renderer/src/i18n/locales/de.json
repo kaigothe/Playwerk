@@ -1037,7 +1037,8 @@
       "graph": "Graph",
       "facts": "Facts",
       "library": "Bibliothek",
-      "compare": "Vergleich"
+      "compare": "Vergleich",
+      "cleanup": "Aufräumen"
     },
     "factsLoad": "Facts erfassen",
     "factsRefresh": "Facts neu erfassen",
@@ -1680,5 +1681,54 @@
     "resume": "Fortsetzen",
     "retry": "Noch einmal",
     "cancel": "Abbrechen"
+  },
+  "cleanup": {
+    "title": "Aufräumen",
+    "intro": "Was im Projekt übrig geblieben ist. Etwas gilt nur dann als ungenutzt, wenn das sicher ist: was diese Analyse nicht sehen kann (ein Name, der erst beim Lauf entsteht, eine Role für andere Projekte, ein Template mit berechnetem Pfad), steht als „nicht sicher“ da und nennt den Grund.",
+    "filterKind": "Nach Art filtern",
+    "allKinds": "Alle Arten",
+    "filterCertainty": "Nach Sicherheit filtern",
+    "allCertainty": "Sichere und unsichere",
+    "sure": "sicher",
+    "unsure": "nicht sicher",
+    "refresh": "Neu suchen",
+    "loading": "Suche …",
+    "failed": "Das Projekt konnte nicht untersucht werden.",
+    "incomplete": "Das Projekt ist größer als das, was angesehen wird: der Bericht kann etwas übersehen.",
+    "none": "Nichts gefunden, das zu diesem Filter passt.",
+    "kind": {
+      "unused-variable": "Ungenutzte Variablen",
+      "undefined-variable": "Undefinierte Variablen",
+      "redundant-definition": "Überflüssige Definitionen",
+      "unused-role": "Ungenutzte Roles",
+      "unused-template": "Ungenutzte Templates",
+      "unused-file": "Ungenutzte Dateien"
+    },
+    "kindHint": {
+      "unused-variable": "Definiert, aber nirgends gelesen.",
+      "undefined-variable": "Gelesen, aber in keiner Datei definiert. Sie kann per -e, aus den Fakten oder aus einer loop_var kommen.",
+      "redundant-definition": "Setzt denselben Wert, den ein weiterer Bereich schon setzt.",
+      "unused-role": "Kein Play, keine Einbindung und keine Abhängigkeit nennt sie.",
+      "unused-template": "Keine Datei des Projekts nennt dieses Template.",
+      "unused-file": "Keine Datei des Projekts nennt diese Datei."
+    },
+    "reason": {
+      "no-use": "Nichts im Projekt liest sie.",
+      "role-interface": "Vorgabe einer Role: andere Projekte können die Role mit dieser Variable nutzen.",
+      "dynamic-access": "Das Projekt greift an anderer Stelle über einen berechneten Namen auf Variablen zu (zum Beispiel lookup('vars', …)): sie kann dort gelesen werden.",
+      "no-definition": "In keiner Datei definiert.",
+      "same-value": "Derselbe Wert steht schon in einem weiteren Bereich.",
+      "no-reference": "Keine Datei nennt sie.",
+      "dynamic-reference": "Das Projekt wählt Roles oder Dateien an anderer Stelle über einen berechneten Namen: sie kann dort gemeint sein.",
+      "encrypted-files": "Das Projekt hat verschlüsselte Dateien, deren Namen nicht bekannt sind: sie kann dort definiert sein (Vault entsperren und neu suchen)."
+    },
+    "detail": {
+      "unused-variable": "({{detail}} Definitionen)",
+      "undefined-variable": "({{detail}} Stellen)",
+      "redundant-definition": "Schon gesetzt in {{detail}}.",
+      "unused-role": "",
+      "unused-template": "",
+      "unused-file": ""
+    }
   }
 }

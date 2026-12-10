@@ -2,7 +2,16 @@ import { readdir, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { buildProjectModel, ProjectIndex, type ProjectModel } from '@shared/project-model'
 
-const SKIPPED = new Set(['.git', 'node_modules', '.venv', '__pycache__', '.idea', '.vscode'])
+// `.ansible` holds the collections Ansible installs into the project: not the user's own variables.
+const SKIPPED = new Set([
+  '.git',
+  'node_modules',
+  '.venv',
+  '__pycache__',
+  '.idea',
+  '.vscode',
+  '.ansible',
+])
 const MAX_FILES = 5000
 const MAX_BYTES = 1024 * 1024
 const READ = /\.(ya?ml|json|j2)$/i
