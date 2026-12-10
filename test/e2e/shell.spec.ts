@@ -32,13 +32,9 @@ test('the header chooses the server and opens the Run area in check or run mode'
 })
 
 test('areas that are not built yet say so', async ({ window: page }) => {
-  for (const [id, name] of [
-    ['builder', 'Baukasten'],
-    ['vault', 'Vault'],
-  ] as const) {
-    await page.getByTestId(`nav-${id}`).click()
-    const view = page.getByTestId(`planned-${id}`)
-    await expect(view.getByRole('heading', { name })).toBeVisible()
-    await expect(view.getByText('Soll gebaut werden')).toBeVisible()
-  }
+  // Only the Vault area is still a placeholder (the Baukasten is built, see builder-area.spec.ts).
+  await page.getByTestId('nav-vault').click()
+  const view = page.getByTestId('planned-vault')
+  await expect(view.getByRole('heading', { name: 'Vault' })).toBeVisible()
+  await expect(view.getByText('Soll gebaut werden')).toBeVisible()
 })
