@@ -13,6 +13,7 @@ import {
 } from '@shared/blocks/operations'
 import type { Snippet } from '@shared/snippet'
 import { exampleTask } from '@shared/task-insert'
+import { setRoleTags, setRoleValue } from '@shared/blocks/role'
 import { Button } from '@renderer/components/ui/button'
 import { cn } from '@renderer/lib/utils'
 import { useBuilderStore } from '@renderer/stores/builder-store'
@@ -22,6 +23,7 @@ import { useSnippetStore } from '@renderer/stores/snippet-store'
 import { BlockTree, type TreeActions } from './block-tree'
 import { LiveYaml } from './live-yaml'
 import { Palette } from './palette'
+import { RoleForm } from './role-form'
 import { TaskForm } from './task-form'
 
 const DEBOUNCE_MS = 120
@@ -214,6 +216,33 @@ export function BuilderView({
     [fillSnippet, edit, readText, tabId, setMessage, t],
   )
 
+  /** Puts a role of the project into the `roles:` list of a play, at a place. */
+  const insertRole = useCallback(
+    async (name: string, target: Target) => {
+      const place = clampTarget((await readText(tabId)) ?? '', target)
+      await edit((current) => insertBlock(current, place, `- role: ${name}`), pathOf(place))
+    },
+    [edit, readText, tabId],
+  )
+
+  /** The play a role is added to: the selected one, the one around the selection, or the first. */
+  const roleTarget = (blocks: Block[]): Target | undefined => {
+    const play =
+      selected?.type === 'play'
+        ? selected
+        : selected
+          ? blocks.find((block) => block.type === 'play' && selected.path[0] === block.path[0])
+          : blocks.find((block) => block.type === 'play')
+    return play
+      ? { parent: play.path, section: 'roles', index: Number.MAX_SAFE_INTEGER }
+      : undefined
+  }
+  const addRole = (name: string) => {
+    const target = roleTarget(view?.blocks ?? [])
+    if (!target) setMessage(t('builder.role.noPlay'))
+    else void insertRole(name, target)
+  }
+
   /** The place an added module goes: after the selected block, or into the (only) play. */
   const targetFor = (as: 'task' | 'handler', blocks: Block[]): Target => {
     const section = as === 'handler' ? 'handlers' : 'tasks'
@@ -266,6 +295,7 @@ export function BuilderView({
       void edit((text) => moveBlock(text, from, target), after)
     },
     insertModule: (name, target) => void insertModule(name, target),
+    insertRole: (name, target) => void insertRole(name, target),
     insertSnippet: (id, target) => {
       const snippet = useSnippetStore.getState().list?.snippets.find((entry) => entry.id === id)
       if (snippet) void insertSnippet(snippet, target)
@@ -357,25 +387,27 @@ export function BuilderView({
         </Button>
         {selected && selected.type !== 'play' && selected.type !== 'raw' && (
           <>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                // The block as a snippet: its lines, moved to column 0.
-                const lines = view.text.replace(/\r/g, '').split('\n')
-                useSnippetStore.getState().openSave(
-                  lines
-                    .slice(selected.startLine - 1, selected.endLine)
-                    .map((line) =>
-                      line.slice(Math.min(selected.indent, /^ */.exec(line)![0].length)),
-                    )
-                    .join('\n'),
-                )
-              }}
-              data-testid="builder-save-snippet"
-            >
-              {t('snippets.saveAs')}
-            </Button>
+            {selected.type !== 'role' && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  // The block as a snippet: its lines, moved to column 0.
+                  const lines = view.text.replace(/\r/g, '').split('\n')
+                  useSnippetStore.getState().openSave(
+                    lines
+                      .slice(selected.startLine - 1, selected.endLine)
+                      .map((line) =>
+                        line.slice(Math.min(selected.indent, /^ */.exec(line)![0].length)),
+                      )
+                      .join('\n'),
+                  )
+                }}
+                data-testid="builder-save-snippet"
+              >
+                {t('snippets.saveAs')}
+              </Button>
+            )}
             <Button
               size="sm"
               variant="ghost"
@@ -394,17 +426,21 @@ export function BuilderView({
             >
               <ArrowDown aria-hidden />
             </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() =>
-                void edit((current) => wrapInBlock(current, [selected.path], t('builder.newBlock')))
-              }
-              data-testid="builder-wrap"
-            >
-              <Layers aria-hidden />
-              {t('builder.wrap')}
-            </Button>
+            {selected.type !== 'role' && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() =>
+                  void edit((current) =>
+                    wrapInBlock(current, [selected.path], t('builder.newBlock')),
+                  )
+                }
+                data-testid="builder-wrap"
+              >
+                <Layers aria-hidden />
+                {t('builder.wrap')}
+              </Button>
+            )}
           </>
         )}
         {selected && (
@@ -439,9 +475,19 @@ export function BuilderView({
     </section>
   )
 
-  const palettePanel = <Palette onAdd={addModule} onAddSnippet={addSnippet} />
+  const palettePanel = <Palette onAdd={addModule} onAddSnippet={addSnippet} onAddRole={addRole} />
+  const onRoleValue = (route: string[], raw: string) => {
+    if (!selected) return
+    void edit((current) => setRoleValue(current, selected.path, route, raw))
+  }
+  const onRoleTags = (tags: string[]) => {
+    if (!selected) return
+    void edit((current) => setRoleTags(current, selected.path, tags))
+  }
   const formPanel =
-    selected && selected.type !== 'play' && selected.type !== 'raw' ? (
+    selected?.type === 'role' ? (
+      <RoleForm text={text} block={selected} onValue={onRoleValue} onTags={onRoleTags} />
+    ) : selected && selected.type !== 'play' && selected.type !== 'raw' ? (
       <TaskForm text={text} block={selected} onChange={onField} />
     ) : (
       <p className="p-4 text-sm text-muted-foreground" data-testid="builder-pick">

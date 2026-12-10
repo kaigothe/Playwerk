@@ -1482,7 +1482,8 @@
       "block": "Block",
       "handler": "Handler",
       "include": "Include",
-      "raw": "Raw block"
+      "raw": "Raw block",
+      "role": "Role"
     },
     "section": {
       "pre_tasks": "Pre-tasks",
@@ -1491,7 +1492,8 @@
       "handlers": "Handlers",
       "block": "Block",
       "rescue": "Rescue",
-      "always": "Always"
+      "always": "Always",
+      "roles": "Roles"
     },
     "collapse": "Collapse",
     "expand": "Expand",
@@ -1552,6 +1554,23 @@
       "emptyTitle": "No playbook in the project yet",
       "emptyText": "The Baukasten works on playbooks. Create one and build it from blocks.",
       "create": "Create a new playbook"
+    },
+    "role": {
+      "holds": "{{tasks}} tasks · {{handlers}} handlers",
+      "add": "Role",
+      "addNamed": "Add role {{name}}",
+      "noPlay": "Create a play first: roles belong in a play.",
+      "compact": "Short form: it is written out when you first change it (`role:` and one line per value).",
+      "whenPlaceholder": "Condition (Jinja)",
+      "tagsPlaceholder": "one entry per line",
+      "variables": "Variables",
+      "noVariables": "No variables set: the role uses its defaults.",
+      "removeVariable": "Remove variable {{name}}",
+      "newName": "Name",
+      "newValue": "Value",
+      "addVariable": "Add",
+      "offered": "Defaults of the role",
+      "take": "Take over"
     }
   },
   "snippets": {

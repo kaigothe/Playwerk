@@ -32,6 +32,7 @@ function setup(over: { diagnostics?: EditorDiagnostic[] } = {}) {
     move: vi.fn(),
     insertModule: vi.fn(),
     insertSnippet: vi.fn(),
+    insertRole: vi.fn(),
     remove: vi.fn(),
   }
   render(
@@ -142,5 +143,32 @@ describe('the tree of building blocks', () => {
       .find((section) => section.getAttribute('data-section') === 'tasks')!
     // First, Second, Odd (raw), Group: four blocks, five places.
     expect(within(tasks).getAllByTestId('drop-zone').length).toBeGreaterThanOrEqual(5)
+  })
+
+  it('shows the roles of a play as role blocks under their own heading', () => {
+    const roles = '- hosts: all\n  roles:\n    - nginx\n    - { role: users, port: 1 }\n'
+    const actions: TreeActions = {
+      select: vi.fn(),
+      move: vi.fn(),
+      insertModule: vi.fn(),
+      insertSnippet: vi.fn(),
+      insertRole: vi.fn(),
+      remove: vi.fn(),
+    }
+    render(
+      <BlockTree
+        blocks={parseBlocks(roles).blocks}
+        selectedId={undefined}
+        diagnostics={[]}
+        actions={actions}
+      />,
+    )
+    expect(
+      screen.getAllByTestId('block-section').map((section) => section.getAttribute('data-section')),
+    ).toEqual(['top', 'roles'])
+    const rows = screen
+      .getAllByTestId('block-row')
+      .filter((r) => r.getAttribute('data-type') === 'role')
+    expect(rows.map((r) => r.getAttribute('data-name'))).toEqual(['nginx', 'users'])
   })
 })

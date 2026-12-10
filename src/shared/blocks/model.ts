@@ -17,11 +17,11 @@ import {
  * stays byte for byte as it was, with its comments.
  */
 
-export type BlockType = 'play' | 'task' | 'block' | 'handler' | 'include' | 'raw'
+export type BlockType = 'play' | 'task' | 'block' | 'handler' | 'include' | 'role' | 'raw'
 
 /** The list of a play or block that holds blocks of its own. */
 export interface Section {
-  /** `tasks`, `pre_tasks`, `post_tasks`, `handlers`, or for a block `block`, `rescue`, `always`. */
+  /** `roles`, `tasks`, `pre_tasks`, `post_tasks`, `handlers`, or for a block `block`, `rescue`, `always`. */
   key: string
   /** 1-based line of the key. */
   line: number
@@ -49,6 +49,8 @@ export interface Block {
   sections: Section[]
   /** For a raw block: why it is not taken apart. */
   rawReason?: string
+  /** A role written short (`- nginx` or `- { role: nginx, port: 80 }`): it is written out as a mapping before it is changed. */
+  compact?: boolean
 }
 
 export interface BlockDocument {
@@ -118,7 +120,7 @@ const INCLUDES = new Set([
   'ansible.builtin.include_vars',
   'ansible.builtin.import_playbook',
 ])
-const PLAY_LISTS = ['pre_tasks', 'tasks', 'post_tasks', 'handlers']
+const PLAY_LISTS = ['pre_tasks', 'roles', 'tasks', 'post_tasks', 'handlers']
 const BLOCK_LISTS = ['block', 'rescue', 'always']
 
 interface Context {
@@ -157,6 +159,26 @@ function rawReasonOf(item: Node): string | undefined {
     return 'anchor or alias'
   if (item.items.length === 0) return 'empty'
   return undefined
+}
+
+/**
+ * An entry of a play's `roles:` list: a name (`- nginx`), or a mapping with `role:` (or the older
+ * `name:`) and the role's variables, in block or flow style. Anchors and aliases stay raw.
+ */
+function roleOf(node: Node): { name: string; compact: boolean } | undefined {
+  if (isScalar(node)) {
+    return typeof node.value === 'string' && !node.anchor
+      ? { name: node.value, compact: true }
+      : undefined
+  }
+  if (!isMap(node) || node.anchor) return undefined
+  if (node.items.some((pair) => isAlias(pair.value) || keyText(pair.key) === '<<')) return undefined
+  const named = (key: string) => {
+    const value = node.items.find((pair) => keyText(pair.key) === key)?.value
+    return isScalar(value) && typeof value.value === 'string' ? value.value : undefined
+  }
+  const name = named('role') ?? named('name')
+  return name ? { name, compact: node.flow === true } : undefined
 }
 
 function typeOf(
@@ -199,6 +221,7 @@ function sectionsOf(
         [...path, key],
         handlers || key === 'handlers',
         false,
+        key === 'roles',
       ),
     })
   }
@@ -211,6 +234,7 @@ function blocksOfSeq(
   path: Array<string | number>,
   inHandlers: boolean,
   playList: boolean,
+  roles = false,
 ): Block[] {
   return seq.items.map((item, index): Block => {
     const node = item as Node
@@ -223,6 +247,18 @@ function blocksOfSeq(
       itemLine: first,
       endLine: last,
       indent: indentOfLine(context.lines[first - 1]!),
+    }
+    if (roles) {
+      const role = roleOf(node)
+      if (role)
+        return {
+          ...base,
+          type: 'role',
+          name: role.name,
+          sections: [],
+          ...(role.compact && { compact: true }),
+        }
+      return { ...base, type: 'raw', sections: [], rawReason: 'role with an anchor or no name' }
     }
     const reason = rawReasonOf(node)
     if (reason !== undefined) return { ...base, type: 'raw', sections: [], rawReason: reason }

@@ -133,6 +133,9 @@ export function insertBlock(text: string, target: Target, snippet: string): Oper
   if (typeof list === 'string') return { ok: false, reason: list }
   const block = snippet.replace(/\r/g, '').trimEnd().split('\n')
   if (!block[0]?.startsWith('- ')) return { ok: false, reason: 'A block starts with "- ".' }
+  const isRole = /^- (role:|\{\s*role:|[\w.-]+\s*$)/.test(block[0])
+  if (isRole !== (target.section === 'roles'))
+    return { ok: false, reason: 'Roles go into the list "roles", and only roles go there.' }
   const { at, lines } = placeLines(text, list, target.index, block)
   const all = linesOf(text)
   all.splice(at, 0, ...lines)
@@ -188,6 +191,8 @@ export function moveBlock(text: string, from: Block['path'], target: Target): Op
   if (!moved) return { ok: false, reason: 'The block does not exist.' }
   if (target.parent && startsInside(moved, target.parent))
     return { ok: false, reason: 'A block cannot be put into itself.' }
+  if ((moved.type === 'role') !== (target.section === 'roles'))
+    return { ok: false, reason: 'Roles go into the list "roles", and only roles go there.' }
   const list = listOf(blocks, text, target)
   if (typeof list === 'string') return { ok: false, reason: list }
 
@@ -233,6 +238,8 @@ export function wrapInBlock(
   if (found.length === 0 || found.some((block) => !block))
     return { ok: false, reason: 'A block does not exist.' }
   const items = found as Block[]
+  if (items.some((block) => block.type === 'role'))
+    return { ok: false, reason: 'A role cannot be put into a block.' }
   const first = items[0]!
   const parentPath = first.path.slice(0, -1)
   if (
@@ -255,6 +262,35 @@ export function wrapInBlock(
     `${' '.repeat(first.indent + 2)}block:${cr}`,
   ]
   lines.splice(first.startLine - 1, last.endLine - first.startLine + 1, ...header, ...inner)
+  return checked(text, joinLines(lines))
+}
+
+/* ---------- roles ---------- */
+
+/**
+ * Writes a role that is written short (`- nginx`, `- { role: nginx, port: 80 }`) out as a mapping
+ * (`- role: nginx`, one key per line), so that its keys can be changed one by one. Another role
+ * is left as it is.
+ */
+export function expandRole(text: string, path: Block['path']): OperationResult {
+  const { blocks, error } = parseBlocks(text)
+  if (error) return { ok: false, reason: error }
+  const block = locate(blocks, path)
+  if (!block || block.type !== 'role') return { ok: false, reason: 'That is no role.' }
+  if (!block.compact) return { ok: true, text }
+  const document = parseDocument(text)
+  const node = document.getIn(path as Array<string | number>, true) as Node | undefined
+  const value = node?.toJSON() as unknown
+  const entries: Record<string, unknown> =
+    typeof value === 'string' ? { role: value } : (value as Record<string, unknown>)
+  const written = stringify(entries, { lineWidth: 0 }).replace(/\n$/, '').split('\n')
+  const lines = linesOf(text)
+  const cr = eolOf(text) === '\r\n' ? '\r' : ''
+  const pad = ' '.repeat(block.indent)
+  const out = written.map(
+    (line, index) => (index === 0 ? `${pad}- ${line}` : `${pad}  ${line}`) + cr,
+  )
+  lines.splice(block.itemLine - 1, block.endLine - block.itemLine + 1, ...out)
   return checked(text, joinLines(lines))
 }
 

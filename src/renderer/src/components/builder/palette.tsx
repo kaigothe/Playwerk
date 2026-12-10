@@ -7,7 +7,11 @@ import { Busy } from '@renderer/components/ui/spinner'
 import { QUICK_MODULES, useBuilderStore } from '@renderer/stores/builder-store'
 import type { Snippet } from '@shared/snippet'
 import { useSnippetStore } from '@renderer/stores/snippet-store'
-import { MODULE_MIME, SNIPPET_MIME } from './dnd'
+import { MODULE_MIME, ROLE_MIME, SNIPPET_MIME } from './dnd'
+import { useProjectRoles } from '@renderer/hooks/use-project-roles'
+import { loadRoleInfo, type RoleInfo } from '@renderer/lib/role-info'
+import { useProjectStore } from '@renderer/stores/project-store'
+import { useState } from 'react'
 
 function Entry({
   name,
@@ -52,6 +56,52 @@ function Entry({
         data-testid="palette-add-handler"
       >
         {t('builder.handler')}
+      </Button>
+    </li>
+  )
+}
+
+/** A role of the project: its name and what it holds; put into the play's `roles:` by click or drag. */
+function RoleEntry({ name, onAdd }: { name: string; onAdd: (name: string) => void }) {
+  const { t } = useTranslation()
+  const project = useProjectStore((state) => state.project?.path)
+  const [info, setInfo] = useState<RoleInfo>()
+  useEffect(() => {
+    if (!project) return
+    let current = true
+    void loadRoleInfo(project, name).then((loaded) => current && setInfo(loaded))
+    return () => {
+      current = false
+    }
+  }, [project, name])
+  return (
+    <li
+      draggable
+      onDragStart={(event) => {
+        event.dataTransfer.setData(ROLE_MIME, name)
+        event.dataTransfer.effectAllowed = 'copy'
+      }}
+      className="flex items-center gap-2 rounded-md border border-teal-600/60 px-2 py-1.5 text-sm"
+      data-testid="role-entry"
+      data-role={name}
+    >
+      <div className="min-w-0 flex-1">
+        <p className="truncate">{name}</p>
+        {info && (
+          <p className="truncate text-xs text-muted-foreground">
+            {t('builder.role.holds', { tasks: info.tasks, handlers: info.handlers })}
+          </p>
+        )}
+      </div>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => onAdd(name)}
+        aria-label={t('builder.role.addNamed', { name })}
+        data-testid="role-add"
+      >
+        <Plus aria-hidden />
+        {t('builder.role.add')}
       </Button>
     </li>
   )
@@ -108,11 +158,14 @@ function SnippetEntry({ snippet, onAdd }: { snippet: Snippet; onAdd: (snippet: S
 export function Palette({
   onAdd,
   onAddSnippet,
+  onAddRole,
 }: {
   onAdd: (name: string, as: 'task' | 'handler') => void
   onAddSnippet: (snippet: Snippet) => void
+  onAddRole: (name: string) => void
 }) {
   const { t } = useTranslation()
+  const roles = useProjectRoles()
   const query = useBuilderStore((state) => state.query)
   const hits = useBuilderStore((state) => state.hits)
   const searching = useBuilderStore((state) => state.searching)
@@ -145,6 +198,11 @@ export function Palette({
       />
       <p className="text-xs text-muted-foreground">{t('builder.paletteHint')}</p>
       <ul className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-auto">
+        {roles
+          .filter((role) => needle === '' || role.toLowerCase().includes(needle))
+          .map((role) => (
+            <RoleEntry key={role} name={role} onAdd={onAddRole} />
+          ))}
         {matching.map((snippet) => (
           <SnippetEntry key={snippet.id} snippet={snippet} onAdd={onAddSnippet} />
         ))}

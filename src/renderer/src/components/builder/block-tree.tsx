@@ -6,6 +6,7 @@ import {
   CircleAlert,
   FileQuestion,
   ListChecks,
+  Boxes,
   Package,
   Play,
   Shapes,
@@ -16,7 +17,7 @@ import type { Block, BlockType } from '@shared/blocks/model'
 import type { Target } from '@shared/blocks/operations'
 import { cn } from '@renderer/lib/utils'
 
-import { BLOCK_MIME, MODULE_MIME, SNIPPET_MIME, visibleBlocks } from './dnd'
+import { BLOCK_MIME, MODULE_MIME, ROLE_MIME, SNIPPET_MIME, visibleBlocks } from './dnd'
 
 const ICON: Record<BlockType, typeof Play> = {
   play: Play,
@@ -24,11 +25,13 @@ const ICON: Record<BlockType, typeof Play> = {
   block: Shapes,
   handler: Zap,
   include: Package,
+  role: Boxes,
   raw: FileQuestion,
 }
 
 const SECTION_LABEL = {
   pre_tasks: 'builder.section.pre_tasks',
+  roles: 'builder.section.roles',
   tasks: 'builder.section.tasks',
   post_tasks: 'builder.section.post_tasks',
   handlers: 'builder.section.handlers',
@@ -45,6 +48,8 @@ export interface TreeActions {
   insertModule: (name: string, target: Target) => void
   /** Puts a snippet (by its id) there. */
   insertSnippet: (id: string, target: Target) => void
+  /** Puts a role of the project there. */
+  insertRole: (name: string, target: Target) => void
   remove: (block: Block) => void
 }
 
@@ -59,10 +64,14 @@ function DropZone({
   label: string
 }) {
   const [over, setOver] = useState(false)
+  // Roles go into the list of roles and only roles go there; a block (moved) is decided on drop.
+  const inRoles = target.section === 'roles'
   const accepts = (event: DragEvent) =>
     event.dataTransfer.types.includes(BLOCK_MIME) ||
-    event.dataTransfer.types.includes(MODULE_MIME) ||
-    event.dataTransfer.types.includes(SNIPPET_MIME)
+    (inRoles
+      ? event.dataTransfer.types.includes(ROLE_MIME)
+      : event.dataTransfer.types.includes(MODULE_MIME) ||
+        event.dataTransfer.types.includes(SNIPPET_MIME))
   return (
     <div
       aria-hidden
@@ -83,9 +92,11 @@ function DropZone({
         const block = event.dataTransfer.getData(BLOCK_MIME)
         const module = event.dataTransfer.getData(MODULE_MIME)
         const snippet = event.dataTransfer.getData(SNIPPET_MIME)
-        if (!block && !module && !snippet) return
+        const role = event.dataTransfer.getData(ROLE_MIME)
+        if (!block && !module && !snippet && !role) return
         event.preventDefault()
         if (block) actions.move(JSON.parse(block) as Block['path'], target)
+        else if (role) actions.insertRole(role, target)
         else if (snippet) actions.insertSnippet(snippet, target)
         else actions.insertModule(module, target)
       }}
