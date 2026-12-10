@@ -1753,5 +1753,18 @@
       "confirm": "Record exception",
       "failed": "The exception could not be saved."
     }
+  },
+  "docsExport": {
+    "open": "Export docs …",
+    "title": "Export documentation",
+    "text": "The project becomes documentation: the README of each role and an HTML overview that reads without the internet.",
+    "readme": "Update the README of each role",
+    "readmeHint": "Only the part between <!-- playwerk:start --> and <!-- playwerk:end --> is replaced; what you wrote yourself stays. Without markers the section is added at the end.",
+    "html": "Write the HTML overview",
+    "folder": "Folder in the project",
+    "run": "Export",
+    "close": "Close",
+    "failed": "The export did not work.",
+    "upToDate": "Everything is up to date."
   }
 }

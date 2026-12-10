@@ -2,7 +2,7 @@ import { parse as parseYaml } from 'yaml'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { readFileSync } from 'node:fs'
 import { stat } from 'node:fs/promises'
-import { isAbsolute, join } from 'node:path'
+import { basename, isAbsolute, join } from 'node:path'
 import { applyNativeTheme } from '../native-theme'
 import { app, BrowserWindow, dialog, Notification, shell } from 'electron'
 import type { IpcImplementation } from '@shared/ipc/contract'
@@ -41,6 +41,7 @@ import { encryptedFilesFor, resolveHost } from '@shared/project-model/precedence
 import { lookup, summarize } from '@shared/project-model/query'
 import { ModelService } from '../model/service'
 import { CleanupService } from '../cleanup/service'
+import { exportDocs } from '../docs-export/export'
 import { buildVariableDocs } from '../docs/variable-docs'
 import { HookService, launcherScript } from '../secrets/hook'
 import { SecretsInputError, SecretsService } from '../secrets/service'
@@ -73,7 +74,7 @@ import { SecretStore } from '../vault/secret-store'
 import { VaultInputError, VaultService, VaultToolError } from '../vault/service'
 import { WorkspaceError } from '../workspace/actions'
 import { ConflictError, NotAFileError } from '../workspace/files'
-import { resolveInside, UnsafePathError } from '../workspace/safe-path'
+import { normaliseRelative, resolveInside, UnsafePathError } from '../workspace/safe-path'
 import { NoProjectError, WorkspaceService } from '../workspace/service'
 import { log } from '../log'
 import { IpcFailure } from './failure'
@@ -1011,6 +1012,23 @@ export const ipcImplementation: IpcImplementation = {
       filesCall(async () => {
         const root = (await (await getProjects()).current())?.path
         return root ? buildVariableDocs(root) : {}
+      }),
+    export: ({ readme, html, outDir }) =>
+      filesCall(async () => {
+        const project = (await getProjects()).current()
+        const root = (await project)?.path
+        if (!root) throw new IpcFailure('invalid-input', 'No project is open.')
+        // The folder is inside the project: the window may not write anywhere else.
+        const folder = outDir === undefined ? undefined : normaliseRelative(outDir)
+        if (folder !== undefined) await resolveInside(root, folder)
+        const language = (await getSettings()).get().language
+        const result = await exportDocs(root, basename(root), {
+          readme,
+          html,
+          language,
+          ...(folder !== undefined && { outDir: folder }),
+        })
+        return { readmes: result.readmes, html: result.html, htmlDir: result.htmlDir }
       }),
   },
 
