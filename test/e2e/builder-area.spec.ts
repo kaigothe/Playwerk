@@ -43,12 +43,16 @@ test('the Baukasten area: a playbook as palette, flow, properties and live YAML,
   await expect(
     page.getByTestId('block-row').filter({ hasText: 'ansible.builtin.debug' }),
   ).toHaveCount(1, { timeout: 60_000 })
-  await expect(page.locator('.monaco-editor .view-lines')).toContainText('ansible.builtin.debug')
+  // (The live pane is small and shows only the top of the file; the saved file is checked below.)
   // Its properties (right) are shown for the new, selected task.
   await expect(page.getByTestId('field-name').first()).toBeVisible()
   await expect(page.getByTestId('builder-area-dirty')).toBeVisible()
 
   // A change in the live YAML moves the blocks.
+  // To the top of the file (Cmd+Up on macOS, Ctrl+Home elsewhere), so that its first line is drawn.
+  await page.locator('.monaco-editor .view-lines').click()
+  await page.keyboard.press('ControlOrMeta+ArrowUp')
+  await page.keyboard.press('ControlOrMeta+Home')
   await page.locator('.monaco-editor .view-line').filter({ hasText: '- name: Web' }).first().click()
   await page.keyboard.press('End')
   await page.keyboard.type('2')
