@@ -1571,6 +1571,29 @@
       "addVariable": "Add",
       "offered": "Defaults of the role",
       "take": "Take over"
+    },
+    "control": {
+      "block": "Block",
+      "blockHint": "group tasks",
+      "block-rescue": "Block with rescue",
+      "block-rescueHint": "with a branch for errors",
+      "handler": "Handler",
+      "handlerHint": "runs after notify",
+      "add": "Add",
+      "addNamed": "Add {{name}}",
+      "newHandler": "New handler",
+      "firstTask": "First task",
+      "onError": "On error",
+      "placeholder": "replace"
+    },
+    "template": {
+      "title": "Variables in the template:",
+      "values": "See the values per host →"
+    },
+    "properties": {
+      "saveSnippet": "Save selection as a snippet…",
+      "extractRole": "Extract as a role of its own…",
+      "extractHint": "Comes with the role assistant (M5-03)."
     }
   },
   "snippets": {

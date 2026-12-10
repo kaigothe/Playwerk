@@ -51,6 +51,12 @@ export interface Block {
   rawReason?: string
   /** A role written short (`- nginx` or `- { role: nginx, port: 80 }`): it is written out as a mapping before it is changed. */
   compact?: boolean
+  /** For a play: its `hosts` and `become`, for the card. */
+  hosts?: string
+  become?: boolean
+  /** For a role: its `when`, and the variables it is given (name and value as text), for the card. */
+  when?: string
+  variables?: Array<[string, string]>
 }
 
 export interface BlockDocument {
@@ -120,6 +126,33 @@ const INCLUDES = new Set([
   'ansible.builtin.include_vars',
   'ansible.builtin.import_playbook',
 ])
+/** Keys of a role entry that are not variables of the role. */
+export const ROLE_KEYWORDS = new Set([
+  'role',
+  'name',
+  'when',
+  'tags',
+  'vars',
+  'become',
+  'become_user',
+  'become_method',
+  'delegate_to',
+  'environment',
+  'apply',
+  'no_log',
+  'check_mode',
+  'diff',
+  'ignore_errors',
+  'any_errors_fatal',
+  'connection',
+  'module_defaults',
+  'collections',
+  'tasks_from',
+  'vars_from',
+  'defaults_from',
+  'handlers_from',
+])
+
 const PLAY_LISTS = ['pre_tasks', 'roles', 'tasks', 'post_tasks', 'handlers']
 const BLOCK_LISTS = ['block', 'rescue', 'always']
 
@@ -165,7 +198,11 @@ function rawReasonOf(item: Node): string | undefined {
  * An entry of a play's `roles:` list: a name (`- nginx`), or a mapping with `role:` (or the older
  * `name:`) and the role's variables, in block or flow style. Anchors and aliases stay raw.
  */
-function roleOf(node: Node): { name: string; compact: boolean } | undefined {
+function roleOf(
+  node: Node,
+):
+  | { name: string; compact: boolean; when?: string; variables?: Array<[string, string]> }
+  | undefined {
   if (isScalar(node)) {
     return typeof node.value === 'string' && !node.anchor
       ? { name: node.value, compact: true }
@@ -178,7 +215,24 @@ function roleOf(node: Node): { name: string; compact: boolean } | undefined {
     return isScalar(value) && typeof value.value === 'string' ? value.value : undefined
   }
   const name = named('role') ?? named('name')
-  return name ? { name, compact: node.flow === true } : undefined
+  if (!name) return undefined
+  const data = node.toJSON() as Record<string, unknown>
+  const show = (value: unknown): string =>
+    typeof value === 'string' ? value : JSON.stringify(value)
+  const variables: Array<[string, string]> = Object.entries(data)
+    .filter(([key]) => !ROLE_KEYWORDS.has(key))
+    .map(([key, value]) => [key, show(value)])
+  const under = data['vars']
+  if (under && typeof under === 'object' && !Array.isArray(under)) {
+    for (const [key, value] of Object.entries(under)) variables.push([key, show(value)])
+  }
+  const when = data['when']
+  return {
+    name,
+    compact: node.flow === true,
+    ...(when !== undefined && { when: show(when) }),
+    ...(variables.length > 0 && { variables }),
+  }
 }
 
 function typeOf(
@@ -257,6 +311,8 @@ function blocksOfSeq(
           name: role.name,
           sections: [],
           ...(role.compact && { compact: true }),
+          ...(role.when !== undefined && { when: role.when }),
+          ...(role.variables && { variables: role.variables }),
         }
       return { ...base, type: 'raw', sections: [], rawReason: 'role with an anchor or no name' }
     }
@@ -265,9 +321,18 @@ function blocksOfSeq(
     const map = node as YAMLMap
     const { type, module } = typeOf(map, inHandlers, playList)
     const name = map.items.find((pair) => keyText(pair.key) === 'name')?.value
+    const valueOf = (key: string) => map.items.find((pair) => keyText(pair.key) === key)?.value
+    const hosts = valueOf('hosts')
+    const become = valueOf('become')
     return {
       ...base,
       type,
+      ...(type === 'play' &&
+        isScalar(hosts) &&
+        hosts.value !== null && { hosts: String(hosts.value) }),
+      ...(type === 'play' &&
+        isScalar(become) &&
+        typeof become.value === 'boolean' && { become: become.value }),
       ...(isScalar(name) && typeof name.value === 'string' && { name: name.value }),
       ...(module && { module }),
       sections:

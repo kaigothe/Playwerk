@@ -1,5 +1,5 @@
 import { isMap, parseDocument } from 'yaml'
-import type { Block } from './model'
+import { ROLE_KEYWORDS, type Block } from './model'
 import { expandRole, removeKey, setStructured, setValue, type OperationResult } from './operations'
 
 /*
@@ -7,33 +7,6 @@ import { expandRole, removeKey, setStructured, setValue, type OperationResult } 
  * and its variables (the other keys next to `role:`, and the ones under `vars:`). A role written
  * short is written out first (see `expandRole`).
  */
-
-/** Keys of a role entry that are not variables of the role. */
-const ROLE_KEYWORDS = new Set([
-  'role',
-  'name',
-  'when',
-  'tags',
-  'vars',
-  'become',
-  'become_user',
-  'become_method',
-  'delegate_to',
-  'environment',
-  'apply',
-  'no_log',
-  'check_mode',
-  'diff',
-  'ignore_errors',
-  'any_errors_fatal',
-  'connection',
-  'module_defaults',
-  'collections',
-  'tasks_from',
-  'vars_from',
-  'defaults_from',
-  'handlers_from',
-])
 
 export interface RoleVariable {
   /** The keys to reach it: `['nginx_port']`, or `['vars', 'nginx_port']`. */

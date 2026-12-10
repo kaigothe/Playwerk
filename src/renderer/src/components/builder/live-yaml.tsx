@@ -32,6 +32,7 @@ export function LiveYaml({
         <span className="font-medium">{path.split('/').pop()}</span>
         <span className="flex-1 text-muted-foreground">{t('builder.live.hint')}</span>
         <span
+          role="status"
           className={invalid ? 'text-destructive' : 'text-success'}
           data-testid="live-sync"
           data-state={invalid ? 'invalid' : 'synced'}

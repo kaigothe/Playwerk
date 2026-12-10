@@ -1,4 +1,4 @@
-import { Fragment, useState, type DragEvent, type KeyboardEvent } from 'react'
+import { Fragment, useEffect, useState, type DragEvent, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ChevronDown,
@@ -16,6 +16,8 @@ import type { EditorDiagnostic } from '@shared/lsp'
 import type { Block, BlockType } from '@shared/blocks/model'
 import type { Target } from '@shared/blocks/operations'
 import { cn } from '@renderer/lib/utils'
+import { loadRoleInfo, type RoleInfo } from '@renderer/lib/role-info'
+import { useProjectStore } from '@renderer/stores/project-store'
 
 import { BLOCK_MIME, MODULE_MIME, ROLE_MIME, SNIPPET_MIME, visibleBlocks } from './dnd'
 
@@ -102,6 +104,64 @@ function DropZone({
       }}
     />
   )
+}
+
+const chip = 'shrink-0 rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground'
+
+/** What a role holds, read from its files in the project (after the row is drawn). */
+function RoleCounts({ name }: { name: string }) {
+  const { t } = useTranslation()
+  const project = useProjectStore((state) => state.project?.path)
+  const [info, setInfo] = useState<RoleInfo>()
+  useEffect(() => {
+    if (!project) return
+    let current = true
+    void loadRoleInfo(project, name).then((loaded) => current && setInfo(loaded))
+    return () => {
+      current = false
+    }
+  }, [project, name])
+  if (!info || info.tasks + info.handlers === 0) return null
+  return (
+    <span className="truncate text-xs text-muted-foreground" data-testid="role-counts">
+      {t('builder.role.holds', { tasks: info.tasks, handlers: info.handlers })}
+    </span>
+  )
+}
+
+/** The facts of a play or a role that the card shows next to its title. */
+function Chips({ block }: { block: Block }) {
+  if (block.type === 'play') {
+    return (
+      <>
+        {block.hosts && <span className={chip}>hosts: {block.hosts}</span>}
+        {block.become !== undefined && <span className={chip}>become: {String(block.become)}</span>}
+      </>
+    )
+  }
+  if (block.type === 'role') {
+    const shown = (block.variables ?? []).slice(0, 2)
+    const more = (block.variables?.length ?? 0) - shown.length
+    return (
+      <>
+        <RoleCounts name={block.name ?? ''} />
+        {shown.map(([name, value]) => (
+          <span
+            key={name}
+            className={cn(chip, 'text-amber-600 dark:text-amber-400')}
+            data-testid="role-chip"
+          >
+            {name}: {value}
+          </span>
+        ))}
+        {more > 0 && <span className={chip}>+{more}</span>}
+        {block.when !== undefined && (
+          <span className={cn(chip, 'text-amber-600 dark:text-amber-400')}>when: {block.when}</span>
+        )}
+      </>
+    )
+  }
+  return null
 }
 
 function BlockRow({
@@ -195,6 +255,9 @@ function BlockRow({
           selected ? 'border-primary bg-accent' : 'border-transparent hover:bg-accent/50',
           block.type === 'raw' && 'border-dashed bg-muted/40 text-muted-foreground italic',
           block.type === 'handler' && 'border-l-2 border-l-amber-500',
+          block.type === 'task' && 'border-l-2 border-l-violet-500/70',
+          block.type === 'role' && 'border-l-2 border-l-teal-500',
+          block.type === 'block' && 'border-l-2 border-l-amber-600/70',
         )}
       >
         {hasChildren ? (
@@ -221,6 +284,7 @@ function BlockRow({
         {block.module && block.name && (
           <span className="truncate font-mono text-xs text-muted-foreground">{block.module}</span>
         )}
+        <Chips block={block} />
         {block.type === 'raw' && block.rawReason && (
           <span className="text-xs">({block.rawReason})</span>
         )}
