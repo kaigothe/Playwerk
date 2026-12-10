@@ -199,7 +199,7 @@ describe.skipIf(!available && !isCI)('secret scanner with the vault', () => {
       vault: {
         status: () =>
           Promise.resolve({
-            ids: [{ id: 'dev', unlocked: false, stored: false }],
+            ids: [{ id: 'dev', unlocked: false, stored: false, declared: false, files: 0 }],
             storage: 'keychain',
           }),
         encryptValue: () => Promise.reject(new Error('no')),

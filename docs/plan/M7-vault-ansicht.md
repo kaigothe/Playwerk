@@ -40,7 +40,7 @@ flowchart LR
 ```
 
 ### M7-01 · Übersicht der Vault-IDs und Passwörter
-Status: Entwurf (vor v1.0 beschlossen) · Aufwand: S · Braucht: M1-09
+Status: fertig · Aufwand: S · Braucht: M1-09
 
 Die Ansicht ersetzt den Platzhalter. Oben die Vault-IDs des Projekts, mit allem, was man zum Entsperren und Sperren braucht.
 
@@ -49,14 +49,20 @@ Die Ansicht ersetzt den Platzhalter. Oben die Vault-IDs des Projekts, mit allem,
 - Neu ist nur die Ansicht; im Hauptprozess ändert sich nichts außer einer Antwort „zuletzt gesehen in n Dateien“ je ID (aus M7-02, bis dahin leer).
 
 **Unteraufgaben**
-- [ ] M7-01.1 Liste der IDs mit Zustand (entsperrt, gesperrt, im Schlüsselbund gespeichert) und dem Speicherort: Schlüsselbund, oder „nur bis zum Beenden“ (Linux ohne Schlüsselbund, mit Hinweis).
-- [ ] M7-01.2 „Entsperren“ (öffnet den vorhandenen Dialog), „Sperren“ je ID und „Alle sperren“; „Aus dem Schlüsselbund entfernen“ als eigene Aktion mit Rückfrage.
-- [ ] M7-01.3 Hinweise: ID in `ansible.cfg`, aber keine Datei dazu; Datei mit einer ID, die das Projekt nicht kennt.
-- [ ] M7-01.4 Der Menüpunkt „Vault“ führt hierher; `vault` verlässt `plannedSections`.
+- [x] M7-01.1 Liste der IDs mit Zustand (entsperrt, gesperrt, im Schlüsselbund gespeichert) und dem Speicherort: Schlüsselbund, oder „nur bis zum Beenden“ (Linux ohne Schlüsselbund, mit Hinweis).
+- [x] M7-01.2 „Entsperren“ (öffnet den vorhandenen Dialog), „Sperren“ je ID und „Alle sperren“; „Aus dem Schlüsselbund entfernen“ als eigene Aktion mit Rückfrage.
+- [x] M7-01.3 Hinweise: ID in `ansible.cfg`, aber keine Datei dazu; Datei mit einer ID, die das Projekt nicht kennt.
+- [x] M7-01.4 Der Menüpunkt „Vault“ führt hierher; `vault` verlässt `plannedSections`.
+
+**Umsetzung / Abweichungen**
+- `vault.status` liefert je ID zusätzlich `declared` (die ID steht in `ansible.cfg` oder den Projektdaten) und `files` (verschlüsselte Dateien des Projekts mit dieser ID, höchstens alle fünf Sekunden neu gesucht, mit den Grenzen der vorhandenen Suche). IDs, die nur in Dateien vorkommen, stehen jetzt auch ohne vorheriges Öffnen einer Datei in der Liste.
+- **„Sperren“ vergisst das Passwort überall, auch im Schlüsselbund** (wie der Knopf in der Statusleiste): beim Start nimmt die App ein gemerktes Passwort sofort wieder auf, ein „nur Sitzung sperren“ gäbe es also nur bis zum nächsten Aufruf. Deshalb entfällt die geplante eigene Aktion „Aus dem Schlüsselbund entfernen“ (M7-01.2); die Karte sagt, wo das Passwort liegt.
+- Die Ansicht heißt `views/vault-view.tsx`; der Platzhalter `PlannedView`, `plannedSections` und die Markierung in der Seitenleiste sind entfernt, weil kein Bereich mehr ein Platzhalter ist.
+- Die Zahl der Inline-`!vault`-Werte je ID kommt mit M7-02.
 
 **Abnahme**
-- [ ] E2E: Projekt mit zwei Vault-IDs; entsperren, sperren, Zustand in der Ansicht und in den Marken im Dateibaum stimmt überein.
-- [ ] Komponententest: Hinweise (Linux ohne Schlüsselbund, unbekannte ID).
+- [x] E2E: Projekt mit zwei Vault-IDs; entsperren, sperren, Zustand in der Ansicht und in den Marken im Dateibaum stimmt überein.
+- [x] Komponententest: Hinweise (Linux ohne Schlüsselbund, unbekannte ID).
 
 ### M7-02 · Verschlüsseltes finden und Klartext-Lücken zeigen
 Status: Entwurf · Aufwand: M · Braucht: M7-01, M2-10

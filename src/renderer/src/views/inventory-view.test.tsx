@@ -102,7 +102,10 @@ describe('InventoryView', () => {
   it('asks for the vault when something is encrypted, and reads again once it is unlocked', async () => {
     const load = serve({ status: 'vault-locked', source: 'inventory/hosts.yml' })
     useVaultStore.setState({
-      status: { ids: [{ id: 'prod', unlocked: false, stored: false }], storage: 'keychain' },
+      status: {
+        ids: [{ id: 'prod', unlocked: false, stored: false, declared: false, files: 0 }],
+        storage: 'keychain',
+      },
     })
     render(<InventoryView />)
     await userEvent.click(await screen.findByTestId('inventory-unlock'))
@@ -113,7 +116,10 @@ describe('InventoryView', () => {
       value: { status: 'ok', source: 'inventory/hosts.yml', model },
     })
     useVaultStore.setState({
-      status: { ids: [{ id: 'prod', unlocked: true, stored: false }], storage: 'keychain' },
+      status: {
+        ids: [{ id: 'prod', unlocked: true, stored: false, declared: false, files: 0 }],
+        storage: 'keychain',
+      },
     })
     expect(await screen.findByTestId('inv-group-dev')).toBeTruthy()
   })

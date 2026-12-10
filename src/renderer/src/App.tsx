@@ -28,7 +28,7 @@ import { useCommandPaletteShortcut } from '@renderer/hooks/use-command-palette-s
 import { GitView } from '@renderer/views/git-view'
 import { ModulesView } from '@renderer/views/modules-view'
 import { BuilderAreaView } from '@renderer/views/builder-area'
-import { PlannedView } from '@renderer/views/planned-view'
+import { VaultView } from '@renderer/views/vault-view'
 import { VariablesView } from '@renderer/views/variables-view'
 import { RunView } from '@renderer/views/run-view'
 import { SettingsView } from '@renderer/views/settings-view'
@@ -57,7 +57,7 @@ function CurrentView() {
     case 'builder':
       return <BuilderAreaView />
     case 'vault':
-      return <PlannedView section={section} />
+      return <VaultView />
     case 'settings':
       return <SettingsView />
   }
