@@ -9,10 +9,10 @@ Dieser Plan zerlegt die Roadmap in Meilensteine und Aufgaben, die Claude Code na
 | M1 · v0.1 Arbeitsfähig | [M1-v0.1-arbeitsfaehig.md](M1-v0.1-arbeitsfaehig.md) | 16 |
 | M2 · v0.2 Woher kommt was | [M2-v0.2-woher-kommt-was.md](M2-v0.2-woher-kommt-was.md) | 11 |
 | M3 · v0.3 Am Server | [M3-v0.3-am-server.md](M3-v0.3-am-server.md) | 14 |
-| M4 · v0.4 Klicken statt tippen | [M4-v0.4-klicken-statt-tippen.md](M4-v0.4-klicken-statt-tippen.md) | 8 |
+| M4 · v0.4 Klicken statt tippen | [M4-v0.4-klicken-statt-tippen.md](M4-v0.4-klicken-statt-tippen.md) | 9 |
 | M5 · v1.0 Open-Source-Release | [M5-v1.0-open-source-release.md](M5-v1.0-open-source-release.md) | 10 |
 | M6 · v1.0 Git-Ansicht | [M6-v1.0-git-ansicht.md](M6-v1.0-git-ansicht.md) | 12 |
-| M7 · Vault-Ansicht (Entwurf, wartet auf Kai) | [M7-vault-ansicht.md](M7-vault-ansicht.md) | 4 |
+| M7 · Vault-Ansicht (vor v1.0, Umfang offen) | [M7-vault-ansicht.md](M7-vault-ansicht.md) | 4 |
 
 ## Aufbau einer Aufgabe
 

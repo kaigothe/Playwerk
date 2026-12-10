@@ -1,6 +1,6 @@
 # M7 · Vault-Ansicht (Entwurf)
 
-Status des Meilensteins: **Entwurf, wartet auf Kai.** Nichts davon ist gebaut oder beschlossen. Der Menüpunkt „Vault“ in der linken Leiste zeigt heute nur einen Platzhalter (`PlannedView`); im Plan hatte er bisher keine Aufgabe (siehe [UI-mockup-angleichung.md](UI-mockup-angleichung.md), UI-03).
+Status des Meilensteins: **Entwurf; Kai hat am 2026-12-10 entschieden, dass die Vault-Ansicht vor v1.0 kommt** (Umfang und die Punkte 2 bis 4 unten sind noch offen). Gebaut ist davon nichts. Der Menüpunkt „Vault“ in der linken Leiste zeigt heute nur einen Platzhalter (`PlannedView`); im Plan hatte er bisher keine Aufgabe (siehe [UI-mockup-angleichung.md](UI-mockup-angleichung.md), UI-03).
 
 ## Warum
 
@@ -40,7 +40,7 @@ flowchart LR
 ```
 
 ### M7-01 · Übersicht der Vault-IDs und Passwörter
-Status: Entwurf · Aufwand: S · Braucht: M1-09
+Status: Entwurf (vor v1.0 beschlossen) · Aufwand: S · Braucht: M1-09
 
 Die Ansicht ersetzt den Platzhalter. Oben die Vault-IDs des Projekts, mit allem, was man zum Entsperren und Sperren braucht.
 
@@ -128,7 +128,7 @@ Status: Entwurf · Aufwand: S · Braucht: M7-01, M7-02, M7-03
 
 ## Offene Entscheidungen (für Kai)
 
-1. **Vor oder nach v1.0?** M5-10 (Release 1.0) braucht heute M6-12. Der Meilenstein kann vor dem Release eingeschoben werden oder danach als v1.1 kommen. Empfehlung: **M7-01 und M7-02 vor 1.0** (klein, schließen die Lücke im Menü), **M7-03 (Rekey) danach**, weil er das größte Risiko hat und einen Spike braucht.
+1. ~~Vor oder nach v1.0?~~ **Entschieden (Kai, 2026-12-10): vor v1.0.** M5-10 braucht dafür M7-04. Offen bleibt, ob der Rekey (M7-03) auch dazugehört: er hat das größte Risiko und braucht einen Spike. Fällt er weg, entfällt M7-03 und M7-04 braucht nur M7-01 und M7-02.
 2. **Rekey überhaupt?** Es ist die einzige neue Funktion; ohne sie ist die Ansicht eine Übersicht. Wer sein Passwort wechseln will, nutzt sonst `ansible-vault rekey` im Terminal.
 3. **Mockup:** Es gibt keine Vorlage. Soll Kai eine zeichnen, oder entwerfe ich eine Seite im Stil der vorhandenen (Karten je ID oben, darunter die Liste nach Dateien)?
 4. **Ort der Meldung „Klartext-Lücke“:** nur in der Vault-Ansicht oder auch als Hinweis im Dateibaum (die Vault-Marke gibt es dort schon)?
