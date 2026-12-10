@@ -6,8 +6,11 @@ on:
   pull_request:
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A new push to a pull request replaces its running checks. A push to dev or main gets a group
+  # of its own (the run id): neither a running nor a waiting run is cancelled, so every merge
+  # keeps its own complete result (several merges in a row used to cancel each other).
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
