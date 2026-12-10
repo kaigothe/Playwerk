@@ -1571,6 +1571,29 @@
       "addVariable": "Hinzufügen",
       "offered": "Vorgaben der Role",
       "take": "Übernehmen"
+    },
+    "control": {
+      "block": "Block",
+      "blockHint": "Tasks zusammenfassen",
+      "block-rescue": "Block mit rescue",
+      "block-rescueHint": "mit Zweig für Fehler",
+      "handler": "Handler",
+      "handlerHint": "läuft nach notify",
+      "add": "Einfügen",
+      "addNamed": "{{name}} einfügen",
+      "newHandler": "Neuer Handler",
+      "firstTask": "Erster Task",
+      "onError": "Bei Fehler",
+      "placeholder": "ersetzen"
+    },
+    "template": {
+      "title": "Variablen im Template:",
+      "values": "Werte je Host ansehen →"
+    },
+    "properties": {
+      "saveSnippet": "Auswahl als Snippet speichern…",
+      "extractRole": "Als eigene Role extrahieren…",
+      "extractHint": "Kommt mit dem Role-Assistenten (M5-03)."
     }
   },
   "snippets": {

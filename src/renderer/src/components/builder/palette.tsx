@@ -107,6 +107,36 @@ function RoleEntry({ name, onAdd }: { name: string; onAdd: (name: string) => voi
   )
 }
 
+export type ControlKind = 'block' | 'block-rescue' | 'handler'
+const CONTROLS: ControlKind[] = ['block', 'block-rescue', 'handler']
+
+/** Control flow: a block (with an error branch), and a handler for `notify`; put in by click. */
+function ControlEntry({ kind, onAdd }: { kind: ControlKind; onAdd: (kind: ControlKind) => void }) {
+  const { t } = useTranslation()
+  return (
+    <li
+      className="flex items-center gap-2 rounded-md border border-l-2 border-l-amber-500 px-2 py-1.5 text-sm"
+      data-testid="control-entry"
+      data-control={kind}
+    >
+      <div className="min-w-0 flex-1">
+        <p className="truncate">{t(`builder.control.${kind}`)}</p>
+        <p className="truncate text-xs text-muted-foreground">{t(`builder.control.${kind}Hint`)}</p>
+      </div>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => onAdd(kind)}
+        aria-label={t('builder.control.addNamed', { name: t(`builder.control.${kind}`) })}
+        data-testid="control-add"
+      >
+        <Plus aria-hidden />
+        {t('builder.control.add')}
+      </Button>
+    </li>
+  )
+}
+
 function SnippetEntry({ snippet, onAdd }: { snippet: Snippet; onAdd: (snippet: Snippet) => void }) {
   const { t } = useTranslation()
   const remove = useSnippetStore((state) => state.remove)
@@ -159,10 +189,12 @@ export function Palette({
   onAdd,
   onAddSnippet,
   onAddRole,
+  onAddControl,
 }: {
   onAdd: (name: string, as: 'task' | 'handler') => void
   onAddSnippet: (snippet: Snippet) => void
   onAddRole: (name: string) => void
+  onAddControl: (kind: ControlKind) => void
 }) {
   const { t } = useTranslation()
   const roles = useProjectRoles()
@@ -198,6 +230,8 @@ export function Palette({
       />
       <p className="text-xs text-muted-foreground">{t('builder.paletteHint')}</p>
       <ul className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-auto">
+        {needle === '' &&
+          CONTROLS.map((kind) => <ControlEntry key={kind} kind={kind} onAdd={onAddControl} />)}
         {roles
           .filter((role) => needle === '' || role.toLowerCase().includes(needle))
           .map((role) => (

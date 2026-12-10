@@ -22,7 +22,7 @@ import { useLspStore } from '@renderer/stores/lsp-store'
 import { useSnippetStore } from '@renderer/stores/snippet-store'
 import { BlockTree, type TreeActions } from './block-tree'
 import { LiveYaml } from './live-yaml'
-import { Palette } from './palette'
+import { Palette, type ControlKind } from './palette'
 import { RoleForm } from './role-form'
 import { TaskForm } from './task-form'
 
@@ -243,6 +243,23 @@ export function BuilderView({
     else void insertRole(name, target)
   }
 
+  /** Control flow from the palette: a block (with or without an error branch) and a handler. */
+  const addControl = (kind: ControlKind) => {
+    const blocks = view?.blocks ?? []
+    const text =
+      kind === 'handler'
+        ? `- name: ${t('builder.control.newHandler')}\n  ansible.builtin.debug:\n    msg: ${t('builder.control.placeholder')}`
+        : `- name: ${t('builder.newBlock')}\n  block:\n    - name: ${t('builder.control.firstTask')}\n      ansible.builtin.debug:\n        msg: ${t('builder.control.placeholder')}` +
+          (kind === 'block-rescue'
+            ? `\n  rescue:\n    - name: ${t('builder.control.onError')}\n      ansible.builtin.debug:\n        msg: ${t('builder.control.placeholder')}`
+            : '')
+    const place = clampTarget(
+      view?.text ?? '',
+      targetFor(kind === 'handler' ? 'handler' : 'task', blocks),
+    )
+    void edit((current) => insertBlock(current, place, text), pathOf(place))
+  }
+
   /** The place an added module goes: after the selected block, or into the (only) play. */
   const targetFor = (as: 'task' | 'handler', blocks: Block[]): Target => {
     const section = as === 'handler' ? 'handlers' : 'tasks'
@@ -338,6 +355,17 @@ export function BuilderView({
   const hasPlays = view.blocks.some((block) => block.type === 'play')
   const list = diagnostics ?? []
 
+  /** The selected block as a snippet: its lines, moved to column 0. */
+  const saveSelectionAsSnippet = () => {
+    if (!view || !selected) return
+    const lines = view.text.replace(/\r/g, '').split('\n')
+    useSnippetStore.getState().openSave(
+      lines
+        .slice(selected.startLine - 1, selected.endLine)
+        .map((line) => line.slice(Math.min(selected.indent, /^ */.exec(line)![0].length)))
+        .join('\n'),
+    )
+  }
   const flow = (
     <section
       className={cn(
@@ -391,18 +419,7 @@ export function BuilderView({
               <Button
                 size="sm"
                 variant="ghost"
-                onClick={() => {
-                  // The block as a snippet: its lines, moved to column 0.
-                  const lines = view.text.replace(/\r/g, '').split('\n')
-                  useSnippetStore.getState().openSave(
-                    lines
-                      .slice(selected.startLine - 1, selected.endLine)
-                      .map((line) =>
-                        line.slice(Math.min(selected.indent, /^ */.exec(line)![0].length)),
-                      )
-                      .join('\n'),
-                  )
-                }}
+                onClick={saveSelectionAsSnippet}
                 data-testid="builder-save-snippet"
               >
                 {t('snippets.saveAs')}
@@ -475,7 +492,14 @@ export function BuilderView({
     </section>
   )
 
-  const palettePanel = <Palette onAdd={addModule} onAddSnippet={addSnippet} onAddRole={addRole} />
+  const palettePanel = (
+    <Palette
+      onAdd={addModule}
+      onAddSnippet={addSnippet}
+      onAddRole={addRole}
+      onAddControl={addControl}
+    />
+  )
   const onRoleValue = (route: string[], raw: string) => {
     if (!selected) return
     void edit((current) => setRoleValue(current, selected.path, route, raw))
@@ -488,7 +512,7 @@ export function BuilderView({
     selected?.type === 'role' ? (
       <RoleForm text={text} block={selected} onValue={onRoleValue} onTags={onRoleTags} />
     ) : selected && selected.type !== 'play' && selected.type !== 'raw' ? (
-      <TaskForm text={text} block={selected} onChange={onField} />
+      <TaskForm text={text} block={selected} file={path} onChange={onField} />
     ) : (
       <p className="p-4 text-sm text-muted-foreground" data-testid="builder-pick">
         {selected?.type === 'raw' ? t('builder.rawHint') : t('builder.pick')}
@@ -510,7 +534,28 @@ export function BuilderView({
             className="flex w-72 shrink-0 flex-col overflow-auto border-l"
             aria-label={t('builder.tab.form')}
           >
-            {formPanel}
+            <div className="min-h-0 flex-1 overflow-auto">{formPanel}</div>
+            {selected && selected.type !== 'play' && selected.type !== 'raw' && (
+              <div className="flex flex-col gap-2 border-t p-3">
+                {selected.type !== 'role' && (
+                  <Button
+                    variant="outline"
+                    onClick={saveSelectionAsSnippet}
+                    data-testid="properties-save-snippet"
+                  >
+                    {t('builder.properties.saveSnippet')}
+                  </Button>
+                )}
+                <Button
+                  variant="outline"
+                  disabled
+                  title={t('builder.properties.extractHint')}
+                  data-testid="properties-extract-role"
+                >
+                  {t('builder.properties.extractRole')}
+                </Button>
+              </div>
+            )}
           </aside>
         </div>
         <LiveYaml
