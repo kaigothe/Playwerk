@@ -216,6 +216,8 @@ const playwerk: IpcClient & PlatformApi = {
   },
   docs: {
     variables: () => Promise.resolve({ ok: true, value: {} }),
+    export: () =>
+      Promise.resolve({ ok: true, value: { readmes: [], html: [], htmlDir: undefined } }),
   },
   check: {
     lint: () => Promise.resolve({ ok: true, value: { status: 'ok', findings: [] } }),

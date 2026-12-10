@@ -7,6 +7,7 @@ import { Button } from '@renderer/components/ui/button'
 import { Busy } from '@renderer/components/ui/spinner'
 import { cn } from '@renderer/lib/utils'
 import { useEditorStore } from '@renderer/stores/editor-store'
+import { ExportDialog } from './export-dialog'
 import { useInventoryStore } from '@renderer/stores/inventory-store'
 import { useLibraryStore, visibleEntries, type LibraryFilter } from '@renderer/stores/library-store'
 import { useNavigationStore } from '@renderer/stores/navigation-store'
@@ -209,6 +210,7 @@ export function LibraryPanel() {
   const { t } = useTranslation()
   const { library, loading, failed, search, filter, selected } = useLibraryStore()
   const { load, select, setSearch, setFilter } = useLibraryStore.getState()
+  const [exporting, setExporting] = useState(false)
 
   useEffect(() => {
     const inventory = useInventoryStore.getState()
@@ -257,6 +259,16 @@ export function LibraryPanel() {
             {t('library.count', { count: library.entries.length, undocumented })}
           </span>
         )}
+        <Button
+          size="sm"
+          variant="outline"
+          className="ml-auto"
+          onClick={() => setExporting(true)}
+          data-testid="library-export"
+        >
+          {t('docsExport.open')}
+        </Button>
+        <ExportDialog open={exporting} onClose={() => setExporting(false)} />
       </div>
       {loading && !library && (
         <Busy label={t('variables.loading')} className="p-4 text-muted-foreground" />

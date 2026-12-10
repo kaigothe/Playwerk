@@ -510,6 +510,17 @@ export const ipcContract = {
     variables: procedure(z.undefined()).returns<
       Record<string, { markdown: string; path: string; line: number }>
     >(),
+    /**
+     * Writes the documentation of the project: the README of each role (only the part between the
+     * markers) and/or an HTML overview in a folder of the project (`docs/html` when left out).
+     */
+    export: procedure(
+      z.object({
+        readme: z.boolean(),
+        html: z.boolean(),
+        outDir: z.string().min(1).max(1024).optional(),
+      }),
+    ).returns<{ readmes: string[]; html: string[]; htmlDir: string | undefined }>(),
   },
   library: {
     /** Every variable of the project with its description, type and what the model knows. */

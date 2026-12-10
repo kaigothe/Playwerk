@@ -1753,5 +1753,18 @@
       "confirm": "Ausnahme festhalten",
       "failed": "Die Ausnahme konnte nicht gespeichert werden."
     }
+  },
+  "docsExport": {
+    "open": "Doku exportieren …",
+    "title": "Dokumentation exportieren",
+    "text": "Aus dem Projekt entsteht Dokumentation: die README jeder Role und eine HTML-Übersicht, die ohne Internet lesbar ist.",
+    "readme": "README jeder Role aktualisieren",
+    "readmeHint": "Nur der Teil zwischen <!-- playwerk:start --> und <!-- playwerk:end --> wird ersetzt; was du selbst geschrieben hast, bleibt. Ohne Markierung kommt der Abschnitt ans Ende.",
+    "html": "HTML-Übersicht schreiben",
+    "folder": "Ordner im Projekt",
+    "run": "Exportieren",
+    "close": "Schließen",
+    "failed": "Der Export ging nicht.",
+    "upToDate": "Alles ist schon auf dem Stand."
   }
 }
