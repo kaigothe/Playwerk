@@ -77,13 +77,19 @@ describe.skipIf(!toolsAvailable && !isCI)('vault with ansible-vault', () => {
     ).stdout
 
   describe('unlocking', () => {
-    it('knows no vault before a file shows one, then names the ID of the file', async () => {
+    it('names the ID of the encrypted files of the project, with how many there are', async () => {
       const service = makeService()
-      expect((await service.status()).ids).toEqual([])
+      const before = (await service.status()).ids
+      expect(before).toHaveLength(1)
+      expect(before[0]).toMatchObject({
+        id: 'default',
+        unlocked: false,
+        stored: false,
+        declared: false,
+      })
+      expect(before[0]!.files).toBeGreaterThan(0)
       expect(await service.readFile(vaultFile)).toEqual({ status: 'locked', id: 'default' })
-      expect((await service.status()).ids).toEqual([
-        { id: 'default', unlocked: false, stored: false },
-      ])
+      expect((await service.status()).ids).toEqual(before)
     })
 
     it('refuses a wrong password and keeps nothing', async () => {
@@ -97,29 +103,39 @@ describe.skipIf(!toolsAvailable && !isCI)('vault with ansible-vault', () => {
       await expect(stat(secrets)).rejects.toThrow()
     })
 
+    it('marks the IDs the project names and says which ones no file uses', async () => {
+      await writeFile(
+        join(root, 'ansible.cfg'),
+        '[defaults]\nvault_identity_list = default@prompt, ghost@prompt\n',
+      )
+      const ids = (await makeService().status()).ids
+      const byId = Object.fromEntries(ids.map((entry) => [entry.id, entry]))
+      expect(byId['default']).toMatchObject({ declared: true })
+      expect(byId['default']!.files).toBeGreaterThan(0)
+      expect(byId['ghost']).toMatchObject({ declared: true, files: 0 })
+    })
+
     it('takes the right password after trying it on a file of the vault', async () => {
       const service = makeService()
       expect(await service.unlock('default', password, false)).toEqual({ status: 'verified' })
       expect((await service.status()).ids).toEqual([
-        { id: 'default', unlocked: true, stored: false },
+        expect.objectContaining({ id: 'default', unlocked: true, stored: false }),
       ])
     })
 
     it('takes a password it cannot check, because the project has no file of that vault', async () => {
       const service = makeService()
       expect(await service.unlock('dev', 'anything', false)).toEqual({ status: 'unchecked' })
-      expect((await service.status()).ids).toContainEqual({
-        id: 'dev',
-        unlocked: true,
-        stored: false,
-      })
+      expect((await service.status()).ids).toContainEqual(
+        expect.objectContaining({ id: 'dev', unlocked: true, stored: false, files: 0 }),
+      )
     })
 
     it('stays unlocked after a restart when the password was remembered, and not otherwise', async () => {
       await makeService().unlock('default', password, true)
       const restarted = makeService()
       expect((await restarted.status()).ids).toEqual([
-        { id: 'default', unlocked: true, stored: true },
+        expect.objectContaining({ id: 'default', unlocked: true, stored: true }),
       ])
       expect(await restarted.readFile(vaultFile)).toMatchObject({ status: 'ok' })
 
@@ -137,7 +153,7 @@ describe.skipIf(!toolsAvailable && !isCI)('vault with ansible-vault', () => {
       await service.unlock('default', password, true)
       await service.readFile(vaultFile) // the ID is known from the file now, so it stays in the list
       expect((await service.lock('default')).ids).toEqual([
-        { id: 'default', unlocked: false, stored: false },
+        expect.objectContaining({ id: 'default', unlocked: false, stored: false }),
       ])
       expect(
         (await makeService().status()).ids.every((entry) => !entry.unlocked && !entry.stored),
@@ -150,7 +166,8 @@ describe.skipIf(!toolsAvailable && !isCI)('vault with ansible-vault', () => {
       await service.unlock('default', password, true)
       await service.unlock('dev', 'dev-pass', false)
       expect((await service.lock()).ids.every((entry) => !entry.unlocked)).toBe(true)
-      expect(await makeService().status()).toMatchObject({ ids: [] })
+      // What stays in the list is what the files of the project show, not a password.
+      expect((await makeService().status()).ids.map((entry) => entry.id)).toEqual(['default'])
     })
 
     it('refuses an ID that is not a label, and a password that cannot be used', async () => {

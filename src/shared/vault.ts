@@ -16,6 +16,10 @@ export interface VaultIdStatus {
   unlocked: boolean
   /** The password is in the system's keychain. */
   stored: boolean
+  /** The project names the ID (its `.playwerk/project.json` or `ansible.cfg`). */
+  declared: boolean
+  /** How many encrypted files of the project have this ID (looked at up to a limit). */
+  files: number
 }
 
 /** Where a password can be kept between runs of the app. */

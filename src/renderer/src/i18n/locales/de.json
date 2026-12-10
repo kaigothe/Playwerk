@@ -619,6 +619,27 @@
       "name": "Name der Variable",
       "submit": "Verschlüsseln",
       "noneUnlocked": "Entsperre zuerst einen Vault, damit der Wert verschlüsselt werden kann."
+    },
+    "view": {
+      "intro": "Alle Vault-IDs dieses Projekts: ob sie entsperrt sind, wo ihr Passwort liegt und wie viele verschlüsselte Dateien sie abdecken. Passwörter bleiben im Hauptprozess und werden nie angezeigt.",
+      "ids": "Vault-IDs",
+      "unlocked": "entsperrt",
+      "locked": "gesperrt",
+      "unlock": "Entsperren",
+      "lock": "Sperren",
+      "lockAll": "Alle sperren",
+      "password": "Passwort",
+      "inKeychain": "im Schlüsselbund gespeichert",
+      "sessionOnly": "nur bis zum Beenden der App (nicht gespeichert)",
+      "noKeychain": "nur bis zum Beenden der App (kein Schlüsselbund)",
+      "files": "Verschlüsselte Dateien",
+      "filesCount_one": "{{count}} Datei",
+      "filesCount_other": "{{count}} Dateien",
+      "undeclared": "Die ID „{{id}}“ steht in verschlüsselten Dateien, aber nicht in der ansible.cfg oder in den Projektdaten: Ansible weiß dann nicht, welches Passwort es nehmen soll.",
+      "unused": "Die ID „{{id}}“ steht in der Konfiguration, aber keine Datei des Projekts ist damit verschlüsselt.",
+      "noKeychainHint": "Auf diesem System gibt es keinen sicheren Ort für Passwörter (kein Schlüsselbund). Sie gelten nur, bis die App geschlossen wird.",
+      "empty": "Dieses Projekt kennt noch keine Vault-ID. Verschlüssele eine Datei oder einen Wert im Editor, dann erscheint sie hier.",
+      "noProject": "Öffne ein Projekt, um seine Vault-IDs zu sehen."
     }
   },
   "inventory": {
@@ -1057,15 +1078,7 @@
     "runningRun": "Lauf läuft"
   },
   "planned": {
-    "badge": "Soll gebaut werden",
-    "builder": {
-      "text": "Hier sollen Tasks per Klick aus Bausteinen zusammengesetzt werden, im Wechsel mit dem YAML-Text.",
-      "plan": "Geplant in M4-02 und M4-03."
-    },
-    "vault": {
-      "text": "Hier soll die Verwaltung der Vault-Werte entstehen: Werte ansehen, verschlüsseln und mit anderen Vault-IDs versehen. Entsperren und Verschlüsseln im Editor gibt es schon.",
-      "plan": "Noch ohne Aufgabe im Plan."
-    }
+    "badge": "Soll gebaut werden"
   },
   "terminal": {
     "title": "Terminal",

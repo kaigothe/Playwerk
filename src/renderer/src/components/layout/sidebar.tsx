@@ -15,7 +15,7 @@ import {
   Variable,
 } from 'lucide-react'
 import { cn } from '@renderer/lib/utils'
-import { isPlanned, useNavigationStore, type Section } from '@renderer/stores/navigation-store'
+import { useNavigationStore, type Section } from '@renderer/stores/navigation-store'
 import { useSettingsStore } from '@renderer/stores/settings-store'
 import { useThemeStore } from '@renderer/stores/theme-store'
 
@@ -55,7 +55,6 @@ function NavButton({ section }: { section: Section }) {
   const active = useNavigationStore((state) => state.section === section)
   const setSection = useNavigationStore((state) => state.setSection)
   const Icon = icons[section]
-  const planned = isPlanned(section)
   const label = t(`nav.${section}`)
 
   return (
@@ -64,19 +63,14 @@ function NavButton({ section }: { section: Section }) {
       onClick={() => setSection(section)}
       aria-current={active ? 'page' : undefined}
       aria-label={label}
-      title={planned ? `${label} · ${t('planned.badge')}` : label}
+      title={label}
       data-testid={`nav-${section}`}
-      data-planned={planned || undefined}
       className={cn(
         button,
         active ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-accent/50',
-        planned && !active && 'opacity-60',
       )}
     >
       <Icon className="size-5 shrink-0" aria-hidden />
-      {planned && (
-        <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-warning" aria-hidden />
-      )}
     </button>
   )
 }

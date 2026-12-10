@@ -8,7 +8,10 @@ import { useProjectStore } from '@renderer/stores/project-store'
 
 beforeEach(() => {
   useVaultStore.setState({
-    status: { ids: [{ id: 'dev', unlocked: false, stored: false }], storage: 'keychain' },
+    status: {
+      ids: [{ id: 'dev', unlocked: false, stored: false, declared: false, files: 0 }],
+      storage: 'keychain',
+    },
     unlocking: undefined,
     wrongPassword: false,
     busy: false,
@@ -66,7 +69,10 @@ describe('VaultStatus', () => {
     })
     vi.spyOn(window.playwerk.vault, 'status').mockResolvedValue({
       ok: true,
-      value: { ids: [{ id: 'dev', unlocked: false, stored: false }], storage: 'keychain' },
+      value: {
+        ids: [{ id: 'dev', unlocked: false, stored: false, declared: false, files: 0 }],
+        storage: 'keychain',
+      },
     })
     const lock = vi
       .spyOn(window.playwerk.vault, 'lock')
@@ -78,7 +84,10 @@ describe('VaultStatus', () => {
     expect(useVaultStore.getState().unlocking).toBe('dev')
 
     useVaultStore.setState({
-      status: { ids: [{ id: 'dev', unlocked: true, stored: false }], storage: 'keychain' },
+      status: {
+        ids: [{ id: 'dev', unlocked: true, stored: false, declared: false, files: 0 }],
+        storage: 'keychain',
+      },
     })
     await userEvent.click(await screen.findByTestId('vault-chip-dev'))
     expect(lock).toHaveBeenCalledWith({ id: 'dev' })

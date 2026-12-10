@@ -73,6 +73,20 @@ export class VaultService {
 
   constructor(private readonly deps: VaultServiceDeps) {}
 
+  /** The encrypted files of each project, looked up at most every few seconds (the status is asked for often). */
+  private readonly filesCache = new Map<string, { at: number; files: Map<string, number> }>()
+
+  private async filesPerId(root: string): Promise<Map<string, number>> {
+    const known = this.filesCache.get(root)
+    if (known && Date.now() - known.at < 5000) return known.files
+    const counts = new Map<string, number>()
+    for (const file of await findVaultFiles(root)) {
+      counts.set(file.id, (counts.get(file.id) ?? 0) + 1)
+    }
+    this.filesCache.set(root, { at: Date.now(), files: counts })
+    return counts
+  }
+
   private async root(): Promise<string> {
     const root = await this.deps.getRoot()
     if (!root) throw new VaultInputError(NO_PROJECT)
@@ -89,11 +103,14 @@ export class VaultService {
     await Promise.all(stored.map((id) => store.get(root, id)))
     const unlocked = new Set(store.sessionIds(root))
 
+    const declared = await discoverVaultIds(root, await this.deps.projectVaultIds(root))
+    const files = await this.filesPerId(root)
     const ids = new Set([
-      ...(await discoverVaultIds(root, await this.deps.projectVaultIds(root))),
+      ...declared,
       ...stored,
       ...unlocked,
       ...(this.seen.get(root) ?? []),
+      ...files.keys(),
     ])
     return {
       storage: store.storage,
@@ -101,6 +118,8 @@ export class VaultService {
         id,
         unlocked: unlocked.has(id),
         stored: stored.includes(id),
+        declared: declared.includes(id),
+        files: files.get(id) ?? 0,
       })),
     }
   }

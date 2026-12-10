@@ -25,7 +25,7 @@ function fakeModels() {
 
 const vaultFile = { kind: 'vault' as const, mtimeMs: 5, size: 10 }
 const status = (unlocked: boolean): VaultStatus => ({
-  ids: [{ id: 'dev', unlocked, stored: false }],
+  ids: [{ id: 'dev', unlocked, stored: false, declared: false, files: 0 }],
   storage: 'keychain',
 })
 let models: ReturnType<typeof fakeModels>

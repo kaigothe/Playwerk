@@ -15,14 +15,6 @@ export const sections = [
 ] as const
 export type Section = (typeof sections)[number]
 
-/** Areas that are drawn in the mockups but not built yet: they show a hint instead. */
-export const plannedSections = ['vault'] as const
-export type PlannedSection = (typeof plannedSections)[number]
-
-export function isPlanned(section: Section): section is PlannedSection {
-  return (plannedSections as readonly string[]).includes(section)
-}
-
 export type EditorPanel = 'lint' | 'preview' | 'jinja' | 'search'
 export type RunTab = 'run' | 'check' | 'history' | 'drift'
 export type RunMode = 'check' | 'run'

@@ -619,6 +619,27 @@
       "name": "Variable name",
       "submit": "Encrypt",
       "noneUnlocked": "Unlock a vault first so the value can be encrypted."
+    },
+    "view": {
+      "intro": "All vault IDs of this project: whether they are unlocked, where their password is kept and how many encrypted files they cover. Passwords stay in the main process and are never shown.",
+      "ids": "Vault IDs",
+      "unlocked": "unlocked",
+      "locked": "locked",
+      "unlock": "Unlock",
+      "lock": "Lock",
+      "lockAll": "Lock all",
+      "password": "Password",
+      "inKeychain": "stored in the keychain",
+      "sessionOnly": "until the app closes (not stored)",
+      "noKeychain": "until the app closes (no keychain)",
+      "files": "Encrypted files",
+      "filesCount_one": "{{count}} file",
+      "filesCount_other": "{{count}} files",
+      "undeclared": "The ID “{{id}}” is in encrypted files, but not in ansible.cfg or the project data: Ansible then does not know which password to use.",
+      "unused": "The ID “{{id}}” is in the configuration, but no file of the project is encrypted with it.",
+      "noKeychainHint": "This system has no safe place for passwords (no keychain). They last until the app is closed.",
+      "empty": "This project has no vault ID yet. Encrypt a file or a value in the editor and it appears here.",
+      "noProject": "Open a project to see its vault IDs."
     }
   },
   "inventory": {
@@ -1057,15 +1078,7 @@
     "runningRun": "Run in progress"
   },
   "planned": {
-    "badge": "To be built",
-    "builder": {
-      "text": "This is where tasks are to be put together from blocks by clicking, in step with the YAML text.",
-      "plan": "Planned in M4-02 and M4-03."
-    },
-    "vault": {
-      "text": "This is where managing vault values is to live: viewing, encrypting and assigning other vault IDs. Unlocking and encrypting in the editor already exist.",
-      "plan": "No task in the plan yet."
-    }
+    "badge": "To be built"
   },
   "terminal": {
     "title": "Terminal",
