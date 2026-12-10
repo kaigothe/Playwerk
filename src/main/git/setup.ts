@@ -11,6 +11,7 @@ export const GITIGNORE_LINES = [
   '*.retry',
   '.vault_pass*',
   '.venv/',
+  '.ansible/',
   '__pycache__/',
   '*.pyc',
   '.DS_Store',
