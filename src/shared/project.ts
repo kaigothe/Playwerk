@@ -1,3 +1,4 @@
+import type { CleanupIgnore } from './cleanup'
 import type { AlertLimits } from './monitor'
 
 /*
@@ -73,6 +74,8 @@ export interface ProjectConfig {
   monitoredHosts?: string[]
   /** Regular checks whether the servers still match the repository. */
   drift?: DriftConfig
+  /** Exceptions of the clean-up report (M5-01), with the reason for each. */
+  cleanup?: { ignore: CleanupIgnore[] }
 }
 
 export type ProjectConfigError =

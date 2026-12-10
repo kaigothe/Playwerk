@@ -949,6 +949,27 @@ export const ipcImplementation: IpcImplementation = {
 
   cleanup: {
     report: () => filesCall(() => cleanupService.report()),
+    preview: ({ path, name, line }) =>
+      filesCall(() => cleanupService.previewRemoval(path, name, line)),
+    remove: ({ path, name, line }) =>
+      filesCall(() => cleanupService.removeVariable(path, name, line)),
+    ignore: ({ kind, name, path, reason }) =>
+      filesCall(() =>
+        cleanupService.ignore({
+          kind,
+          reason,
+          ...(name !== undefined && { name }),
+          ...(path !== undefined && { path }),
+        }),
+      ),
+    unignore: ({ kind, name, path }) =>
+      filesCall(() =>
+        cleanupService.unignore({
+          kind,
+          ...(name !== undefined && { name }),
+          ...(path !== undefined && { path }),
+        }),
+      ),
   },
 
   model: {

@@ -4,6 +4,8 @@ import { RefreshCw } from 'lucide-react'
 import type { CleanupFinding, CleanupKind, CleanupReport } from '@shared/cleanup'
 import { Button } from '@renderer/components/ui/button'
 import { Busy } from '@renderer/components/ui/spinner'
+import { canRemove } from './cleanup-actions'
+import { IgnoreDialog, RemoveDialog } from './cleanup-dialogs'
 import { unwrap } from '@renderer/lib/ipc'
 import { useEditorStore } from '@renderer/stores/editor-store'
 import { useNavigationStore } from '@renderer/stores/navigation-store'
@@ -41,6 +43,9 @@ export function CleanupPanel() {
   const [round, setRound] = useState(0)
   const [kind, setKind] = useState<CleanupKind | ''>('')
   const [certainty, setCertainty] = useState<'' | 'sure' | 'unsure'>('')
+  const [removing, setRemoving] = useState<CleanupFinding | undefined>()
+  const [ignoring, setIgnoring] = useState<CleanupFinding | undefined>()
+  const reload = () => setRound((n) => n + 1)
 
   useEffect(() => {
     let current = true
@@ -106,7 +111,7 @@ export function CleanupPanel() {
         <Button
           size="sm"
           variant="ghost"
-          onClick={() => setRound((n) => n + 1)}
+          onClick={reload}
           aria-label={t('cleanup.refresh')}
           data-testid="cleanup-refresh"
         >
@@ -176,6 +181,26 @@ export function CleanupPanel() {
                       {t(finding.certainty === 'sure' ? 'cleanup.sure' : 'cleanup.unsure')}
                     </span>
                   </div>
+                  <div className="flex gap-2">
+                    {canRemove(finding) && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setRemoving(finding)}
+                        data-testid="cleanup-remove"
+                      >
+                        {t('cleanup.remove.action')}
+                      </Button>
+                    )}
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setIgnoring(finding)}
+                      data-testid="cleanup-ignore"
+                    >
+                      {t('cleanup.ignore.action')}
+                    </Button>
+                  </div>
                   <p className="text-xs text-muted-foreground" data-testid="cleanup-reason">
                     {t(`cleanup.reason.${finding.reason}`)}
                     {finding.detail !== undefined &&
@@ -187,6 +212,62 @@ export function CleanupPanel() {
           </section>
         )
       })}
+      {report && report.ignored.length > 0 && (
+        <details className="max-w-3xl text-sm" data-testid="cleanup-exceptions">
+          <summary className="cursor-pointer font-display text-base">
+            {t('cleanup.exceptions', { count: report.ignored.length })}
+          </summary>
+          <ul className="mt-1 divide-y rounded-lg border">
+            {report.ignored.map((entry) => (
+              <li
+                key={`${entry.kind}|${entry.name ?? ''}|${entry.path ?? ''}`}
+                className="flex items-center gap-2 px-3 py-2"
+                data-testid="cleanup-exception"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="font-mono">{entry.name ?? entry.path}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {' '}
+                    · {t(`cleanup.kind.${entry.kind}`)} · {entry.reason}
+                  </span>
+                </span>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  data-testid="cleanup-unignore"
+                  onClick={() =>
+                    void unwrap(
+                      window.playwerk.cleanup.unignore({
+                        kind: entry.kind,
+                        ...(entry.name !== undefined && { name: entry.name }),
+                        ...(entry.path !== undefined && { path: entry.path }),
+                      }),
+                    ).then(reload)
+                  }
+                >
+                  {t('cleanup.unignore')}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      <RemoveDialog
+        finding={removing}
+        onClose={() => setRemoving(undefined)}
+        onDone={() => {
+          setRemoving(undefined)
+          reload()
+        }}
+      />
+      <IgnoreDialog
+        finding={ignoring}
+        onClose={() => setIgnoring(undefined)}
+        onDone={() => {
+          setIgnoring(undefined)
+          reload()
+        }}
+      />
     </section>
   )
 }

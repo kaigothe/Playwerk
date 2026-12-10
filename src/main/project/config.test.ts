@@ -9,6 +9,7 @@ import {
   readProjectConfig,
   withDrift,
   withEnvironments,
+  withCleanupIgnore,
 } from './config'
 
 const json = (value: unknown) => JSON.stringify(value, null, 2)
@@ -288,5 +289,44 @@ describe('drift checks in the project file', () => {
     expect(() =>
       withDrift(existing, { checks: [{ playbook: '../x' }], intervalMinutes: 60 }),
     ).toThrow(ConfigWriteError)
+  })
+})
+
+describe('exceptions of the clean-up report in the project file', () => {
+  const entry = { kind: 'unused-role', name: 'shared', reason: 'used by another project' } as const
+
+  it('reads them and keeps them out when there are none', () => {
+    const text = JSON.stringify({ version: 1, cleanup: { ignore: [entry] } })
+    const state = parseProjectConfig(text)
+    expect(state.status === 'ok' && state.config.cleanup?.ignore).toEqual([entry])
+    const none = parseProjectConfig(JSON.stringify({ version: 1, cleanup: { ignore: [] } }))
+    expect(none.status === 'ok' && none.config.cleanup).toBeUndefined()
+  })
+
+  it('refuses an exception with no name and no path, a short reason or a path outside the project', () => {
+    for (const bad of [
+      { kind: 'unused-role', reason: 'no place named' },
+      { kind: 'unused-role', name: 'x', reason: 'a' },
+      { kind: 'unused-file', path: '../x', reason: 'outside the project' },
+      { kind: 'something-else', name: 'x', reason: 'unknown kind' },
+    ]) {
+      const state = parseProjectConfig(JSON.stringify({ version: 1, cleanup: { ignore: [bad] } }))
+      expect(state.status).toBe('invalid')
+    }
+  })
+
+  it('writes them and leaves the rest of the file, also what a newer app wrote; an empty list removes the key', () => {
+    const existing = JSON.stringify({ version: 1, vaultIds: ['dev'], future: { a: 1 } })
+    const written = JSON.parse(withCleanupIgnore(existing, [entry]))
+    expect(written).toMatchObject({
+      vaultIds: ['dev'],
+      future: { a: 1 },
+      cleanup: { ignore: [entry] },
+    })
+    expect(JSON.parse(withCleanupIgnore(JSON.stringify(written), [])).cleanup).toBeUndefined()
+    expect(() =>
+      withCleanupIgnore(existing, [{ kind: 'unused-role', reason: 'no name' }]),
+    ).toThrow()
+    expect(() => withCleanupIgnore('not json', [entry])).toThrow()
   })
 })

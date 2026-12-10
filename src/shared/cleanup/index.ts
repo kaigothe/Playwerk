@@ -11,13 +11,16 @@ import type { ProjectModel, VarDefinition } from '../project-model/types'
  * never as unused. A finding says why.
  */
 
-export type CleanupKind =
-  | 'unused-variable'
-  | 'undefined-variable'
-  | 'redundant-definition'
-  | 'unused-role'
-  | 'unused-template'
-  | 'unused-file'
+export const CLEANUP_KINDS = [
+  'unused-variable',
+  'undefined-variable',
+  'redundant-definition',
+  'unused-role',
+  'unused-template',
+  'unused-file',
+] as const
+
+export type CleanupKind = (typeof CLEANUP_KINDS)[number]
 
 export type CleanupReason =
   /** Nothing in the project reads the variable. */
@@ -52,9 +55,31 @@ export interface CleanupFinding {
   detail?: string
 }
 
-/** What the window gets: the findings, and whether the project was bigger than what is looked at. */
+/** An exception the user made, kept in the repository (`.playwerk/project.json`). */
+export interface CleanupIgnore {
+  kind: CleanupKind
+  /** The variable or role; a finding with this kind and name is left out. */
+  name?: string
+  /** A file or folder; with a name only that place, without one everything there. */
+  path?: string
+  reason: string
+}
+
+/** Whether an exception covers a finding. */
+export function isIgnored(finding: CleanupFinding, ignore: readonly CleanupIgnore[]): boolean {
+  return ignore.some(
+    (entry) =>
+      entry.kind === finding.kind &&
+      (entry.name === undefined || entry.name === finding.name) &&
+      (entry.path === undefined || entry.path === finding.path),
+  )
+}
+
+/** What the window gets: the findings, the exceptions, and whether the project was bigger than what is looked at. */
 export interface CleanupReport {
   findings: CleanupFinding[]
+  /** The exceptions that are in force, so they can be shown and taken back. */
+  ignored: CleanupIgnore[]
   incomplete: boolean
 }
 

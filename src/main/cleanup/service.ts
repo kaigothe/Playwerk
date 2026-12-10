@@ -1,7 +1,17 @@
 import { readdir, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import { analyse, type CleanupFile, type CleanupReport } from '@shared/cleanup'
+import {
+  analyse,
+  isIgnored,
+  type CleanupFile,
+  type CleanupIgnore,
+  type CleanupReport,
+} from '@shared/cleanup'
+import { removeVariable, type PreviewLine } from '@shared/cleanup/remove'
 import type { ProjectModel } from '@shared/project-model/types'
+import { CONFIG_FILE, readProjectConfig, withCleanupIgnore } from '../project/config'
+import { normaliseRelative, resolveInside } from '../workspace/safe-path'
+import { writeTextFile } from '../workspace/files'
 
 const SKIPPED = new Set([
   '.git',
@@ -63,6 +73,85 @@ export class CleanupService {
     }
     await visit('', 0)
 
-    return { findings: analyse({ model: await this.deps.model(), files }), incomplete }
+    const ignored = await this.exceptions(root)
+    const findings = analyse({ model: await this.deps.model(), files }).filter(
+      (finding) => !isIgnored(finding, ignored),
+    )
+    return { findings, ignored, incomplete }
+  }
+
+  /** The exceptions in `.playwerk/project.json`; a file that cannot be read has none. */
+  private async exceptions(root: string): Promise<CleanupIgnore[]> {
+    const state = await readProjectConfig(root)
+    return state.status === 'ok' ? (state.config.cleanup?.ignore ?? []) : []
+  }
+
+  private async saveExceptions(root: string, list: CleanupIgnore[]): Promise<void> {
+    const existing = await readFile(join(root, CONFIG_FILE), 'utf8').catch(
+      (error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return undefined
+        throw error
+      },
+    )
+    await writeTextFile(root, CONFIG_FILE, withCleanupIgnore(existing, list))
+  }
+
+  private async rootOrThrow(): Promise<string> {
+    const root = await this.deps.getRoot()
+    if (!root) throw new Error('No project is open.')
+    return root
+  }
+
+  /** Leaves this out of the report from now on, with the reason, in the repository. */
+  async ignore(entry: CleanupIgnore): Promise<void> {
+    const root = await this.rootOrThrow()
+    const list = await this.exceptions(root)
+    const same = (other: CleanupIgnore) =>
+      other.kind === entry.kind && other.name === entry.name && other.path === entry.path
+    await this.saveExceptions(root, [...list.filter((other) => !same(other)), entry])
+  }
+
+  /** Takes an exception back. */
+  async unignore(entry: Pick<CleanupIgnore, 'kind' | 'name' | 'path'>): Promise<void> {
+    const root = await this.rootOrThrow()
+    const list = await this.exceptions(root)
+    await this.saveExceptions(
+      root,
+      list.filter(
+        (other) =>
+          !(other.kind === entry.kind && other.name === entry.name && other.path === entry.path),
+      ),
+    )
+  }
+
+  private async variablesFile(path: string): Promise<{ root: string; rel: string; text: string }> {
+    const root = await this.rootOrThrow()
+    const rel = normaliseRelative(path)
+    const absolute = await resolveInside(root, rel)
+    return { root, rel, text: await readFile(absolute, 'utf8') }
+  }
+
+  /** What taking the variable out would change: the lines with two of context, or why it cannot be done. */
+  async previewRemoval(
+    path: string,
+    name: string,
+    line: number,
+  ): Promise<{ ok: true; lines: PreviewLine[] } | { ok: false; reason: string }> {
+    const { text } = await this.variablesFile(path)
+    const result = removeVariable(text, name, line)
+    return result.ok ? { ok: true, lines: result.preview } : { ok: false, reason: result.reason }
+  }
+
+  /** Takes the variable out of its file; the place is checked again first. */
+  async removeVariable(
+    path: string,
+    name: string,
+    line: number,
+  ): Promise<{ ok: true } | { ok: false; reason: string }> {
+    const { root, rel, text } = await this.variablesFile(path)
+    const result = removeVariable(text, name, line)
+    if (!result.ok) return { ok: false, reason: result.reason }
+    await writeTextFile(root, rel, result.text)
+    return { ok: true }
   }
 }
