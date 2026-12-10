@@ -3,7 +3,8 @@ import { unwrap } from '@renderer/lib/ipc'
 import { useProjectStore } from '@renderer/stores/project-store'
 
 /** Playbooks of the project: at the top and in `playbooks/`, as the explorer shows them. */
-export function useProjectPlaybooks(): string[] {
+/** `reload` changes when the list must be read again (a playbook was just created). */
+export function useProjectPlaybooks(reload = 0): string[] {
   const path = useProjectStore((state) => state.project?.path)
   const [playbooks, setPlaybooks] = useState<string[]>([])
   useEffect(() => {
@@ -21,6 +22,6 @@ export function useProjectPlaybooks(): string[] {
     return () => {
       current = false
     }
-  }, [path])
+  }, [path, reload])
   return playbooks
 }

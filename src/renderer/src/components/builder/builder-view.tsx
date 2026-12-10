@@ -20,6 +20,7 @@ import { useEditorStore } from '@renderer/stores/editor-store'
 import { useLspStore } from '@renderer/stores/lsp-store'
 import { useSnippetStore } from '@renderer/stores/snippet-store'
 import { BlockTree, type TreeActions } from './block-tree'
+import { LiveYaml } from './live-yaml'
 import { Palette } from './palette'
 import { TaskForm } from './task-form'
 
@@ -57,7 +58,16 @@ interface View {
  * to put in, and a form for the selected task. It reads the text of the editor and writes every
  * change back into the editor's text as one edit, so that the editor's undo covers it too.
  */
-export function BuilderView({ tabId, path }: { tabId: string; path: string }) {
+export function BuilderView({
+  tabId,
+  path,
+  layout = 'side',
+}: {
+  tabId: string
+  path: string
+  /** `side`: flow with a side panel (in the editor). `area`: palette, flow and properties side by side, with the live YAML below (the Baukasten area). */
+  layout?: 'side' | 'area'
+}) {
   const { t } = useTranslation()
   const version = useEditorStore((state) => state.versions[tabId] ?? 0)
   const readText = useEditorStore((state) => state.readText)
@@ -298,140 +308,182 @@ export function BuilderView({ tabId, path }: { tabId: string; path: string }) {
   const hasPlays = view.blocks.some((block) => block.type === 'play')
   const list = diagnostics ?? []
 
+  const flow = (
+    <section
+      className={cn(
+        'flex min-h-0 min-w-0 flex-1 flex-col',
+        layout === 'area' ? '' : stacked ? 'border-b' : 'border-r',
+      )}
+      aria-label={t('builder.flow')}
+    >
+      {view.error && (
+        <p
+          role="alert"
+          className="border-b bg-accent px-3 py-1.5 text-sm"
+          data-testid="builder-invalid"
+        >
+          {t('builder.invalid', { error: view.error })}
+        </p>
+      )}
+      {message && (
+        <p
+          role="alert"
+          className="border-b px-3 py-1.5 text-sm text-destructive"
+          data-testid="builder-message"
+        >
+          {message}
+        </p>
+      )}
+      <div className="flex flex-wrap items-center gap-2 border-b px-3 py-1.5">
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!!view.error}
+          onClick={() =>
+            void edit(
+              (current) =>
+                insertBlock(
+                  current,
+                  { index: Number.MAX_SAFE_INTEGER },
+                  `- name: ${t('builder.newPlay')}\n  hosts: all`,
+                ),
+              [parseBlocks(text).blocks.length],
+            )
+          }
+          data-testid="builder-add-play"
+        >
+          <Plus aria-hidden />
+          {t('builder.addPlay')}
+        </Button>
+        {selected && selected.type !== 'play' && selected.type !== 'raw' && (
+          <>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                // The block as a snippet: its lines, moved to column 0.
+                const lines = view.text.replace(/\r/g, '').split('\n')
+                useSnippetStore.getState().openSave(
+                  lines
+                    .slice(selected.startLine - 1, selected.endLine)
+                    .map((line) =>
+                      line.slice(Math.min(selected.indent, /^ */.exec(line)![0].length)),
+                    )
+                    .join('\n'),
+                )
+              }}
+              data-testid="builder-save-snippet"
+            >
+              {t('snippets.saveAs')}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => move(-1)}
+              aria-label={t('builder.moveUp')}
+              data-testid="builder-up"
+            >
+              <ArrowUp aria-hidden />
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => move(1)}
+              aria-label={t('builder.moveDown')}
+              data-testid="builder-down"
+            >
+              <ArrowDown aria-hidden />
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() =>
+                void edit((current) => wrapInBlock(current, [selected.path], t('builder.newBlock')))
+              }
+              data-testid="builder-wrap"
+            >
+              <Layers aria-hidden />
+              {t('builder.wrap')}
+            </Button>
+          </>
+        )}
+        {selected && (
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => actions.remove(selected)}
+            aria-label={t('builder.remove')}
+            data-testid="builder-remove"
+          >
+            <Trash2 aria-hidden />
+          </Button>
+        )}
+      </div>
+      <div className="min-h-0 flex-1 overflow-auto p-3">
+        {view.blocks.length === 0 ? (
+          <p className="text-sm text-muted-foreground" data-testid="builder-empty">
+            {t('builder.empty')}
+          </p>
+        ) : (
+          <BlockTree
+            blocks={view.blocks}
+            selectedId={selectedId}
+            diagnostics={list}
+            actions={actions}
+          />
+        )}
+        {view.blocks.length > 0 && !hasPlays && (
+          <p className="pt-2 text-xs text-muted-foreground">{t('builder.taskFile')}</p>
+        )}
+      </div>
+    </section>
+  )
+
+  const palettePanel = <Palette onAdd={addModule} onAddSnippet={addSnippet} />
+  const formPanel =
+    selected && selected.type !== 'play' && selected.type !== 'raw' ? (
+      <TaskForm text={text} block={selected} onChange={onField} />
+    ) : (
+      <p className="p-4 text-sm text-muted-foreground" data-testid="builder-pick">
+        {selected?.type === 'raw' ? t('builder.rawHint') : t('builder.pick')}
+      </p>
+    )
+
+  if (layout === 'area') {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col" data-testid="builder" data-layout="area">
+        <div className="flex min-h-0 flex-1">
+          <aside
+            className="flex w-64 shrink-0 flex-col overflow-auto border-r"
+            aria-label={t('builder.tab.palette')}
+          >
+            {palettePanel}
+          </aside>
+          {flow}
+          <aside
+            className="flex w-72 shrink-0 flex-col overflow-auto border-l"
+            aria-label={t('builder.tab.form')}
+          >
+            {formPanel}
+          </aside>
+        </div>
+        <LiveYaml
+          tabId={tabId}
+          path={path}
+          invalid={view.error !== undefined}
+          findings={list.length}
+        />
+      </div>
+    )
+  }
+
   return (
     <div
       ref={setFrame}
       className={cn('flex min-h-0 flex-1', stacked && 'flex-col')}
       data-testid="builder"
     >
-      <section
-        className={cn('flex min-h-0 min-w-0 flex-1 flex-col', stacked ? 'border-b' : 'border-r')}
-        aria-label={t('builder.flow')}
-      >
-        {view.error && (
-          <p
-            role="alert"
-            className="border-b bg-accent px-3 py-1.5 text-sm"
-            data-testid="builder-invalid"
-          >
-            {t('builder.invalid', { error: view.error })}
-          </p>
-        )}
-        {message && (
-          <p
-            role="alert"
-            className="border-b px-3 py-1.5 text-sm text-destructive"
-            data-testid="builder-message"
-          >
-            {message}
-          </p>
-        )}
-        <div className="flex flex-wrap items-center gap-2 border-b px-3 py-1.5">
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={!!view.error}
-            onClick={() =>
-              void edit(
-                (current) =>
-                  insertBlock(
-                    current,
-                    { index: Number.MAX_SAFE_INTEGER },
-                    `- name: ${t('builder.newPlay')}\n  hosts: all`,
-                  ),
-                [parseBlocks(text).blocks.length],
-              )
-            }
-            data-testid="builder-add-play"
-          >
-            <Plus aria-hidden />
-            {t('builder.addPlay')}
-          </Button>
-          {selected && selected.type !== 'play' && selected.type !== 'raw' && (
-            <>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  // The block as a snippet: its lines, moved to column 0.
-                  const lines = view.text.replace(/\r/g, '').split('\n')
-                  useSnippetStore.getState().openSave(
-                    lines
-                      .slice(selected.startLine - 1, selected.endLine)
-                      .map((line) =>
-                        line.slice(Math.min(selected.indent, /^ */.exec(line)![0].length)),
-                      )
-                      .join('\n'),
-                  )
-                }}
-                data-testid="builder-save-snippet"
-              >
-                {t('snippets.saveAs')}
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => move(-1)}
-                aria-label={t('builder.moveUp')}
-                data-testid="builder-up"
-              >
-                <ArrowUp aria-hidden />
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => move(1)}
-                aria-label={t('builder.moveDown')}
-                data-testid="builder-down"
-              >
-                <ArrowDown aria-hidden />
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() =>
-                  void edit((current) =>
-                    wrapInBlock(current, [selected.path], t('builder.newBlock')),
-                  )
-                }
-                data-testid="builder-wrap"
-              >
-                <Layers aria-hidden />
-                {t('builder.wrap')}
-              </Button>
-            </>
-          )}
-          {selected && (
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => actions.remove(selected)}
-              aria-label={t('builder.remove')}
-              data-testid="builder-remove"
-            >
-              <Trash2 aria-hidden />
-            </Button>
-          )}
-        </div>
-        <div className="min-h-0 flex-1 overflow-auto p-3">
-          {view.blocks.length === 0 ? (
-            <p className="text-sm text-muted-foreground" data-testid="builder-empty">
-              {t('builder.empty')}
-            </p>
-          ) : (
-            <BlockTree
-              blocks={view.blocks}
-              selectedId={selectedId}
-              diagnostics={list}
-              actions={actions}
-            />
-          )}
-          {view.blocks.length > 0 && !hasPlays && (
-            <p className="pt-2 text-xs text-muted-foreground">{t('builder.taskFile')}</p>
-          )}
-        </div>
-      </section>
-
+      {flow}
       <aside
         className={cn('flex shrink-0 flex-col', stacked ? 'h-2/5 min-h-0' : 'w-80')}
         aria-label={t('builder.side')}
@@ -457,15 +509,8 @@ export function BuilderView({ tabId, path }: { tabId: string; path: string }) {
           ))}
         </div>
         <div className="flex min-h-0 flex-1 flex-col overflow-auto">
-          {side === 'palette' && <Palette onAdd={addModule} onAddSnippet={addSnippet} />}
-          {side === 'form' &&
-            (selected && selected.type !== 'play' && selected.type !== 'raw' ? (
-              <TaskForm text={text} block={selected} onChange={onField} />
-            ) : (
-              <p className="p-4 text-sm text-muted-foreground" data-testid="builder-pick">
-                {selected?.type === 'raw' ? t('builder.rawHint') : t('builder.pick')}
-              </p>
-            ))}
+          {side === 'palette' && palettePanel}
+          {side === 'form' && formPanel}
         </div>
       </aside>
     </div>
