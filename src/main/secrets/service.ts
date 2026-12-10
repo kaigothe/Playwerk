@@ -125,7 +125,7 @@ export class SecretsService {
    * Replaces the value of a variable that was found by its encrypted form (`!vault`), in the file.
    * The place is looked at again first: if the file is not what the scan saw, nothing is changed.
    */
-  async encrypt(path: string, line: number): Promise<EncryptSecretResult> {
+  async encrypt(path: string, line: number, id?: string): Promise<EncryptSecretResult> {
     const root = await this.root()
     const rel = insideProject(root, path)
     if (rel === undefined) throw new SecretsInputError('The path must be inside the project.')
@@ -157,8 +157,10 @@ export class SecretsService {
     if (secret === '') return { status: 'changed' }
 
     const status = await this.deps.vault.status()
-    const unlocked = status.ids.find((entry) => entry.unlocked)
-    if (!unlocked) return { status: 'locked', id: status.ids[0]?.id ?? 'default' }
+    const unlocked = status.ids.find(
+      (entry) => entry.unlocked && (id === undefined || entry.id === id),
+    )
+    if (!unlocked) return { status: 'locked', id: id ?? status.ids[0]?.id ?? 'default' }
 
     let yaml: string
     try {

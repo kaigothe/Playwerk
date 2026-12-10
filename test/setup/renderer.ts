@@ -163,6 +163,8 @@ const playwerk: IpcClient & PlatformApi = {
   },
   vault: {
     status: () => Promise.resolve({ ok: true, value: { ids: [], storage: 'keychain' } }),
+    overview: () =>
+      Promise.resolve({ ok: true, value: { files: [], values: [], gaps: [], incomplete: false } }),
     unlock: () => Promise.resolve({ ok: true, value: { status: 'verified' } }),
     lock: () => Promise.resolve({ ok: true, value: { ids: [], storage: 'keychain' } }),
     readFile: () => Promise.resolve({ ok: true, value: { status: 'locked', id: 'default' } }),

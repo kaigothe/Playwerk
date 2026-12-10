@@ -6,6 +6,7 @@ import {
   type DecryptValueResult,
   type UnlockResult,
   type VaultIdStatus,
+  type VaultOverview,
   type VaultReadResult,
   type VaultStatus,
 } from '@shared/vault'
@@ -15,6 +16,7 @@ import { resolveInside, normaliseRelative } from '../workspace/safe-path'
 import { writeTextFile } from '../workspace/files'
 import { dedentVaultValue, parseVaultHeader } from './header'
 import { discoverVaultIds } from './ids'
+import { vaultOverview } from './overview'
 import { findVaultFiles } from './scan'
 import type { SecretStore } from './secret-store'
 import { startVaultSession } from './session'
@@ -140,6 +142,14 @@ export class VaultService {
       if (password !== undefined) passwords.set(id, password)
     }
     return passwords
+  }
+
+  /** Where the project keeps things encrypted, and where secrets stand in plain text (no values). */
+  async overview(): Promise<VaultOverview> {
+    const root = await this.root()
+    const overview = await vaultOverview(root)
+    for (const file of overview.files) this.noteSeen(root, file.id)
+    return overview
   }
 
   /* ---------- running ansible-vault ---------- */

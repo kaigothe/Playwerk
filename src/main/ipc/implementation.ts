@@ -909,6 +909,7 @@ export const ipcImplementation: IpcImplementation = {
 
   vault: {
     status: () => filesCall(() => vaultService.status()),
+    overview: () => filesCall(() => vaultService.overview()),
     unlock: ({ id, password, remember }) =>
       filesCall(() => vaultService.unlock(id, password, remember)),
     lock: ({ id }) => filesCall(() => vaultService.lock(id)),
@@ -987,7 +988,7 @@ export const ipcImplementation: IpcImplementation = {
     hookStatus: () => filesCall(() => hookService.status()),
     installHook: () => filesCall(() => hookService.install()),
     removeHook: () => filesCall(() => hookService.remove()),
-    encryptSecret: ({ path, line }) => filesCall(() => secretsService.encrypt(path, line)),
+    encryptSecret: ({ path, line, id }) => filesCall(() => secretsService.encrypt(path, line, id)),
     ignoreSecret: ({ path, rule, reason }) =>
       filesCall(() => secretsService.ignore(path, rule, reason)),
     syntax: ({ playbook }) => filesCall(() => checkService.syntax(playbook)),

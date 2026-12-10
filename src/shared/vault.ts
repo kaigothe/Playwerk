@@ -58,3 +58,35 @@ export type DecryptValueResult =
 
 /** Longest value or file that is encrypted or decrypted through the window. */
 export const MAX_VAULT_TEXT_BYTES = 5 * 1024 * 1024
+
+/** Where something encrypted (or something that should be) is in the project; never a value. */
+export interface VaultFileEntry {
+  /** Relative to the project. */
+  path: string
+  /** The whole file is encrypted. */
+  id: string
+}
+
+export interface VaultValueEntry {
+  path: string
+  /** 1-based line of `!vault`. */
+  line: number
+  /** The variable the value belongs to. */
+  name?: string
+  id: string
+}
+
+/** A secret that stands in plain text: the scanner found a variable that looks like one. */
+export interface VaultGapEntry {
+  path: string
+  line: number
+  variable: string
+}
+
+export interface VaultOverview {
+  files: VaultFileEntry[]
+  values: VaultValueEntry[]
+  gaps: VaultGapEntry[]
+  /** The project is bigger than what is looked at: this is not the whole picture. */
+  incomplete: boolean
+}

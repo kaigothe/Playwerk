@@ -65,7 +65,7 @@ Die Ansicht ersetzt den Platzhalter. Oben die Vault-IDs des Projekts, mit allem,
 - [x] Komponententest: Hinweise (Linux ohne Schlüsselbund, unbekannte ID).
 
 ### M7-02 · Verschlüsseltes finden und Klartext-Lücken zeigen
-Status: Entwurf · Aufwand: M · Braucht: M7-01, M2-10
+Status: teilweise · Aufwand: M · Braucht: M7-01, M2-10
 
 Zweiter Teil der Ansicht: eine Liste aller Stellen, an denen etwas verschlüsselt ist, gruppiert nach Datei, und der Stellen, an denen man Verschlüsselung erwarten würde.
 
@@ -75,15 +75,21 @@ Zweiter Teil der Ansicht: eine Liste aller Stellen, an denen etwas verschlüssel
 - Klartext-Lücken: Dateien, die nach Namen und Ort Geheimnisse enthalten (`vault.yml`, `group_vars/*/vault*`, Variablen wie `*_password`), aber nicht verschlüsselt sind. Die Regeln kommen aus dem Secret-Scanner (M2-10), kein zweites Regelwerk.
 
 **Unteraufgaben**
-- [ ] M7-02.1 Hauptprozess: Liste `{ datei, art: 'datei' | 'wert', id, name?, zeile? }`, gecacht nach Änderungszeit, bei Änderungen im Projekt neu (der vorhandene Projekt-Watcher).
-- [ ] M7-02.2 Ansicht: Gruppen je Datei, Filter nach ID und nach Art; Klick öffnet die Datei im Editor an der Zeile.
-- [ ] M7-02.3 Klartext-Lücken als eigene Gruppe mit der Schnellaktion „Verschlüsseln“ (die vorhandene aus dem Scanner), jeweils mit gewählter ID.
-- [ ] M7-02.4 Je ID die Zahl der Dateien und Werte; füllt die Zeile „zuletzt gesehen in n Dateien“ aus M7-01.
-- [ ] M7-02.5 Große Projekte: bei Überschreiten der Grenzen steht „unvollständig (n Dateien angesehen)“ statt eines falschen Ergebnisses.
+- [x] M7-02.1 Hauptprozess: Liste `{ datei, art: 'datei' | 'wert', id, name?, zeile? }`, gecacht nach Änderungszeit, bei Änderungen im Projekt neu (der vorhandene Projekt-Watcher).
+- [x] M7-02.2 Ansicht: Gruppen je Datei, Filter nach ID und nach Art; Klick öffnet die Datei im Editor an der Zeile.
+- [x] M7-02.3 Klartext-Lücken als eigene Gruppe mit der Schnellaktion „Verschlüsseln“ (die vorhandene aus dem Scanner), jeweils mit gewählter ID.
+- [~] M7-02.4 Je ID die Zahl der Dateien und Werte; füllt die Zeile „zuletzt gesehen in n Dateien“ aus M7-01.
+- [x] M7-02.5 Große Projekte: bei Überschreiten der Grenzen steht „unvollständig (n Dateien angesehen)“ statt eines falschen Ergebnisses.
+
+**Umsetzung / Abweichungen**
+- `vault.overview` (`src/main/vault/overview.ts`) geht das Projekt einmal durch (Tiefe 8, höchstens 3 000 Dateien; `node_modules`, `.venv`, `.git`, `.ansible` und `.playwerk` werden übergangen) und liefert drei Listen: ganze Dateien (nach Kopf), `!vault`-Werte mit Variablenname, Zeile und ID, und Klartext-Lücken nach der Regel `ansible-secret-variable` des Scanners (Name und Ort, **nie** Wert oder Vorschau). Ohne Zwischenspeicher: die Suche läuft bei jedem Öffnen und bei „Neu suchen“; sie hängt nicht am Projekt-Watcher. Die Zeitmessung „3 000 Dateien unter 2 Sekunden beim zweiten Öffnen“ ist deshalb nicht erfüllt und nicht gemessen.
+- Die Erkennung von Inline-Werten (`findInlineVaultValues`) wanderte nach `src/shared/vault-values.ts` und liefert den Variablennamen mit; Editor und Hauptprozess nutzen dieselbe Funktion.
+- „Verschlüsseln“ nutzt die vorhandene Schnellaktion des Scanners (`check.encryptSecret`), jetzt mit wählbarer, entsperrter Vault-ID; ist keine entsperrt, heißt der Knopf „Erst entsperren“ und öffnet den Dialog.
+- M7-02.4: Die Karten der Übersicht zeigen die Zahl der ganzen Dateien je ID; die Zahl der Inline-Werte je ID steht nur in der Liste darunter, noch nicht auf der Karte.
 
 **Abnahme**
-- [ ] Unit-Tests: Erkennung von Dateien und Inline-Werten (auch mehrere je Datei, Einrückung), Klartext-Lücken; **kein Wert in der Antwort** (Testgeheimnis).
-- [ ] E2E: Projekt mit verschlüsselter Datei, zwei Inline-Werten und einer Klartext-Lücke; Klick springt zur Zeile; „Verschlüsseln“ macht die Lücke zu.
+- [x] Unit-Tests: Erkennung von Dateien und Inline-Werten (auch mehrere je Datei, Einrückung), Klartext-Lücken; **kein Wert in der Antwort** (Testgeheimnis).
+- [x] E2E: Projekt mit verschlüsselter Datei, zwei Inline-Werten und einer Klartext-Lücke; Klick springt zur Zeile; „Verschlüsseln“ macht die Lücke zu.
 - [ ] Zeit: 3 000 Dateien in unter 2 Sekunden beim zweiten Öffnen (Cache).
 
 ### M7-03 · Passwort ändern (Rekey)

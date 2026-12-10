@@ -640,6 +640,28 @@
       "noKeychainHint": "This system has no safe place for passwords (no keychain). They last until the app is closed.",
       "empty": "This project has no vault ID yet. Encrypt a file or a value in the editor and it appears here.",
       "noProject": "Open a project to see its vault IDs."
+    },
+    "places": {
+      "title": "Where something is encrypted",
+      "filterId": "Filter by vault ID",
+      "allIds": "All IDs",
+      "filterKind": "Filter by kind",
+      "allKinds": "Files and values",
+      "kindFile": "Whole files",
+      "kindValue": "Single values",
+      "refresh": "Search again",
+      "wholeFile": "whole file · ID {{id}}",
+      "value": "line {{line}} · {{name}} · ID {{id}}",
+      "none": "Nothing matches this filter.",
+      "incomplete": "The project is bigger than what is looked at: this list is not complete.",
+      "failed": "The project could not be searched.",
+      "gapsTitle": "In plain text",
+      "gapsHint": "These variables look like secrets but stand in the file unencrypted. “Encrypt” replaces the value with its encrypted form.",
+      "withId": "Which vault ID to encrypt with",
+      "encrypt": "Encrypt",
+      "unlockFirst": "Unlock first",
+      "changed": "The file has changed in the meantime; the list is read again.",
+      "conflict": "The file was changed outside in the meantime."
     }
   },
   "inventory": {

@@ -2,7 +2,7 @@ import { useEditorStore } from '@renderer/stores/editor-store'
 import { useVaultStore } from '@renderer/stores/vault-store'
 import i18n from '@renderer/i18n'
 import type { MonacoApi } from './monaco'
-import { findInlineVaultValues } from './vault-values'
+import { findInlineVaultValues } from '@shared/vault-values'
 
 const SHOW_COMMAND = 'playwerk.vault.showValue'
 

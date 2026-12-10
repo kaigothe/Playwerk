@@ -4,6 +4,8 @@ export interface InlineVaultValue {
   line: number
   /** The encrypted text, the lines of the block as written. */
   ciphertext: string
+  /** The name of the variable (`db_password`), when the value belongs to a key. */
+  name?: string
 }
 
 const START = /^(\s*(?:-\s+)?)([^\s#][^:#]*:)?\s*!vault\s*\|[-+]?\s*$/
@@ -29,7 +31,12 @@ export function findInlineVaultValues(text: string): InlineVaultValue[] {
       block.push(line.trim())
     }
     if (block.length > 0 && block[0]!.startsWith('$ANSIBLE_VAULT;')) {
-      found.push({ line: index + 1, ciphertext: block.join('\n') + '\n' })
+      const name = (match[2] ?? '').replace(/:$/, '').trim()
+      found.push({
+        line: index + 1,
+        ciphertext: block.join('\n') + '\n',
+        ...(name !== '' && { name }),
+      })
     }
     index = next - 1
   }

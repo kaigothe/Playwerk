@@ -11,7 +11,9 @@ describe('findInlineVaultValues', () => {
       ...block.map((l) => `    ${l}`),
       '  other: 1',
     ].join('\n')
-    expect(findInlineVaultValues(text)).toEqual([{ line: 2, ciphertext: block.join('\n') + '\n' }])
+    expect(findInlineVaultValues(text)).toEqual([
+      { line: 2, ciphertext: block.join('\n') + '\n', name: 'db_password' },
+    ])
   })
 
   it('finds several, also in a list and with a labelled header', () => {
@@ -28,6 +30,7 @@ describe('findInlineVaultValues', () => {
     const found = findInlineVaultValues(text)
     expect(found.map((value) => value.line)).toEqual([1, 5])
     expect(found[0]!.ciphertext).toContain(labelled)
+    expect(found.map((value) => value.name)).toEqual(['a', undefined])
   })
 
   it('ignores a tag without encrypted text, and other block scalars', () => {
