@@ -197,12 +197,15 @@ describe('App', () => {
       )
     })
 
-    it('shows a hint for the area that is not built yet', async () => {
+    it('shows the Vault area, with what is missing when no project is open', async () => {
       const user = userEvent.setup()
       render(<App />)
       await user.click(screen.getByRole('button', { name: 'Vault' }))
-      const view = screen.getByTestId('planned-vault')
-      expect(within(view).getByText('Soll gebaut werden')).toBeInTheDocument()
+      const view = screen.getByTestId('vault-view')
+      expect(within(view).getByRole('heading', { name: 'Vault' })).toBeInTheDocument()
+      expect(
+        within(view).getByText('Öffne ein Projekt, um seine Vault-IDs zu sehen.'),
+      ).toBeInTheDocument()
     })
 
     it('shows the Baukasten area, with the way to create a playbook when there is none', async () => {
