@@ -70,12 +70,10 @@ describe('where something is encrypted', () => {
 
   it('shows plain text secrets by name and place, and encrypts one with an unlocked ID', async () => {
     const user = userEvent.setup()
-    const encrypt = vi
-      .spyOn(window.playwerk.check, 'encryptSecret')
-      .mockResolvedValue({
-        ok: true,
-        value: { status: 'ok', variable: 'root_password', vaultId: 'prod' },
-      } as never)
+    const encrypt = vi.spyOn(window.playwerk.check, 'encryptSecret').mockResolvedValue({
+      ok: true,
+      value: { status: 'ok', variable: 'root_password', vaultId: 'prod' },
+    } as never)
     render(<VaultPlaces />)
     const gap = await screen.findByTestId('vault-gap')
     expect(gap).toHaveTextContent('group_vars/db.yml:3')
