@@ -1482,7 +1482,8 @@
       "block": "Block",
       "handler": "Handler",
       "include": "Einbindung",
-      "raw": "Roh-Block"
+      "raw": "Roh-Block",
+      "role": "Role"
     },
     "section": {
       "pre_tasks": "Vorab-Tasks",
@@ -1491,7 +1492,8 @@
       "handlers": "Handler",
       "block": "Block",
       "rescue": "Rescue",
-      "always": "Always"
+      "always": "Always",
+      "roles": "Roles"
     },
     "collapse": "Zuklappen",
     "expand": "Aufklappen",
@@ -1552,6 +1554,23 @@
       "emptyTitle": "Noch kein Playbook im Projekt",
       "emptyText": "Der Baukasten arbeitet an Playbooks. Lege eines an und bau es aus Bausteinen zusammen.",
       "create": "Neues Playbook anlegen"
+    },
+    "role": {
+      "holds": "{{tasks}} Tasks · {{handlers}} Handler",
+      "add": "Role",
+      "addNamed": "Role {{name}} einfügen",
+      "noPlay": "Lege zuerst ein Play an: Roles gehören in ein Play.",
+      "compact": "Kurzschreibweise: beim ersten Ändern wird sie ausgeschrieben (`role:` und eine Zeile je Wert).",
+      "whenPlaceholder": "Bedingung (Jinja)",
+      "tagsPlaceholder": "ein Eintrag pro Zeile",
+      "variables": "Variablen",
+      "noVariables": "Keine Variablen gesetzt: die Role nutzt ihre Vorgaben.",
+      "removeVariable": "Variable {{name}} entfernen",
+      "newName": "Name",
+      "newValue": "Wert",
+      "addVariable": "Hinzufügen",
+      "offered": "Vorgaben der Role",
+      "take": "Übernehmen"
     }
   },
   "snippets": {

@@ -53,9 +53,12 @@ describe('parseBlocks', () => {
     const web = blocks[0]!
     expect(web.sections.map((section) => `${section.key}:${section.blocks.length}`)).toEqual([
       'pre_tasks:1',
+      'roles:1',
       'tasks:5',
       'handlers:1',
     ])
+    const role = web.sections.find((section) => section.key === 'roles')!.blocks[0]!
+    expect(role).toMatchObject({ type: 'role', name: 'common' })
     const tasks = web.sections.find((section) => section.key === 'tasks')!.blocks
     expect(tasks.map((block) => `${block.type}:${block.name}:${block.module ?? ''}`)).toEqual([
       'task:Install packages:ansible.builtin.package',
