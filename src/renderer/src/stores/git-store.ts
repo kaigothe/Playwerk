@@ -3,6 +3,7 @@ import type { CommitInfo, FileDiff, GitChange, GitOverview, VaultDiffResult } fr
 import type { SecretFinding } from '@shared/secrets/scan'
 import { IpcCallError, unwrap } from '@renderer/lib/ipc'
 import type { DiffMode } from '@renderer/components/git/diff-view'
+import { findBulkFolders, type BulkFolder } from '@renderer/components/git/bulk-folders'
 
 export interface CommitFailure {
   code: string
@@ -53,6 +54,14 @@ interface GitState {
   diffMode: DiffMode
   /** Files taken out of the next commit; everything else is ticked, new files too. */
   unchecked: Record<string, true>
+  /** Folders with very many new files, shown as one entry each; their files start unticked. */
+  bulk: BulkFolder[]
+  /** Bulk folders already seen: only a new one starts unticked, so the user's ticks stay. */
+  seenBulk: Record<string, true>
+  /** Ticks or unticks all files of a bulk folder. */
+  toggleBulk: (folder: string) => void
+  /** Adds a folder to `.gitignore`. */
+  ignoreFolder: (folder: string) => Promise<void>
   /** The last commit and whether the branch has an upstream. */
   head: { commit: CommitInfo | undefined; hasUpstream: boolean } | undefined
   /** What the secret scanner found in the ticked files; undefined while it has not answered. */
@@ -101,6 +110,8 @@ const none = {
   selected: undefined,
   diff: undefined,
   unchecked: {},
+  bulk: [] as BulkFolder[],
+  seenBulk: {} as Record<string, true>,
   head: undefined,
   parked: [] as string[],
   findings: undefined,
@@ -177,13 +188,40 @@ export const useGitStore = create<GitState>()((set, get) => {
         return { unchecked: was ? rest : { ...rest, [path]: true as const } }
       })
     },
+    toggleBulk(folder) {
+      set((state) => {
+        const paths = state.bulk.find((each) => each.folder === folder)?.paths ?? []
+        const allUnchecked = paths.every((path) => state.unchecked[path])
+        const unchecked = { ...state.unchecked }
+        for (const path of paths) {
+          if (allUnchecked) delete unchecked[path]
+          else unchecked[path] = true
+        }
+        return { unchecked }
+      })
+    },
+    async ignoreFolder(folder) {
+      await unwrap(window.playwerk.git.ignore({ path: folder }))
+      await get().load()
+    },
     toggleAll() {
       set((state) => {
-        const allChecked = state.changes.every((change) => !state.unchecked[change.path])
+        // The files of bulk folders keep what the user chose for the folder.
+        const inBulk = new Set(state.bulk.flatMap((folder) => folder.paths))
+        const listed = state.changes.filter((change) => !inBulk.has(change.path))
+        const allChecked = listed.every((change) => !state.unchecked[change.path])
+        const kept = Object.fromEntries(
+          Object.keys(state.unchecked)
+            .filter((path) => inBulk.has(path))
+            .map((path) => [path, true as const]),
+        )
         return {
           unchecked: allChecked
-            ? Object.fromEntries(state.changes.map((change) => [change.path, true as const]))
-            : {},
+            ? {
+                ...kept,
+                ...Object.fromEntries(listed.map((change) => [change.path, true as const])),
+              }
+            : kept,
         }
       })
     },
@@ -266,18 +304,29 @@ export const useGitStore = create<GitState>()((set, get) => {
           state.selected !== undefined && known.has(state.selected)
             ? state.selected
             : changes.changes[0]?.path
+        // Files in a bulk folder start unticked: all of a folder seen for the first time, and every
+        // file that appears in one later. The user's own ticks are kept.
+        const bulk = findBulkFolders(changes.changes)
+        const before = new Set(state.changes.map((change) => change.path))
+        const unchecked: Record<string, true> = Object.fromEntries(
+          Object.keys(state.unchecked)
+            .filter((path) => known.has(path))
+            .map((path) => [path, true as const]),
+        )
+        for (const folder of bulk) {
+          const isNew = !state.seenBulk[folder.folder]
+          for (const path of folder.paths) if (isNew || !before.has(path)) unchecked[path] = true
+        }
         set({
           repo: 'ok',
           changes: changes.changes,
+          bulk,
+          seenBulk: Object.fromEntries(bulk.map((folder) => [folder.folder, true as const])),
           overview: overview.status === 'ok' ? overview : undefined,
           failed: false,
           head: head.status === 'ok' ? head : undefined,
           parked,
-          unchecked: Object.fromEntries(
-            Object.keys(state.unchecked)
-              .filter((path) => known.has(path))
-              .map((path) => [path, true as const]),
-          ),
+          unchecked,
           selected,
         })
         await loadDiff(selected)

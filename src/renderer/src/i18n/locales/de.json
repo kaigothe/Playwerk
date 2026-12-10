@@ -516,6 +516,15 @@
       "someLocked": "Einige Werte sind noch verschlüsselt. Entsperre „{{id}}“, um sie zu vergleichen.",
       "unlock": "Entsperren",
       "lockedFile": "Der Vergleich braucht das Passwort des Vaults."
+    },
+    "bulk": {
+      "count": "{{count}} neue Dateien",
+      "include": "Alle neuen Dateien in {{name}} in den Commit aufnehmen",
+      "ignore": "In .gitignore aufnehmen",
+      "ignoreHint": "Der Ordner kommt als Zeile in die .gitignore und verschwindet aus der Liste.",
+      "hint": "Sehr viele neue Dateien, wahrscheinlich erzeugt (zum Beispiel Collections von Ansible). Sie sind nicht für den Commit ausgewählt.",
+      "more": "… und {{count}} weitere",
+      "failed": "Konnte nicht in die .gitignore geschrieben werden."
     }
   },
   "editor": {
