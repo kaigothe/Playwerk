@@ -197,17 +197,20 @@ describe('App', () => {
       )
     })
 
-    it('shows a hint for the areas that are not built yet', async () => {
+    it('shows a hint for the area that is not built yet', async () => {
       const user = userEvent.setup()
       render(<App />)
-      for (const [name, id] of [
-        ['Baukasten', 'builder'],
-        ['Vault', 'vault'],
-      ] as const) {
-        await user.click(screen.getByRole('button', { name }))
-        const view = screen.getByTestId(`planned-${id}`)
-        expect(within(view).getByText('Soll gebaut werden')).toBeInTheDocument()
-      }
+      await user.click(screen.getByRole('button', { name: 'Vault' }))
+      const view = screen.getByTestId('planned-vault')
+      expect(within(view).getByText('Soll gebaut werden')).toBeInTheDocument()
+    })
+
+    it('shows the Baukasten area, with the way to create a playbook when there is none', async () => {
+      const user = userEvent.setup()
+      render(<App />)
+      await user.click(screen.getByRole('button', { name: 'Baukasten' }))
+      expect(await screen.findByTestId('builder-area-empty')).toBeInTheDocument()
+      expect(screen.getByTestId('builder-area-create')).toBeInTheDocument()
     })
 
     it('shows the area that is chosen', async () => {

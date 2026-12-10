@@ -1534,7 +1534,25 @@
       "choice": "That is not one of the possible values.",
       "dict": "Expected: name: value"
     },
-    "view_split": "Split"
+    "view_split": "Split",
+    "live": {
+      "title": "Live YAML",
+      "hint": "Changes here update the blocks above · comments and order are kept",
+      "synced": "in step with YAML",
+      "invalid": "YAML invalid",
+      "schemaOk": "Schema check: OK",
+      "schemaFindings": "{{count}} finding(s) from the language server"
+    },
+    "area": {
+      "file": "Playbook",
+      "save": "Save",
+      "dirty": "changed",
+      "loading": "Loading …",
+      "notText": "This file cannot be opened as text (encrypted or binary).",
+      "emptyTitle": "No playbook in the project yet",
+      "emptyText": "The Baukasten works on playbooks. Create one and build it from blocks.",
+      "create": "Create a new playbook"
+    }
   },
   "snippets": {
     "saveTitle": "Save as snippet",

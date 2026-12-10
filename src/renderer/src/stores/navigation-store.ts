@@ -16,7 +16,7 @@ export const sections = [
 export type Section = (typeof sections)[number]
 
 /** Areas that are drawn in the mockups but not built yet: they show a hint instead. */
-export const plannedSections = ['builder', 'vault'] as const
+export const plannedSections = ['vault'] as const
 export type PlannedSection = (typeof plannedSections)[number]
 
 export function isPlanned(section: Section): section is PlannedSection {

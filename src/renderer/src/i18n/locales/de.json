@@ -1534,7 +1534,25 @@
       "choice": "Das ist keine der möglichen Angaben.",
       "dict": "Erwartet: Name: Wert"
     },
-    "view_split": "Geteilt"
+    "view_split": "Geteilt",
+    "live": {
+      "title": "Live-YAML",
+      "hint": "Änderungen hier aktualisieren die Blöcke oben · Kommentare und Reihenfolge bleiben erhalten",
+      "synced": "synchron mit YAML",
+      "invalid": "YAML ungültig",
+      "schemaOk": "Schema-Check: OK",
+      "schemaFindings": "{{count}} Befund(e) vom Language Server"
+    },
+    "area": {
+      "file": "Playbook",
+      "save": "Speichern",
+      "dirty": "geändert",
+      "loading": "Lade …",
+      "notText": "Diese Datei lässt sich nicht als Text öffnen (verschlüsselt oder binär).",
+      "emptyTitle": "Noch kein Playbook im Projekt",
+      "emptyText": "Der Baukasten arbeitet an Playbooks. Lege eines an und bau es aus Bausteinen zusammen.",
+      "create": "Neues Playbook anlegen"
+    }
   },
   "snippets": {
     "saveTitle": "Als Snippet speichern",
