@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { KeyRound, Lock, LockOpen } from 'lucide-react'
 import type { VaultIdStatus } from '@shared/vault'
 import { Button } from '@renderer/components/ui/button'
+import { VaultPlaces } from '@renderer/components/vault/vault-places'
 import { useProjectStore } from '@renderer/stores/project-store'
 import { useVaultStore } from '@renderer/stores/vault-store'
 
@@ -139,6 +140,7 @@ export function VaultView() {
           ))}
         </ul>
       )}
+      {project && <VaultPlaces />}
     </section>
   )
 }

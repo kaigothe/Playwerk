@@ -43,6 +43,7 @@ import {
   type DecryptValueResult,
   type UnlockResult,
   type VaultReadResult,
+  type VaultOverview,
   type VaultStatus,
 } from '../vault'
 import type { CompletionResult, DefinitionLocation, HoverResult, LspEvent } from '../lsp'
@@ -373,6 +374,8 @@ export const ipcContract = {
   vault: {
     /** Which vault IDs the project knows and whether each is unlocked. Passwords kept in the keychain are taken up here. */
     status: procedure(z.undefined()).returns<VaultStatus>(),
+    /** Where the project keeps things encrypted, and where secrets stand in plain text: names and places, never values. */
+    overview: procedure(z.undefined()).returns<VaultOverview>(),
     /**
      * Tries the password on a file of that vault and, if it is right, keeps it for the session and
      * with `remember` in the system's keychain. The password goes to the main process and never back.
@@ -455,7 +458,12 @@ export const ipcContract = {
     ).returns<SecretsResult>(),
     /** Replaces the value of the variable found at that line by its encrypted form. */
     encryptSecret: procedure(
-      z.object({ path: z.string().min(1).max(4096), line: z.number().int().min(1) }),
+      z.object({
+        path: z.string().min(1).max(4096),
+        line: z.number().int().min(1),
+        /** Which unlocked vault encrypts it; the first unlocked one when left out. */
+        id: z.string().min(1).max(64).optional(),
+      }),
     ).returns<EncryptSecretResult>(),
     /** Adds an exception with a reason to `.playwerk/secrets-ignore`. */
     ignoreSecret: procedure(

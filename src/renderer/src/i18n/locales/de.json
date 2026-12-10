@@ -640,6 +640,28 @@
       "noKeychainHint": "Auf diesem System gibt es keinen sicheren Ort für Passwörter (kein Schlüsselbund). Sie gelten nur, bis die App geschlossen wird.",
       "empty": "Dieses Projekt kennt noch keine Vault-ID. Verschlüssele eine Datei oder einen Wert im Editor, dann erscheint sie hier.",
       "noProject": "Öffne ein Projekt, um seine Vault-IDs zu sehen."
+    },
+    "places": {
+      "title": "Wo etwas verschlüsselt ist",
+      "filterId": "Nach Vault-ID filtern",
+      "allIds": "Alle IDs",
+      "filterKind": "Nach Art filtern",
+      "allKinds": "Dateien und Werte",
+      "kindFile": "Ganze Dateien",
+      "kindValue": "Einzelne Werte",
+      "refresh": "Neu suchen",
+      "wholeFile": "ganze Datei · ID {{id}}",
+      "value": "Zeile {{line}} · {{name}} · ID {{id}}",
+      "none": "Nichts gefunden, das zu diesem Filter passt.",
+      "incomplete": "Das Projekt ist größer als das, was angesehen wird: diese Liste ist nicht vollständig.",
+      "failed": "Das Projekt konnte nicht durchsucht werden.",
+      "gapsTitle": "Im Klartext",
+      "gapsHint": "Diese Variablen sehen nach Geheimnissen aus, stehen aber unverschlüsselt in der Datei. „Verschlüsseln“ ersetzt den Wert durch seine verschlüsselte Form.",
+      "withId": "Mit welcher Vault-ID verschlüsseln",
+      "encrypt": "Verschlüsseln",
+      "unlockFirst": "Erst entsperren",
+      "changed": "Die Datei hat sich inzwischen geändert; die Liste wird neu gelesen.",
+      "conflict": "Die Datei wurde inzwischen außerhalb geändert."
     }
   },
   "inventory": {
