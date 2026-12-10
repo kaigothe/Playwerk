@@ -12,6 +12,7 @@ Dieser Plan zerlegt die Roadmap in Meilensteine und Aufgaben, die Claude Code na
 | M4 · v0.4 Klicken statt tippen | [M4-v0.4-klicken-statt-tippen.md](M4-v0.4-klicken-statt-tippen.md) | 8 |
 | M5 · v1.0 Open-Source-Release | [M5-v1.0-open-source-release.md](M5-v1.0-open-source-release.md) | 10 |
 | M6 · v1.0 Git-Ansicht | [M6-v1.0-git-ansicht.md](M6-v1.0-git-ansicht.md) | 12 |
+| M7 · Vault-Ansicht (Entwurf, wartet auf Kai) | [M7-vault-ansicht.md](M7-vault-ansicht.md) | 4 |
 
 ## Aufbau einer Aufgabe
 
