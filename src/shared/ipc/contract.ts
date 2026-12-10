@@ -1,4 +1,4 @@
-import type { CleanupReport } from '../cleanup'
+import { CLEANUP_KINDS, type CleanupReport } from '../cleanup'
 import type {
   GitIdentity,
   GitProgressEvent,
@@ -586,6 +586,42 @@ export const ipcContract = {
   cleanup: {
     /** What is left over in the project: unused and undefined variables, redundant definitions, unused roles, templates and files. */
     report: procedure(z.undefined()).returns<CleanupReport>(),
+    /** What taking a variable out of its file would change (the lines, with context), or why it cannot be done. */
+    preview: procedure(
+      z.object({
+        path: z.string().min(1).max(4096),
+        name: z.string().min(1).max(256),
+        line: z.int().min(1),
+      }),
+    ).returns<
+      | { ok: true; lines: Array<{ no: number; text: string; removed: boolean }> }
+      | { ok: false; reason: string }
+    >(),
+    /** Takes the variable out of its file (the place is checked again first). */
+    remove: procedure(
+      z.object({
+        path: z.string().min(1).max(4096),
+        name: z.string().min(1).max(256),
+        line: z.int().min(1),
+      }),
+    ).returns<{ ok: true } | { ok: false; reason: string }>(),
+    /** Leaves a finding out of the report for good, with the reason, in `.playwerk/project.json`. */
+    ignore: procedure(
+      z.object({
+        kind: z.enum(CLEANUP_KINDS),
+        name: z.string().min(1).max(256).optional(),
+        path: z.string().min(1).max(4096).optional(),
+        reason: z.string().min(3).max(500),
+      }),
+    ).returns<void>(),
+    /** Takes an exception back. */
+    unignore: procedure(
+      z.object({
+        kind: z.enum(CLEANUP_KINDS),
+        name: z.string().min(1).max(256).optional(),
+        path: z.string().min(1).max(4096).optional(),
+      }),
+    ).returns<void>(),
   },
   terminal: {
     /**

@@ -1729,6 +1729,29 @@
       "unused-role": "",
       "unused-template": "",
       "unused-file": ""
+    },
+    "exceptions": "Ausnahmen ({{count}})",
+    "unignore": "Zurücknehmen",
+    "remove": {
+      "action": "Entfernen …",
+      "title": "„{{name}}“ entfernen?",
+      "text": "Diese Zeilen verschwinden aus {{path}}; alles andere bleibt, wie es ist.",
+      "confirm": "Entfernen",
+      "problem": {
+        "failed": "Das ging nicht.",
+        "not-found": "Die Stelle hat sich inzwischen geändert: suche neu.",
+        "not-top-level": "Die Variable steht nicht auf der obersten Ebene der Datei (zum Beispiel in den Variablen eines Plays): sie lässt sich hier nicht automatisch entfernen.",
+        "invalid-yaml": "Die Datei ist kein gültiges YAML.",
+        "encrypted": "Die Datei ist verschlüsselt."
+      }
+    },
+    "ignore": {
+      "action": "Ausnahme …",
+      "title": "Ausnahme festhalten",
+      "text": "„{{what}}“ erscheint nicht mehr im Bericht. Die Ausnahme steht mit dem Grund in .playwerk/project.json im Repository.",
+      "reason": "Grund",
+      "confirm": "Ausnahme festhalten",
+      "failed": "Die Ausnahme konnte nicht gespeichert werden."
     }
   }
 }

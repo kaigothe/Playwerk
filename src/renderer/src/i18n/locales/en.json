@@ -1729,6 +1729,29 @@
       "unused-role": "",
       "unused-template": "",
       "unused-file": ""
+    },
+    "exceptions": "Exceptions ({{count}})",
+    "unignore": "Take back",
+    "remove": {
+      "action": "Remove …",
+      "title": "Remove “{{name}}”?",
+      "text": "These lines disappear from {{path}}; everything else stays as it is.",
+      "confirm": "Remove",
+      "problem": {
+        "failed": "That did not work.",
+        "not-found": "The place has changed in the meantime: search again.",
+        "not-top-level": "The variable is not at the top level of the file (in the variables of a play, for example): it cannot be removed here automatically.",
+        "invalid-yaml": "The file is no valid YAML.",
+        "encrypted": "The file is encrypted."
+      }
+    },
+    "ignore": {
+      "action": "Exception …",
+      "title": "Record an exception",
+      "text": "“{{what}}” no longer shows in the report. The exception is kept with its reason in .playwerk/project.json in the repository.",
+      "reason": "Reason",
+      "confirm": "Record exception",
+      "failed": "The exception could not be saved."
     }
   }
 }

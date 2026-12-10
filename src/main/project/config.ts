@@ -12,6 +12,7 @@ import {
   type ProjectConfigState,
   type ProjectEnvironment,
 } from '@shared/project'
+import { CLEANUP_KINDS, type CleanupIgnore } from '@shared/cleanup'
 import { findJsonError } from './json-error'
 
 /** The project's own settings, in the repository. Optional; its folder also holds later settings. */
@@ -76,6 +77,24 @@ const driftSchema = z.object({
     .default(DRIFT_INTERVAL_DEFAULT_MINUTES),
 })
 
+const cleanupIgnoreSchema = z
+  .array(
+    z
+      .object({
+        kind: z.enum(CLEANUP_KINDS),
+        name: z.string().min(1).max(256).optional(),
+        path: relativeInsideProject.optional(),
+        reason: z.string().min(3).max(500),
+      })
+      .refine(
+        (entry) => entry.name !== undefined || entry.path !== undefined,
+        'needs a name or a path',
+      ),
+  )
+  .max(500)
+
+const cleanupSchema = z.object({ ignore: cleanupIgnoreSchema.default([]) })
+
 // Unknown keys are kept out of the result but do not fail: a newer app may write more.
 const configSchema = z.object({
   version: z.literal(1),
@@ -84,6 +103,7 @@ const configSchema = z.object({
   environments: environmentsSchema.default([]),
   monitoredHosts: monitoredHostsSchema.default([]),
   drift: driftSchema.optional(),
+  cleanup: cleanupSchema.optional(),
 })
 
 /**
@@ -136,6 +156,17 @@ export function parseProjectConfig(text: string): ProjectConfigState {
       ...(parsed.data.monitoredHosts.length > 0 && {
         monitoredHosts: parsed.data.monitoredHosts,
       }),
+      ...(parsed.data.cleanup &&
+        parsed.data.cleanup.ignore.length > 0 && {
+          cleanup: {
+            ignore: parsed.data.cleanup.ignore.map((entry): CleanupIgnore => ({
+              kind: entry.kind,
+              ...(entry.name !== undefined && { name: entry.name }),
+              ...(entry.path !== undefined && { path: entry.path }),
+              reason: entry.reason,
+            })),
+          },
+        }),
       ...(parsed.data.drift &&
         parsed.data.drift.checks.length > 0 && {
           drift: {
@@ -177,7 +208,11 @@ export async function readProjectConfig(folder: string): Promise<ProjectConfigSt
 export class ConfigWriteError extends Error {
   constructor(
     readonly reason:
-      'invalid-environments' | 'invalid-hosts' | 'invalid-drift' | 'invalid-config-file',
+      | 'invalid-environments'
+      | 'invalid-hosts'
+      | 'invalid-drift'
+      | 'invalid-cleanup'
+      | 'invalid-config-file',
     message: string,
   ) {
     super(message)
@@ -235,5 +270,15 @@ export function withDrift(existing: string | undefined, drift: DriftConfig): str
     throw new ConfigWriteError('invalid-drift', checked.error.issues[0]?.message ?? 'invalid')
   const next = { ...configObject(existing), version: 1, drift: checked.data }
   if (checked.data.checks.length === 0) delete (next as Record<string, unknown>)['drift']
+  return `${JSON.stringify(next, null, 2)}\n`
+}
+
+/** The same for the exceptions of the clean-up report; an empty list removes the key. */
+export function withCleanupIgnore(existing: string | undefined, ignore: CleanupIgnore[]): string {
+  const checked = cleanupIgnoreSchema.safeParse(ignore)
+  if (!checked.success)
+    throw new ConfigWriteError('invalid-cleanup', checked.error.issues[0]?.message ?? 'invalid')
+  const next = { ...configObject(existing), version: 1, cleanup: { ignore: checked.data } }
+  if (checked.data.length === 0) delete (next as Record<string, unknown>)['cleanup']
   return `${JSON.stringify(next, null, 2)}\n`
 }

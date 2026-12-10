@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -65,5 +65,71 @@ describe('the clean-up report of a project on disk', () => {
       model: () => Promise.reject(new Error('no')),
     })
     await expect(service.report()).rejects.toThrow('No project')
+  })
+})
+
+describe('exceptions and taking a variable out', () => {
+  const files = {
+    'inventory/group_vars/all.yml': '# ports\nleftover: 1\nkeep: 2\n',
+    'site.yml': '- hosts: all\n  tasks:\n    - ansible.builtin.debug:\n        msg: "{{ keep }}"\n',
+    'roles/lonely/tasks/main.yml': '- ansible.builtin.ping:\n',
+  }
+
+  it('leaves a finding out once an exception with a reason is recorded, keeps the rest of the config, and takes it back', async () => {
+    const root = await project({
+      ...files,
+      '.playwerk/project.json': '{ "version": 1, "vaultIds": ["dev"], "future": { "x": 1 } }\n',
+    })
+    const service = serviceFor(root)
+    expect((await service.report()).findings.map((f) => f.name)).toEqual(['leftover', 'lonely'])
+    await service.ignore({
+      kind: 'unused-role',
+      name: 'lonely',
+      reason: 'wird von einem anderen Projekt genutzt',
+    })
+    const after = await service.report()
+    expect(after.findings.map((f) => f.name)).toEqual(['leftover'])
+    expect(after.ignored).toEqual([
+      { kind: 'unused-role', name: 'lonely', reason: 'wird von einem anderen Projekt genutzt' },
+    ])
+    const raw = JSON.parse(await readFile(join(root, '.playwerk/project.json'), 'utf8'))
+    expect(raw.future).toEqual({ x: 1 })
+    expect(raw.vaultIds).toEqual(['dev'])
+    await service.unignore({ kind: 'unused-role', name: 'lonely' })
+    expect((await service.report()).findings.map((f) => f.name)).toEqual(['leftover', 'lonely'])
+    expect(
+      JSON.parse(await readFile(join(root, '.playwerk/project.json'), 'utf8')).cleanup,
+    ).toBeUndefined()
+  })
+
+  it('refuses an exception without a reason', async () => {
+    const service = serviceFor(await project(files))
+    await expect(service.ignore({ kind: 'unused-role', name: 'x', reason: 'a' })).rejects.toThrow()
+  })
+
+  it('shows what taking a variable out changes, and does it only at the place the report meant', async () => {
+    const root = await project(files)
+    const service = serviceFor(root)
+    const preview = await service.previewRemoval('inventory/group_vars/all.yml', 'leftover', 2)
+    expect(preview).toMatchObject({ ok: true })
+    expect(preview.ok && preview.lines.filter((l) => l.removed).map((l) => l.text)).toEqual([
+      'leftover: 1',
+    ])
+    expect(await service.removeVariable('inventory/group_vars/all.yml', 'leftover', 3)).toEqual({
+      ok: false,
+      reason: 'not-found',
+    })
+    expect(await service.removeVariable('inventory/group_vars/all.yml', 'leftover', 2)).toEqual({
+      ok: true,
+    })
+    expect(await readFile(join(root, 'inventory/group_vars/all.yml'), 'utf8')).toBe(
+      '# ports\nkeep: 2\n',
+    )
+    expect((await service.report()).findings.map((f) => f.name)).toEqual(['lonely'])
+  })
+
+  it('does not follow a path out of the project', async () => {
+    const service = serviceFor(await project(files))
+    await expect(service.previewRemoval('../outside.yml', 'a', 1)).rejects.toThrow()
   })
 })
