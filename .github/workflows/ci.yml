@@ -7,7 +7,10 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A new push to a pull request replaces its running checks. Pushes to dev and main are not
+  # cancelled: every merge keeps its own complete run, so a red or cancelled entry there means
+  # something (several merges in a row used to cancel each other).
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
