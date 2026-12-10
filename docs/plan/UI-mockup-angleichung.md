@@ -35,7 +35,7 @@ Die Oberfläche folgt Aufbau, Farben und Schrift der Mockups. Hell und Dunkel bl
 - Kopfleiste (40 px): Logo, „Playwerk.", Projekt und Pfad der offenen Datei, Ziel-Host-Auswahl, „Check (--diff)", „▶ Ausführen". Die Knöpfe nutzen die vorhandene Run-Logik und die Run-Bestätigung (M2-08).
 - Sidebar als Icon-Leiste (52 px) mit Tooltips und `aria-label`. Einstellungen und Theme-Umschalter unten.
 - **Abweichung (UI-03):** Der Abschnitt „Projekt" bleibt als erster Eintrag der Icon-Leiste. Er enthält den Umgebungs-Editor (M2-07), die Projektdaten und die zuletzt geöffneten Projekte; ohne ihn wären diese Funktionen nicht mehr erreichbar.
-- Icons für noch nicht gebaute Ansichten (Module, Baukasten, Vault; der Host-Explorer ist die bestehende Ansicht „Variablen"): Menüpunkt vorhanden, Ansicht zeigt einen Platzhalter mit Text „Soll gebaut werden" und Verweis auf den Plan (M3-08/M3-10, M4-02/M4-03; Vault ohne Aufgabe im Plan). Ein gemeinsames `PlannedView`-Bauteil.
+- Icons für noch nicht gebaute Ansichten (Module, Baukasten, Vault; der Host-Explorer ist die bestehende Ansicht „Variablen"): Menüpunkt vorhanden, Ansicht zeigt einen Platzhalter mit Text „Soll gebaut werden" und Verweis auf den Plan (M3-08/M3-10, M4-02/M4-03; Vault: Entwurf in [M7-vault-ansicht.md](M7-vault-ansicht.md), noch nicht beschlossen). Ein gemeinsames `PlannedView`-Bauteil.
 - Navigation-Store um die neuen Abschnitte erweitern; E2E-Selektoren über `data-testid` anpassen.
 - **Abnahme:** Alle Ansichten erreichbar, Tastatur und Screenreader-Beschriftung geprüft, Tests grün.
 
