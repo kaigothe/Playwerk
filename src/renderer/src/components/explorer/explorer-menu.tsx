@@ -105,6 +105,13 @@ export function ExplorerMenu({
               <UserRoundPlus className="size-4" aria-hidden />
               {t('explorer.menu.newRole')}
             </ContextMenuItem>
+            <ContextMenuItem
+              data-testid="menu-role-assistant"
+              onSelect={() => onName({ type: 'assistant' })}
+            >
+              <UserRoundPlus className="size-4" aria-hidden />
+              {t('roleAssistant.menu')}
+            </ContextMenuItem>
             <ContextMenuSeparator />
           </>
         )}

@@ -42,6 +42,8 @@ import { lookup, summarize } from '@shared/project-model/query'
 import { ModelService } from '../model/service'
 import { CleanupService } from '../cleanup/service'
 import { exportDocs } from '../docs-export/export'
+import { checkRequest, generateRole } from '@shared/role-assistant'
+import { dockerAvailable } from '../role-assistant/docker'
 import { buildVariableDocs } from '../docs/variable-docs'
 import { HookService, launcherScript } from '../secrets/hook'
 import { SecretsInputError, SecretsService } from '../secrets/service'
@@ -1030,6 +1032,17 @@ export const ipcImplementation: IpcImplementation = {
         })
         return { readmes: result.readmes, html: result.html, htmlDir: result.htmlDir }
       }),
+  },
+
+  roles: {
+    create: (request) =>
+      filesCall(async () => {
+        if (checkRequest(request).length > 0)
+          throw new IpcFailure('invalid-input', 'The answers are not valid.')
+        const language = (await getSettings()).get().language
+        return workspace.createGeneratedRole(request.name, generateRole(request, language))
+      }),
+    dockerAvailable: () => filesCall(() => dockerAvailable()),
   },
 
   check: {

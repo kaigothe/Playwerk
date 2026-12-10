@@ -17,6 +17,7 @@ import type {
   GitRead,
 } from '../git'
 import { z } from 'zod'
+import { VARIABLE_TYPES, type GeneratedFile } from '../role-assistant'
 import type {
   CheckResult,
   EncryptSecretResult,
@@ -521,6 +522,34 @@ export const ipcContract = {
         outDir: z.string().min(1).max(1024).optional(),
       }),
     ).returns<{ readmes: string[]; html: string[]; htmlDir: string | undefined }>(),
+  },
+  roles: {
+    /**
+     * Writes the files of a new role in `roles/<name>` from the answers of the assistant; fails
+     * when the role exists or the answers are not valid. Returns the files written.
+     */
+    create: procedure(
+      z.object({
+        name: z.string().min(1).max(100),
+        purpose: z.string().max(300),
+        platforms: z.array(z.string().min(1).max(40)).max(20),
+        variables: z
+          .array(
+            z.object({
+              name: z.string().min(1).max(100),
+              description: z.string().max(1000),
+              type: z.enum(VARIABLE_TYPES),
+              default: z.string().max(1000),
+              required: z.boolean(),
+            }),
+          )
+          .max(100),
+        molecule: z.boolean(),
+        author: z.string().max(100),
+      }),
+    ).returns<GeneratedFile['path'][]>(),
+    /** Whether Docker answers (Molecule is offered only then). */
+    dockerAvailable: procedure(z.undefined()).returns<boolean>(),
   },
   library: {
     /** Every variable of the project with its description, type and what the model knows. */
