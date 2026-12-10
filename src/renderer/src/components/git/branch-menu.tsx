@@ -9,12 +9,13 @@ import {
   DialogFooter,
   DialogTitle,
 } from '@renderer/components/ui/dialog'
+import { unwrap } from '@renderer/lib/ipc'
 import { useGitStore, type CommitFailure } from '@renderer/stores/git-store'
 import { groupBranches, type BranchEntry } from './branch-groups'
 
 type Step =
   | { kind: 'list' }
-  | { kind: 'changes'; name: string }
+  | { kind: 'changes'; name: string; count: number }
   | { kind: 'rename'; name: string }
   | { kind: 'delete'; name: string; notMerged: boolean }
 
@@ -119,6 +120,17 @@ export function BranchMenu({ open, onClose }: { open: boolean; onClose: () => vo
     if (problem) setFailure(problem)
     else done()
   }
+  /**
+   * Asks Git itself whether there are open changes: the window's own list is read again after
+   * every action and can be a moment behind, and a question about changes that are not there
+   * would be a wrong one.
+   */
+  const askAboutChanges = async (target: string) => {
+    const fresh = await unwrap(window.playwerk.git.changes()).catch(() => undefined)
+    const count = fresh?.status === 'ok' ? fresh.changes.length : changeCount
+    if (count > 0) setStep({ kind: 'changes', name: target, count })
+    else void switchTo(target, 'park')
+  }
   const switchTo = (target: string, changes: 'park' | 'carry') =>
     run(() => store().switchBranch(target, changes), finish)
 
@@ -160,8 +172,7 @@ export function BranchMenu({ open, onClose }: { open: boolean; onClose: () => vo
                             entry={entry}
                             onSwitch={() => {
                               if (entry.current) return finish()
-                              if (changeCount > 0) setStep({ kind: 'changes', name: entry.name })
-                              else void switchTo(entry.name, 'park')
+                              void askAboutChanges(entry.name)
                             }}
                             onRename={() => {
                               setName(entry.name)
@@ -213,7 +224,7 @@ export function BranchMenu({ open, onClose }: { open: boolean; onClose: () => vo
               {t('gitView.branch.changesTitle')}
             </DialogTitle>
             <DialogDescription>
-              {t('gitView.branch.changesText', { count: changeCount, name: step.name })}
+              {t('gitView.branch.changesText', { count: step.count, name: step.name })}
             </DialogDescription>
             <p className="text-sm text-muted-foreground">{t('gitView.branch.parkHint')}</p>
             <p className="text-sm text-muted-foreground">{t('gitView.branch.carryHint')}</p>
