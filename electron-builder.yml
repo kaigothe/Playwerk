@@ -50,4 +50,20 @@ win:
     - '!node_modules/onnxruntime-node/bin/napi-v6/darwin/**'
     - '!node_modules/onnxruntime-node/bin/napi-v6/linux/**'
   icon: build/icon.ico
+# Fuses (M5-09.1): switches burnt into the program that remove what the app does not use.
+# - runAsNode stays ON on purpose: the language server, the Git hook and the command line
+#   (`playwerk docs`, `scan`) run the app's own binary with ELECTRON_RUN_AS_NODE=1.
+# - nodeOptions stays ON on purpose: it also carries NODE_EXTRA_CA_CERTS, which people behind a
+#   company proxy need for the model download.
+# - grantFileProtocolExtraPrivileges stays ON: the window is loaded from file://.
+# - embedded asar integrity follows with the signing in M5-08 (it needs the signed bundle).
+electronFuses:
+  runAsNode: true
+  enableNodeOptionsEnvironmentVariable: true
+  grantFileProtocolExtraPrivileges: true
+  enableNodeCliInspectArguments: false
+  enableCookieEncryption: true
+  onlyLoadAppFromAsar: true
+# Unsigned macOS builds get an ad-hoc signature, see the script.
+afterSign: scripts/adhoc-sign.mjs
 publish: null

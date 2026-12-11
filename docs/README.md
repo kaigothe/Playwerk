@@ -13,6 +13,7 @@
 - [Ansible-Brücke](dev/ansible-bridge.md): wie Playwerk Ansible aufruft (lokal und WSL2)
 - [Callback-Plugin](dev/callback-plugin.md): das Ereignisformat eines Laufs
 - [IPC-Vertrag](dev/ipc.md): wie Fenster und Hauptprozess sprechen
+- [Sicherheitscheckliste](dev/security-checklist.md): Electron-Checkliste, Fuses, Abhängigkeiten
 - [Beitragen](../CONTRIBUTING.md)
 
 ## Projektführung
