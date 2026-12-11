@@ -23,14 +23,16 @@ test('when the window page crashes, a local report is written and the page comes
       () =>
         app.evaluate(({ BrowserWindow }) => {
           const contents = BrowserWindow.getAllWindows()[0]?.webContents
-          if (contents === undefined || contents.isCrashed() || contents.isLoading()) return false
+          if (contents === undefined) return 'no window'
+          if (contents.isCrashed()) return 'crashed'
+          if (contents.isLoading()) return 'loading'
           return contents.executeJavaScript(
-            'document.querySelector(\'[data-testid="nav-run"]\') !== null',
-          ) as Promise<boolean>
+            "document.querySelector('[data-testid=\"nav-run\"]') !== null ? 'back' : 'empty page'",
+          ) as Promise<string>
         }),
-      { timeout: 30_000 },
+      { timeout: 30_000, message: 'the window shows the app again' },
     )
-    .toBe(true)
+    .toBe('back')
 
   // One report, local, readable, without the home folder.
   const dir = join(userDataDir, 'crash-reports')

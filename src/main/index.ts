@@ -230,7 +230,11 @@ async function createMainWindow(): Promise<BrowserWindow> {
   window.webContents.on('render-process-gone', (_event, details) => {
     if (details.reason === 'clean-exit') return
     void noteCrash({ kind: 'renderer', reason: details.reason, exitCode: details.exitCode })
-    if (!window.isDestroyed() && reloadLimiter.allow()) window.webContents.reload()
+    // Not inside the event itself: the browser process needs a moment to be ready for a new page.
+    if (reloadLimiter.allow())
+      setTimeout(() => {
+        if (!window.isDestroyed()) window.webContents.reload()
+      }, 300)
   })
 
   mainWindow = window
