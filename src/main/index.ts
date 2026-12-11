@@ -1,3 +1,4 @@
+import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, dialog, Menu, powerMonitor, screen } from 'electron'
@@ -21,6 +22,7 @@ import { DRIFT_TICK_MS } from './drift/service'
 import { createTray, trayLabels, type TrayController } from './background/tray'
 import { applyAutostart } from './background/autostart-apply'
 import { log } from './log'
+import { ReloadLimiter, writeCrashReport, type CrashEntry } from './crash/reports'
 import { closeDatabase, getDatabase } from './db/service'
 import { lspService } from './ipc/implementation'
 import { registerIpc } from './ipc/register'
@@ -132,6 +134,51 @@ function rememberBounds(
   })
 }
 
+const reloadLimiter = new ReloadLimiter()
+
+/** Writes a local crash report (nothing is sent anywhere); a failure to write is only logged. */
+async function noteCrash(entry: CrashEntry): Promise<void> {
+  try {
+    const path = await writeCrashReport(join(app.getPath('userData'), 'crash-reports'), entry, {
+      version: app.getVersion(),
+      electron: process.versions.electron,
+      platform: process.platform,
+      arch: process.arch,
+      home: homedir(),
+    })
+    log.error(`Crash (${entry.kind}: ${entry.reason}); report written to ${path}`)
+  } catch (error) {
+    log.error('Could not write a crash report', error)
+  }
+}
+
+app.on('child-process-gone', (_event, details) => {
+  if (details.reason === 'clean-exit') return
+  void noteCrash({
+    kind: 'child-process',
+    reason: details.reason,
+    exitCode: details.exitCode,
+    processType: `${details.type}${details.name ? ` ${details.name}` : ''}`,
+  })
+})
+
+// An error nobody caught must not end the app or show Electron's raw error box: it is written to a
+// local report and the app carries on (the next call of the failing part will show its own error).
+process.on('uncaughtException', (error) => {
+  void noteCrash({
+    kind: 'uncaught-exception',
+    reason: error.name,
+    detail: error.stack ?? error.message,
+  })
+})
+process.on('unhandledRejection', (reason) => {
+  void noteCrash({
+    kind: 'unhandled-rejection',
+    reason: reason instanceof Error ? reason.name : 'rejection',
+    detail: reason instanceof Error ? (reason.stack ?? reason.message) : String(reason),
+  })
+})
+
 async function createMainWindow(): Promise<BrowserWindow> {
   // Without readable settings the window still opens, with the defaults.
   const settings = await getSettings().catch((error: unknown) => {
@@ -176,6 +223,14 @@ async function createMainWindow(): Promise<BrowserWindow> {
     if (!settings) return
     if (sync) settings.updateSync({ windowBounds: saved })
     else void settings.update({ windowBounds: saved })
+  })
+
+  // The window's page died (out of memory, a bug in the renderer): write a local report and show the
+  // page again, a few times a minute at most, so the user is not left with an empty window.
+  window.webContents.on('render-process-gone', (_event, details) => {
+    if (details.reason === 'clean-exit') return
+    void noteCrash({ kind: 'renderer', reason: details.reason, exitCode: details.exitCode })
+    if (!window.isDestroyed() && reloadLimiter.allow()) window.webContents.reload()
   })
 
   mainWindow = window

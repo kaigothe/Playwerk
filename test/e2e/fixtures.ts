@@ -18,6 +18,11 @@ export interface AppFixtures {
   userDataDir: string
 }
 
+/** Everything the app printed to stdout and stderr so far. */
+export function outputOf(app: ElectronApplication): string {
+  return appOutput.get(app) ?? ''
+}
+
 /**
  * Starts the built app (out/) for one test. Each test gets a fresh userData folder,
  * so settings and caches never leak between tests or into the developer's own profile.

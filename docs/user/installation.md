@@ -48,3 +48,9 @@ Hinweis: Windows mit WSL2 ist gebaut, aber noch nicht auf echter Hardware geprü
 ## Wenn der Start mit „Electron uninstall“ abbricht
 
 Dann fehlt das Electron-Programm selbst. Im Projektordner: `node node_modules/electron/install.js`, danach `npm run dev`. Ursachen sind ein abgebrochener Download, eine gesperrte Verbindung oder `ignore-scripts` in der npm-Einstellung.
+
+## Wenn die App abstürzt
+
+Stürzt ein Teil der App ab (die Seite des Fensters, ein Hilfsprozess), schreibt Playwerk einen **Absturzbericht** in den Datenordner der App unter `crash-reports/` und lädt die Seite neu. Der Bericht bleibt auf deinem Rechner; **nichts wird gesendet**. Er nennt Version, System und Grund, ohne Projektpfade außerhalb deines Home-Ordners und ohne Geheimnisse. Willst du einen Fehler melden, lies die Datei und hänge sie nur an, wenn du das möchtest.
+
+Datenordner: macOS `~/Library/Application Support/Playwerk`, Linux `~/.config/Playwerk`, Windows `%APPDATA%\Playwerk`.
