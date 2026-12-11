@@ -133,3 +133,29 @@ export async function revealPath(root: string, path: string): Promise<string> {
   if (!(await exists(absolute))) throw new WorkspaceError('not-found', rel)
   return absolute
 }
+
+/**
+ * Writes the files of a new role made by the assistant (`roles/<name>`); an existing role is never
+ * touched. The paths come from `generateRole`, which only makes paths inside `roles/<name>`.
+ */
+export async function writeGeneratedRole(
+  root: string,
+  name: string,
+  files: { path: string; content: string }[],
+): Promise<string[]> {
+  if (!validRoleName(name)) throw new WorkspaceError('invalid', name)
+  const roleRel = `roles/${name}`
+  const roleDir = await resolveInside(root, roleRel)
+  if (await exists(roleDir)) throw new WorkspaceError('exists', roleRel)
+  await mkdir(roleDir, { recursive: true })
+  const written: string[] = []
+  for (const file of files) {
+    const rel = normaliseRelative(file.path)
+    if (!rel.startsWith(`${roleRel}/`)) throw new WorkspaceError('invalid', rel)
+    const absolute = await resolveInside(root, rel)
+    await mkdir(dirname(absolute), { recursive: true })
+    await writeFile(absolute, file.content, { flag: 'wx' })
+    written.push(rel)
+  }
+  return written
+}

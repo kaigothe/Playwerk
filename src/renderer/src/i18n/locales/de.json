@@ -1766,5 +1766,40 @@
     "close": "Schließen",
     "failed": "Der Export ging nicht.",
     "upToDate": "Alles ist schon auf dem Stand."
+  },
+  "roleAssistant": {
+    "title": "Rolle mit Assistent anlegen",
+    "intro": "Ein paar Angaben genügen: Playwerk legt Ordner, Variablen mit Prüfung (argument_specs), Dokumentation und eine README an. Vorher siehst du alle Dateien.",
+    "name": "Name der Rolle",
+    "purpose": "Wofür ist die Rolle? (ein Satz)",
+    "platforms": "Ziel-Plattformen",
+    "variables": "Variablen",
+    "addVariable": "Variable hinzufügen",
+    "removeVariable": "Entfernen",
+    "varName": "Name",
+    "varDescription": "Beschreibung",
+    "varType": "Typ",
+    "varDefault": "Vorgabewert",
+    "varRequired": "Pflicht (ohne Vorgabe)",
+    "molecule": "Molecule-Test mitliefern (Docker)",
+    "moleculeMissing": "Molecule braucht Docker; Docker wurde nicht gefunden.",
+    "author": "Autor",
+    "preview": "Vorschau",
+    "previewIntro": "Diese Dateien werden angelegt. Nichts wird überschrieben.",
+    "back": "Zurück",
+    "next": "Vorschau",
+    "create": "Rolle anlegen",
+    "cancel": "Abbrechen",
+    "prefixWarning": "„{{name}}“ beginnt nicht mit „{{prefix}}“. ansible-lint meldet das (var-naming): Variablen einer Rolle tragen den Rollennamen als Anfang.",
+    "problem": {
+      "name": "Der Name darf nur Kleinbuchstaben, Ziffern und Unterstriche enthalten und nicht mit einer Ziffer beginnen.",
+      "purposeMultiline": "Der Zweck muss in eine Zeile passen.",
+      "purposeLong": "Der Zweck ist zu lang (höchstens 300 Zeichen).",
+      "varName": "Variable {{n}}: ungültiger Name.",
+      "varDuplicate": "Variable {{n}}: der Name kommt doppelt vor.",
+      "varDefault": "Variable {{n}}: der Vorgabewert passt nicht zum Typ.",
+      "varDescription": "Variable {{n}}: die Beschreibung ist zu lang."
+    },
+    "menu": "Neue Rolle mit Assistent …"
   }
 }

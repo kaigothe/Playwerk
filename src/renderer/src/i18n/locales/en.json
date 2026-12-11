@@ -1766,5 +1766,40 @@
     "close": "Close",
     "failed": "The export did not work.",
     "upToDate": "Everything is up to date."
+  },
+  "roleAssistant": {
+    "title": "Create a role with the assistant",
+    "intro": "A few answers are enough: Playwerk creates the folders, variables with validation (argument_specs), documentation and a README. You see every file first.",
+    "name": "Name of the role",
+    "purpose": "What is the role for? (one sentence)",
+    "platforms": "Target platforms",
+    "variables": "Variables",
+    "addVariable": "Add variable",
+    "removeVariable": "Remove",
+    "varName": "Name",
+    "varDescription": "Description",
+    "varType": "Type",
+    "varDefault": "Default value",
+    "varRequired": "Required (no default)",
+    "molecule": "Include a Molecule test (Docker)",
+    "moleculeMissing": "Molecule needs Docker; Docker was not found.",
+    "author": "Author",
+    "preview": "Preview",
+    "previewIntro": "These files will be created. Nothing is overwritten.",
+    "back": "Back",
+    "next": "Preview",
+    "create": "Create role",
+    "cancel": "Cancel",
+    "prefixWarning": "“{{name}}” does not start with “{{prefix}}”. ansible-lint reports this (var-naming): variables of a role start with the role's name.",
+    "problem": {
+      "name": "The name may only contain lower case letters, digits and underscores and must not start with a digit.",
+      "purposeMultiline": "The purpose must fit in one line.",
+      "purposeLong": "The purpose is too long (at most 300 characters).",
+      "varName": "Variable {{n}}: invalid name.",
+      "varDuplicate": "Variable {{n}}: the name appears twice.",
+      "varDefault": "Variable {{n}}: the default does not fit the type.",
+      "varDescription": "Variable {{n}}: the description is too long."
+    },
+    "menu": "New role with the assistant …"
   }
 }

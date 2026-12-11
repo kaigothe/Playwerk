@@ -28,7 +28,15 @@ import { addToGitignore, discardChanges } from '../git/discard'
 import { GitReader } from '../git/reader'
 import { readGitStatus } from '../git/status'
 import { writerFor, type GitWriter } from '../git/writer'
-import { copyEntry, createEntry, createRole, renameEntry, revealPath, trashEntry } from './actions'
+import {
+  copyEntry,
+  createEntry,
+  createRole,
+  renameEntry,
+  revealPath,
+  trashEntry,
+  writeGeneratedRole,
+} from './actions'
 import { readTextFile, statFiles, writeTextFile, type WriteOptions } from './files'
 import { listPaths } from './paths'
 import { listDirectory } from './tree'
@@ -91,6 +99,13 @@ export class WorkspaceService {
 
   async createRole(dir: string, name: string): Promise<void> {
     await createRole(await this.root(), dir, name)
+  }
+
+  async createGeneratedRole(
+    name: string,
+    files: { path: string; content: string }[],
+  ): Promise<string[]> {
+    return writeGeneratedRole(await this.root(), name, files)
   }
 
   async trash(path: string): Promise<void> {

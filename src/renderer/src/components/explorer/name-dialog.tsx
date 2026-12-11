@@ -10,6 +10,7 @@ import {
 } from '@renderer/components/ui/dialog'
 import { validRoleName } from '@shared/role'
 import { errorMessageKey } from '@renderer/lib/ipc'
+import { RoleAssistantForm } from './role-assistant-form'
 import { useExplorerStore } from '@renderer/stores/explorer-store'
 
 export type NameAction =
@@ -17,6 +18,8 @@ export type NameAction =
   | { type: 'rename'; path: string }
   /** A new role in a folder named `roles`. */
   | { type: 'role'; dir: string }
+  /** A new role made by the assistant (always in `roles`). */
+  | { type: 'assistant' }
 
 /** Asks for a name, for a new file or folder or a rename; stays open and explains when it fails. */
 export function NameDialog({
@@ -33,12 +36,31 @@ export function NameDialog({
   }
   return (
     <Dialog open={action !== undefined} onOpenChange={(open) => !open && close()}>
-      {action && <NameForm key={JSON.stringify(action)} action={action} onClose={close} />}
+      {action?.type === 'assistant' && <RoleAssistantForm onClose={close} />}
+      {action && action.type !== 'assistant' && (
+        <NameForm key={JSON.stringify(action)} action={action} onClose={close} />
+      )}
     </Dialog>
   )
 }
 
-function NameForm({ action, onClose }: { action: NameAction; onClose: () => void }) {
+function NameForm({
+  action,
+  onClose,
+}: {
+  action: Exclude<NameAction, { type: 'assistant' }>
+  onClose: () => void
+}) {
+  return <NameFormInner action={action} onClose={onClose} />
+}
+
+function NameFormInner({
+  action,
+  onClose,
+}: {
+  action: Exclude<NameAction, { type: 'assistant' }>
+  onClose: () => void
+}) {
   const { t } = useTranslation()
   const create = useExplorerStore((state) => state.create)
   const rename = useExplorerStore((state) => state.rename)
