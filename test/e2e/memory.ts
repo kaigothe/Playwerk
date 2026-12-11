@@ -39,3 +39,27 @@ export async function measureAppMemory(app: ElectronApplication): Promise<Memory
 
   return { totalMb, processes }
 }
+
+/**
+ * The resident memory of the app's process and everything it started (language server, `ansible-*`
+ * programs, terminals), in MB, from `ps`. Counts shared pages more than once, so it is for trends
+ * over time, not for the budget.
+ */
+export function processTreeRssMb(rootPid: number, ps: string): number {
+  const rows = ps
+    .trim()
+    .split('\n')
+    .map((line) => line.trim().split(/\s+/).map(Number))
+    .filter((row) => row.length === 3 && row.every(Number.isFinite))
+  const children = new Map<number, number[]>()
+  for (const [pid, ppid] of rows) children.set(ppid!, [...(children.get(ppid!) ?? []), pid!])
+  const rss = new Map(rows.map(([pid, , kb]) => [pid!, kb!]))
+  let totalKb = 0
+  const stack = [rootPid]
+  while (stack.length > 0) {
+    const pid = stack.pop()!
+    totalKb += rss.get(pid) ?? 0
+    stack.push(...(children.get(pid) ?? []))
+  }
+  return Math.round(totalKb / 1024)
+}
