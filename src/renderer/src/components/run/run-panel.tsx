@@ -12,6 +12,8 @@ import {
 } from 'lucide-react'
 import type { HostStatus } from '@shared/bridge/events'
 import { environmentOfHost, hostsOfPattern } from '@shared/environments'
+import { Term } from '@renderer/learn/term'
+import { useSettingsStore } from '@renderer/stores/settings-store'
 import { classifyFailure } from '@shared/failure'
 import type { InventoryModel } from '@shared/inventory'
 import type { RunOptions } from '@shared/run'
@@ -393,6 +395,7 @@ function DiffView({ result }: { result: HostResult }) {
 
 function HostRow({ result }: { result: HostResult }) {
   const { t } = useTranslation()
+  const learnMode = useSettingsStore((state) => state.settings?.learnMode === true)
   const { icon: Icon, color } = STATUS_STYLE[result.status]
   // A connection or login problem is explained in plain words, with what to do; Ansible's own text stays below.
   const failure =
@@ -433,6 +436,11 @@ function HostRow({ result }: { result: HostResult }) {
           data-reason={failure}
         >
           <p>{t(`inventory.test.hint.${failure}`)}</p>
+          {learnMode && (
+            <p className="mt-1" data-testid="run-failure-learn">
+              {t(`learn.failure.${failure}`)}
+            </p>
+          )}
           <p className="mt-1 text-muted-foreground">
             {t('inventory.test.original')}: <span className="font-mono">{result.msg}</span>
           </p>
@@ -452,7 +460,9 @@ function TaskBlock({ task }: { task: TaskView }) {
     <li className="border-b" data-testid="run-task">
       <p className="px-3 py-1.5 text-sm font-medium">
         {task.isHandler && (
-          <span className="mr-1 text-xs text-muted-foreground">{t('run.handler')}</span>
+          <span className="mr-1 text-xs text-muted-foreground">
+            <Term id="handler">{t('run.handler')}</Term>
+          </span>
         )}
         {task.name}
       </p>

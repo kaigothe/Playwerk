@@ -5,6 +5,8 @@ import type { AnsibleEvent } from '@shared/bridge/events'
 import type { StreamHandlers } from '@shared/ipc/contract'
 import type { RunEvent } from '@shared/run'
 import { useProjectStore } from '@renderer/stores/project-store'
+import type { UserSettings } from '@shared/project'
+import { useSettingsStore } from '@renderer/stores/settings-store'
 import { useRunStore } from '@renderer/stores/run-store'
 import { RunView } from '@renderer/views/run-view'
 
@@ -214,11 +216,39 @@ describe('RunPanel', () => {
       'auth',
     ])
     expect(hints[0]!.textContent).toContain('known_hosts')
+    // Without the learning mode there is no extra explanation.
+    expect(screen.queryByTestId('run-failure-learn')).toBeNull()
     expect(hints[0]!.textContent).toContain('Host key verification failed')
     // The unknown failure stays as it was: Ansible's text, no explanation.
     const rows = screen.getAllByTestId('run-host')
     expect(within(rows[3]!).queryByTestId('run-failure-hint')).toBeNull()
     expect(rows[3]!.textContent).toContain('Something nobody planned for')
+  })
+
+  it('explains a failure once more in everyday words when the learning mode is on', async () => {
+    const { emit } = setup()
+    useSettingsStore.setState({ settings: { language: 'de', learnMode: true } as UserSettings })
+    render(<RunView />)
+    await vi.waitFor(() =>
+      expect(screen.getByTestId('run-playbook').textContent).toContain('events.yml'),
+    )
+    await userEvent.click(screen.getByTestId('run-start'))
+    emit(ansible({ type: 'play-start', play: 'Event sample' }))
+    emit(ansible({ type: 'task-start', taskId: 't1', task: 'Gathering Facts', isHandler: false }))
+    emit(
+      ansible({
+        type: 'host-result',
+        taskId: 't1',
+        task: 'Gathering Facts',
+        host: 'a',
+        status: 'unreachable',
+        ignored: false,
+        msg: 'Failed to connect to the host via ssh: Host key verification failed.',
+        result: {},
+      }),
+    )
+    expect((await screen.findByTestId('run-failure-learn')).textContent).toContain('known_hosts')
+    useSettingsStore.setState({ settings: undefined })
   })
 
   it('shows the same run as a log, which can be copied', async () => {

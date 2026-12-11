@@ -523,6 +523,13 @@ export const ipcContract = {
       }),
     ).returns<{ readmes: string[]; html: string[]; htmlDir: string | undefined }>(),
   },
+  learn: {
+    /**
+     * Copies the bundled example project (it runs on this computer only) to the documents folder
+     * and returns the folder of the copy; an earlier copy is never overwritten.
+     */
+    createExample: procedure(z.undefined()).returns<string>(),
+  },
   roles: {
     /**
      * Writes the files of a new role in `roles/<name>` from the answers of the assistant; fails
@@ -966,6 +973,7 @@ export const ipcContract = {
         runHistoryDays: z.int().min(1).max(3650).optional(),
         aiSearch: z.boolean().optional(),
         gitAutoFetch: z.boolean().optional(),
+        learnMode: z.boolean().optional(),
         ansibleBinDir: z.string().min(1).max(4096).nullable().optional(),
       }),
     ).returns<UserSettings>(),

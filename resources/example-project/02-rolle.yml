@@ -1,0 +1,7 @@
+---
+# Dieselbe Arbeit, ausgelagert in die Role "greeting".
+- name: Begrüßung mit einer Role
+  hosts: beispiel
+  gather_facts: false
+  roles:
+    - greeting

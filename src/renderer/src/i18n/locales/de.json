@@ -1801,5 +1801,47 @@
       "varDescription": "Variable {{n}}: die Beschreibung ist zu lang."
     },
     "menu": "Neue Rolle mit Assistent …"
+  },
+  "learn": {
+    "button": "Lernen",
+    "title": "Lernmodus",
+    "close": "Schließen",
+    "intro": "Geführte Touren durch ein kleines Beispielprojekt und kurze Erklärungen der wichtigsten Begriffe. Unterstrichene Wörter in der App lassen sich anklicken.",
+    "tours": "Touren",
+    "terms": "Begriffe",
+    "steps": "{{count}} Schritte",
+    "stepOf": "Schritt {{step}} von {{count}}",
+    "openExample": "Beispielprojekt öffnen",
+    "show": "Zeig es mir",
+    "next": "Weiter",
+    "back": "Zurück",
+    "finish": "Fertig",
+    "leave": "Tour beenden",
+    "tour": {
+      "first-playbook": {
+        "title": "Erstes Playbook",
+        "about": "Vom Inventar über den Check-Modus bis zum ersten Lauf."
+      },
+      "value-origin": {
+        "title": "Woher kommt dieser Wert?",
+        "about": "Wie Ansible entscheidet, welche Variable gilt."
+      },
+      "safe-production": {
+        "title": "Sicher auf Produktion ausführen",
+        "about": "Check-Modus, kleines Ziel, Commit vorher."
+      }
+    },
+    "failure": {
+      "dns": "Im Lernmodus erklärt: Ansible wandelt den Namen des Servers in eine Adresse um (DNS). Ist der Name falsch geschrieben oder dem Rechner unbekannt, scheitert es schon hier, bevor irgendetwas anderes passiert.",
+      "refused": "Im Lernmodus erklärt: Der Rechner ist erreichbar, aber auf dem Port läuft kein SSH-Dienst, der die Verbindung annimmt. Ansible kommt also nicht einmal zur Anmeldung.",
+      "timeout": "Im Lernmodus erklärt: Auf die Anfrage kommt gar keine Antwort. Häufige Gründe sind ein ausgeschalteter Rechner, eine Firewall oder ein VPN, das nicht verbunden ist.",
+      "auth": "Im Lernmodus erklärt: Der Server hat Ansible erreicht, aber die Anmeldung abgelehnt. Ansible meldet sich per SSH an, mit dem Benutzer aus ansible_user und deinem Schlüssel oder Passwort.",
+      "host-key-unknown": "Im Lernmodus erklärt: SSH merkt sich die Schlüssel bekannter Server in known_hosts, damit niemand einen Server vortäuschen kann. Dieser Server ist dort noch nicht eingetragen.",
+      "host-key-changed": "Im Lernmodus erklärt: Der Server meldet einen anderen Schlüssel als beim letzten Mal. Das ist die Schutzfunktion von SSH – prüfe erst, ob der Server neu installiert wurde.",
+      "no-python": "Im Lernmodus erklärt: Ansible schickt kleine Python-Programme (Module) auf den Server und führt sie dort aus. Ohne Python auf dem Server geht das nicht.",
+      "become": "Im Lernmodus erklärt: „become“ heißt, dass Ansible nach der Anmeldung zu einem anderen Benutzer wechselt, meist root per sudo. Das scheitert, wenn der Benutzer kein sudo darf oder ein Passwort fehlt."
+    },
+    "setting": "Lernmodus",
+    "settingHint": "Erklärt Begriffe in Alltagssprache, zeigt zu Fehlern zusätzlich, was sie bedeuten, und bietet geführte Touren (Schaltfläche „Lernen“)."
   }
 }

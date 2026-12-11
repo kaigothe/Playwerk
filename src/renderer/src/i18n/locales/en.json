@@ -1801,5 +1801,47 @@
       "varDescription": "Variable {{n}}: the description is too long."
     },
     "menu": "New role with the assistant …"
+  },
+  "learn": {
+    "button": "Learn",
+    "title": "Learning mode",
+    "close": "Close",
+    "intro": "Guided tours through a small example project and short explanations of the key terms. Underlined words in the app can be clicked.",
+    "tours": "Tours",
+    "terms": "Terms",
+    "steps": "{{count}} steps",
+    "stepOf": "Step {{step}} of {{count}}",
+    "openExample": "Open example project",
+    "show": "Show me",
+    "next": "Next",
+    "back": "Back",
+    "finish": "Done",
+    "leave": "End tour",
+    "tour": {
+      "first-playbook": {
+        "title": "First playbook",
+        "about": "From the inventory through check mode to the first run."
+      },
+      "value-origin": {
+        "title": "Where does this value come from?",
+        "about": "How Ansible decides which variable applies."
+      },
+      "safe-production": {
+        "title": "Run safely on production",
+        "about": "Check mode, a small target, a commit first."
+      }
+    },
+    "failure": {
+      "dns": "Explained in learning mode: Ansible turns the server's name into an address (DNS). If the name is misspelled or unknown to this computer, it fails here, before anything else happens.",
+      "refused": "Explained in learning mode: The computer can be reached, but no SSH service on that port accepts the connection. Ansible does not even get to the login.",
+      "timeout": "Explained in learning mode: The request gets no answer at all. Common reasons are a switched-off computer, a firewall or a VPN that is not connected.",
+      "auth": "Explained in learning mode: The server was reached but refused the login. Ansible logs in over SSH with the user from ansible_user and your key or password.",
+      "host-key-unknown": "Explained in learning mode: SSH remembers the keys of known servers in known_hosts so nobody can impersonate a server. This server is not listed there yet.",
+      "host-key-changed": "Explained in learning mode: The server reports a different key than last time. This is SSH's protection – first check whether the server was reinstalled.",
+      "no-python": "Explained in learning mode: Ansible sends small Python programs (modules) to the server and runs them there. Without Python on the server this cannot work.",
+      "become": "Explained in learning mode: \"become\" means Ansible switches to another user after logging in, usually root via sudo. It fails when the user may not use sudo or a password is missing."
+    },
+    "setting": "Learning mode",
+    "settingHint": "Explains terms in everyday language, adds what errors mean, and offers guided tours (the \"Learn\" button)."
   }
 }

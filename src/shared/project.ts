@@ -143,6 +143,8 @@ export interface UserSettings {
   aiSearch: boolean
   /** Fetches the Git remote in the background every 15 minutes while the window is active. */
   gitAutoFetch: boolean
+  /** Explains terms and errors in everyday words and offers guided tours (M5-04). Off unless switched on. */
+  learnMode?: boolean
   /** Tell the user (a system notification) when a measured server's disk is almost full. On unless switched off. */
   monitorAlerts: boolean
   /** Which measures of a measured server alert, and from what percentage (disk, memory, CPU). */

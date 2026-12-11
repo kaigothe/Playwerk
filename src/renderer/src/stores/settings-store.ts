@@ -20,6 +20,7 @@ type Patch = {
   runHistoryDays?: number
   aiSearch?: boolean
   gitAutoFetch?: boolean
+  learnMode?: boolean
 }
 
 interface SettingsState {

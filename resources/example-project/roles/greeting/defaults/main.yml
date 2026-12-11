@@ -1,0 +1,3 @@
+---
+#| Wie der Gruß klingt. Die Role erwartet den Wert von außen; hier steht nur die Vorgabe.
+greeting_style: förmlich

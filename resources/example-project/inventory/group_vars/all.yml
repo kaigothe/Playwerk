@@ -1,0 +1,4 @@
+---
+# Dieser Wert gilt für alle Hosts. Der Host "lokal" überschreibt ihn (siehe host_vars).
+greeting_name: Welt
+greeting_style: freundlich

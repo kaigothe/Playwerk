@@ -13,6 +13,8 @@ files:
 extraResources:
   - from: resources/ansible
     to: ansible
+  - from: resources/example-project
+    to: example-project
 # The Ansible language server runs as a separate Node process and reads its files from disk, so it
 # and what it needs must be outside the archive. Everything in node_modules stays together, so the
 # server finds its dependencies next to itself.

@@ -1,0 +1,1 @@
+**Präzedenz** – wenn dieselbe Variable an mehreren Stellen steht, gewinnt eine feste Rangfolge: zum Beispiel überschreibt `host_vars` die `group_vars`, und `-e` auf der Kommandozeile überschreibt fast alles. Der Bereich „Variablen“ zeigt, welcher Wert gilt und warum.

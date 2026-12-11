@@ -1,0 +1,17 @@
+---
+# Ein Playbook ist eine Liste von Plays; ein Play sagt, auf welchen Hosts welche Tasks laufen.
+- name: Mein erstes Playbook
+  hosts: beispiel
+  gather_facts: false
+  tasks:
+    - name: Ausgabe-Ordner anlegen
+      ansible.builtin.file:
+        path: '{{ playbook_dir }}/output'
+        state: directory
+        mode: '0755'
+
+    - name: Begrüßung in eine Datei schreiben
+      ansible.builtin.copy:
+        dest: '{{ playbook_dir }}/output/hallo.txt'
+        content: "Hallo {{ greeting_name }}!\n"
+        mode: '0644'
