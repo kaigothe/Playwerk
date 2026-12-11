@@ -1,0 +1,48 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. **Do not paste passwords, vault values or private keys.** For a security problem use "Report a vulnerability" in the Security tab instead of an issue.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a project with …
+        2. Click …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Playwerk version
+      description: Shown in Settings → About.
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [macOS, Linux, Windows with WSL2, Windows without WSL2]
+    validations:
+      required: true
+  - type: input
+    id: ansible
+    attributes:
+      label: Ansible version
+      description: Output of `ansible --version`, first line.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Messages or screenshots
+      description: Remove everything private first.

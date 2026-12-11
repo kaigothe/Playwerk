@@ -161,6 +161,12 @@ Then open a folder containing an Ansible project (via the dialog or by drag and 
 
 **Platforms:** macOS and Linux are used daily and tested in CI. Windows with WSL2 is built but not yet tested on real hardware.
 
+## Documentation and contributing
+
+- User docs (German for now): [installation](docs/user/installation.md) · [getting started](docs/user/getting-started.md) · [`.playwerk/project.json`](docs/user/project-json.md) · [`#|` comments](docs/user/doc-comments.md)
+- Developer docs (German for now): [architecture](docs/dev/architecture.md) · [Ansible bridge](docs/dev/ansible-bridge.md) · [callback plugin](docs/dev/callback-plugin.md) · [IPC contract](docs/dev/ipc.md)
+- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) (commits need a `Signed-off-by` line, DCO) · [Code of Conduct](CODE_OF_CONDUCT.md) · report vulnerabilities privately: [SECURITY.md](SECURITY.md)
+
 ## Development
 
 ```bash

@@ -171,6 +171,12 @@ Hilft das nicht, das Paket neu installieren (`rm -rf node_modules/electron && np
 
 **Plattformen:** macOS und Linux werden laufend genutzt und in der CI getestet. Windows mit WSL2 ist gebaut, aber noch nicht auf echter Hardware geprüft.
 
+## Dokumentation und Beitragen
+
+- Anwender-Doku: [Installation](docs/user/installation.md) · [Erste Schritte](docs/user/getting-started.md) · [`.playwerk/project.json`](docs/user/project-json.md) · [`#|`-Kommentare](docs/user/doc-comments.md)
+- Entwickler-Doku: [Architektur](docs/dev/architecture.md) · [Ansible-Brücke](docs/dev/ansible-bridge.md) · [Callback-Plugin](docs/dev/callback-plugin.md) · [IPC-Vertrag](docs/dev/ipc.md)
+- Mitmachen: [CONTRIBUTING.md](CONTRIBUTING.md) (englisch; Beiträge mit Signed-off-by, DCO) · [Verhaltenskodex](CODE_OF_CONDUCT.md) · Sicherheitslücken bitte privat melden: [SECURITY.md](SECURITY.md)
+
 ## Entwicklung
 
 ```bash
