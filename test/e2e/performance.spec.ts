@@ -25,7 +25,9 @@ const hasInventory = (() => {
 const median = (values: number[]) =>
   [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]!
 
-test('start: from the launch of the program to the usable window', async (_fixtures, testInfo) => {
+// Playwright requires the destructuring pattern for the first argument.
+// eslint-disable-next-line no-empty-pattern
+test('start: from the launch of the program to the usable window', async ({}, testInfo) => {
   test.setTimeout(180_000)
   const times: number[] = []
   for (let run = 0; run < 3; run++) {
