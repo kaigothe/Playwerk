@@ -13,6 +13,8 @@ import {
   callbackPluginsDir,
   cliEntry,
   cliLauncherPath,
+  exampleParentDir,
+  exampleProjectDir,
   keychain,
   languageServerEntry,
   vaultClientProgram,
@@ -43,6 +45,7 @@ import { ModelService } from '../model/service'
 import { CleanupService } from '../cleanup/service'
 import { exportDocs } from '../docs-export/export'
 import { checkRequest, generateRole } from '@shared/role-assistant'
+import { copyExampleProject } from '../learn/example'
 import { dockerAvailable } from '../role-assistant/docker'
 import { buildVariableDocs } from '../docs/variable-docs'
 import { HookService, launcherScript } from '../secrets/hook'
@@ -97,6 +100,7 @@ function toUserSettings(stored: {
   runHistoryDays: number
   aiSearch: boolean
   gitAutoFetch: boolean
+  learnMode: boolean
 }): UserSettings {
   return {
     theme: stored.theme,
@@ -113,6 +117,7 @@ function toUserSettings(stored: {
     runHistoryDays: stored.runHistoryDays,
     aiSearch: stored.aiSearch,
     gitAutoFetch: stored.gitAutoFetch,
+    learnMode: stored.learnMode,
     ...(stored.ansibleBinDir && { ansibleBinDir: stored.ansibleBinDir }),
   }
 }
@@ -1034,6 +1039,11 @@ export const ipcImplementation: IpcImplementation = {
       }),
   },
 
+  learn: {
+    createExample: () =>
+      filesCall(() => copyExampleProject(exampleProjectDir(), exampleParentDir())),
+  },
+
   roles: {
     create: (request) =>
       filesCall(async () => {
@@ -1120,6 +1130,7 @@ export const ipcImplementation: IpcImplementation = {
       runHistoryDays,
       aiSearch,
       gitAutoFetch,
+      learnMode,
     }) => {
       const settings = await getSettings()
       if (ansibleBinDir) {
@@ -1143,6 +1154,7 @@ export const ipcImplementation: IpcImplementation = {
         ...(runHistoryDays !== undefined && { runHistoryDays }),
         ...(aiSearch !== undefined && { aiSearch }),
         ...(gitAutoFetch !== undefined && { gitAutoFetch }),
+        ...(learnMode !== undefined && { learnMode }),
         // null removes the setting, undefined leaves it alone.
         ...(ansibleBinDir !== undefined && { ansibleBinDir: ansibleBinDir ?? undefined }),
       })

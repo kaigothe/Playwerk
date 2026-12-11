@@ -12,6 +12,20 @@ export function ansibleResourcesDir(): string {
     : join(app.getAppPath(), 'resources/ansible')
 }
 
+/** The example project that ships with the app (the learning tours use it). */
+export function exampleProjectDir(): string {
+  return app.isPackaged
+    ? join(process.resourcesPath, 'example-project')
+    : join(app.getAppPath(), 'resources/example-project')
+}
+
+/** Where the example project is copied to: the documents folder (tests: a folder of their own). */
+export function exampleParentDir(): string {
+  const test = process.env['PLAYWERK_TEST_EXAMPLE_PARENT']
+  if (!app.isPackaged && test) return test
+  return app.getPath('documents')
+}
+
 export function callbackPluginsDir(): string {
   return join(ansibleResourcesDir(), 'callback_plugins')
 }

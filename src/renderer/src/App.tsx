@@ -23,6 +23,7 @@ import { UnlockDialog } from '@renderer/components/vault/unlock-dialog'
 import { EditorView } from '@renderer/components/editor/editor-view'
 import { InventoryView } from '@renderer/views/inventory-view'
 import { ProjectView } from '@renderer/views/project-view'
+import { LearnDock } from '@renderer/learn/learn-dock'
 import { CommandPalette } from '@renderer/components/palette/command-palette'
 import { useCommandPaletteShortcut } from '@renderer/hooks/use-command-palette-shortcut'
 import { GitView } from '@renderer/views/git-view'
@@ -151,6 +152,7 @@ function Shell() {
       <UnlockDialog />
       <EnvironmentFrame />
       <CommandPalette />
+      <LearnDock />
     </div>
   )
 }

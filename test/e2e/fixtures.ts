@@ -33,6 +33,7 @@ export async function launchApp(
     env: {
       ...process.env,
       PLAYWERK_USER_DATA_DIR: userDataDir,
+      PLAYWERK_TEST_EXAMPLE_PARENT: join(userDataDir, 'examples'),
       // The install dialog would cover the page in every test; its own test turns it back on.
       PLAYWERK_TEST_NO_INSTALL_PROMPT: '1',
       ...extraEnv,

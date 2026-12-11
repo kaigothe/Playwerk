@@ -1,0 +1,1 @@
+**Precedence** – when the same variable is set in several places, a fixed order decides: for example `host_vars` override `group_vars`, and `-e` on the command line overrides almost everything. The Variables area shows which value applies and why.

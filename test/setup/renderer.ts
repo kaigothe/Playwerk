@@ -219,6 +219,9 @@ const playwerk: IpcClient & PlatformApi = {
     export: () =>
       Promise.resolve({ ok: true, value: { readmes: [], html: [], htmlDir: undefined } }),
   },
+  learn: {
+    createExample: () => Promise.resolve({ ok: true, value: '/tmp/example' }),
+  },
   roles: {
     create: () => Promise.resolve({ ok: true, value: [] }),
     dockerAvailable: () => Promise.resolve({ ok: true, value: false }),

@@ -1,0 +1,13 @@
+---
+- name: Ausgabe-Ordner anlegen
+  ansible.builtin.file:
+    path: '{{ playbook_dir }}/output'
+    state: directory
+    mode: '0755'
+
+- name: Begrüßung aus der Vorlage schreiben
+  ansible.builtin.template:
+    src: gruss.txt.j2
+    dest: '{{ playbook_dir }}/output/gruss.txt'
+    mode: '0644'
+  notify: Gruß gemeldet

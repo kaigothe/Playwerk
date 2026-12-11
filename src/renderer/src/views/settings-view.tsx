@@ -250,6 +250,30 @@ function HistorySettings() {
   )
 }
 
+function LearnSettings() {
+  const { t } = useTranslation()
+  const enabled = useSettingsStore((state) => state.settings?.learnMode === true)
+  const update = useSettingsStore((state) => state.update)
+  return (
+    <div className="flex flex-col gap-2">
+      <h2 className="font-display text-base">{t('learn.title')}</h2>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={enabled}
+          onChange={(event) => void update({ learnMode: event.target.checked })}
+          className="mt-1"
+          data-testid="settings-learn-mode"
+        />
+        <span>
+          {t('learn.setting')}
+          <span className="block text-xs text-muted-foreground">{t('learn.settingHint')}</span>
+        </span>
+      </label>
+    </div>
+  )
+}
+
 function GitSettings() {
   const { t } = useTranslation()
   const enabled = useSettingsStore((state) => state.settings?.gitAutoFetch !== false)
@@ -528,6 +552,7 @@ export function SettingsView() {
       <HistorySettings />
       <MonitorSettings />
       <GitSettings />
+      <LearnSettings />
       <AiSettings />
 
       <AnsiblePath />

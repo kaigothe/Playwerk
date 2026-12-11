@@ -1,0 +1,5 @@
+---
+# Ein Handler läuft nur, wenn ein Task mit "notify" etwas geändert hat.
+- name: Gruß gemeldet
+  ansible.builtin.debug:
+    msg: 'Der Gruß wurde neu geschrieben.'
