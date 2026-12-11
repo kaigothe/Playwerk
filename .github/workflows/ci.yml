@@ -55,6 +55,8 @@ jobs:
           python -m pip install --upgrade ansible-core ansible-lint
           which ansible && ansible --version
       - run: npm ci
+      - name: Audit the dependencies the app ships (high and critical fail)
+        run: npm audit --omit=dev --audit-level=high
       - name: Cache the AI model for the tests
         uses: actions/cache@v6
         with:
