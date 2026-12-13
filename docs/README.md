@@ -14,6 +14,7 @@
 - [Callback-Plugin](dev/callback-plugin.md): das Ereignisformat eines Laufs
 - [IPC-Vertrag](dev/ipc.md): wie Fenster und Hauptprozess sprechen
 - [Sicherheitscheckliste](dev/security-checklist.md): Electron-Checkliste, Fuses, Abhängigkeiten
+- [UI-Begriffe](dev/ui-begriffe.md): feste Namen der Fensterbereiche für Bugs und Features
 - [Beitragen](../CONTRIBUTING.md)
 
 ## Projektführung
