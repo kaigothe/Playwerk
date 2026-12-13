@@ -105,3 +105,44 @@ test('a click on the server opens its properties and every variable with its val
   await page.getByTestId('host-panel-close').click()
   await expect(panel).toHaveCount(0)
 })
+
+for (const [name, count] of [
+  ['a few variables', 3],
+  ['300 variables', 300],
+] as const) {
+  test(`the graph is fitted into the view with a gap to the edge (${name})`, async ({
+    window: page,
+  }) => {
+    const root = await repoWith({
+      'inventory/hosts.yml': 'all:\n  children:\n    web:\n      hosts:\n        h1:\n',
+      'inventory/group_vars/all.yml': `${lines(0, count)}\n`,
+      'inventory/group_vars/web.yml': `${lines(0, count)}\n`,
+      'inventory/host_vars/h1.yml': `${lines(0, count)}\n`,
+    })
+    await openProject(page, root)
+    await page.getByRole('button', { name: 'Variablen' }).click()
+    await page.getByTestId('variables-host').selectOption('h1')
+    await page.getByTestId('variables-tab-graph').click()
+    await expect(page.getByTestId('graph-host')).toBeVisible()
+
+    // The view is fitted once the nodes are measured: wait until the gaps stop changing.
+    const gaps = async () => {
+      const canvas = (await page.getByTestId('graph-canvas').boundingBox())!
+      const boxes = await page.locator('.react-flow__node').evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const r = node.getBoundingClientRect()
+          return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }
+        }),
+      )
+      return {
+        left: Math.min(...boxes.map((b) => b.left)) - canvas.x,
+        top: Math.min(...boxes.map((b) => b.top)) - canvas.y,
+        right: canvas.x + canvas.width - Math.max(...boxes.map((b) => b.right)),
+        bottom: canvas.y + canvas.height - Math.max(...boxes.map((b) => b.bottom)),
+      }
+    }
+    await expect
+      .poll(async () => Math.min(...Object.values(await gaps())), { timeout: 10_000 })
+      .toBeGreaterThanOrEqual(30)
+  })
+}
