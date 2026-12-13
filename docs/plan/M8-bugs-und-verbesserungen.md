@@ -482,6 +482,19 @@ Ort: überall: Dateiexplorer, Arbeitsbereich (alle Bereiche), Seitenpanel, Dialo
 - [ ] Komponententest oder Unit-Test: Monaco- und xterm-Themes enthalten die Scrollbar-Farben, und diese stimmen mit den Tokens überein.
 - [ ] (manuell) Auf macOS mit der Systemeinstellung „Scrollbalken: immer“ **und** „beim Scrollen“, sowie unter Linux (und Windows, falls verfügbar): überall dasselbe Aussehen; Editorfläche, Terminal und Listen passen zueinander; in Hell und Dunkel.
 
+### M8-11 · Graph mit Abstand zum Rand einpassen
+Art: Bug · Status: umgesetzt, manuelle Prüfung durch Kai offen · Aufwand: S · Braucht: –
+Ort: Bereich Variablen, Reiter Graph
+
+**Gemeldet**
+> In der Ansicht Variablen, bei Graph, möchte ich per default immer den zoom eingestellt haben das um die objekte immer ein optische ein spalt zum Randes des Graph View ist,
+
+**Ursache:** `fitViewOptions.padding` war `0.15`. In der eingesetzten Version von React Flow ist eine Zahl ein Pixelwert; `0.15` wurde zu 0 abgerundet, der Graph lag links und rechts am Rand.
+**Umsetzung:** `padding` ist jetzt 48 px (`FIT_PADDING` in `graph-panel.tsx`).
+
+- [x] E2E (`variables-graph.spec.ts`): Abstand zu allen vier Rändern mindestens 30 px, bei wenigen Variablen und bei 300 (vorher 0 px).
+- [ ] (manuell) Sieht der Abstand in der App richtig aus (auch mit geöffnetem Server-Panel)?
+
 ## Nachträge
 
 _Was beim Umsetzen auffällt, aber nicht zur Aufgabe gehört._
