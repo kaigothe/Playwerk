@@ -101,6 +101,7 @@ function toUserSettings(stored: {
   aiSearch: boolean
   gitAutoFetch: boolean
   learnMode: boolean
+  explorerWidth: number
 }): UserSettings {
   return {
     theme: stored.theme,
@@ -118,6 +119,7 @@ function toUserSettings(stored: {
     aiSearch: stored.aiSearch,
     gitAutoFetch: stored.gitAutoFetch,
     learnMode: stored.learnMode,
+    explorerWidth: stored.explorerWidth,
     ...(stored.ansibleBinDir && { ansibleBinDir: stored.ansibleBinDir }),
   }
 }
@@ -1131,6 +1133,7 @@ export const ipcImplementation: IpcImplementation = {
       aiSearch,
       gitAutoFetch,
       learnMode,
+      explorerWidth,
     }) => {
       const settings = await getSettings()
       if (ansibleBinDir) {
@@ -1155,6 +1158,7 @@ export const ipcImplementation: IpcImplementation = {
         ...(aiSearch !== undefined && { aiSearch }),
         ...(gitAutoFetch !== undefined && { gitAutoFetch }),
         ...(learnMode !== undefined && { learnMode }),
+        ...(explorerWidth !== undefined && { explorerWidth }),
         // null removes the setting, undefined leaves it alone.
         ...(ansibleBinDir !== undefined && { ansibleBinDir: ansibleBinDir ?? undefined }),
       })

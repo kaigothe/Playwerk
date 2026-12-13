@@ -145,6 +145,8 @@ export interface UserSettings {
   gitAutoFetch: boolean
   /** Explains terms and errors in everyday words and offers guided tours (M5-04). Off unless switched on. */
   learnMode?: boolean
+  /** Width of the file explorer in pixels (M8-01); the window may show less when it is narrow. */
+  explorerWidth?: number
   /** Tell the user (a system notification) when a measured server's disk is almost full. On unless switched off. */
   monitorAlerts: boolean
   /** Which measures of a measured server alert, and from what percentage (disk, memory, CPU). */
@@ -156,5 +158,9 @@ export const autoSaveModes = ['off', 'afterDelay', 'onFocusChange', 'onWindowCha
 export type AutoSaveMode = (typeof autoSaveModes)[number]
 export const AUTO_SAVE_DELAY_MIN_MS = 200
 export const AUTO_SAVE_DELAY_MAX_MS = 60_000
+
+export const EXPLORER_WIDTH_DEFAULT = 248
+export const EXPLORER_WIDTH_MIN = 180
+export const EXPLORER_WIDTH_MAX = 2000
 
 export const MAX_RECENT_PROJECTS = 10

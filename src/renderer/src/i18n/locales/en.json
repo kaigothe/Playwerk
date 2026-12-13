@@ -223,6 +223,7 @@
     "gitAutoFetchHint": "Every 15 minutes while the window is active; it only fetches, nothing is changed."
   },
   "explorer": {
+    "resize": "Resize the file explorer",
     "title": "Files",
     "newFile": "New file",
     "newFolder": "New folder",

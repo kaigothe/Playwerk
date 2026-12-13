@@ -223,6 +223,7 @@
     "gitAutoFetchHint": "Alle 15 Minuten, solange das Fenster aktiv ist; es wird nur abgerufen, nichts verändert."
   },
   "explorer": {
+    "resize": "Breite des Dateiexplorers ändern",
     "title": "Dateien",
     "newFile": "Neue Datei",
     "newFolder": "Neuer Ordner",

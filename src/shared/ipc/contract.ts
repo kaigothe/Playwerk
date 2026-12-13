@@ -74,6 +74,8 @@ import type { EnvironmentReport } from '../bridge/environment'
 import {
   AUTO_SAVE_DELAY_MAX_MS,
   AUTO_SAVE_DELAY_MIN_MS,
+  EXPLORER_WIDTH_MAX,
+  EXPLORER_WIDTH_MIN,
   autoSaveModes,
   environmentColors,
   languages,
@@ -974,6 +976,7 @@ export const ipcContract = {
         aiSearch: z.boolean().optional(),
         gitAutoFetch: z.boolean().optional(),
         learnMode: z.boolean().optional(),
+        explorerWidth: z.int().min(EXPLORER_WIDTH_MIN).max(EXPLORER_WIDTH_MAX).optional(),
         ansibleBinDir: z.string().min(1).max(4096).nullable().optional(),
       }),
     ).returns<UserSettings>(),
