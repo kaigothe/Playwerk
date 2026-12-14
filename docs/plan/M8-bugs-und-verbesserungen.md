@@ -2,7 +2,7 @@
 
 Zurück zur [Übersicht](README.md) · Begriffe: [UI-Begriffe](../dev/ui-begriffe.md)
 
-Stand: 2026-12-13 · Status des Meilensteins: **wird gesammelt** (Kai beschreibt nach und nach, was ihm beim Benutzen aufgefallen ist)
+Stand: 2026-12-14 · Status des Meilensteins: **M8-01 bis M8-11 umgesetzt und gemerged, manuelle Prüfung durch Kai offen**; weitere Aufgaben kommen, wenn Kai sie beschreibt
 
 ## Ziel
 
@@ -554,6 +554,11 @@ Ort: Bereich Variablen, Reiter Graph
 - Tests: `test/integration/scrollbar-tokens.test.ts` (Tokens in der CSS-Datei gleich den Konstanten, kein `scrollbar-color`), `styles/scrollbar.test.ts` (Monaco- und xterm-Themes), `test/e2e/scrollbars.spec.ts` (berechneter Stil des Pseudoelements in Hell und Dunkel, ohne Neuladen).
 - Abweichung: Die Tokens stehen in `globals.css` **und** als Konstante (Monaco und xterm können CSS-Variablen nicht für beide Themes gleichzeitig lesen); der Test hält beide gleich.
 - Screenshots (macOS, dunkel) zeigen schmale, abgerundete Griffe in den Einstellungen und im Editor.
+
+## Offene Fragen an Kai
+
+- **M8-03:** „Nur Dateien im Projekt“ (`files.autoSaveWorkspaceFilesOnly`) ist nicht gebaut, weil der Editor nur Dateien im Projektordner öffnen kann und die Option wirkungslos wäre. Soll sie entfallen (Vorschlag) oder doch kommen?
+- **M8-xx (manuell):** Alle Aufgaben tragen den Status „umgesetzt, manuelle Prüfung durch Kai offen“; die Punkte mit „(manuell)“ in den Abnahmen prüft Kai in der laufenden App.
 
 ## Nachträge
 

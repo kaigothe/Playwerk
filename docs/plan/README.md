@@ -13,7 +13,7 @@ Dieser Plan zerlegt die Roadmap in Meilensteine und Aufgaben, die Claude Code na
 | M5 · v1.0 Open-Source-Release | [M5-v1.0-open-source-release.md](M5-v1.0-open-source-release.md) | 10 |
 | M6 · v1.0 Git-Ansicht | [M6-v1.0-git-ansicht.md](M6-v1.0-git-ansicht.md) | 12 |
 | M7 · Vault-Ansicht (vor v1.0, Umfang offen) | [M7-vault-ansicht.md](M7-vault-ansicht.md) | 4 |
-| M8 · Bugs und Verbesserungen (wird gesammelt) | [M8-bugs-und-verbesserungen.md](M8-bugs-und-verbesserungen.md) | 10 |
+| M8 · Bugs und Verbesserungen (umgesetzt, Prüfung offen) | [M8-bugs-und-verbesserungen.md](M8-bugs-und-verbesserungen.md) | 11 |
 
 ## Aufbau einer Aufgabe
 
