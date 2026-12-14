@@ -247,7 +247,7 @@ Achtung: Mit Schritt 2 wäre ein Inhalt, der *nicht* in einem eigenen Scroll-Con
 - **Abweichung (ehrlich):** Der Test war vor der Korrektur **nicht rot**. M8-02 hat die Ansicht der Einstellungen schon ersetzt; in der neuen Ansicht liegt die unsichtbare Legende (`sr-only`) nur in der Kategorie Auslastung weit oben im Inhalt und lässt das Dokument bei 600 und 500 px nicht mehr wachsen. Der alte Fehler war also durch M8-02 weg; die beiden Absicherungen bleiben, damit ein künftiges Element ihn nicht zurückbringt. Die Mindestgröße des Fensters ist 900 × 600 (`window-options.ts`); darunter (Test mit 340 px Höhe, nur zum Ausprobieren) scrollt das Dokument auch im Bereich Projekt, das ist mit der Mindestgröße nicht erreichbar.
 
 ### M8-05 · Statusleiste ohne Electron-, Chrome- und Node-Versionen
-Art: Feature · Status: offen · Aufwand: S · Braucht: –
+Art: Feature · Status: umgesetzt, manuelle Prüfung durch Kai offen · Aufwand: S · Braucht: –
 Ort: Statusleiste, rechts
 
 **Gemeldet**
@@ -266,9 +266,11 @@ Ort: Statusleiste, rechts
 - Tests: `test/e2e/security.spec.ts` prüft `about-line` auf „Version“ (Zeilen ~57 und ~169); das bleibt gültig.
 
 **Abnahme**
-- [ ] Komponenten- oder E2E-Test: `about-line` enthält „Version“, aber weder „Electron“ noch „Chrome“ noch „Node“; der Tooltip enthält alle drei.
-- [ ] Vorhandene Tests in `security.spec.ts` laufen weiter.
+- [x] Komponenten- oder E2E-Test: `about-line` enthält „Version“, aber weder „Electron“ noch „Chrome“ noch „Node“; der Tooltip enthält alle drei.
+- [x] Vorhandene Tests in `security.spec.ts` laufen weiter.
 - [ ] (manuell) Statusleiste rechts zeigt nur die Version, Tooltip beim Überfahren zeigt die drei anderen.
+
+**Umsetzung:** `status-bar.tsx` zeigt rechts nur „Version x.y.z“, Electron/Chrome/Node stehen im `title`. Test: `status-bar.test.tsx`.
 
 ### M8-06 · Variablen im Hintergrund auswerten, nicht erst beim Öffnen des Bereichs
 Art: Feature · Status: offen · Aufwand: S · Braucht: –
