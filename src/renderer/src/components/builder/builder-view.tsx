@@ -33,6 +33,7 @@ import {
 import { NameDialog, type NameAction } from '@renderer/components/explorer/name-dialog'
 import { LiveYaml } from './live-yaml'
 import { Palette, type ControlKind } from './palette'
+import { PlayForm } from './play-form'
 import { RoleForm } from './role-form'
 import { TaskForm } from './task-form'
 
@@ -552,7 +553,9 @@ export function BuilderView({
   const formPanel =
     selected?.type === 'role' ? (
       <RoleForm text={text} block={selected} onValue={onRoleValue} onTags={onRoleTags} />
-    ) : selected && selected.type !== 'play' && selected.type !== 'raw' ? (
+    ) : selected?.type === 'play' ? (
+      <PlayForm text={text} block={selected} onChange={onField} />
+    ) : selected && selected.type !== 'raw' ? (
       <TaskForm text={text} block={selected} file={path} onChange={onField} />
     ) : (
       <p className="p-4 text-sm text-muted-foreground" data-testid="builder-pick">

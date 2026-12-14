@@ -25,6 +25,10 @@ export interface FormField {
   hint: string
   /** For a list: the type of its entries. */
   elements?: string | undefined
+  /** For a choice: other values may be typed, too. */
+  free?: boolean | undefined
+  /** For a text: a whole number is written as a number (`serial: 2`), anything else as text (`30%`). */
+  typed?: boolean | undefined
 }
 
 const kindOf = (type: string | undefined, choices: string[]): FieldKind => {
@@ -98,6 +102,123 @@ export const TASK_FIELDS: FormField[] = [
   word('register', 'text'),
 ]
 
+/* ---------- plays (M8-09) ---------- */
+
+export type PlayGroup = 'general' | 'access' | 'flow' | 'check' | 'vars' | 'advanced'
+export const PLAY_GROUPS: PlayGroup[] = ['general', 'access', 'flow', 'check', 'vars', 'advanced']
+
+export interface PlayField extends FormField {
+  group: PlayGroup
+}
+
+const playWord = (
+  name: string,
+  kind: FieldKind,
+  group: PlayGroup,
+  extra: {
+    choices?: string[]
+    default?: string
+    free?: boolean
+    elements?: string
+    typed?: boolean
+  } = {},
+): PlayField => ({
+  name,
+  kind,
+  group,
+  required: false,
+  choices: extra.choices ?? [],
+  aliases: [],
+  hint: '',
+  default: extra.default,
+  free: extra.free,
+  elements: extra.elements,
+  typed: extra.typed,
+})
+
+/** The keywords of a play the form offers, in groups; the defaults are only shown, never written. */
+export const PLAY_FIELDS: PlayField[] = [
+  playWord('name', 'text', 'general'),
+  playWord('hosts', 'text', 'general'),
+  playWord('become', 'bool', 'general', { default: 'false' }),
+  playWord('become_user', 'text', 'general', { default: 'root' }),
+  playWord('gather_facts', 'bool', 'general', { default: 'true' }),
+  playWord('tags', 'list', 'general'),
+  playWord('become_method', 'choice', 'access', {
+    choices: ['sudo', 'su', 'doas', 'runas'],
+    free: true,
+    default: 'sudo',
+  }),
+  playWord('remote_user', 'text', 'access'),
+  playWord('connection', 'text', 'access', { default: 'ssh' }),
+  playWord('port', 'int', 'access', { default: '22' }),
+  playWord('timeout', 'int', 'access'),
+  playWord('serial', 'text', 'flow', { typed: true }),
+  playWord('strategy', 'choice', 'flow', {
+    choices: ['linear', 'free', 'host_pinned'],
+    default: 'linear',
+  }),
+  playWord('order', 'choice', 'flow', {
+    choices: ['inventory', 'reverse_inventory', 'sorted', 'reverse_sorted', 'shuffle'],
+    default: 'inventory',
+  }),
+  playWord('max_fail_percentage', 'int', 'flow'),
+  playWord('any_errors_fatal', 'bool', 'flow', { default: 'false' }),
+  playWord('force_handlers', 'bool', 'flow', { default: 'false' }),
+  playWord('ignore_unreachable', 'bool', 'flow', { default: 'false' }),
+  playWord('throttle', 'int', 'flow'),
+  playWord('check_mode', 'bool', 'check'),
+  playWord('diff', 'bool', 'check'),
+  playWord('vars', 'dict', 'vars'),
+  playWord('vars_files', 'list', 'vars'),
+  playWord('environment', 'dict', 'advanced'),
+  playWord('module_defaults', 'dict', 'advanced'),
+  playWord('collections', 'list', 'advanced'),
+]
+
+/** The parts of a play that are its flow, not its properties. */
+export const PLAY_SECTIONS: ReadonlySet<string> = new Set([
+  'tasks',
+  'handlers',
+  'roles',
+  'pre_tasks',
+  'post_tasks',
+])
+
+export interface PlayValues {
+  /** The keys of `PLAY_FIELDS` the play has, as plain values. */
+  known: Record<string, unknown>
+  /** The other keys of the play, which the form does not know (no sections), as plain values. */
+  others: Record<string, unknown>
+}
+
+/** What a play has: its keywords from the form's list, and the others. */
+export function playValues(text: string, block: Block): PlayValues | undefined {
+  if (block.type !== 'play') return undefined
+  const document = parseDocument(text)
+  const item = document.getIn(block.path as Array<string | number>, true) as Node | undefined
+  if (!isMap(item)) return undefined
+  const names = new Set(PLAY_FIELDS.map((field) => field.name))
+  const known: Record<string, unknown> = {}
+  const others: Record<string, unknown> = {}
+  for (const pair of item.items) {
+    if (!isScalar(pair.key) || typeof pair.key.value !== 'string') continue
+    const key = pair.key.value
+    if (PLAY_SECTIONS.has(key)) continue
+    const value = (pair.value as { toJSON?: () => unknown } | null)?.toJSON?.() ?? pair.value
+    if (names.has(key)) known[key] = value
+    else others[key] = value
+  }
+  return { known, others }
+}
+
+/** Whether a value of `become` (or another switch) counts as on: true, or Jinja that may be. */
+export const isOn = (value: unknown): boolean =>
+  value === true ||
+  value === 'true' ||
+  value === 'yes' ||
+  (typeof value === 'string' && isJinja(value))
+
 export const isJinja = (value: string): boolean => /\{\{|\{%/.test(value)
 
 /** What a task has: its module, the module's parameters, and its keywords, as plain values. */
@@ -162,7 +283,12 @@ export function validateInput(field: FormField, raw: string): FieldProblem | und
   if (field.kind === 'int' && !/^[+-]?\d+$/.test(value)) return 'number'
   if (field.kind === 'float' && !/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(value))
     return 'number'
-  if (field.kind === 'choice' && field.choices.length > 0 && !field.choices.includes(value))
+  if (
+    field.kind === 'choice' &&
+    !field.free &&
+    field.choices.length > 0 &&
+    !field.choices.includes(value)
+  )
     return 'choice'
   if (field.kind === 'dict') {
     try {
@@ -211,6 +337,7 @@ export function applyField(
   if (value === '') return present ? removeKey(text, path, route) : { ok: true, text }
   const problem = validateInput(field, raw)
   if (problem && problem !== 'required') return { ok: false, reason: problem }
+  if (field.typed && /^[+-]?\d+$/.test(value)) return setValue(text, path, route, Number(value))
   if (isJinja(value) || field.kind === 'text' || field.kind === 'path' || field.kind === 'raw')
     return setValue(text, path, route, value)
   switch (field.kind) {

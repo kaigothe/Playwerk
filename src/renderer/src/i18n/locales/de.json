@@ -1665,7 +1665,57 @@
       "extractHint": "Kommt mit dem Role-Assistenten (M5-03)."
     },
     "resizePalette": "Breite der Palette ändern",
-    "resizeProperties": "Breite der Eigenschaften ändern"
+    "resizeProperties": "Breite der Eigenschaften ändern",
+    "play": {
+      "title": "Eigenschaften des Plays",
+      "group": {
+        "general": "Allgemein",
+        "access": "Rechte und Verbindung",
+        "flow": "Ablauf",
+        "check": "Prüfmodus",
+        "vars": "Variablen",
+        "advanced": "Erweitert"
+      },
+      "hits_one": "trifft {{count}} Server",
+      "hits_other": "trifft {{count}} Server",
+      "hitsNone": "trifft keinen Server im Inventar",
+      "others": "Weitere Schlüssel",
+      "othersHint": "Diese Schlüssel kennt das Formular nicht. Bearbeite sie im YAML.",
+      "varName": "Name",
+      "varValue": "Wert",
+      "varAdd": "Variable hinzufügen",
+      "varRemove": "Variable {{name}} entfernen",
+      "varNone": "Keine Variablen.",
+      "openFile": "{{path}} öffnen",
+      "hint": {
+        "name": "Wie das Play im Ablauf heißt.",
+        "hosts": "Auf welchen Servern das Play läuft: Gruppe, Server, ein Muster oder all.",
+        "become": "Mit erhöhten Rechten arbeiten (sudo).",
+        "become_user": "Als welcher Benutzer gearbeitet wird; nur mit „become“.",
+        "gather_facts": "Fakten der Server vor dem Play sammeln. Ohne Eintrag: ja.",
+        "tags": "Marken, mit denen das ganze Play ausgewählt werden kann (eine je Zeile).",
+        "become_method": "Wie die Rechte erhöht werden. Ohne Eintrag: sudo.",
+        "remote_user": "Der Benutzer, mit dem Ansible sich anmeldet.",
+        "connection": "Die Verbindungsart, zum Beispiel ssh oder local.",
+        "port": "Der Port der Verbindung. Ohne Eintrag: 22 bei ssh.",
+        "timeout": "Wie viele Sekunden auf die Verbindung gewartet wird.",
+        "serial": "Wie viele Server auf einmal bearbeitet werden: eine Zahl oder ein Anteil wie 30%.",
+        "strategy": "Wie die Tasks auf die Server verteilt werden. Ohne Eintrag: linear.",
+        "order": "In welcher Reihenfolge die Server drankommen. Ohne Eintrag: inventory.",
+        "max_fail_percentage": "Ab wie viel Prozent ausgefallener Server das Play abbricht.",
+        "any_errors_fatal": "Ein Fehler auf einem Server beendet das Play für alle.",
+        "force_handlers": "Handler auch nach einem Fehler ausführen.",
+        "ignore_unreachable": "Nicht erreichbare Server nicht als Fehler werten.",
+        "throttle": "Wie viele Server höchstens gleichzeitig arbeiten.",
+        "check_mode": "Das Play immer (oder nie) im Prüfmodus ausführen.",
+        "diff": "Änderungen als Diff anzeigen.",
+        "vars": "Variablen, die nur für dieses Play gelten.",
+        "vars_files": "Dateien mit Variablen, eine je Zeile.",
+        "environment": "Umgebungsvariablen für die Tasks, als Schlüssel: Wert.",
+        "module_defaults": "Vorgaben für Parameter von Modulen.",
+        "collections": "Collections, in denen nach Modulen gesucht wird (eine je Zeile)."
+      }
+    }
   },
   "snippets": {
     "saveTitle": "Als Snippet speichern",

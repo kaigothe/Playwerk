@@ -438,7 +438,7 @@ Ort: Bereich Baukasten › Palette, Gruppe der Roles
 - Tests: `builder-new-role.spec.ts` (Name, ungültiger Name, vorhandener Name, Assistent), `palette.test.tsx`, `actions.test.ts`.
 
 ### M8-09 · Baukasten: Eigenschaften eines Plays sehen und bearbeiten
-Art: Feature · Status: offen · Aufwand: M · Braucht: –
+Art: Feature · Status: umgesetzt, manuelle Prüfung durch Kai offen · Aufwand: M · Braucht: –
 Ort: Bereich Baukasten › Eigenschaften (rechte Spalte), wenn ein Play gewählt ist; ebenso in der schmalen Baukasten-Ansicht im Editor (Reiter Formular)
 
 **Gemeldet**
@@ -482,18 +482,25 @@ Ort: Bereich Baukasten › Eigenschaften (rechte Spalte), wenn ein Play gewählt
 - `src/renderer/src/components/builder/block-tree.tsx` (Anzeige im Ablauf)
 
 **Unteraufgaben**
-- [ ] M8-09.1 `PLAY_FIELDS` und `playValues` in `src/shared/blocks/form.ts`, mit Gruppen und Standardwerten als Hinweis.
-- [ ] M8-09.2 `PlayForm` mit Gruppen, „Weitere Schlüssel“ und Anbindung in `builder-view.tsx` (Bereich und schmale Ansicht).
-- [ ] M8-09.3 `hosts`-Feld mit Vorschlägen aus dem Inventar, Trefferzahl und Umgebungsfarbe.
-- [ ] M8-09.4 `vars` und `vars_files` als eigene Bedienelemente.
+- [x] M8-09.1 `PLAY_FIELDS` und `playValues` in `src/shared/blocks/form.ts`, mit Gruppen und Standardwerten als Hinweis.
+- [x] M8-09.2 `PlayForm` mit Gruppen, „Weitere Schlüssel“ und Anbindung in `builder-view.tsx` (Bereich und schmale Ansicht).
+- [x] M8-09.3 `hosts`-Feld mit Vorschlägen aus dem Inventar, Trefferzahl und Umgebungsfarbe.
+- [x] M8-09.4 `vars` und `vars_files` als eigene Bedienelemente.
 
 **Abnahme**
-- [ ] Unit-Test: `playValues` liest alle Felder aus `PLAY_FIELDS`; unbekannte Schlüssel landen in „weitere“, Abschnitte (`tasks` …) nicht.
-- [ ] Unit-Test: Feld setzen, ändern, leeren → YAML enthält bzw. verliert genau diesen Schlüssel; Kommentare und Reihenfolge bleiben (gegen ein Playbook mit Kommentaren).
-- [ ] Unit-Test: Standardwerte werden nie geschrieben; Jinja-Werte gelten als gültig.
-- [ ] Komponententest: `become_user` ist bei `become` aus gesperrt; eine Gruppe mit gesetztem Schlüssel ist offen.
-- [ ] E2E: Play wählen → Name ändern, `hosts` aus den Vorschlägen wählen (Trefferzahl stimmt mit dem Inventar), `become` an, `become_user: root` → Live-YAML und Ablauf zeigen es; Speichern → Datei enthält es; Rückgängig im Editor nimmt die letzte Änderung zurück.
+- [x] Unit-Test: `playValues` liest alle Felder aus `PLAY_FIELDS`; unbekannte Schlüssel landen in „weitere“, Abschnitte (`tasks` …) nicht.
+- [x] Unit-Test: Feld setzen, ändern, leeren → YAML enthält bzw. verliert genau diesen Schlüssel; Kommentare und Reihenfolge bleiben (gegen ein Playbook mit Kommentaren).
+- [x] Unit-Test: Standardwerte werden nie geschrieben; Jinja-Werte gelten als gültig.
+- [x] Komponententest: `become_user` ist bei `become` aus gesperrt; eine Gruppe mit gesetztem Schlüssel ist offen.
+- [x] E2E: Play wählen → Name ändern, `hosts` aus den Vorschlägen wählen (Trefferzahl stimmt mit dem Inventar), `become` an, `become_user: root` → Live-YAML und Ablauf zeigen es; Speichern → Datei enthält es; Rückgängig im Editor nimmt die letzte Änderung zurück.
 - [ ] (manuell) Ein echtes Playbook mit vielen Play-Schlüsseln öffnen: alles wird richtig angezeigt, nichts geht beim Speichern verloren.
+
+**Umsetzung**
+- `src/shared/blocks/form.ts`: `PLAY_FIELDS` (mit Gruppen und Standardwerten als Hinweis), `PLAY_SECTIONS`, `playValues` (bekannte Schlüssel, „weitere“, ohne Abschnitte), `isOn`; `FormField` bekam `free` (frei eingebbare Auswahl, `become_method`) und `typed` (`serial: 2` als Zahl, `30%` als Text).
+- `components/builder/form-field.tsx` (das `Field` aus dem `TaskForm`, jetzt gemeinsam; neu: `disabled`, `extra`, `suggestions`) und `play-form.tsx` (Gruppen als `<details>`, offen wenn ein Schlüssel gesetzt ist; `hosts` mit Vorschlägen aus dem Inventar, Trefferzahl und Umgebungsfarbe; `vars` gestapelt mit Hinzufügen/Entfernen; `vars_files` mit Sprung zur Datei; „Weitere Schlüssel“ nur lesend). Angebunden in `builder-view.tsx` für beide Ansichten (Bereich und schmale Ansicht), weil beide `formPanel` benutzen.
+- Geschrieben wird über `applyField` (Operationen aus `operations.ts`): Kommentare und Reihenfolge bleiben (Unit-Test mit Kommentaren), ein geleertes Feld entfernt den Schlüssel, ein Standard wird nie geschrieben.
+- `vars` wird als Mapping im Flow-Stil geschrieben (`setStructured`, wie die anderen Listen und Mappings des Formulars); bestehende Kommentare innerhalb des alten `vars`-Blocks gehen dabei verloren.
+- Tests: `form.test.ts`, `play-form.test.tsx`, `test/e2e/builder-play.spec.ts`. Das „Rückgängig im Editor“ ist nicht eigens im E2E des Plays geprüft; die gemeinsame Schreibstelle (`edit`) ist durch `builder-sync.spec.ts` abgedeckt.
 
 ### M8-10 · Scrollbars im Stil der App, unabhängig vom Betriebssystem
 Art: Feature · Status: offen · Aufwand: S · Braucht: –
