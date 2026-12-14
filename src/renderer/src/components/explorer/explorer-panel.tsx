@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   FilePlus,
@@ -13,13 +13,12 @@ import { stateForPath } from '@shared/git-state'
 import type { DragEvent } from 'react'
 import { Button } from '@renderer/components/ui/button'
 import { ResizeHandle } from '@renderer/components/ui/resize-handle'
-import { clampSize } from '@renderer/lib/clamp-size'
+import { useResizableWidth } from '@renderer/hooks/use-resizable-width'
 import { Busy } from '@renderer/components/ui/spinner'
 import { errorMessageKey } from '@renderer/lib/ipc'
 import { useEditorStore } from '@renderer/stores/editor-store'
 import { canDropInto, chosenPaths, useExplorerStore } from '@renderer/stores/explorer-store'
 import { useNavigationStore } from '@renderer/stores/navigation-store'
-import { useSettingsStore } from '@renderer/stores/settings-store'
 import { EXPLORER_WIDTH_DEFAULT, EXPLORER_WIDTH_MIN } from '@shared/project'
 import { ExplorerMenu } from './explorer-menu'
 import { NameDialog, type NameAction } from './name-dialog'
@@ -192,21 +191,12 @@ export function ExplorerPanel() {
   const reveal = useExplorerStore((state) => state.reveal)
   const [nameAction, setNameAction] = useState<NameAction>()
   const [trashPaths, setTrashPaths] = useState<string[]>()
-  const storedWidth = useSettingsStore((state) => state.settings?.explorerWidth)
-  const saveSettings = useSettingsStore((state) => state.update)
-  const [dragWidth, setDragWidth] = useState<number>()
-  const [windowWidth, setWindowWidth] = useState(window.innerWidth)
-  useEffect(() => {
-    const onResize = () => setWindowWidth(window.innerWidth)
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
-  }, [])
-  // At most half the window; a narrow window shrinks the explorer without touching the saved value.
-  const maxWidth = Math.max(EXPLORER_WIDTH_MIN, Math.floor(windowWidth / 2))
-  const width = clampSize(
-    dragWidth ?? storedWidth ?? EXPLORER_WIDTH_DEFAULT,
+  const resize = useResizableWidth(
+    'explorerWidth',
+    EXPLORER_WIDTH_DEFAULT,
     EXPLORER_WIDTH_MIN,
-    maxWidth,
+    // At most half the window; a narrow window shrinks the explorer without touching the saved value.
+    (windowWidth) => Math.floor(windowWidth / 2),
   )
 
   const parentOf = (path: string): string => path.split('/').slice(0, -1).join('/')
@@ -225,22 +215,19 @@ export function ExplorerPanel() {
   return (
     <aside
       className="relative flex shrink-0 flex-col border-r bg-card"
-      style={{ width }}
+      style={{ width: resize.width }}
       aria-label={t('explorer.title')}
       data-testid="explorer"
     >
       <ResizeHandle
-        value={width}
-        min={EXPLORER_WIDTH_MIN}
-        max={maxWidth}
-        defaultValue={EXPLORER_WIDTH_DEFAULT}
+        value={resize.width}
+        min={resize.min}
+        max={resize.max}
+        defaultValue={resize.defaultWidth}
         label={t('explorer.resize')}
         testId="explorer-resize"
-        onChange={setDragWidth}
-        onCommit={(size) => {
-          setDragWidth(size)
-          void saveSettings({ explorerWidth: size }).then(() => setDragWidth(undefined))
-        }}
+        onChange={resize.onChange}
+        onCommit={resize.onCommit}
       />
       <div className="flex items-center gap-0.5 border-b px-2 py-1.5">
         <h2 className="pw-section-label mr-auto px-1">{t('explorer.title')}</h2>

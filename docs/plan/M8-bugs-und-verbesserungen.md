@@ -316,7 +316,7 @@ Ort: Bereich Variablen; Hauptprozess (Projektmodell)
 - [ ] (manuell) Großes echtes Projekt öffnen, gleich in den Bereich Variablen wechseln: keine oder deutlich kürzere Wartezeit.
 
 ### M8-07 · Baukasten: Palette und Rollen-Vorgaben lesbar machen
-Art: Bug · Status: offen · Aufwand: M · Braucht: M8-01
+Art: Bug · Status: umgesetzt, manuelle Prüfung durch Kai offen · Aufwand: M · Braucht: M8-01
 Ort: Bereich Baukasten › Palette (linke Spalte im Arbeitsbereich) und Eigenschaften (rechte Spalte), Abschnitt „Vorgaben der Role“
 
 **Gemeldet**
@@ -358,16 +358,23 @@ Ort: Bereich Baukasten › Palette (linke Spalte im Arbeitsbereich) und Eigensch
 - Vorhandene Tests mit Test-IDs, die erhalten bleiben sollen: `test/e2e/builder-area.spec.ts`, `builder-roles.spec.ts`, `builder.spec.ts` (`palette-entry`, `palette-add-task`, `palette-add-handler`, `role-offered`, `role-offered-take`, `role-variable`, `role-new-*`).
 
 **Unteraufgaben**
-- [ ] M8-07.1 Palette: gestapelter Eintrag mit Icon-Knöpfen für alle Eintragsarten.
-- [ ] M8-07.2 Eigenschaften: „Vorgaben der Role“ und „Variablen“ gestapelt.
-- [ ] M8-07.3 Ziehgriff an Palette und Eigenschaften, Breiten speichern.
+- [x] M8-07.1 Palette: gestapelter Eintrag mit Icon-Knöpfen für alle Eintragsarten.
+- [x] M8-07.2 Eigenschaften: „Vorgaben der Role“ und „Variablen“ gestapelt.
+- [x] M8-07.3 Ziehgriff an Palette und Eigenschaften, Breiten speichern.
 
 **Abnahme**
-- [ ] E2E bei 1280 × 800 **und** 900 × 600 mit offenem Dateiexplorer: Der kurze Modulname jedes sichtbaren Palette-Eintrags ist nicht abgeschnitten (`scrollWidth <= clientWidth`); Name und Wert jeder Rollen-Vorgabe sind vollständig oder mit Tooltip lesbar, der Wert zeigt mindestens die ersten 20 Zeichen.
-- [ ] E2E: Palette breiter ziehen → nach Neustart gleiche Breite; Doppelklick auf den Rand → Standardbreite.
-- [ ] Die vorhandenen Baukasten-E2E-Tests laufen weiter (Test-IDs bleiben).
-- [ ] Tastatur: Icon-Knöpfe sind per Tab erreichbar und haben eine Beschriftung (Komponententest).
+- [x] E2E bei 1280 × 800 **und** 900 × 600 mit offenem Dateiexplorer: Der kurze Modulname jedes sichtbaren Palette-Eintrags ist nicht abgeschnitten (`scrollWidth <= clientWidth`); Name und Wert jeder Rollen-Vorgabe sind vollständig oder mit Tooltip lesbar, der Wert zeigt mindestens die ersten 20 Zeichen.
+- [x] E2E: Palette breiter ziehen → nach Neustart gleiche Breite; Doppelklick auf den Rand → Standardbreite.
+- [x] Die vorhandenen Baukasten-E2E-Tests laufen weiter (Test-IDs bleiben).
+- [x] Tastatur: Icon-Knöpfe sind per Tab erreichbar und haben eine Beschriftung (Komponententest).
 - [ ] (manuell) Screenshots vorher/nachher bei 1280 × 800 in Hell und Dunkel; lange Namen wie `nginx_ssl_certificate_path` und Werte wie `/etc/ssl/certs/example.pem` sind lesbar.
+
+**Umsetzung**
+- Palette (`palette.tsx`): gemeinsamer Eintrag `EntryShell` für Module, Rollen, Block/Handler und Snippets; Name mit Icon-Knöpfen in einer Zeile, darunter Namensraum und Beschreibung (zwei Zeilen). Neues `ui/icon-button.tsx`.
+- Eigenschaften (`role-form.tsx`): Variablen und „Vorgaben der Role“ gestapelt, Wert bis zu drei Zeilen mit Tooltip.
+- Spalten verstellbar: Ziehgriff aus M8-01 (jetzt mit `edge`, auch für linke Ränder), Hook `use-resizable-width.ts` (auch vom Dateiexplorer genutzt), verborgene Einstellungen `builderPaletteWidth` (256) und `builderPropertiesWidth` (288), Mindestbreite 200 px, der Ablauf behält mindestens 320 px (bei 900 px Fensterbreite mit offenem Dateiexplorer ist die Eigenschaftenspalte deshalb auf 200 px begrenzt).
+- Schmale Ansicht im Editor (`w-80`, Reiter): nutzt dieselben gestapelten Einträge, bekommt keinen Ziehgriff (Aufwand/Nutzen: die Breite hängt dort vom Editor-Seitenpanel ab; bei Bedarf eigene Aufgabe).
+- Tests: `test/e2e/builder-readable.spec.ts` (1280 × 800 und 900 × 600, Ziehen, Neustart, Doppelklick), `palette.test.tsx`. Vor der Umsetzung war der Lesbarkeitstest rot, aber nur, weil die neuen Strukturen (Test-IDs) fehlten, nicht wegen einer gemessenen Abschneidung; die Abschneidung selbst stammt aus Kais Meldung und den Messwerten in „Ist“.
 
 ### M8-08 · Baukasten: neue Role mit Namen direkt aus der Palette anlegen
 Art: Feature · Status: offen · Aufwand: S · Braucht: –

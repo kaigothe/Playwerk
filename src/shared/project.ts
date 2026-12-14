@@ -129,5 +129,10 @@ export const AUTO_SAVE_DELAY_MAX_MS = 60_000
 export const EXPLORER_WIDTH_DEFAULT = 248
 export const EXPLORER_WIDTH_MIN = 180
 export const EXPLORER_WIDTH_MAX = 2000
+/** The side columns of the Baukasten (M8-07). */
+export const BUILDER_PALETTE_WIDTH_DEFAULT = 256
+export const BUILDER_PROPERTIES_WIDTH_DEFAULT = 288
+export const PANEL_WIDTH_MIN = 200
+export const PANEL_WIDTH_MAX = 2000
 
 export const MAX_RECENT_PROJECTS = 10

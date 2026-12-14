@@ -79,7 +79,12 @@ describe('SettingsStore', () => {
     }
     await writeFile(file, JSON.stringify(old), 'utf8')
     const loaded = await new SettingsStore(file).load()
-    expect(loaded).toEqual({ ...old, explorerWidth: 248 })
+    expect(loaded).toEqual({
+      ...old,
+      explorerWidth: 248,
+      builderPaletteWidth: 256,
+      builderPropertiesWidth: 288,
+    })
   })
 
   it('removes an optional value when it is set to undefined', async () => {

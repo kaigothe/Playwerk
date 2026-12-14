@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Trash2 } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import type { Block } from '@shared/blocks/model'
 import { roleDetails } from '@shared/blocks/role'
 import { Button } from '@renderer/components/ui/button'
+import { IconButton } from '@renderer/components/ui/icon-button'
 import { loadRoleInfo, type RoleInfo } from '@renderer/lib/role-info'
 import { useProjectStore } from '@renderer/stores/project-store'
 
@@ -101,42 +102,46 @@ export function RoleForm({
         {details.variables.map((variable) => (
           <div
             key={variable.route.join('.')}
-            className="flex items-center gap-2"
+            className="flex flex-col gap-1"
             data-testid="role-variable"
             data-name={variable.name}
           >
-            <span className="w-28 truncate font-mono text-xs" title={variable.name}>
-              {variable.name}
-            </span>
+            <div className="flex items-center gap-1">
+              <span
+                className="min-w-0 flex-1 font-mono text-xs break-all"
+                title={variable.name}
+                data-testid="role-variable-name"
+              >
+                {variable.name}
+              </span>
+              <IconButton
+                label={t('builder.role.removeVariable', { name: variable.name })}
+                onClick={() => onValue(variable.route, '')}
+                testId="role-variable-remove"
+              >
+                <Trash2 aria-hidden />
+              </IconButton>
+            </div>
             <input
               key={`${variable.route.join('.')}-${variable.value}`}
               defaultValue={variable.value}
               aria-label={variable.name}
-              className={`${inputClass} min-w-0 flex-1`}
+              className={`${inputClass} w-full`}
               data-testid="role-variable-value"
               onBlur={(event) => {
                 if (event.target.value !== variable.value)
                   onValue(variable.route, event.target.value)
               }}
             />
-            <Button
-              size="sm"
-              variant="ghost"
-              aria-label={t('builder.role.removeVariable', { name: variable.name })}
-              onClick={() => onValue(variable.route, '')}
-              data-testid="role-variable-remove"
-            >
-              <Trash2 aria-hidden />
-            </Button>
           </div>
         ))}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-1.5">
           <input
             value={name}
             onChange={(event) => setName(event.target.value)}
             placeholder={t('builder.role.newName')}
             aria-label={t('builder.role.newName')}
-            className={`${inputClass} w-28`}
+            className={`${inputClass} w-full`}
             data-testid="role-new-name"
           />
           <input
@@ -144,12 +149,13 @@ export function RoleForm({
             onChange={(event) => setValue(event.target.value)}
             placeholder={t('builder.role.newValue')}
             aria-label={t('builder.role.newValue')}
-            className={`${inputClass} min-w-0 flex-1`}
+            className={`${inputClass} w-full`}
             data-testid="role-new-value"
           />
           <Button
             size="sm"
             variant="outline"
+            className="self-start"
             disabled={!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) || value === ''}
             onClick={() => {
               onValue([name], value)
@@ -172,22 +178,33 @@ export function RoleForm({
             {offered.slice(0, 30).map((variable) => (
               <li
                 key={variable.name}
-                className="flex items-center gap-2 text-xs"
+                className="flex flex-col gap-0.5 rounded-md border px-2 py-1.5 text-xs"
                 data-testid="role-offered"
                 data-name={variable.name}
               >
-                <span className="font-mono">{variable.name}</span>
-                <span className="min-w-0 flex-1 truncate text-muted-foreground">
+                <div className="flex items-center gap-1">
+                  <span
+                    className="min-w-0 flex-1 font-mono break-all"
+                    title={variable.name}
+                    data-testid="role-offered-name"
+                  >
+                    {variable.name}
+                  </span>
+                  <IconButton
+                    label={`${t('builder.role.take')}: ${variable.name}`}
+                    onClick={() => onValue([variable.name], variable.value)}
+                    testId="role-offered-take"
+                  >
+                    <Plus aria-hidden />
+                  </IconButton>
+                </div>
+                <span
+                  className="line-clamp-3 font-mono break-all text-muted-foreground"
+                  title={variable.value}
+                  data-testid="role-offered-value"
+                >
                   {variable.value}
                 </span>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => onValue([variable.name], variable.value)}
-                  data-testid="role-offered-take"
-                >
-                  {t('builder.role.take')}
-                </Button>
               </li>
             ))}
           </ul>
