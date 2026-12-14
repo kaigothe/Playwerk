@@ -1652,7 +1652,57 @@
       "extractHint": "Comes with the role assistant (M5-03)."
     },
     "resizePalette": "Resize the palette",
-    "resizeProperties": "Resize the properties"
+    "resizeProperties": "Resize the properties",
+    "play": {
+      "title": "Properties of the play",
+      "group": {
+        "general": "General",
+        "access": "Rights and connection",
+        "flow": "Flow",
+        "check": "Check mode",
+        "vars": "Variables",
+        "advanced": "Advanced"
+      },
+      "hits_one": "matches {{count}} server",
+      "hits_other": "matches {{count}} servers",
+      "hitsNone": "matches no server of the inventory",
+      "others": "Other keys",
+      "othersHint": "The form does not know these keys. Edit them in the YAML.",
+      "varName": "Name",
+      "varValue": "Value",
+      "varAdd": "Add variable",
+      "varRemove": "Remove variable {{name}}",
+      "varNone": "No variables.",
+      "openFile": "Open {{path}}",
+      "hint": {
+        "name": "What the play is called in the flow.",
+        "hosts": "Which servers the play runs on: a group, a server, a pattern or all.",
+        "become": "Work with raised rights (sudo).",
+        "become_user": "The user to work as; only with “become”.",
+        "gather_facts": "Collect the facts of the servers before the play. Without an entry: yes.",
+        "tags": "Tags that select the whole play (one per line).",
+        "become_method": "How the rights are raised. Without an entry: sudo.",
+        "remote_user": "The user Ansible logs in as.",
+        "connection": "The kind of connection, for example ssh or local.",
+        "port": "The port of the connection. Without an entry: 22 for ssh.",
+        "timeout": "How many seconds to wait for the connection.",
+        "serial": "How many servers are handled at once: a number or a share like 30%.",
+        "strategy": "How the tasks are spread over the servers. Without an entry: linear.",
+        "order": "In which order the servers are taken. Without an entry: inventory.",
+        "max_fail_percentage": "From what percentage of failed servers the play stops.",
+        "any_errors_fatal": "An error on one server ends the play for all.",
+        "force_handlers": "Run handlers even after a failure.",
+        "ignore_unreachable": "Do not count unreachable servers as errors.",
+        "throttle": "How many servers work at the same time at most.",
+        "check_mode": "Always (or never) run the play in check mode.",
+        "diff": "Show changes as a diff.",
+        "vars": "Variables that apply to this play only.",
+        "vars_files": "Files with variables, one per line.",
+        "environment": "Environment variables for the tasks, as key: value.",
+        "module_defaults": "Defaults for the parameters of modules.",
+        "collections": "Collections searched for modules (one per line)."
+      }
+    }
   },
   "snippets": {
     "saveTitle": "Save as snippet",
