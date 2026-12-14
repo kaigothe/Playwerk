@@ -122,13 +122,13 @@ export function StatusBar() {
       <span data-testid="status-ansible">{ansibleText}</span>
       <VaultStatus />
       <Connections />
-      <span className="ml-auto truncate" data-testid="about-line">
-        {appInfo && (
-          <>
-            {t('about.version', { version: appInfo.version })} ·{' '}
-            {t('about.versions', appInfo.versions)}
-          </>
-        )}
+      {/* Only the version of Playwerk; Electron, Chrome and Node are in the tooltip for error reports. */}
+      <span
+        className="ml-auto truncate"
+        data-testid="about-line"
+        title={appInfo ? t('about.versions', appInfo.versions) : undefined}
+      >
+        {appInfo && t('about.version', { version: appInfo.version })}
       </span>
     </footer>
   )

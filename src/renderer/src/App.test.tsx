@@ -42,7 +42,7 @@ describe('App', () => {
   it('shows version, project and Ansible version in the status bar', async () => {
     vi.spyOn(window.playwerk.project, 'current').mockResolvedValue({ ok: true, value: project })
     render(<App />)
-    expect(await screen.findByText(/Version 0\.0\.0-test · Electron 0\.0\.0-test/)).toBeVisible()
+    expect(await screen.findByText('Version 0.0.0-test')).toBeVisible()
     expect(await screen.findByText('Projekt: demo')).toBeVisible()
     expect(await screen.findByText('ansible-core 2.18.1')).toBeVisible()
   })
