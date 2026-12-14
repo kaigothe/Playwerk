@@ -39,6 +39,8 @@ describe('SettingsView', () => {
         gitAutoFetch: true,
         learnMode: false,
         explorerWidth: 248,
+        builderPaletteWidth: 256,
+        builderPropertiesWidth: 288,
         monitorLimits: {
           disk: { enabled: true, percent: 90 },
           mem: { enabled: true, percent: 90 },
@@ -85,6 +87,8 @@ describe('SettingsView', () => {
         gitAutoFetch: true,
         learnMode: false,
         explorerWidth: 248,
+        builderPaletteWidth: 256,
+        builderPropertiesWidth: 288,
         monitorLimits: {
           disk: { enabled: true, percent: 90 },
           mem: { enabled: true, percent: 90 },
@@ -125,6 +129,8 @@ describe('SettingsView', () => {
         gitAutoFetch: true,
         learnMode: false,
         explorerWidth: 248,
+        builderPaletteWidth: 256,
+        builderPropertiesWidth: 288,
         monitorLimits: {
           disk: { enabled: true, percent: 90 },
           mem: { enabled: true, percent: 90 },

@@ -21,6 +21,15 @@ import { useEditorStore } from '@renderer/stores/editor-store'
 import { useLspStore } from '@renderer/stores/lsp-store'
 import { useSnippetStore } from '@renderer/stores/snippet-store'
 import { BlockTree, type TreeActions } from './block-tree'
+import { ResizeHandle } from '@renderer/components/ui/resize-handle'
+import { useResizableWidth } from '@renderer/hooks/use-resizable-width'
+import { useSettingsStore } from '@renderer/stores/settings-store'
+import {
+  BUILDER_PALETTE_WIDTH_DEFAULT,
+  BUILDER_PROPERTIES_WIDTH_DEFAULT,
+  EXPLORER_WIDTH_DEFAULT,
+  PANEL_WIDTH_MIN,
+} from '@shared/project'
 import { LiveYaml } from './live-yaml'
 import { Palette, type ControlKind } from './palette'
 import { RoleForm } from './role-form'
@@ -350,6 +359,28 @@ export function BuilderView({
     actions.move(selected.path, target)
   }
 
+  // The two side columns of the area can be dragged wider; the flow in the middle keeps room.
+  const explorerWidth = useSettingsStore((state) => state.settings?.explorerWidth)
+  const paletteSaved = useSettingsStore((state) => state.settings?.builderPaletteWidth)
+  const propertiesSaved = useSettingsStore((state) => state.settings?.builderPropertiesWidth)
+  const room = (windowWidth: number, other: number) =>
+    windowWidth -
+    NAVIGATION_WIDTH -
+    (explorerWidth ?? EXPLORER_WIDTH_DEFAULT) -
+    other -
+    FLOW_MIN_WIDTH
+  const paletteResize = useResizableWidth(
+    'builderPaletteWidth',
+    BUILDER_PALETTE_WIDTH_DEFAULT,
+    PANEL_WIDTH_MIN,
+    (windowWidth) => room(windowWidth, propertiesSaved ?? BUILDER_PROPERTIES_WIDTH_DEFAULT),
+  )
+  const propertiesResize = useResizableWidth(
+    'builderPropertiesWidth',
+    BUILDER_PROPERTIES_WIDTH_DEFAULT,
+    PANEL_WIDTH_MIN,
+    (windowWidth) => room(windowWidth, paletteSaved ?? BUILDER_PALETTE_WIDTH_DEFAULT),
+  )
   if (!view) return null
   const text = view.text
   const hasPlays = view.blocks.some((block) => block.type === 'play')
@@ -373,6 +404,7 @@ export function BuilderView({
         layout === 'area' ? '' : stacked ? 'border-b' : 'border-r',
       )}
       aria-label={t('builder.flow')}
+      data-testid="builder-flow"
     >
       {view.error && (
         <p
@@ -524,16 +556,41 @@ export function BuilderView({
       <div className="flex min-h-0 flex-1 flex-col" data-testid="builder" data-layout="area">
         <div className="flex min-h-0 flex-1">
           <aside
-            className="flex w-64 shrink-0 flex-col overflow-auto border-r"
+            className="relative flex shrink-0 flex-col border-r"
+            style={{ width: paletteResize.width }}
             aria-label={t('builder.tab.palette')}
+            data-testid="builder-palette-column"
           >
-            {palettePanel}
+            <div className="flex min-h-0 flex-1 flex-col overflow-auto">{palettePanel}</div>
+            <ResizeHandle
+              value={paletteResize.width}
+              min={paletteResize.min}
+              max={paletteResize.max}
+              defaultValue={paletteResize.defaultWidth}
+              label={t('builder.resizePalette')}
+              testId="builder-palette-resize"
+              onChange={paletteResize.onChange}
+              onCommit={paletteResize.onCommit}
+            />
           </aside>
           {flow}
           <aside
-            className="flex w-72 shrink-0 flex-col overflow-auto border-l"
+            className="relative flex shrink-0 flex-col border-l"
+            style={{ width: propertiesResize.width }}
             aria-label={t('builder.tab.form')}
+            data-testid="builder-properties-column"
           >
+            <ResizeHandle
+              edge="left"
+              value={propertiesResize.width}
+              min={propertiesResize.min}
+              max={propertiesResize.max}
+              defaultValue={propertiesResize.defaultWidth}
+              label={t('builder.resizeProperties')}
+              testId="builder-properties-resize"
+              onChange={propertiesResize.onChange}
+              onCommit={propertiesResize.onCommit}
+            />
             <div className="min-h-0 flex-1 overflow-auto">{formPanel}</div>
             {selected && selected.type !== 'play' && selected.type !== 'raw' && (
               <div className="flex flex-col gap-2 border-t p-3">
@@ -607,6 +664,10 @@ export function BuilderView({
     </div>
   )
 }
+
+/** The width of the navigation bar, and the least the flow keeps between the columns, in pixels. */
+const NAVIGATION_WIDTH = 52
+const FLOW_MIN_WIDTH = 320
 
 /** The block at a path in a tree of blocks. */
 function findAt(blocks: Block[], path: Block['path']): Block | undefined {

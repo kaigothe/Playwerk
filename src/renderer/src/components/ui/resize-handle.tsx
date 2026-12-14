@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
+import { cn } from '@renderer/lib/utils'
 
 import { clampSize, RESIZE_KEY_STEP } from '@renderer/lib/clamp-size'
 
@@ -16,6 +17,8 @@ interface Props {
   /** Called once with the final size when the drag ends, or after a key or a double click. */
   onCommit: (size: number) => void
   testId?: string
+  /** The edge of the panel the grip sits on: dragging a left edge to the left makes the panel wider. */
+  edge?: 'right' | 'left'
 }
 
 /**
@@ -31,13 +34,15 @@ export function ResizeHandle({
   onChange,
   onCommit,
   testId,
+  edge = 'right',
 }: Props) {
   const start = useRef<{ x: number; size: number; last: number } | undefined>(undefined)
   const [active, setActive] = useState(false)
 
   const move = (event: PointerEvent<HTMLDivElement>) => {
     if (!start.current) return
-    const size = clampSize(start.current.size + event.clientX - start.current.x, min, max)
+    const delta = event.clientX - start.current.x
+    const size = clampSize(start.current.size + (edge === 'right' ? delta : -delta), min, max)
     start.current.last = size
     onChange(size)
   }
@@ -59,8 +64,11 @@ export function ResizeHandle({
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'ArrowLeft') setTo(value - RESIZE_KEY_STEP)
-    else if (event.key === 'ArrowRight') setTo(value + RESIZE_KEY_STEP)
+    // The arrow that points away from the panel makes it wider.
+    const wider = edge === 'right' ? 'ArrowRight' : 'ArrowLeft'
+    const narrower = edge === 'right' ? 'ArrowLeft' : 'ArrowRight'
+    if (event.key === narrower) setTo(value - RESIZE_KEY_STEP)
+    else if (event.key === wider) setTo(value + RESIZE_KEY_STEP)
     else if (event.key === 'Home' || event.key === 'Enter') setTo(defaultValue)
     else return
     event.preventDefault()
@@ -77,7 +85,10 @@ export function ResizeHandle({
       tabIndex={0}
       data-testid={testId}
       data-active={active || undefined}
-      className="group absolute inset-y-0 -right-1 z-10 w-2 cursor-col-resize touch-none outline-none select-none"
+      className={cn(
+        'group absolute inset-y-0 z-10 w-2 cursor-col-resize touch-none outline-none select-none',
+        edge === 'right' ? '-right-1' : '-left-1',
+      )}
       onPointerDown={(event) => {
         if (event.button !== 0) return
         event.preventDefault()

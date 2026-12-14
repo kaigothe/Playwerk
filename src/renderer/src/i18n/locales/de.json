@@ -1650,7 +1650,9 @@
       "saveSnippet": "Auswahl als Snippet speichern…",
       "extractRole": "Als eigene Role extrahieren…",
       "extractHint": "Kommt mit dem Role-Assistenten (M5-03)."
-    }
+    },
+    "resizePalette": "Breite der Palette ändern",
+    "resizeProperties": "Breite der Eigenschaften ändern"
   },
   "snippets": {
     "saveTitle": "Als Snippet speichern",

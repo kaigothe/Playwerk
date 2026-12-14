@@ -1650,7 +1650,9 @@
       "saveSnippet": "Save selection as a snippet…",
       "extractRole": "Extract as a role of its own…",
       "extractHint": "Comes with the role assistant (M5-03)."
-    }
+    },
+    "resizePalette": "Resize the palette",
+    "resizeProperties": "Resize the properties"
   },
   "snippets": {
     "saveTitle": "Save as snippet",

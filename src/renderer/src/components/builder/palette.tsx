@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Plus, Trash2 } from 'lucide-react'
+import { Bell, Plus, Trash2 } from 'lucide-react'
 import type { ModuleEntry } from '@shared/modules'
-import { Button } from '@renderer/components/ui/button'
+import { IconButton } from '@renderer/components/ui/icon-button'
 import { Busy } from '@renderer/components/ui/spinner'
 import { QUICK_MODULES, useBuilderStore } from '@renderer/stores/builder-store'
 import type { Snippet } from '@shared/snippet'
@@ -12,6 +12,57 @@ import { useProjectRoles } from '@renderer/hooks/use-project-roles'
 import { loadRoleInfo, type RoleInfo } from '@renderer/lib/role-info'
 import { useProjectStore } from '@renderer/stores/project-store'
 import { useState } from 'react'
+
+/** `ansible.builtin.copy` → the short name `copy` and the namespace `ansible.builtin`. */
+function splitName(name: string): { short: string; namespace: string } {
+  const cut = name.lastIndexOf('.')
+  return cut < 0
+    ? { short: name, namespace: '' }
+    : { short: name.slice(cut + 1), namespace: name.slice(0, cut) }
+}
+
+/**
+ * One entry of the palette, stacked so that the name has the whole width: the name with the
+ * actions as small icons beside it, then what is below it (namespace, description) on the lines under.
+ */
+function EntryShell({
+  title,
+  className,
+  testId,
+  attributes,
+  draggable,
+  onDragStart,
+  name,
+  actions,
+  children,
+}: {
+  title?: string
+  className: string
+  testId: string
+  attributes?: Record<string, string>
+  draggable?: boolean
+  onDragStart?: (event: React.DragEvent) => void
+  name: React.ReactNode
+  actions: React.ReactNode
+  children?: React.ReactNode
+}) {
+  return (
+    <li
+      draggable={draggable}
+      onDragStart={onDragStart}
+      title={title}
+      className={`flex flex-col gap-0.5 rounded-md border px-2 py-1.5 text-sm ${className}`}
+      data-testid={testId}
+      {...attributes}
+    >
+      <div className="flex items-center gap-1">
+        <div className="min-w-0 flex-1">{name}</div>
+        {actions}
+      </div>
+      {children}
+    </li>
+  )
+}
 
 function Entry({
   name,
@@ -23,41 +74,56 @@ function Entry({
   onAdd: (name: string, as: 'task' | 'handler') => void
 }) {
   const { t } = useTranslation()
+  const { short, namespace } = splitName(name)
   return (
-    <li
+    <EntryShell
+      title={name}
+      className=""
+      testId="palette-entry"
+      attributes={{ 'data-module': name }}
       draggable
       onDragStart={(event) => {
         event.dataTransfer.setData(MODULE_MIME, name)
         event.dataTransfer.effectAllowed = 'copy'
       }}
-      className="flex items-center gap-2 rounded-md border px-2 py-1.5 text-sm"
-      data-testid="palette-entry"
-      data-module={name}
+      name={
+        <p className="truncate font-mono text-xs" data-testid="palette-entry-name">
+          {short}
+        </p>
+      }
+      actions={
+        <>
+          <IconButton
+            label={t('builder.addTask', { name })}
+            onClick={() => onAdd(name, 'task')}
+            testId="palette-add-task"
+          >
+            <Plus aria-hidden />
+          </IconButton>
+          <IconButton
+            label={t('builder.addHandler', { name })}
+            onClick={() => onAdd(name, 'handler')}
+            testId="palette-add-handler"
+          >
+            <Bell aria-hidden />
+          </IconButton>
+        </>
+      }
     >
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-mono text-xs">{name}</p>
-        {description && <p className="truncate text-xs text-muted-foreground">{description}</p>}
-      </div>
-      <Button
-        size="sm"
-        variant="outline"
-        onClick={() => onAdd(name, 'task')}
-        aria-label={t('builder.addTask', { name })}
-        data-testid="palette-add-task"
-      >
-        <Plus aria-hidden />
-        {t('builder.task')}
-      </Button>
-      <Button
-        size="sm"
-        variant="ghost"
-        onClick={() => onAdd(name, 'handler')}
-        aria-label={t('builder.addHandler', { name })}
-        data-testid="palette-add-handler"
-      >
-        {t('builder.handler')}
-      </Button>
-    </li>
+      {namespace && (
+        <p
+          className="truncate text-[11px] text-muted-foreground"
+          data-testid="palette-entry-namespace"
+        >
+          {namespace}
+        </p>
+      )}
+      {description && (
+        <p className="line-clamp-2 text-xs text-muted-foreground" title={description}>
+          {description}
+        </p>
+      )}
+    </EntryShell>
   )
 }
 
@@ -75,35 +141,33 @@ function RoleEntry({ name, onAdd }: { name: string; onAdd: (name: string) => voi
     }
   }, [project, name])
   return (
-    <li
+    <EntryShell
+      title={name}
+      className="border-teal-600/60"
+      testId="role-entry"
+      attributes={{ 'data-role': name }}
       draggable
       onDragStart={(event) => {
         event.dataTransfer.setData(ROLE_MIME, name)
         event.dataTransfer.effectAllowed = 'copy'
       }}
-      className="flex items-center gap-2 rounded-md border border-teal-600/60 px-2 py-1.5 text-sm"
-      data-testid="role-entry"
-      data-role={name}
+      name={<p className="truncate">{name}</p>}
+      actions={
+        <IconButton
+          label={t('builder.role.addNamed', { name })}
+          onClick={() => onAdd(name)}
+          testId="role-add"
+        >
+          <Plus aria-hidden />
+        </IconButton>
+      }
     >
-      <div className="min-w-0 flex-1">
-        <p className="truncate">{name}</p>
-        {info && (
-          <p className="truncate text-xs text-muted-foreground">
-            {t('builder.role.holds', { tasks: info.tasks, handlers: info.handlers })}
-          </p>
-        )}
-      </div>
-      <Button
-        size="sm"
-        variant="outline"
-        onClick={() => onAdd(name)}
-        aria-label={t('builder.role.addNamed', { name })}
-        data-testid="role-add"
-      >
-        <Plus aria-hidden />
-        {t('builder.role.add')}
-      </Button>
-    </li>
+      {info && (
+        <p className="truncate text-xs text-muted-foreground">
+          {t('builder.role.holds', { tasks: info.tasks, handlers: info.handlers })}
+        </p>
+      )}
+    </EntryShell>
   )
 }
 
@@ -113,74 +177,72 @@ const CONTROLS: ControlKind[] = ['block', 'block-rescue', 'handler']
 /** Control flow: a block (with an error branch), and a handler for `notify`; put in by click. */
 function ControlEntry({ kind, onAdd }: { kind: ControlKind; onAdd: (kind: ControlKind) => void }) {
   const { t } = useTranslation()
+  const hint = t(`builder.control.${kind}Hint`)
   return (
-    <li
-      className="flex items-center gap-2 rounded-md border border-l-2 border-l-amber-500 px-2 py-1.5 text-sm"
-      data-testid="control-entry"
-      data-control={kind}
+    <EntryShell
+      className="border-l-2 border-l-amber-500"
+      testId="control-entry"
+      attributes={{ 'data-control': kind }}
+      name={<p className="truncate">{t(`builder.control.${kind}`)}</p>}
+      actions={
+        <IconButton
+          label={t('builder.control.addNamed', { name: t(`builder.control.${kind}`) })}
+          onClick={() => onAdd(kind)}
+          testId="control-add"
+        >
+          <Plus aria-hidden />
+        </IconButton>
+      }
     >
-      <div className="min-w-0 flex-1">
-        <p className="truncate">{t(`builder.control.${kind}`)}</p>
-        <p className="truncate text-xs text-muted-foreground">{t(`builder.control.${kind}Hint`)}</p>
-      </div>
-      <Button
-        size="sm"
-        variant="outline"
-        onClick={() => onAdd(kind)}
-        aria-label={t('builder.control.addNamed', { name: t(`builder.control.${kind}`) })}
-        data-testid="control-add"
-      >
-        <Plus aria-hidden />
-        {t('builder.control.add')}
-      </Button>
-    </li>
+      <p className="line-clamp-2 text-xs text-muted-foreground" title={hint}>
+        {hint}
+      </p>
+    </EntryShell>
   )
 }
 
 function SnippetEntry({ snippet, onAdd }: { snippet: Snippet; onAdd: (snippet: Snippet) => void }) {
   const { t } = useTranslation()
   const remove = useSnippetStore((state) => state.remove)
+  const detail = `${t(snippet.scope === 'team' ? 'snippets.team' : 'snippets.personal')}${snippet.description ? ` · ${snippet.description}` : ''}`
   return (
-    <li
+    <EntryShell
+      title={snippet.name}
+      className="border-dashed"
+      testId="snippet-entry"
+      attributes={{ 'data-snippet': snippet.id }}
       draggable
       onDragStart={(event) => {
         event.dataTransfer.setData(SNIPPET_MIME, snippet.id)
         event.dataTransfer.effectAllowed = 'copy'
       }}
-      className="flex items-center gap-2 rounded-md border border-dashed px-2 py-1.5 text-sm"
-      data-testid="snippet-entry"
-      data-snippet={snippet.id}
+      name={<p className="truncate text-sm">{snippet.name}</p>}
+      actions={
+        <>
+          <IconButton
+            label={t('snippets.insertNamed', { name: snippet.name })}
+            onClick={() => onAdd(snippet)}
+            testId="snippet-insert"
+          >
+            <Plus aria-hidden />
+          </IconButton>
+          <IconButton
+            label={t('snippets.delete', { name: snippet.name })}
+            onClick={() => {
+              if (window.confirm(t('snippets.deleteConfirm', { name: snippet.name })))
+                void remove(snippet.id)
+            }}
+            testId="snippet-delete"
+          >
+            <Trash2 aria-hidden />
+          </IconButton>
+        </>
+      }
     >
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm">{snippet.name}</p>
-        <p className="truncate text-xs text-muted-foreground">
-          {t(snippet.scope === 'team' ? 'snippets.team' : 'snippets.personal')}
-          {snippet.description && ` · ${snippet.description}`}
-        </p>
-      </div>
-      <Button
-        size="sm"
-        variant="outline"
-        onClick={() => onAdd(snippet)}
-        aria-label={t('snippets.insertNamed', { name: snippet.name })}
-        data-testid="snippet-insert"
-      >
-        <Plus aria-hidden />
-        {t('snippets.insert')}
-      </Button>
-      <Button
-        size="sm"
-        variant="ghost"
-        aria-label={t('snippets.delete', { name: snippet.name })}
-        onClick={() => {
-          if (window.confirm(t('snippets.deleteConfirm', { name: snippet.name })))
-            void remove(snippet.id)
-        }}
-        data-testid="snippet-delete"
-      >
-        <Trash2 aria-hidden />
-      </Button>
-    </li>
+      <p className="line-clamp-2 text-xs text-muted-foreground" title={detail}>
+        {detail}
+      </p>
+    </EntryShell>
   )
 }
 

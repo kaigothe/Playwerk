@@ -55,6 +55,8 @@ describe('the settings registry', () => {
       gitAutoFetch: true,
       aiSearch: true,
       explorerWidth: 248,
+      builderPaletteWidth: 256,
+      builderPropertiesWidth: 288,
     })
   })
 
