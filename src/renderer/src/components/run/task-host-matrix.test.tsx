@@ -72,6 +72,28 @@ describe('TaskHostMatrix', () => {
     expect(screen.getByTestId('matrix-count-ok')).toHaveTextContent('0')
   })
 
+  it('puts a play that Ansible repeats per batch (serial) into the same rows', () => {
+    const batch = (host: string): TaskView[] => [
+      task(`a-${host}`, 'Facts', [result(host, 'ok')]),
+      task(`b-${host}`, 'Restart', [result(host, 'changed')]),
+    ]
+    const serial = {
+      ...run('check', []),
+      plays: [
+        { name: 'Server', tasks: batch('web01') },
+        { name: 'Server', tasks: batch('web02') },
+      ],
+    } as unknown as RunState
+    render(<TaskHostMatrix run={serial} />)
+    expect(screen.getAllByRole('rowheader').map((cell) => cell.textContent)).toEqual([
+      'Facts',
+      'Restart',
+    ])
+    expect(
+      screen.getAllByRole('cell').filter((cell) => cell.dataset['cell'] === 'none'),
+    ).toHaveLength(0)
+  })
+
   it('shows nothing before the first task', () => {
     const { container } = render(<TaskHostMatrix run={run('check', [])} />)
     expect(container).toBeEmptyDOMElement()
