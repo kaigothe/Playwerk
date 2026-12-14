@@ -30,6 +30,7 @@ import {
   EXPLORER_WIDTH_DEFAULT,
   PANEL_WIDTH_MIN,
 } from '@shared/project'
+import { NameDialog, type NameAction } from '@renderer/components/explorer/name-dialog'
 import { LiveYaml } from './live-yaml'
 import { Palette, type ControlKind } from './palette'
 import { RoleForm } from './role-form'
@@ -245,6 +246,13 @@ export function BuilderView({
     return play
       ? { parent: play.path, section: 'roles', index: Number.MAX_SAFE_INTEGER }
       : undefined
+  }
+  /** A new role: asked for in the dialog of the explorer, then put into the play like any other. */
+  const [roleDialog, setRoleDialog] = useState<NameAction>()
+  const onRoleCreated = (name: string) => {
+    const target = roleTarget(view?.blocks ?? [])
+    if (!target) setMessage(t('builder.role.createdNoPlay', { name }))
+    else void insertRole(name, target)
   }
   const addRole = (name: string) => {
     const target = roleTarget(view?.blocks ?? [])
@@ -530,6 +538,7 @@ export function BuilderView({
       onAddSnippet={addSnippet}
       onAddRole={addRole}
       onAddControl={addControl}
+      onNewRole={() => setRoleDialog({ type: 'role', dir: 'roles' })}
     />
   )
   const onRoleValue = (route: string[], raw: string) => {
@@ -550,6 +559,15 @@ export function BuilderView({
         {selected?.type === 'raw' ? t('builder.rawHint') : t('builder.pick')}
       </p>
     )
+
+  const roleNameDialog = (
+    <NameDialog
+      action={roleDialog}
+      onClose={() => setRoleDialog(undefined)}
+      onRoleCreated={onRoleCreated}
+      onAssistant={() => setRoleDialog({ type: 'assistant' })}
+    />
+  )
 
   if (layout === 'area') {
     return (
@@ -621,6 +639,7 @@ export function BuilderView({
           invalid={view.error !== undefined}
           findings={list.length}
         />
+        {roleNameDialog}
       </div>
     )
   }
@@ -661,6 +680,7 @@ export function BuilderView({
           {side === 'form' && formPanel}
         </div>
       </aside>
+      {roleNameDialog}
     </div>
   )
 }

@@ -252,11 +252,14 @@ export function Palette({
   onAddSnippet,
   onAddRole,
   onAddControl,
+  onNewRole,
 }: {
   onAdd: (name: string, as: 'task' | 'handler') => void
   onAddSnippet: (snippet: Snippet) => void
   onAddRole: (name: string) => void
   onAddControl: (kind: ControlKind) => void
+  /** Asks for the name of a new role, makes it and puts it into the play. */
+  onNewRole: () => void
 }) {
   const { t } = useTranslation()
   const roles = useProjectRoles()
@@ -294,6 +297,20 @@ export function Palette({
       <ul className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-auto">
         {needle === '' &&
           CONTROLS.map((kind) => <ControlEntry key={kind} kind={kind} onAdd={onAddControl} />)}
+        {needle === '' && (
+          <li data-testid="role-new-entry">
+            <button
+              type="button"
+              onClick={onNewRole}
+              title={t('builder.role.newHint')}
+              className="flex w-full items-center gap-1.5 rounded-md border border-dashed border-teal-600/60 px-2 py-1.5 text-left text-sm outline-none hover:bg-accent/50 focus-visible:ring-[2px] focus-visible:ring-ring/60"
+              data-testid="role-new"
+            >
+              <Plus className="size-4 shrink-0" aria-hidden />
+              {t('builder.role.new')}
+            </button>
+          </li>
+        )}
         {roles
           .filter((role) => needle === '' || role.toLowerCase().includes(needle))
           .map((role) => (

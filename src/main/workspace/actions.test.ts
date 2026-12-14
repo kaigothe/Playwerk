@@ -195,6 +195,13 @@ describe('createRole', () => {
     expect(await exists(join(root, 'collections/x/roles/db/tasks/main.yml'))).toBe(true)
   })
 
+  it('makes the folder roles itself when the project has none', async () => {
+    const bare = join(base, 'bare')
+    await mkdir(bare)
+    await createRole(bare, 'roles', 'web')
+    expect(await exists(join(bare, 'roles/web/tasks/main.yml'))).toBe(true)
+  })
+
   it('refuses a name that is no role name, an existing role, and a folder not named roles', async () => {
     for (const name of ['Web', 'a-b', 'a b', '1abc', '', '../x', 'a/b'])
       await expect(createRole(root, 'roles', name)).rejects.toMatchObject({ reason: 'invalid' })

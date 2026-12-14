@@ -32,7 +32,14 @@ const input =
   'h-9 rounded-md border bg-background px-3 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50'
 
 /** The role assistant (M5-03): a few answers, a preview of every file, then the role is created. */
-export function RoleAssistantForm({ onClose }: { onClose: () => void }) {
+export function RoleAssistantForm({
+  onClose,
+  onCreated,
+}: {
+  onClose: () => void
+  /** Called with the name of the new role. */
+  onCreated?: (name: string) => void
+}) {
   const { t, i18n } = useTranslation()
   const [request, setRequest] = useState<RoleRequest>({
     name: '',
@@ -103,6 +110,7 @@ export function RoleAssistantForm({ onClose }: { onClose: () => void }) {
       // Show the new role: its folder open, the role chosen.
       if (!useExplorerStore.getState().expanded['roles']) await store.toggle('roles')
       store.select(`roles/${request.name}`)
+      onCreated?.(request.name)
       onClose()
     } catch (failure) {
       setError(t(errorMessageKey(failure instanceof IpcCallError ? failure.code : 'internal')))

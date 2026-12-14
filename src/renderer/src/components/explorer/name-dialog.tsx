@@ -25,9 +25,15 @@ export type NameAction =
 export function NameDialog({
   action,
   onClose,
+  onRoleCreated,
+  onAssistant,
 }: {
   action: NameAction | undefined
   onClose: () => void
+  /** Called with the name of a role the dialog (or the assistant) has made. */
+  onRoleCreated?: (name: string) => void
+  /** When given, a role dialog offers the way over to the assistant. */
+  onAssistant?: () => void
 }) {
   // An error of this dialog is not kept in the tree after it was closed.
   const close = () => {
@@ -36,31 +42,34 @@ export function NameDialog({
   }
   return (
     <Dialog open={action !== undefined} onOpenChange={(open) => !open && close()}>
-      {action?.type === 'assistant' && <RoleAssistantForm onClose={close} />}
+      {action?.type === 'assistant' && (
+        <RoleAssistantForm onClose={close} {...(onRoleCreated && { onCreated: onRoleCreated })} />
+      )}
       {action && action.type !== 'assistant' && (
-        <NameForm key={JSON.stringify(action)} action={action} onClose={close} />
+        <NameForm
+          key={JSON.stringify(action)}
+          action={action}
+          onClose={close}
+          {...(onRoleCreated && { onRoleCreated })}
+          {...(onAssistant && { onAssistant })}
+        />
       )}
     </Dialog>
   )
 }
 
-function NameForm({
-  action,
-  onClose,
-}: {
+interface FormProps {
   action: Exclude<NameAction, { type: 'assistant' }>
   onClose: () => void
-}) {
-  return <NameFormInner action={action} onClose={onClose} />
+  onRoleCreated?: (name: string) => void
+  onAssistant?: () => void
 }
 
-function NameFormInner({
-  action,
-  onClose,
-}: {
-  action: Exclude<NameAction, { type: 'assistant' }>
-  onClose: () => void
-}) {
+function NameForm(props: FormProps) {
+  return <NameFormInner {...props} />
+}
+
+function NameFormInner({ action, onClose, onRoleCreated, onAssistant }: FormProps) {
   const { t } = useTranslation()
   const create = useExplorerStore((state) => state.create)
   const rename = useExplorerStore((state) => state.rename)
@@ -96,7 +105,10 @@ function NameFormInner({
           ? await createRole(action.dir, leaf)
           : await rename(action.path, join(parentOf(action.path), leaf))
     setBusy(false)
-    if (ok) onClose()
+    if (ok) {
+      if (action.type === 'role') onRoleCreated?.(leaf)
+      onClose()
+    }
   }
 
   const roleInvalid = action.type === 'role' && name.trim() !== '' && !validRoleName(name.trim())
@@ -150,6 +162,17 @@ function NameFormInner({
           )}
         </div>
         <DialogFooter>
+          {action.type === 'role' && onAssistant && (
+            <Button
+              type="button"
+              variant="outline"
+              className="mr-auto"
+              onClick={onAssistant}
+              data-testid="role-with-assistant"
+            >
+              {t('explorer.dialog.withAssistant')}
+            </Button>
+          )}
           <Button type="button" variant="ghost" onClick={onClose}>
             {t('explorer.dialog.cancel')}
           </Button>

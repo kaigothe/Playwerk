@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import i18n from '@renderer/i18n'
 import { Palette } from './palette'
@@ -11,14 +11,21 @@ describe('Palette', () => {
 
   function setup() {
     const onAdd = vi.fn()
+    const onNewRole = vi.fn()
     const { container } = render(
-      <Palette onAdd={onAdd} onAddSnippet={vi.fn()} onAddRole={vi.fn()} onAddControl={vi.fn()} />,
+      <Palette
+        onAdd={onAdd}
+        onAddSnippet={vi.fn()}
+        onAddRole={vi.fn()}
+        onAddControl={vi.fn()}
+        onNewRole={onNewRole}
+      />,
     )
     const copy = () =>
       container.querySelector<HTMLElement>(
         '[data-testid="palette-entry"][data-module="ansible.builtin.copy"]',
       )!
-    return { onAdd, copy }
+    return { onAdd, copy, onNewRole }
   }
 
   it('shows the short name with the namespace below, and the full name as tooltip', () => {
@@ -49,5 +56,13 @@ describe('Palette', () => {
     expect(document.activeElement).toBe(buttons[1])
     await user.keyboard(' ')
     expect(onAdd).toHaveBeenLastCalledWith('ansible.builtin.copy', 'handler')
+  })
+
+  it('offers a new role above the existing ones, as a button with a text', async () => {
+    const { onNewRole } = setup()
+    const button = screen.getByTestId('role-new')
+    expect(button).toHaveTextContent('Neue Role …')
+    await userEvent.setup().click(button)
+    expect(onNewRole).toHaveBeenCalledOnce()
   })
 })

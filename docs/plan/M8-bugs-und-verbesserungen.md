@@ -377,7 +377,7 @@ Ort: Bereich Baukasten › Palette (linke Spalte im Arbeitsbereich) und Eigensch
 - Tests: `test/e2e/builder-readable.spec.ts` (1280 × 800 und 900 × 600, Ziehen, Neustart, Doppelklick), `palette.test.tsx`. Vor der Umsetzung war der Lesbarkeitstest rot, aber nur, weil die neuen Strukturen (Test-IDs) fehlten, nicht wegen einer gemessenen Abschneidung; die Abschneidung selbst stammt aus Kais Meldung und den Messwerten in „Ist“.
 
 ### M8-08 · Baukasten: neue Role mit Namen direkt aus der Palette anlegen
-Art: Feature · Status: offen · Aufwand: S · Braucht: –
+Art: Feature · Status: umgesetzt, manuelle Prüfung durch Kai offen · Aufwand: S · Braucht: –
 Ort: Bereich Baukasten › Palette, Gruppe der Roles
 
 **Gemeldet**
@@ -406,11 +406,19 @@ Ort: Bereich Baukasten › Palette, Gruppe der Roles
 - Texte `builder.role.*` in `de.json`/`en.json`
 
 **Abnahme**
-- [ ] E2E: Bereich Baukasten, Play gewählt → „Neue Role …“ → Name `webserver` eingeben → `roles/webserver/` existiert, `- role: webserver` steht im Play, die Role ist ausgewählt und in der Palette gelistet.
-- [ ] E2E: ungültiger Name (z. B. mit Leerzeichen) → Hinweis, „Anlegen“ gesperrt; vorhandener Name → Fehlermeldung, nichts überschrieben.
-- [ ] E2E: Weg über den Assistenten aus dem Baukasten heraus funktioniert ebenso.
-- [ ] Vorhandene Tests in `builder-roles.spec.ts` laufen weiter (`role-add` bleibt als Test-ID).
+- [x] E2E: Bereich Baukasten, Play gewählt → „Neue Role …“ → Name `webserver` eingeben → `roles/webserver/` existiert, `- role: webserver` steht im Play, die Role ist ausgewählt und in der Palette gelistet.
+- [x] E2E: ungültiger Name (z. B. mit Leerzeichen) → Hinweis, „Anlegen“ gesperrt; vorhandener Name → Fehlermeldung, nichts überschrieben.
+- [x] E2E: Weg über den Assistenten aus dem Baukasten heraus funktioniert ebenso.
+- [x] Vorhandene Tests in `builder-roles.spec.ts` laufen weiter (`role-add` bleibt als Test-ID).
 - [ ] (manuell) Unterschied zwischen „Neue Role …“ und „Einfügen“ ist ohne Erklärung klar.
+
+**Umsetzung**
+- Palette: Eintrag „Neue Role …“ (`role-new`) über den vorhandenen Roles. Er öffnet den vorhandenen Namensdialog des Explorers (`NameDialog`, Typ `role`) mit dem neuen Knopf „Mit Assistent …“, der zum Assistenten wechselt. `NameDialog` und `RoleAssistantForm` melden die angelegte Role über `onRoleCreated`/`onCreated`; der Baukasten fügt sie in den Play ein (`insertRole`), sie ist danach ausgewählt.
+- Der Knopf an vorhandenen Roles ist seit M8-07 ein Icon-Knopf mit Tooltip „Role nginx einfügen“ (`builder.role.addNamed`); ein eigenes Wort „Einfügen“ ist dadurch nicht mehr nötig.
+- `useProjectRoles` liest die Liste neu, wenn sich der Dateibaum ändert; die neue Role steht sofort in der Palette.
+- `createRole` (Hauptprozess) legt den obersten Ordner `roles` an, wenn er fehlt; für andere Ordner bleibt es bei „nicht gefunden“.
+- Ohne Play: die Role wird angelegt, ein Hinweis (`builder.role.createdNoPlay`) sagt, dass sie in der Palette bereitsteht. Dieser Fall ist nur durch Lesen des Codes belegt, nicht durch einen E2E-Test (im Baukasten ohne Play gibt es keinen Weg, die Palette zu zeigen, ohne vorher ein Play anzulegen).
+- Tests: `builder-new-role.spec.ts` (Name, ungültiger Name, vorhandener Name, Assistent), `palette.test.tsx`, `actions.test.ts`.
 
 ### M8-09 · Baukasten: Eigenschaften eines Plays sehen und bearbeiten
 Art: Feature · Status: offen · Aufwand: M · Braucht: –
