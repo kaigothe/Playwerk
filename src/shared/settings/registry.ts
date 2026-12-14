@@ -16,6 +16,10 @@ import {
   themes,
 } from '../project'
 
+// The window shows these settings too, and its content security policy forbids eval: without this,
+// zod tries to compile its checks on the first schema and the browser reports a violation.
+z.config({ jitless: true })
+
 /*
  * Every setting of the app is described once, here (M8-02). From this list come the type of the
  * settings, the defaults, the checks of the saved file and of every change, and the settings
