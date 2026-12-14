@@ -31,7 +31,9 @@ test('choose a category, change a setting, search across categories, reset; the 
     await page.getByTestId('settings-search').fill('remote abrufen')
     await expect(page.getByTestId('settings-category-git')).toContainText('1')
     await expect(page.getByTestId('settings-category-terminal')).toHaveCount(0)
-    await page.getByTestId('settings-git-auto-fetch').uncheck()
+    // The box follows the saved setting, so it changes after the answer of the main process.
+    await page.getByTestId('settings-git-auto-fetch').click()
+    await expect(page.getByTestId('settings-git-auto-fetch')).not.toBeChecked()
     await expect(page.getByTestId('setting-modified-gitAutoFetch')).toBeVisible()
     await page.getByTestId('settings-search').fill('qqqq')
     await expect(page.getByTestId('settings-empty')).toBeVisible()
