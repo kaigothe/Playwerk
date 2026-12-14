@@ -296,7 +296,7 @@ export function SettingsPage({ defs, categories, values, onChange, components }:
           })}
         </nav>
         <div
-          className="flex min-w-0 flex-1 flex-col gap-8 overflow-auto pr-2"
+          className="relative flex min-w-0 flex-1 flex-col gap-8 overflow-auto pr-2"
           data-testid="settings-content"
         >
           {searching && matches.length === 0 && (

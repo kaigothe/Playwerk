@@ -202,7 +202,7 @@ Ort: Bereich Einstellungen, Kategorie Editor; Bereich Editor (Verhalten)
 - [ ] (manuell) Vergleich mit VS Code (Einstellungen, Suche nach „auto save“).
 
 ### M8-04 · Im Bereich Einstellungen scrollt das ganze Fenster mit
-Art: Bug · Status: offen · Aufwand: S · Braucht: –
+Art: Bug · Status: umgesetzt, manuelle Prüfung durch Kai offen · Aufwand: S · Braucht: –
 Ort: Bereich Einstellungen; betrifft das ganze Fenster (Kopfleiste, Navigationsleiste, Statusleiste)
 
 **Gemeldet**
@@ -235,11 +235,16 @@ Der Inhalt der Einstellungen selbst scrollt richtig in seinem eigenen Container 
 Achtung: Mit Schritt 2 wäre ein Inhalt, der *nicht* in einem eigenen Scroll-Container steckt, abgeschnitten statt scrollbar. Der Test unten prüft deshalb jeden Bereich darauf, dass sein Inhalt noch erreichbar ist.
 
 **Abnahme**
-- [ ] E2E (rot vor der Korrektur): Projekt offen, Fenster 900 × 600 und 900 × 500; für **jeden** Bereich der Navigationsleiste gilt `document.scrollingElement.scrollHeight === clientHeight`, und nach einem Mausrad-Scroll über dem Arbeitsbereich stehen Kopfleiste und Navigationsleiste an ihrer Stelle (`top` unverändert).
-- [ ] E2E: Im Bereich Einstellungen ist der letzte Abschnitt (Ansible-Umgebung) durch Scrollen des Arbeitsbereichs erreichbar.
+- [x] E2E (rot vor der Korrektur): Projekt offen, Fenster 900 × 600 und 900 × 500; für **jeden** Bereich der Navigationsleiste gilt `document.scrollingElement.scrollHeight === clientHeight`, und nach einem Mausrad-Scroll über dem Arbeitsbereich stehen Kopfleiste und Navigationsleiste an ihrer Stelle (`top` unverändert).
+- [x] E2E: Im Bereich Einstellungen ist der letzte Abschnitt (Ansible-Umgebung) durch Scrollen des Arbeitsbereichs erreichbar.
 - [ ] (manuell) Fenster auf die kleinste Größe ziehen und alle Bereiche durchklicken: nichts verschwindet, jeder Inhalt ist erreichbar; in Hell und Dunkel.
 
 **Hinweis zu M8-02:** M8-02 ersetzt die Einstellungs-Ansicht. Dieser Bug wird trotzdem vorher und für sich behoben (kleiner PR); Schritt 2 und der E2E-Test schützen dann auch die neue Ansicht.
+
+**Umsetzung**
+- `html` und `body` sind `overflow: hidden` (`globals.css`); der scrollende Inhalt der Einstellungen ist `relative`.
+- E2E `test/e2e/window-scroll.spec.ts`: jeder Bereich bei 900 × 600 und 900 × 500, Dokument nie höher als das Fenster, Navigationsleiste bewegt sich beim Mausrad nicht; Einstellungen: letzter Abschnitt erreichbar.
+- **Abweichung (ehrlich):** Der Test war vor der Korrektur **nicht rot**. M8-02 hat die Ansicht der Einstellungen schon ersetzt; in der neuen Ansicht liegt die unsichtbare Legende (`sr-only`) nur in der Kategorie Auslastung weit oben im Inhalt und lässt das Dokument bei 600 und 500 px nicht mehr wachsen. Der alte Fehler war also durch M8-02 weg; die beiden Absicherungen bleiben, damit ein künftiges Element ihn nicht zurückbringt. Die Mindestgröße des Fensters ist 900 × 600 (`window-options.ts`); darunter (Test mit 340 px Höhe, nur zum Ausprobieren) scrollt das Dokument auch im Bereich Projekt, das ist mit der Mindestgröße nicht erreichbar.
 
 ### M8-05 · Statusleiste ohne Electron-, Chrome- und Node-Versionen
 Art: Feature · Status: offen · Aufwand: S · Braucht: –
