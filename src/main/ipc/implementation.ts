@@ -550,7 +550,10 @@ async function filesCall<T>(call: () => Promise<T>): Promise<T> {
 /** Opens a folder as the project; a path that is no folder becomes an IPC error. */
 async function openProject(path: string) {
   try {
-    return await (await getProjects()).openPath(path)
+    const project = await (await getProjects()).openPath(path)
+    // The variables are read in the background, so that the area is ready when it is opened.
+    modelService.prewarm(project.path)
+    return project
   } catch (error) {
     if (error instanceof ProjectPathError) {
       throw new IpcFailure(
@@ -621,7 +624,11 @@ export const ipcImplementation: IpcImplementation = {
   },
 
   project: {
-    current: async () => (await getProjects()).current(),
+    current: async () => {
+      const project = await (await getProjects()).current()
+      if (project) modelService.prewarm(project.path)
+      return project
+    },
     open: async () => {
       const window = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0]
       const options = { properties: ['openDirectory' as const] }
@@ -665,7 +672,11 @@ export const ipcImplementation: IpcImplementation = {
     writeFile: ({ path, content, expectedMtimeMs, bom }) =>
       filesCall(() => workspace.writeFile(path, content, { expectedMtimeMs, bom })),
     stat: ({ paths }) => filesCall(() => workspace.stat(paths)),
-    watch: (_input, sink, signal) => workspace.watch(sink.next, signal),
+    watch: (_input, sink, signal) =>
+      workspace.watch((change) => {
+        modelService.filesChanged()
+        sink.next(change)
+      }, signal),
   },
 
   terminal: {

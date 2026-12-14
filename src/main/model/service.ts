@@ -15,6 +15,10 @@ const SKIPPED = new Set([
 const MAX_FILES = 5000
 const MAX_BYTES = 1024 * 1024
 const READ = /\.(ya?ml|json|j2)$/i
+/** After a project opens, the window is drawn first; the model follows after this pause. */
+const WARM_DELAY_MS = 300
+/** Changes that come in a burst are followed once, this long after the last one. */
+const REFRESH_DELAY_MS = 500
 
 export interface ModelDeps {
   getRoot: () => Promise<string | undefined>
@@ -37,8 +41,39 @@ export class ModelService {
   private index: ProjectIndex | undefined
   private seen = new Map<string, Seen>()
   private syncing: Promise<void> | undefined
+  private warmTimer: ReturnType<typeof setTimeout> | undefined
+  private refreshTimer: ReturnType<typeof setTimeout> | undefined
+  private warmedRoot: string | undefined
+  /** How many times the files were brought in step (for tests, and to see that bursts are merged). */
+  syncCount = 0
+  /** How many files were read in all (a file is read again only when it changed). */
+  filesRead = 0
 
   constructor(private readonly deps: ModelDeps) {}
+
+  /**
+   * Builds the model in the background, a moment after a project was opened, so that the area
+   * Variablen has it ready (M8-06). Once per project; a question that comes while it runs waits for
+   * the same work (the files are read once, later syncs only look at what changed).
+   */
+  prewarm(root: string, delayMs = WARM_DELAY_MS): void {
+    if (this.warmedRoot === root) return
+    this.warmedRoot = root
+    clearTimeout(this.warmTimer)
+    this.warmTimer = setTimeout(() => void this.sync().catch(() => undefined), delayMs)
+    this.warmTimer.unref?.()
+  }
+
+  /**
+   * Files of the project changed: brings the model in step in the background, once for a burst of
+   * changes (after `delayMs` of quiet), instead of at the next question.
+   */
+  filesChanged(delayMs = REFRESH_DELAY_MS): void {
+    if (!this.index) return
+    clearTimeout(this.refreshTimer)
+    this.refreshTimer = setTimeout(() => void this.sync().catch(() => undefined), delayMs)
+    this.refreshTimer.unref?.()
+  }
 
   private async walk(root: string): Promise<Map<string, Seen>> {
     const found = new Map<string, Seen>()
@@ -68,6 +103,7 @@ export class ModelService {
     let finish!: () => void
     this.syncing = new Promise<void>((resolve) => (finish = resolve))
     try {
+      this.syncCount++
       const root = await this.deps.getRoot()
       if (!root) throw new Error('No project is open.')
       const sources = await this.deps.inventorySources()
@@ -85,6 +121,7 @@ export class ModelService {
       for (const [path, info] of now) {
         const before = this.seen.get(path)
         if (before && before.mtimeMs === info.mtimeMs && before.size === info.size) continue
+        this.filesRead++
         this.index.update(path, await readFile(join(root, path), 'utf8').catch(() => undefined))
       }
       this.seen = now
