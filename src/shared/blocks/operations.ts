@@ -92,6 +92,70 @@ function separated(lines: string[], siblings: Block[]): boolean {
   return false
 }
 
+/** The width of the smallest step the lines of a text are indented by; 2 when there is none. */
+function stepOf(lines: string[], keyColumn: number): number {
+  let step = Infinity
+  for (const line of lines) {
+    if (isBlank(line) || line.trimStart().startsWith('#')) continue
+    const indent = /^ */.exec(line)![0].length
+    if (indent > keyColumn) step = Math.min(step, indent - keyColumn)
+  }
+  return Number.isFinite(step) ? step : 2
+}
+
+/**
+ * The snippet in the indentation style of the list it goes into: a module's example may indent
+ * by four, or put the key three columns behind the dash, while the file uses two. Takes the
+ * column of the keys and the step of the first sibling that has nested lines.
+ */
+function inStyleOf(block: string[], text: string, siblings: Block[]): string[] {
+  if (block.length < 2) return block
+  const lines = linesOf(text)
+  const dashed = /^(\s*)-(\s+)/
+  // The style of the file: the key column behind the dash and the step of what is nested.
+  let keyOffset = 2
+  let step: number | undefined
+  for (const sibling of siblings) {
+    const own = lines.slice(sibling.itemLine - 1, sibling.endLine)
+    const head = dashed.exec(own[0] ?? '')
+    if (!head) continue
+    const keyColumn = head[0].length
+    if (step === undefined) keyOffset = keyColumn - sibling.indent
+    const nested = stepOf(own.slice(1), keyColumn)
+    if (own.slice(1).some((line) => /^ */.exec(line)![0].length > keyColumn)) {
+      step = nested
+      break
+    }
+  }
+  if (step === undefined) {
+    step = stepOf(
+      lines.filter((line) => !isBlank(line)),
+      0,
+    )
+  }
+  const own = dashed.exec(block[0]!)
+  if (!own) return block
+  const ownKey = own[0].length
+  const ownStep = stepOf(block.slice(1), ownKey)
+  if (ownKey === keyOffset && ownStep === step) return block
+  const out = [`- ${' '.repeat(Math.max(keyOffset - 2, 0))}${block[0]!.slice(ownKey)}`]
+  for (const line of block.slice(1)) {
+    if (isBlank(line)) {
+      out.push(line)
+      continue
+    }
+    const indent = /^ */.exec(line)![0].length
+    if (indent < ownKey) {
+      out.push(line)
+      continue
+    }
+    const rel = indent - ownKey
+    const scaled = rel % ownStep === 0 ? (rel / ownStep) * step : rel
+    out.push(`${' '.repeat(keyOffset + scaled)}${line.slice(indent)}`)
+  }
+  return out
+}
+
 /** Lines to put in: the snippet moved to the column of the list, with an empty line when the list uses them. */
 function placeLines(
   text: string,
@@ -102,7 +166,7 @@ function placeLines(
   const lines = linesOf(text)
   const eol = eolOf(text)
   const cr = eol === '\r\n' ? '\r' : ''
-  const body = block.map(
+  const body = inStyleOf(block, text, list.siblings).map(
     (line) =>
       (isBlank(line) ? line : `${' '.repeat(list.indent)}${line}`) +
       (line.endsWith('\r') ? '' : cr),
