@@ -53,7 +53,7 @@ import type { LiveFactsResult, LiveHostResult, LiveRevealResult } from '../live'
 import type { LibraryResult, SetDescriptionResult } from '../var-library'
 import type { AppInfo } from '../app-info'
 import type { ConnectionResult, TerminalEvent } from '../terminal'
-import { ALERT_LIMIT_MAX, ALERT_LIMIT_MIN, type Series } from '../monitor'
+import type { Series } from '../monitor'
 import type { DiffReply, EvaluateReply, RenderReply, TemplateContext } from '../template'
 import {
   PLUGIN_TYPES,
@@ -67,20 +67,14 @@ import type { DriftCheckResult, DriftState } from '../drift'
 import type { Snippet, SnippetList } from '../snippet'
 import type { NotificationTarget } from '../notification'
 import type { AiModelStatus, AiSelfTest, AiWorkerStatus } from '../ai'
+import { patchShape, type SettingsPatch } from '../settings/registry'
 import type { RunDetailResult, RunHistoryList } from '../history'
 import { runOutcomes } from '../history'
 import type { RecordingExportResult, RecordingInfo, RecordingReadResult } from '../recording'
 import type { EnvironmentReport } from '../bridge/environment'
 import {
-  AUTO_SAVE_DELAY_MAX_MS,
-  AUTO_SAVE_DELAY_MIN_MS,
-  EXPLORER_WIDTH_MAX,
-  EXPLORER_WIDTH_MIN,
-  autoSaveModes,
   environmentColors,
-  languages,
   MAX_ENVIRONMENTS,
-  themes,
   type ProjectInfo,
   DRIFT_INTERVAL_MAX_MINUTES,
   DRIFT_INTERVAL_MIN_MINUTES,
@@ -190,10 +184,8 @@ const templateRequest = z.object({
   extraVars: z.string().max(100_000).optional(),
 })
 
-const alertLimitSchema = z.object({
-  enabled: z.boolean(),
-  percent: z.int().min(ALERT_LIMIT_MIN).max(ALERT_LIMIT_MAX),
-})
+/** What `settings.update` accepts: every setting of the registry, each one optional (M8-02). */
+const settingsPatchSchema = z.object(patchShape()) as unknown as z.ZodType<SettingsPatch>
 
 export const ipcContract = {
   app: {
@@ -953,33 +945,7 @@ export const ipcContract = {
   settings: {
     get: procedure(z.undefined()).returns<UserSettings>(),
     /** Changes the given settings; `ansibleBinDir: null` removes the custom folder. */
-    update: procedure(
-      z.object({
-        theme: z.enum(themes).optional(),
-        language: z.enum(languages).optional(),
-        trimTrailingWhitespace: z.boolean().optional(),
-        renderDocBlocks: z.boolean().optional(),
-        autoSave: z.enum(autoSaveModes).optional(),
-        autoSaveDelayMs: z.int().min(AUTO_SAVE_DELAY_MIN_MS).max(AUTO_SAVE_DELAY_MAX_MS).optional(),
-        runInTray: z.boolean().optional(),
-        autostart: z.boolean().optional(),
-        monitorAlerts: z.boolean().optional(),
-        monitorLimits: z
-          .object({
-            disk: alertLimitSchema,
-            mem: alertLimitSchema,
-            cpu: alertLimitSchema,
-          })
-          .optional(),
-        recordingRetentionDays: z.int().min(1).max(3650).optional(),
-        runHistoryDays: z.int().min(1).max(3650).optional(),
-        aiSearch: z.boolean().optional(),
-        gitAutoFetch: z.boolean().optional(),
-        learnMode: z.boolean().optional(),
-        explorerWidth: z.int().min(EXPLORER_WIDTH_MIN).max(EXPLORER_WIDTH_MAX).optional(),
-        ansibleBinDir: z.string().min(1).max(4096).nullable().optional(),
-      }),
-    ).returns<UserSettings>(),
+    update: procedure(settingsPatchSchema).returns<UserSettings>(),
   },
   shell: {
     /** Opens a link in the system browser. Only https is allowed. */

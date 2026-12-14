@@ -314,6 +314,8 @@ describe('saving', () => {
         runHistoryDays: 90,
         aiSearch: true,
         gitAutoFetch: true,
+        learnMode: false,
+        explorerWidth: 248,
         monitorLimits: {
           disk: { enabled: true, percent: 90 },
           mem: { enabled: true, percent: 90 },
@@ -701,6 +703,8 @@ describe('auto save', () => {
         runHistoryDays: 90,
         aiSearch: true,
         gitAutoFetch: true,
+        learnMode: false,
+        explorerWidth: 248,
         monitorLimits: {
           disk: { enabled: true, percent: 90 },
           mem: { enabled: true, percent: 90 },

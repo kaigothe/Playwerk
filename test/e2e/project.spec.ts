@@ -158,7 +158,7 @@ test('the window size is remembered across restarts', async ({ app, userDataDir 
 
 test.describe('settings', () => {
   test('a folder with Ansible that does not exist is refused', async ({ window }) => {
-    await goToSettings(window)
+    await goToSettings(window, 'ansible')
     await window.getByLabel('Ordner mit Ansible').fill('/definitely/not/here')
     await window.getByRole('button', { name: 'Speichern' }).click()
     await expect(window.getByTestId('settings-error')).toContainText('Nicht gefunden.')
@@ -174,7 +174,7 @@ test.describe('settings', () => {
       mode: 0o755,
     })
 
-    await goToSettings(window)
+    await goToSettings(window, 'ansible')
     await window.getByLabel('Ordner mit Ansible').fill(bin)
     await window.getByRole('button', { name: 'Speichern' }).click()
     await expect(window.getByRole('button', { name: 'Zurücksetzen' })).toBeVisible()

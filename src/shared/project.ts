@@ -1,5 +1,5 @@
 import type { CleanupIgnore } from './cleanup'
-import type { AlertLimits } from './monitor'
+import type { SettingsValues } from './settings/registry'
 
 /*
  * Types for a project folder (a Git repository with Ansible content) and the app settings,
@@ -117,41 +117,8 @@ export type Theme = (typeof themes)[number]
 export const languages = ['de', 'en'] as const
 export type Language = (typeof languages)[number]
 
-/** The settings the renderer can read and change. */
-export interface UserSettings {
-  theme: Theme
-  language: Language
-  /** Folder with ansible, ansible-playbook, ... (a venv's or pipx's `bin`); searched before PATH. */
-  ansibleBinDir?: string
-  /** Remove spaces at the end of lines when a YAML, INI or shell file is saved. On unless switched off. */
-  trimTrailingWhitespace: boolean
-  /** Show `#|` documentation blocks rendered; the raw text opens when the cursor enters the block. On unless switched off. */
-  renderDocBlocks: boolean
-  /** Save changed files by themselves: after a pause, when another file is chosen, or when the window loses focus. Off unless chosen. */
-  autoSave: AutoSaveMode
-  /** The pause for `afterDelay`, in milliseconds. */
-  autoSaveDelayMs: number
-  /** Keep running in the tray after the last window is closed. On unless switched off. */
-  runInTray: boolean
-  /** Start Playwerk when the user logs in (into the tray). Off unless switched on. */
-  autostart: boolean
-  /** Days terminal recordings are kept before they are deleted. */
-  recordingRetentionDays: number
-  /** Days the run history is kept before it is deleted. */
-  runHistoryDays: number
-  /** Search the modules by meaning (the AI model runs on this computer). On unless switched off. */
-  aiSearch: boolean
-  /** Fetches the Git remote in the background every 15 minutes while the window is active. */
-  gitAutoFetch: boolean
-  /** Explains terms and errors in everyday words and offers guided tours (M5-04). Off unless switched on. */
-  learnMode?: boolean
-  /** Width of the file explorer in pixels (M8-01); the window may show less when it is narrow. */
-  explorerWidth?: number
-  /** Tell the user (a system notification) when a measured server's disk is almost full. On unless switched off. */
-  monitorAlerts: boolean
-  /** Which measures of a measured server alert, and from what percentage (disk, memory, CPU). */
-  monitorLimits: AlertLimits
-}
+/** The settings the renderer can read and change (derived from the registry, M8-02). */
+export type UserSettings = SettingsValues
 
 /** When a changed file is saved without the user asking (like VS Code's `files.autoSave`). */
 export const autoSaveModes = ['off', 'afterDelay', 'onFocusChange', 'onWindowChange'] as const

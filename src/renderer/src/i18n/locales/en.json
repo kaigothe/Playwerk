@@ -220,7 +220,26 @@
     "aiDeleteConfirm": "Delete the AI model (164 MB) from this computer? It can be downloaded again later.",
     "git": "Git",
     "gitAutoFetch": "Fetch the remote in the background",
-    "gitAutoFetchHint": "Every 15 minutes while the window is active; it only fetches, nothing is changed."
+    "gitAutoFetchHint": "Every 15 minutes while the window is active; it only fetches, nothing is changed.",
+    "category": {
+      "general": "General",
+      "editor": "Editor",
+      "terminal": "Terminal and history",
+      "monitor": "Load",
+      "git": "Git",
+      "ai": "AI search",
+      "ansible": "Ansible and environment"
+    },
+    "search": "Search settings",
+    "searchPlaceholder": "Search settings",
+    "categories": "Categories",
+    "noResults": "No setting found for “{{query}}”.",
+    "modified": "Changed",
+    "resetToDefault": "Reset to default",
+    "unit": {
+      "ms": "milliseconds",
+      "days": "days"
+    }
   },
   "explorer": {
     "resize": "Resize the file explorer",

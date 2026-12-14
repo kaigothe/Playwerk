@@ -77,7 +77,7 @@ Ort: Dateiexplorer, rechter Rand (Grenze zum Arbeitsbereich)
 - Tests: `store.test.ts`, `resize-handle.test.tsx`, `test/e2e/explorer-resize.spec.ts`.
 
 ### M8-02 · Einstellungen wie in VS Code, aus einem Datenmodell erzeugt
-Art: Feature · Status: offen · Aufwand: M · Braucht: –
+Art: Feature · Status: umgesetzt, manuelle Prüfung durch Kai offen · Aufwand: M · Braucht: –
 Ort: Bereich Einstellungen (Arbeitsbereich)
 
 **Gemeldet**
@@ -127,24 +127,33 @@ Ort: Bereich Einstellungen (Arbeitsbereich)
 - Optik: Mockups in `docs/mockups` (es gibt keins für die Einstellungen; Stil der vorhandenen Ansichten übernehmen)
 
 **Unteraufgaben**
-- [ ] M8-02.1 Registry und Kategorien in `src/shared/settings/` mit Typen; daraus `UserSettings`, Update-Schema, Standardwerte und Speicher-Schema ableiten. Die bisherigen Einzeldefinitionen entfallen.
-- [ ] M8-02.2 Hauptprozess und IPC auf die abgeleiteten Schemas umstellen; vorhandene `settings.json` bleibt gültig.
-- [ ] M8-02.3 Bedienelemente je Typ und Mechanismus für eigene Komponenten.
-- [ ] M8-02.4 Ansicht: Kategorienliste, Inhalt, Suche, Markierung „geändert“, Zurücksetzen, Bedingungen.
-- [ ] M8-02.5 Alle heutigen Einstellungen in die Registry übertragen; Sonderfälle als eigene Komponenten. Die alte `settings-view.tsx` entfällt.
-- [ ] M8-02.6 Kurze Anleitung „Neue Einstellung anlegen“ in `docs/dev/` (ein Eintrag in der Registry, Texte in de/en, fertig).
+- [x] M8-02.1 Registry und Kategorien in `src/shared/settings/` mit Typen; daraus `UserSettings`, Update-Schema, Standardwerte und Speicher-Schema ableiten. Die bisherigen Einzeldefinitionen entfallen.
+- [x] M8-02.2 Hauptprozess und IPC auf die abgeleiteten Schemas umstellen; vorhandene `settings.json` bleibt gültig.
+- [x] M8-02.3 Bedienelemente je Typ und Mechanismus für eigene Komponenten.
+- [x] M8-02.4 Ansicht: Kategorienliste, Inhalt, Suche, Markierung „geändert“, Zurücksetzen, Bedingungen.
+- [x] M8-02.5 Alle heutigen Einstellungen in die Registry übertragen; Sonderfälle als eigene Komponenten. Die alte `settings-view.tsx` entfällt.
+- [x] M8-02.6 Kurze Anleitung „Neue Einstellung anlegen“ in `docs/dev/` (ein Eintrag in der Registry, Texte in de/en, fertig).
 
 **Abnahme**
-- [ ] Unit-Test: Aus der Registry abgeleitete Standardwerte und Schemas stimmen mit den bisherigen überein (gleiche Schlüssel, gleiche Standards, gleiche Grenzen).
-- [ ] Unit-Test: Eine alte `settings.json` aus dem Testordner wird unverändert gelesen.
-- [ ] Unit-Test: Jeder Registry-Eintrag hat Texte in de und en und eine bekannte Kategorie.
-- [ ] Komponententest: Eine nur in einem Test angelegte Einstellung erscheint ohne weiteren Code in ihrer Kategorie und in der Suche, und lässt sich ändern und zurücksetzen.
-- [ ] Unit-Test der Suche: Groß/klein, Umlaute (`groesse` → „Größe“), mehrere Wörter, Suchbegriffe, Sprache de und en, kein Treffer.
-- [ ] E2E: Kategorie wählen, Einstellung ändern, App neu starten → Wert bleibt; Suche findet eine Einstellung aus einer anderen Kategorie und sie lässt sich direkt in der Trefferliste ändern; `Esc` leert die Suche; Zurücksetzen stellt den Standard her.
-- [ ] Die vorhandenen E2E-Tests der Einstellungen laufen weiter (Test-IDs bleiben oder werden mit angepasst).
+- [x] Unit-Test: Aus der Registry abgeleitete Standardwerte und Schemas stimmen mit den bisherigen überein (gleiche Schlüssel, gleiche Standards, gleiche Grenzen).
+- [x] Unit-Test: Eine alte `settings.json` aus dem Testordner wird unverändert gelesen.
+- [x] Unit-Test: Jeder Registry-Eintrag hat Texte in de und en und eine bekannte Kategorie.
+- [x] Komponententest: Eine nur in einem Test angelegte Einstellung erscheint ohne weiteren Code in ihrer Kategorie und in der Suche, und lässt sich ändern und zurücksetzen.
+- [x] Unit-Test der Suche: Groß/klein, Umlaute (`groesse` → „Größe“), mehrere Wörter, Suchbegriffe, Sprache de und en, kein Treffer.
+- [x] E2E: Kategorie wählen, Einstellung ändern, App neu starten → Wert bleibt; Suche findet eine Einstellung aus einer anderen Kategorie und sie lässt sich direkt in der Trefferliste ändern; `Esc` leert die Suche; Zurücksetzen stellt den Standard her.
+- [x] Die vorhandenen E2E-Tests der Einstellungen laufen weiter (Test-IDs bleiben oder werden mit angepasst).
 - [ ] (manuell) Vergleich mit VS Code; alle bisherigen Einstellungen sind auffindbar, in Hell und Dunkel.
 
 **Hinweis zu M8-01:** Die Breite des Dateiexplorers ist eine Einstellung ohne eigenes Bedienelement in der Ansicht. Wird M8-02 zuerst umgesetzt, legt M8-01 `explorerWidth` als verborgenen Eintrag in der Registry an; sonst übernimmt M8-02 sie beim Umzug.
+
+**Umsetzung**
+- Registry `src/shared/settings/registry.ts`; daraus abgeleitet: `UserSettings`, Standardwerte, Schema der `settings.json` (`storedShape`), Schema von `settings.update` (`patchShape`). `toUserSettings` und `settings.update` im Hauptprozess laufen über die Registry, es gibt keine Einzelfelder mehr.
+- Ansicht: `views/settings-view.tsx` (dünn), `settings/settings-page.tsx` (Kategorien, Suche, Zeilen), `settings/controls.tsx`, `settings/custom.tsx` + `components.ts` (Sonderfälle: Grenzen der Überwachung, Ansible-Ordner, Umgebung, KI-Modell), `settings/search.ts`.
+- Kategorien: Allgemein, Editor, Terminal und Verlauf, Auslastung, Git, KI-Suche, Ansible und Umgebung.
+- Abweichungen: Die Grenzen der Überwachung bleiben sichtbar und sind bei ausgeschalteten Warnungen deaktiviert (wie bisher), statt ausgeblendet zu werden. „Automatisch speichern“ bleibt eine Liste (`control: 'select'`), weil die Texte lang sind. Die E2E-Tests öffnen die Kategorie vor dem Zugriff (`goToSettings(page, category)`).
+- Neu in `learnMode` und `explorerWidth`: beide sind jetzt Pflichtfelder von `UserSettings` (Test-Daten angepasst).
+- Anleitung: [docs/dev/neue-einstellung.md](../dev/neue-einstellung.md).
+- Offen für Kai: Vergleich mit VS Code (manuell).
 
 ### M8-03 · Automatisch speichern wie in VS Code
 Art: Feature · Status: offen · Aufwand: S · Braucht: M8-02

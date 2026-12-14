@@ -106,9 +106,10 @@ export async function openProject(page: Page, folder: string): Promise<void> {
   await page.waitForLoadState('domcontentloaded')
 }
 
-/** Shows the settings area. */
-export async function goToSettings(page: Page): Promise<void> {
+/** Shows the settings area, with the given category open (general is open at the start). */
+export async function goToSettings(page: Page, category?: string): Promise<void> {
   await page.getByRole('button', { name: 'Einstellungen' }).click()
+  if (category) await page.getByTestId(`settings-category-${category}`).click()
 }
 
 export { expect } from '@playwright/test'

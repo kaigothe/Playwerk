@@ -4,8 +4,8 @@ import { join } from 'node:path'
 import { expect, goToSettings, launchApp, test } from './fixtures'
 
 test('the environment view lists every tool the bridge looks for', async ({ window }) => {
-  await goToSettings(window)
-  await expect(window.getByRole('heading', { name: 'Umgebung' })).toBeVisible()
+  await goToSettings(window, 'ansible')
+  await expect(window.getByRole('heading', { name: 'Umgebung', exact: true })).toBeVisible()
   await expect(window.getByTestId('environment-summary')).toBeVisible()
 
   for (const tool of [
@@ -48,7 +48,7 @@ test.describe('without Ansible', () => {
       await expect(dialog).toBeHidden()
 
       // It stays reachable from the environment view.
-      await goToSettings(window)
+      await goToSettings(window, 'ansible')
       await expect(window.getByTestId('open-install')).toBeVisible()
       await window.getByTestId('open-install').click()
       await expect(dialog).toBeVisible()
@@ -137,7 +137,7 @@ test('a tool that colours its version output is still recognised', async ({ user
   const app = await launchApp(userDataDir, { PLAYWERK_TEST_TOOL_PATH: dir })
   try {
     const page = await app.firstWindow()
-    await goToSettings(page)
+    await goToSettings(page, 'ansible')
     const row = page.getByTestId('tool-ansible-lint')
     await expect(row).toContainText('26.11.1')
     await expect(row).not.toContainText('nicht lauffähig')

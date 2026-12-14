@@ -2,18 +2,8 @@ import { mkdirSync, renameSync, writeFileSync } from 'node:fs'
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { z } from 'zod'
-import { ALERT_LIMIT_MAX, ALERT_LIMIT_MIN, DEFAULT_ALERT_LIMITS } from '@shared/monitor'
-import {
-  AUTO_SAVE_DELAY_MAX_MS,
-  AUTO_SAVE_DELAY_MIN_MS,
-  EXPLORER_WIDTH_DEFAULT,
-  EXPLORER_WIDTH_MAX,
-  EXPLORER_WIDTH_MIN,
-  autoSaveModes,
-  languages,
-  MAX_RECENT_PROJECTS,
-  themes,
-} from '@shared/project'
+import { MAX_RECENT_PROJECTS } from '@shared/project'
+import { storedShape, type SettingsValues } from '@shared/settings/registry'
 
 /** Version of the file format. Raise it, and add a step to `migrate`, when the format changes. */
 export const SETTINGS_SCHEMA_VERSION = 1
@@ -27,43 +17,24 @@ const bounds = z.object({
 })
 export type WindowBounds = z.infer<typeof bounds>
 
-const alertLimit = z.object({
-  enabled: z.boolean(),
-  percent: z.int().min(ALERT_LIMIT_MIN).max(ALERT_LIMIT_MAX),
-})
-
+/** The saved file: the settings of the registry (with their defaults) and what is only kept for the app. */
 const settingsSchema = z.object({
   schemaVersion: z.literal(SETTINGS_SCHEMA_VERSION),
-  theme: z.enum(themes).default('dark'),
-  language: z.enum(languages).default('de'),
-  ansibleBinDir: z.string().optional(),
-  trimTrailingWhitespace: z.boolean().default(true),
-  renderDocBlocks: z.boolean().default(true),
-  autoSave: z.enum(autoSaveModes).default('off'),
-  autoSaveDelayMs: z.int().min(AUTO_SAVE_DELAY_MIN_MS).max(AUTO_SAVE_DELAY_MAX_MS).default(1000),
-  runInTray: z.boolean().default(true),
-  autostart: z.boolean().default(false),
-  monitorAlerts: z.boolean().default(true),
-  monitorLimits: z
-    .object({ disk: alertLimit, mem: alertLimit, cpu: alertLimit })
-    .default(DEFAULT_ALERT_LIMITS),
-  recordingRetentionDays: z.int().min(1).max(3650).default(90),
-  runHistoryDays: z.int().min(1).max(3650).default(90),
-  aiSearch: z.boolean().default(true),
-  gitAutoFetch: z.boolean().default(true),
-  learnMode: z.boolean().default(false),
-  explorerWidth: z
-    .int()
-    .min(EXPLORER_WIDTH_MIN)
-    .max(EXPLORER_WIDTH_MAX)
-    .default(EXPLORER_WIDTH_DEFAULT),
+  ...storedShape(),
   /** The download of the AI model was started by itself once (on the first opening of the module explorer): not again. */
   aiModelOffered: z.boolean().default(false),
   recentProjects: z.array(z.string()).max(MAX_RECENT_PROJECTS).default([]),
   lastProject: z.string().optional(),
   windowBounds: bounds.optional(),
-})
-export type StoredSettings = z.infer<typeof settingsSchema>
+}) as unknown as z.ZodType<StoredSettings>
+
+export type StoredSettings = SettingsValues & {
+  schemaVersion: typeof SETTINGS_SCHEMA_VERSION
+  aiModelOffered: boolean
+  recentProjects: string[]
+  lastProject?: string | undefined
+  windowBounds?: WindowBounds | undefined
+}
 
 export function defaultSettings(): StoredSettings {
   return settingsSchema.parse({ schemaVersion: SETTINGS_SCHEMA_VERSION })

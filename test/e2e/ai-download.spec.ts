@@ -72,6 +72,7 @@ test('the model is downloaded once by itself when the explorer is first opened, 
 
     // Nothing is fetched before the explorer is opened: the settings only show that it is missing.
     await page.getByTestId('nav-settings').click()
+    await page.getByTestId('settings-category-ai').click()
     await expect(page.getByTestId('ai-model')).toHaveAttribute('data-state', 'absent')
     expect(existsSync(join(modelDir, 'tokenizer.json'))).toBe(false)
 
@@ -86,6 +87,7 @@ test('the model is downloaded once by itself when the explorer is first opened, 
 
     // Opening the explorer again does not start it again; the banner offers to go on.
     await page.getByTestId('nav-settings').click()
+    await page.getByTestId('settings-category-ai').click()
     await page.getByTestId('nav-modules').click()
     await expect(page.getByTestId('ai-banner').getByTestId('ai-model')).toHaveAttribute(
       'data-state',
@@ -100,6 +102,7 @@ test('the model is downloaded once by itself when the explorer is first opened, 
 
     // The settings say where it is, and delete it.
     await page.getByTestId('nav-settings').click()
+    await page.getByTestId('settings-category-ai').click()
     await expect(page.getByTestId('ai-model')).toHaveAttribute('data-state', 'ready')
     await expect(page.getByTestId('ai-location')).toContainText('fake-model')
     page.once('dialog', (dialog) => void dialog.accept())
@@ -122,6 +125,7 @@ test('with the AI search switched off nothing is downloaded when the explorer op
     await page.waitForLoadState('domcontentloaded')
     await openProject(page, await repoWith({ 'site.yml': '- hosts: all\n  tasks: []\n' }))
     await page.getByTestId('nav-settings').click()
+    await page.getByTestId('settings-category-ai').click()
     // The box follows the saved setting, so it changes after the answer of the main process: click, then wait.
     await page.getByTestId('settings-ai-search').click()
     await expect(page.getByTestId('settings-ai-search')).not.toBeChecked()
@@ -129,6 +133,7 @@ test('with the AI search switched off nothing is downloaded when the explorer op
     await expect(page.getByTestId('modules-view')).toBeVisible()
     await expect(page.getByTestId('ai-banner')).toHaveCount(0)
     await page.getByTestId('nav-settings').click()
+    await page.getByTestId('settings-category-ai').click()
     await expect(page.getByTestId('ai-model')).toHaveAttribute('data-state', 'absent')
   } finally {
     await app.close()
