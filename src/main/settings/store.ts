@@ -6,6 +6,9 @@ import { ALERT_LIMIT_MAX, ALERT_LIMIT_MIN, DEFAULT_ALERT_LIMITS } from '@shared/
 import {
   AUTO_SAVE_DELAY_MAX_MS,
   AUTO_SAVE_DELAY_MIN_MS,
+  EXPLORER_WIDTH_DEFAULT,
+  EXPLORER_WIDTH_MAX,
+  EXPLORER_WIDTH_MIN,
   autoSaveModes,
   languages,
   MAX_RECENT_PROJECTS,
@@ -49,6 +52,11 @@ const settingsSchema = z.object({
   aiSearch: z.boolean().default(true),
   gitAutoFetch: z.boolean().default(true),
   learnMode: z.boolean().default(false),
+  explorerWidth: z
+    .int()
+    .min(EXPLORER_WIDTH_MIN)
+    .max(EXPLORER_WIDTH_MAX)
+    .default(EXPLORER_WIDTH_DEFAULT),
   /** The download of the AI model was started by itself once (on the first opening of the module explorer): not again. */
   aiModelOffered: z.boolean().default(false),
   recentProjects: z.array(z.string()).max(MAX_RECENT_PROJECTS).default([]),

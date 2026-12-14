@@ -35,7 +35,7 @@ Ort: Bereich Editor › Seitenpanel, Reiter Lint
 ## Aufgaben
 
 ### M8-01 · Dateiexplorer in der Breite verstellbar
-Art: Feature · Status: offen · Aufwand: S · Braucht: –
+Art: Feature · Status: umgesetzt, manuelle Prüfung durch Kai offen · Aufwand: S · Braucht: –
 Ort: Dateiexplorer, rechter Rand (Grenze zum Arbeitsbereich)
 
 **Gemeldet**
@@ -61,15 +61,20 @@ Ort: Dateiexplorer, rechter Rand (Grenze zum Arbeitsbereich)
 - Während des Ziehens wird kein Text markiert, und Monaco im Arbeitsbereich passt sich laufend an (es misst sein Layout bereits selbst neu).
 
 **Unteraufgaben**
-- [ ] M8-01.1 Einstellung `explorerWidth` (Zahl, mit Grenzen geprüft) in `UserSettings` und `settings.update`, mit Standard 248.
-- [ ] M8-01.2 Ziehgriff als eigene Komponente (Ziehen mit Pointer Capture, Doppelklick, Tastatur).
-- [ ] M8-01.3 Dateiexplorer nutzt die gespeicherte Breite und den Griff.
+- [x] M8-01.1 Einstellung `explorerWidth` (Zahl, mit Grenzen geprüft) in `UserSettings` und `settings.update`, mit Standard 248.
+- [x] M8-01.2 Ziehgriff als eigene Komponente (Ziehen mit Pointer Capture, Doppelklick, Tastatur).
+- [x] M8-01.3 Dateiexplorer nutzt die gespeicherte Breite und den Griff.
 
 **Abnahme**
-- [ ] Unit-Test: Grenzen der Einstellung (zu klein, zu groß, keine Zahl werden abgelehnt oder begrenzt).
-- [ ] Komponententest: Pfeiltasten ändern die Breite, `Home` setzt den Standard, Werte bleiben in den Grenzen.
-- [ ] E2E: Rand ziehen → Explorer breiter; App neu starten → Breite bleibt; Doppelklick auf den Rand → wieder 248 px.
+- [x] Unit-Test: Grenzen der Einstellung (zu klein, zu groß, keine Zahl werden abgelehnt oder begrenzt).
+- [x] Komponententest: Pfeiltasten ändern die Breite, `Home` setzt den Standard, Werte bleiben in den Grenzen.
+- [x] E2E: Rand ziehen → Explorer breiter; App neu starten → Breite bleibt; Doppelklick auf den Rand → wieder 248 px.
 - [ ] (manuell) Ziehen fühlt sich flüssig an, in Hell und Dunkel ist der Rand beim Überfahren zu sehen, im Editor ruckelt die Editorfläche nicht.
+
+**Umsetzung**
+- Einstellung `explorerWidth` (ganze Zahl 180–2000, Standard 248) in Main, IPC und Store. Die Obergrenze von 50 % der Fensterbreite gilt nur bei der Anzeige; der gespeicherte Wert bleibt unverändert.
+- Neue Komponente `ResizeHandle` (`components/ui/resize-handle.tsx`) und `clampSize` (`lib/clamp-size.ts`), wiederverwendbar für das Seitenpanel.
+- Tests: `store.test.ts`, `resize-handle.test.tsx`, `test/e2e/explorer-resize.spec.ts`.
 
 ### M8-02 · Einstellungen wie in VS Code, aus einem Datenmodell erzeugt
 Art: Feature · Status: offen · Aufwand: M · Braucht: –

@@ -35,6 +35,19 @@ describe('SettingsStore', () => {
     expect(await again.load()).toMatchObject({ theme: 'light', recentProjects: ['/a', '/b'] })
   })
 
+  it('keeps the width of the file explorer within its limits (M8-01)', async () => {
+    const file = await tempFile()
+    const store = new SettingsStore(file)
+    expect((await store.load()).explorerWidth).toBe(248)
+    await store.update({ explorerWidth: 320 })
+    expect(await new SettingsStore(file).load()).toMatchObject({ explorerWidth: 320 })
+
+    // Too small, too large or not a whole number: the update is refused, the file stays as it was.
+    for (const bad of [100, 179, 2001, 250.5, Number.NaN])
+      await expect(store.update({ explorerWidth: bad })).rejects.toThrow()
+    expect(store.get().explorerWidth).toBe(320)
+  })
+
   it('removes an optional value when it is set to undefined', async () => {
     const store = new SettingsStore(await tempFile())
     await store.load()

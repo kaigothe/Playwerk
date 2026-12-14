@@ -21,6 +21,7 @@ type Patch = {
   aiSearch?: boolean
   gitAutoFetch?: boolean
   learnMode?: boolean
+  explorerWidth?: number
 }
 
 interface SettingsState {
