@@ -105,7 +105,12 @@ export async function createRole(root: string, dir: string, name: string): Promi
   const rolesDir = await resolveInside(root, dirRel)
   const roleDir = await resolveInside(root, `${dirRel}/${name}`)
 
-  if (!(await exists(rolesDir))) throw new WorkspaceError('not-found', dirRel)
+  // The top-level folder `roles` is made when the project has none yet (a new role from the Baukasten);
+  // for any other folder it has to exist.
+  if (!(await exists(rolesDir))) {
+    if (dirRel !== 'roles') throw new WorkspaceError('not-found', dirRel)
+    await mkdir(rolesDir)
+  }
   if (await exists(roleDir)) throw new WorkspaceError('exists', `${dirRel}/${name}`)
   await mkdir(roleDir)
   for (const folder of ROLE_FOLDERS) await mkdir(`${roleDir}/${folder}`)
