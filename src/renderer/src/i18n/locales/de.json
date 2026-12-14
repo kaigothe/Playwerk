@@ -220,7 +220,26 @@
     "aiDeleteConfirm": "Das KI-Modell (164 MB) von diesem Rechner löschen? Es lässt sich später wieder laden.",
     "git": "Git",
     "gitAutoFetch": "Remote im Hintergrund abrufen",
-    "gitAutoFetchHint": "Alle 15 Minuten, solange das Fenster aktiv ist; es wird nur abgerufen, nichts verändert."
+    "gitAutoFetchHint": "Alle 15 Minuten, solange das Fenster aktiv ist; es wird nur abgerufen, nichts verändert.",
+    "category": {
+      "general": "Allgemein",
+      "editor": "Editor",
+      "terminal": "Terminal und Verlauf",
+      "monitor": "Auslastung",
+      "git": "Git",
+      "ai": "KI-Suche",
+      "ansible": "Ansible und Umgebung"
+    },
+    "search": "Einstellungen durchsuchen",
+    "searchPlaceholder": "Einstellungen durchsuchen",
+    "categories": "Kategorien",
+    "noResults": "Keine Einstellung gefunden für „{{query}}“.",
+    "modified": "Geändert",
+    "resetToDefault": "Auf Standard zurücksetzen",
+    "unit": {
+      "ms": "Millisekunden",
+      "days": "Tage"
+    }
   },
   "explorer": {
     "resize": "Breite des Dateiexplorers ändern",

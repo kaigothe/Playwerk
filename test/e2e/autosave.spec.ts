@@ -10,6 +10,7 @@ test('with auto save "after a pause" a changed file is written without saving by
   await openProject(page, root)
 
   await page.getByTestId('nav-settings').click()
+  await page.getByTestId('settings-category-editor').click()
   await page.getByTestId('settings-autosave').selectOption('afterDelay')
   await page.getByTestId('settings-autosave-delay').fill('300')
   await expect(page.getByTestId('settings-autosave-delay')).toHaveValue('300')
@@ -28,6 +29,7 @@ test('with auto save "after a pause" a changed file is written without saving by
 
   // Switched off again: a change stays unsaved.
   await page.getByTestId('nav-settings').click()
+  await page.getByTestId('settings-category-editor').click()
   await page.getByTestId('settings-autosave').selectOption('off')
   await page.getByTestId('nav-editor').click()
   await page.locator('.monaco-editor .native-edit-context').focus()

@@ -48,6 +48,40 @@ describe('SettingsStore', () => {
     expect(store.get().explorerWidth).toBe(320)
   })
 
+  it('reads a settings file written before the registry exists, unchanged (M8-02)', async () => {
+    const file = await tempFile()
+    const old = {
+      schemaVersion: 1,
+      theme: 'light',
+      language: 'en',
+      ansibleBinDir: '/opt/venv/bin',
+      trimTrailingWhitespace: false,
+      renderDocBlocks: false,
+      autoSave: 'afterDelay',
+      autoSaveDelayMs: 2500,
+      runInTray: false,
+      autostart: false,
+      monitorAlerts: false,
+      monitorLimits: {
+        disk: { enabled: true, percent: 80 },
+        mem: { enabled: false, percent: 70 },
+        cpu: { enabled: true, percent: 95 },
+      },
+      recordingRetentionDays: 30,
+      runHistoryDays: 14,
+      aiSearch: false,
+      gitAutoFetch: false,
+      learnMode: true,
+      aiModelOffered: true,
+      recentProjects: ['/a', '/b'],
+      lastProject: '/a',
+      windowBounds: { x: 10, y: 20, width: 1200, height: 800, maximized: true },
+    }
+    await writeFile(file, JSON.stringify(old), 'utf8')
+    const loaded = await new SettingsStore(file).load()
+    expect(loaded).toEqual({ ...old, explorerWidth: 248 })
+  })
+
   it('removes an optional value when it is set to undefined', async () => {
     const store = new SettingsStore(await tempFile())
     await store.load()

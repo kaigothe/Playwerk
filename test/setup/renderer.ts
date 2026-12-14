@@ -300,6 +300,8 @@ const playwerk: IpcClient & PlatformApi = {
           runHistoryDays: 90,
           aiSearch: true,
           gitAutoFetch: true,
+          learnMode: false,
+          explorerWidth: 248,
           monitorLimits: {
             disk: { enabled: true, percent: 90 },
             mem: { enabled: true, percent: 90 },
@@ -324,6 +326,8 @@ const playwerk: IpcClient & PlatformApi = {
           runHistoryDays: 90,
           aiSearch: true,
           gitAutoFetch: true,
+          learnMode: false,
+          explorerWidth: 248,
           monitorLimits: {
             disk: { enabled: true, percent: 90 },
             mem: { enabled: true, percent: 90 },

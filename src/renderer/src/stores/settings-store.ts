@@ -1,28 +1,10 @@
 import { create } from 'zustand'
 import type { IpcErrorCode } from '@shared/ipc/contract'
 import type { UserSettings } from '@shared/project'
+import type { SettingsPatch } from '@shared/settings/registry'
 import { IpcCallError, unwrap } from '@renderer/lib/ipc'
 
-type Patch = {
-  theme?: UserSettings['theme']
-  language?: UserSettings['language']
-  /** null removes the custom Ansible folder. */
-  ansibleBinDir?: string | null
-  trimTrailingWhitespace?: boolean
-  renderDocBlocks?: boolean
-  autoSave?: UserSettings['autoSave']
-  autoSaveDelayMs?: number
-  runInTray?: boolean
-  autostart?: boolean
-  monitorAlerts?: boolean
-  monitorLimits?: UserSettings['monitorLimits']
-  recordingRetentionDays?: number
-  runHistoryDays?: number
-  aiSearch?: boolean
-  gitAutoFetch?: boolean
-  learnMode?: boolean
-  explorerWidth?: number
-}
+type Patch = SettingsPatch
 
 interface SettingsState {
   settings: UserSettings | undefined

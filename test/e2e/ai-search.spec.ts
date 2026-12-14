@@ -65,6 +65,7 @@ test('a request in everyday language finds the module, marked as found by meanin
 
     // Switched off: a search by words again, nothing more is said about the AI.
     await page.getByTestId('nav-settings').click()
+    await page.getByTestId('settings-category-ai').click()
     // The box follows the saved setting, so it changes after the answer of the main process: click, then wait.
     await page.getByTestId('settings-ai-search').click()
     await expect(page.getByTestId('settings-ai-search')).not.toBeChecked()

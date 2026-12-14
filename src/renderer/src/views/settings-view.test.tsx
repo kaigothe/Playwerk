@@ -8,12 +8,15 @@ import { useSettingsStore } from '@renderer/stores/settings-store'
 import { useThemeStore } from '@renderer/stores/theme-store'
 import { SettingsView } from './settings-view'
 
-function renderView() {
-  return render(
+/** Shows the view with the given category open (the first one, general, is open at the start). */
+function renderView(category = 'general') {
+  const result = render(
     <EnvironmentProvider>
       <SettingsView />
     </EnvironmentProvider>,
   )
+  if (category !== 'general') fireEvent.click(screen.getByTestId(`settings-category-${category}`))
+  return result
 }
 
 describe('SettingsView', () => {
@@ -34,6 +37,8 @@ describe('SettingsView', () => {
         runHistoryDays: 90,
         aiSearch: true,
         gitAutoFetch: true,
+        learnMode: false,
+        explorerWidth: 248,
         monitorLimits: {
           disk: { enabled: true, percent: 90 },
           mem: { enabled: true, percent: 90 },
@@ -78,6 +83,8 @@ describe('SettingsView', () => {
         runHistoryDays: 90,
         aiSearch: true,
         gitAutoFetch: true,
+        learnMode: false,
+        explorerWidth: 248,
         monitorLimits: {
           disk: { enabled: true, percent: 90 },
           mem: { enabled: true, percent: 90 },
@@ -88,7 +95,7 @@ describe('SettingsView', () => {
     })
     const detect = vi.spyOn(window.playwerk.environment, 'detect')
     const user = userEvent.setup()
-    renderView()
+    renderView('ansible')
     await screen.findByTestId('environment-summary')
     const callsBefore = detect.mock.calls.length
 
@@ -116,6 +123,8 @@ describe('SettingsView', () => {
         runHistoryDays: 90,
         aiSearch: true,
         gitAutoFetch: true,
+        learnMode: false,
+        explorerWidth: 248,
         monitorLimits: {
           disk: { enabled: true, percent: 90 },
           mem: { enabled: true, percent: 90 },
@@ -125,7 +134,7 @@ describe('SettingsView', () => {
       },
     })
     const update = vi.spyOn(window.playwerk.settings, 'update')
-    renderView()
+    renderView('ansible')
     await userEvent.setup().click(screen.getByRole('button', { name: 'Zurücksetzen' }))
     expect(update).toHaveBeenCalledWith({ ansibleBinDir: null })
   })
@@ -136,7 +145,7 @@ describe('SettingsView', () => {
       error: { code: 'not-found', message: 'The folder does not exist.' },
     })
     const user = userEvent.setup()
-    renderView()
+    renderView('ansible')
     await user.type(screen.getByLabelText('Ordner mit Ansible'), '/nope')
     await user.click(screen.getByRole('button', { name: 'Speichern' }))
     expect(await screen.findByTestId('settings-error')).toHaveTextContent('Nicht gefunden.')
@@ -144,13 +153,13 @@ describe('SettingsView', () => {
   })
 
   it('includes the environment view', async () => {
-    renderView()
+    renderView('ansible')
     expect(await screen.findByRole('heading', { name: 'Umgebung' })).toBeVisible()
   })
 
   it('sets the limit of an alert and switches one off, keeping the others', async () => {
     const update = vi.spyOn(window.playwerk.settings, 'update')
-    renderView()
+    renderView('monitor')
     const user = userEvent.setup()
     const percent = screen.getByTestId('limit-disk-percent')
     fireEvent.change(percent, { target: { value: '85' } })
@@ -173,7 +182,7 @@ describe('SettingsView', () => {
 
   it('does not take a limit outside 50 to 100', async () => {
     const update = vi.spyOn(window.playwerk.settings, 'update')
-    renderView()
+    renderView('monitor')
     const percent = screen.getByTestId('limit-mem-percent')
     fireEvent.change(percent, { target: { value: '10' } })
     expect(update).not.toHaveBeenCalled()
@@ -183,13 +192,13 @@ describe('SettingsView', () => {
     useSettingsStore.setState({
       settings: { ...useSettingsStore.getState().settings!, monitorAlerts: false },
     })
-    renderView()
+    renderView('monitor')
     expect(screen.getByTestId('limit-disk-on').closest('fieldset')).toBeDisabled()
   })
 
   it('switches the AI search off and on', async () => {
     const update = vi.spyOn(window.playwerk.settings, 'update')
-    renderView()
+    renderView('ai')
     await userEvent.setup().click(screen.getByTestId('settings-ai-search'))
     expect(update).toHaveBeenCalledWith({ aiSearch: false })
   })
@@ -203,7 +212,7 @@ describe('SettingsView', () => {
       .mockResolvedValue({ ok: true, value: { status: 'ok', dimension: 384, ms: 12, pid: 1 } })
     const remove = vi.spyOn(window.playwerk.ai, 'removeModel')
     const user = userEvent.setup()
-    renderView()
+    renderView('ai')
     expect(screen.getByTestId('ai-location').textContent).toContain('/data/ai-models/x')
     await user.click(screen.getByTestId('ai-test'))
     expect(test).toHaveBeenCalled()
@@ -220,7 +229,7 @@ describe('SettingsView', () => {
     useAiStore.setState({
       model: { state: 'absent', doneBytes: 0, totalBytes: 100, dir: '/data/ai-models/x' },
     })
-    renderView()
+    renderView('ai')
     expect(screen.getByTestId('ai-delete')).toBeDisabled()
     expect(screen.getByTestId('ai-test')).toBeDisabled()
   })

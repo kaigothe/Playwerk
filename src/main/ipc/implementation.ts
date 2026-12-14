@@ -29,6 +29,7 @@ import { ProjectPathError } from '../project/service'
 import { createProject, CreateProjectError } from '../project/create'
 import { getProjects, getSettings } from '../settings/service'
 import type { StoredSettings } from '../settings/store'
+import { valueDefs } from '@shared/settings/registry'
 import { isAllowedExternalUrl } from '../security/urls'
 import { ModuleDocs } from '../lsp/docs'
 import { ModuleCatalog } from '../modules/catalog'
@@ -84,44 +85,14 @@ import { NoProjectError, WorkspaceService } from '../workspace/service'
 import { log } from '../log'
 import { IpcFailure } from './failure'
 
-function toUserSettings(stored: {
-  theme: UserSettings['theme']
-  language: UserSettings['language']
-  ansibleBinDir?: string | undefined
-  trimTrailingWhitespace: boolean
-  renderDocBlocks: boolean
-  autoSave: UserSettings['autoSave']
-  autoSaveDelayMs: number
-  runInTray: boolean
-  autostart: boolean
-  monitorAlerts: boolean
-  monitorLimits: UserSettings['monitorLimits']
-  recordingRetentionDays: number
-  runHistoryDays: number
-  aiSearch: boolean
-  gitAutoFetch: boolean
-  learnMode: boolean
-  explorerWidth: number
-}): UserSettings {
-  return {
-    theme: stored.theme,
-    language: stored.language,
-    trimTrailingWhitespace: stored.trimTrailingWhitespace,
-    renderDocBlocks: stored.renderDocBlocks,
-    autoSave: stored.autoSave,
-    autoSaveDelayMs: stored.autoSaveDelayMs,
-    runInTray: stored.runInTray,
-    autostart: stored.autostart,
-    monitorAlerts: stored.monitorAlerts,
-    monitorLimits: stored.monitorLimits,
-    recordingRetentionDays: stored.recordingRetentionDays,
-    runHistoryDays: stored.runHistoryDays,
-    aiSearch: stored.aiSearch,
-    gitAutoFetch: stored.gitAutoFetch,
-    learnMode: stored.learnMode,
-    explorerWidth: stored.explorerWidth,
-    ...(stored.ansibleBinDir && { ansibleBinDir: stored.ansibleBinDir }),
+/** The saved settings as the renderer sees them: every setting of the registry that has a value. */
+function toUserSettings(stored: StoredSettings): UserSettings {
+  const values: Record<string, unknown> = {}
+  for (const def of valueDefs) {
+    const value = (stored as Record<string, unknown>)[def.key]
+    if (value !== undefined && value !== '') values[def.key] = value
   }
+  return values as UserSettings
 }
 
 const workspace = new WorkspaceService({
@@ -1116,52 +1087,20 @@ export const ipcImplementation: IpcImplementation = {
 
   settings: {
     get: async () => toUserSettings((await getSettings()).get()),
-    update: async ({
-      theme,
-      language,
-      ansibleBinDir,
-      trimTrailingWhitespace,
-      renderDocBlocks,
-      autoSave,
-      autoSaveDelayMs,
-      runInTray,
-      autostart,
-      monitorAlerts,
-      monitorLimits,
-      recordingRetentionDays,
-      runHistoryDays,
-      aiSearch,
-      gitAutoFetch,
-      learnMode,
-      explorerWidth,
-    }) => {
+    update: async (patch) => {
       const settings = await getSettings()
+      const { ansibleBinDir, theme, aiSearch } = patch
       if (ansibleBinDir) {
         if (!isAbsolute(ansibleBinDir))
           throw new IpcFailure('invalid-input', 'The folder must be an absolute path.')
         if (!(await isDirectory(ansibleBinDir)))
           throw new IpcFailure('not-found', 'The folder does not exist.')
       }
-      const stored = await settings.update({
-        ...(theme !== undefined && { theme }),
-        ...(language !== undefined && { language }),
-        ...(trimTrailingWhitespace !== undefined && { trimTrailingWhitespace }),
-        ...(renderDocBlocks !== undefined && { renderDocBlocks }),
-        ...(autoSave !== undefined && { autoSave }),
-        ...(autoSaveDelayMs !== undefined && { autoSaveDelayMs }),
-        ...(runInTray !== undefined && { runInTray }),
-        ...(autostart !== undefined && { autostart }),
-        ...(monitorAlerts !== undefined && { monitorAlerts }),
-        ...(monitorLimits !== undefined && { monitorLimits }),
-        ...(recordingRetentionDays !== undefined && { recordingRetentionDays }),
-        ...(runHistoryDays !== undefined && { runHistoryDays }),
-        ...(aiSearch !== undefined && { aiSearch }),
-        ...(gitAutoFetch !== undefined && { gitAutoFetch }),
-        ...(learnMode !== undefined && { learnMode }),
-        ...(explorerWidth !== undefined && { explorerWidth }),
-        // null removes the setting, undefined leaves it alone.
-        ...(ansibleBinDir !== undefined && { ansibleBinDir: ansibleBinDir ?? undefined }),
-      })
+      // null removes a text setting, undefined leaves it alone.
+      const changes: Record<string, unknown> = {}
+      for (const [key, value] of Object.entries(patch))
+        if (value !== undefined) changes[key] = value === null ? undefined : value
+      const stored = await settings.update(changes as Partial<StoredSettings>)
       // The window frame follows the app theme, not the system one.
       if (theme !== undefined) applyNativeTheme(stored.theme)
       // Switching the AI search off lets go of the memory of the model at once.

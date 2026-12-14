@@ -161,6 +161,8 @@ describe('App', () => {
         runHistoryDays: 90,
         aiSearch: true,
         gitAutoFetch: true,
+        learnMode: false,
+        explorerWidth: 248,
         monitorLimits: {
           disk: { enabled: true, percent: 90 },
           mem: { enabled: true, percent: 90 },
@@ -224,7 +226,8 @@ describe('App', () => {
       expect(screen.getByRole('button', { name: 'Editor' })).toHaveAttribute('aria-current', 'page')
 
       await user.click(screen.getByRole('button', { name: 'Einstellungen' }))
-      expect(await screen.findByRole('heading', { name: 'Umgebung' })).toBeVisible()
+      expect(await screen.findByRole('heading', { name: 'Einstellungen', level: 1 })).toBeVisible()
+      expect(screen.getByTestId('settings-search')).toBeVisible()
     })
   })
 
@@ -369,6 +372,7 @@ describe('App', () => {
       const user = userEvent.setup()
       render(<App />)
       await user.click(screen.getByRole('button', { name: 'Einstellungen' }))
+      await user.click(await screen.findByTestId('settings-category-ansible'))
       await user.click(await screen.findByTestId('open-install'))
       expect(await screen.findByTestId('install-dialog')).toBeVisible()
     })
