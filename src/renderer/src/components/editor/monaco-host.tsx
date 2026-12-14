@@ -15,6 +15,7 @@ import { styleDocLines } from '@shared/doc-markdown-style'
 import { attachConflictDecorations } from '@renderer/editor/conflict-decorations'
 import { attachDocBlocks } from '@renderer/editor/doc-render'
 import { useSettingsStore } from '@renderer/stores/settings-store'
+import { SCROLLBAR_SIZE } from '@shared/scrollbar'
 import { LspStatusLine } from './lsp-status-line'
 
 /** Font size and line height (a multiple of the normal one) of the heading size classes. */
@@ -76,6 +77,12 @@ export function MonacoHost({ tabId, path, onSave }: MonacoHostProps) {
       automaticLayout: true,
       minimap: { enabled: false },
       scrollBeyondLastLine: false,
+      // The same width as the other scrollbars of the app (colours: see the theme).
+      scrollbar: {
+        verticalScrollbarSize: SCROLLBAR_SIZE,
+        horizontalScrollbarSize: SCROLLBAR_SIZE,
+        useShadows: false,
+      },
       fontFamily: "'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace",
       fontSize: 13,
       lineHeight: 22,

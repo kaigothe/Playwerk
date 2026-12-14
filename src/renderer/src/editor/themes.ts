@@ -1,4 +1,5 @@
 import type { editor } from 'monaco-editor'
+import { SCROLLBAR_COLORS } from '@shared/scrollbar'
 
 /*
  * Editor themes in the brand colours (docs/DECISIONS.md): Nacht #0f1115 as the dark background,
@@ -31,6 +32,9 @@ export const darkTheme: editor.IStandaloneThemeData = {
     'editorIndentGuide.background1': '#1d232c',
     'editorWidget.background': '#161a21',
     'editorError.foreground': '#ef4b4b',
+    'scrollbarSlider.background': SCROLLBAR_COLORS.dark.thumb,
+    'scrollbarSlider.hoverBackground': SCROLLBAR_COLORS.dark.hover,
+    'scrollbarSlider.activeBackground': SCROLLBAR_COLORS.dark.active,
   },
 }
 
@@ -55,5 +59,8 @@ export const lightTheme: editor.IStandaloneThemeData = {
     'editor.selectionBackground': '#3fb8af44',
     'editorCursor.foreground': '#2a8a83',
     'editorError.foreground': '#c93a3a',
+    'scrollbarSlider.background': SCROLLBAR_COLORS.light.thumb,
+    'scrollbarSlider.hoverBackground': SCROLLBAR_COLORS.light.hover,
+    'scrollbarSlider.activeBackground': SCROLLBAR_COLORS.light.active,
   },
 }

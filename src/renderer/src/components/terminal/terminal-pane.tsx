@@ -10,14 +10,7 @@ import { searchers } from './terminal-registry'
 import { installStyleShim } from '@renderer/editor/style-shim'
 import { useTerminalStore, type TerminalTab } from '@renderer/stores/terminal-store'
 import { useThemeStore } from '@renderer/stores/theme-store'
-
-const DARK = { background: '#0f1115', foreground: '#e6e6e6', cursor: '#e6e6e6' }
-const LIGHT = {
-  background: '#ffffff',
-  foreground: '#1b1b1b',
-  cursor: '#1b1b1b',
-  selectionBackground: '#cfd8ff',
-}
+import { TERMINAL_DARK as DARK, TERMINAL_LIGHT as LIGHT } from '@renderer/styles/terminal-theme'
 
 /**
  * One xterm bound to one terminal tab. It stays mounted while the tab is in the background,
