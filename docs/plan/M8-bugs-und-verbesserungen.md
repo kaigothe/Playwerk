@@ -280,7 +280,7 @@ Ort: Statusleiste, rechts
 **Umsetzung:** `status-bar.tsx` zeigt rechts nur „Version x.y.z“, Electron/Chrome/Node stehen im `title`. Test: `status-bar.test.tsx`.
 
 ### M8-06 · Variablen im Hintergrund auswerten, nicht erst beim Öffnen des Bereichs
-Art: Feature · Status: offen · Aufwand: S · Braucht: –
+Art: Feature · Status: umgesetzt, manuelle Prüfung durch Kai offen · Aufwand: S · Braucht: –
 Ort: Bereich Variablen; Hauptprozess (Projektmodell)
 
 **Gemeldet**
@@ -310,19 +310,27 @@ Ort: Bereich Variablen; Hauptprozess (Projektmodell)
 - Leistungstests: `test/e2e/big-project.ts` und die Leistungs-Spec aus M5-09
 
 **Unteraufgaben**
-- [ ] M8-06.1 Hauptprozess: Modell nach dem Öffnen eines Projekts im Hintergrund aufbauen; bei Projektwechsel den alten Lauf verwerfen.
-- [ ] M8-06.2 Hauptprozess: Dateiänderungen gebündelt nachführen; der Renderer erfährt, dass sich das Modell geändert hat (vorhandenen Ereigniskanal nutzen oder einen kleinen neuen, im IPC-Vertrag beschrieben).
-- [ ] M8-06.3 Renderer: Auswertung des ersten/zuletzt gewählten Servers vorziehen, sobald Projekt und Inventar da sind; bei Modelländerung neu auswerten, Zustand der Ansicht behalten.
+- [x] M8-06.1 Hauptprozess: Modell nach dem Öffnen eines Projekts im Hintergrund aufbauen; bei Projektwechsel den alten Lauf verwerfen.
+- [x] M8-06.2 Hauptprozess: Dateiänderungen gebündelt nachführen; der Renderer erfährt, dass sich das Modell geändert hat (vorhandenen Ereigniskanal nutzen oder einen kleinen neuen, im IPC-Vertrag beschrieben).
+- [x] M8-06.3 Renderer: Auswertung des ersten/zuletzt gewählten Servers vorziehen, sobald Projekt und Inventar da sind; bei Modelländerung neu auswerten, Zustand der Ansicht behalten.
 
 **Abnahme**
-- [ ] Unit-Test: Ein `model()`-Aufruf während des Hintergrundaufbaus liest die Dateien nicht ein zweites Mal.
-- [ ] Unit-Test: Projektwechsel während des Aufbaus liefert kein Modell des alten Projekts.
-- [ ] Unit-Test: Mehrere Dateiänderungen kurz hintereinander lösen genau einen Nachlauf aus.
-- [ ] E2E: Projekt öffnen, kurz warten, **ohne** den Bereich Variablen zu öffnen; dann Bereich öffnen → die Liste der Variablen ist ohne Ladeanzeige sofort da.
-- [ ] E2E: Bei offenem Bereich eine `group_vars`-Datei ändern → die Anzeige zeigt den neuen Wert, Suche und Auswahl bleiben.
-- [ ] E2E: Ohne Klick auf „Live“ startet kein Ansible-Aufruf gegen Server (z. B. über das Protokoll der Ansible-Brücke prüfen).
-- [ ] Leistung: Startzeit und RAM im großen Testprojekt nicht schlechter als die Werte aus M5-09 (Abweichung im Plan festhalten).
+- [x] Unit-Test: Ein `model()`-Aufruf während des Hintergrundaufbaus liest die Dateien nicht ein zweites Mal.
+- [x] Unit-Test: Projektwechsel während des Aufbaus liefert kein Modell des alten Projekts.
+- [x] Unit-Test: Mehrere Dateiänderungen kurz hintereinander lösen genau einen Nachlauf aus.
+- [x] E2E: Projekt öffnen, kurz warten, **ohne** den Bereich Variablen zu öffnen; dann Bereich öffnen → die Liste der Variablen ist ohne Ladeanzeige sofort da.
+- [x] E2E: Bei offenem Bereich eine `group_vars`-Datei ändern → die Anzeige zeigt den neuen Wert, Suche und Auswahl bleiben.
+- [x] E2E: Ohne Klick auf „Live“ startet kein Ansible-Aufruf gegen Server (z. B. über das Protokoll der Ansible-Brücke prüfen).
+- [x] Leistung: Startzeit und RAM im großen Testprojekt nicht schlechter als die Werte aus M5-09 (Abweichung im Plan festhalten).
 - [ ] (manuell) Großes echtes Projekt öffnen, gleich in den Bereich Variablen wechseln: keine oder deutlich kürzere Wartezeit.
+
+**Umsetzung**
+- Hauptprozess (`model/service.ts`): `prewarm(root)` baut das Modell 300 ms nach dem Öffnen eines Projekts (und beim Wiederöffnen des letzten Projekts über `project.current`) im Hintergrund; `filesChanged()` führt es nach einer Ruhe von 500 ms einmal nach (ausgelöst vom vorhandenen Watcher-Strom `workspace.watch`). Ein neuer Ereigniskanal war nicht nötig: der Renderer bekommt die Dateiänderung ohnehin über `workspace.watch`.
+- Renderer: `use-workspace.ts` wertet den ersten Server (bzw. den schon gewählten) aus, sobald Projekt und Inventar da sind; `variables-store`: `refreshQuiet`/`scheduleRefresh` lesen nach einer Dateiänderung neu, ohne Auswahl, Suche, Filter und Live-Werte anzutasten.
+- Keine Server-Kontakte: `loadLive`/`loadFacts` laufen weiter nur auf Klick (Unit-Test: der Hintergrund ruft `live.*` nie auf; `model.host` rechnet nur aus den Dateien).
+- Tests: `model/service.test.ts` (inkl. Zähler `filesRead`/`syncCount`), `variables-store.test.ts`, `test/e2e/variables-background.spec.ts`.
+- Leistung (M-Serie, großes Projekt, gleiche Spec wie M5-09.4, mit und ohne die Änderung nacheinander gemessen): Start ca. 0,7 bis 0,9 s, App 781 bis 785 MB, beides unverändert. Inventar 1,53 bis 1,58 s mit wie ohne die Änderung (die 1,06 s aus M5-09.4 waren eine andere Lastlage des Rechners). Die Spec misst den Gewinn nicht: sie öffnet die Ansicht erst nach dem Inventar, so dass der Hintergrundaufbau dort nichts spart. Der Nutzen zeigt sich beim Wechsel in den Bereich nach einigen Sekunden.
+- **Ehrlich:** Der E2E „Variablen sind beim Öffnen da“ ist mit einem kleinen Projekt nicht scharf trennend (auch ohne Hintergrundaufbau erscheint die Liste dort in unter 2 s); belegt ist das Verhalten durch die Unit-Tests von Dienst und Store.
 
 ### M8-07 · Baukasten: Palette und Rollen-Vorgaben lesbar machen
 Art: Bug · Status: umgesetzt, manuelle Prüfung durch Kai offen · Aufwand: M · Braucht: M8-01

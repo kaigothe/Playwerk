@@ -36,6 +36,10 @@ interface VariablesState {
   begin: (project: string) => void
   choose: (host: string) => Promise<void>
   reload: () => Promise<void>
+  /** Reads the chosen host again after the files changed, without touching selection, search or live values. */
+  refreshQuiet: () => Promise<void>
+  /** Does `refreshQuiet` once for a burst of changes. */
+  scheduleRefresh: () => void
   select: (name: string | undefined) => void
   setSearch: (search: string) => void
   setOnlyOverridden: (value: boolean) => void
@@ -66,6 +70,10 @@ const initial = {
 let serial = 0
 let liveSerial = 0
 let factsSerial = 0
+let quietSerial = 0
+let refreshTimer: ReturnType<typeof setTimeout> | undefined
+/** Changes that come in a burst are read once, this long after the last one. */
+const REFRESH_DELAY_MS = 500
 
 export const useVariablesStore = create<VariablesState>()((set, get) => ({
   ...initial,
@@ -104,6 +112,27 @@ export const useVariablesStore = create<VariablesState>()((set, get) => ({
   async reload() {
     const { host } = get()
     if (host) await get().choose(host)
+  },
+
+  async refreshQuiet() {
+    const { host, loading } = get()
+    // Nothing chosen yet, or the host is being read right now (that read sees the new files).
+    if (!host || loading) return
+    const mine = ++quietSerial
+    const chosenSerial = serial
+    try {
+      const result = await unwrap(window.playwerk.model.host({ host }))
+      // Another host was chosen meanwhile: this answer is for the old one.
+      if (mine === quietSerial && chosenSerial === serial && get().host === host) set({ result })
+    } catch (error) {
+      console.error('Could not read the variables of the host again', error)
+    }
+  },
+
+  scheduleRefresh() {
+    clearTimeout(refreshTimer)
+    if (!get().host) return
+    refreshTimer = setTimeout(() => void get().refreshQuiet(), REFRESH_DELAY_MS)
   },
 
   async loadLive() {
