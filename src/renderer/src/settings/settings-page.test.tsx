@@ -149,14 +149,44 @@ describe('SettingsPage', () => {
     expect(screen.getByTestId('settings-search')).toHaveFocus()
   })
 
-  it('shows a dependent setting only while the one it depends on has the right value', async () => {
+  it('dims the delay unless the mode is "after a pause", and hides what is switched off by another setting', async () => {
     render(<Harness />)
     const user = userEvent.setup()
     await user.click(screen.getByTestId('settings-category-editor'))
     const section = screen.getByTestId('settings-section-editor')
-    expect(within(section).queryByTestId('settings-autosave-delay')).toBeNull()
+    // The delay is always there, quieter while the mode is another one.
+    expect(within(section).getByTestId('setting-autoSaveDelayMs')).toHaveAttribute('data-dimmed')
     await user.selectOptions(within(section).getByTestId('settings-autosave'), 'afterDelay')
-    expect(within(section).getByTestId('settings-autosave-delay')).toBeVisible()
+    expect(within(section).getByTestId('setting-autoSaveDelayMs')).not.toHaveAttribute(
+      'data-dimmed',
+    )
+    await user.click(screen.getByTestId('settings-category-general'))
+    expect(screen.getByTestId('setting-autostart')).toBeVisible()
+  })
+
+  it('explains every mode of auto save, the chosen one under the list', async () => {
+    render(<Harness />)
+    const user = userEvent.setup()
+    await user.click(screen.getByTestId('settings-category-editor'))
+    const select = screen.getByTestId('settings-autosave')
+    const text = () => screen.getByTestId('setting-option-description-autoSave').textContent
+    for (const [mode, expected] of [
+      ['off', 'Nichts wird von selbst gespeichert'],
+      ['afterDelay', 'Eine Weile nicht getippt'],
+      ['onFocusChange', 'andere Datei gewählt'],
+      ['onWindowChange', 'nur, wenn das Fenster'],
+    ] as const) {
+      await user.selectOptions(select, mode)
+      expect(text()?.toLowerCase()).toContain(expected.toLowerCase())
+    }
+  })
+
+  it('finds auto save by its English name and by the VS Code setting', async () => {
+    render(<Harness />)
+    const user = userEvent.setup()
+    await user.type(screen.getByTestId('settings-search'), 'auto save')
+    expect(screen.getByTestId('setting-autoSave')).toBeVisible()
+    expect(screen.getByTestId('setting-autoSaveWhenNoErrors')).toBeVisible()
   })
 
   it('has every component an entry names', () => {

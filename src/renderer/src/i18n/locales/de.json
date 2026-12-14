@@ -171,7 +171,7 @@
     "renderDocs": "Dokumentation (#|) gerendert anzeigen",
     "renderDocsHint": "Der Block erscheint als formatierter Text. Klick hinein oder Cursor hinein zeigt den Rohtext zum Bearbeiten.",
     "trimTrailing": "Beim Speichern aufräumen: Leerzeichen am Zeilenende entfernen, Zeilenumbruch am Dateiende ergänzen",
-    "trimTrailingHint": "Gilt für YAML-, INI- und Shell-Dateien. ansible-lint meldet beides als Fehler.",
+    "trimTrailingHint": "Gilt für YAML-, INI- und Shell-Dateien. ansible-lint meldet beides als Fehler. Beim automatischen Speichern wird nicht aufgeräumt, nur beim Speichern per Hand.",
     "ansiblePathHint": "Optional. Der bin-Ordner eines venv oder von pipx; Playwerk sucht dort zuerst. Leer lassen, um nur den normalen Suchpfad zu nutzen.",
     "save": "Speichern",
     "reset": "Zurücksetzen",
@@ -196,8 +196,8 @@
       "onFocusChange": "Beim Wechsel der Datei oder des Fensters",
       "onWindowChange": "Beim Verlassen des Fensters"
     },
-    "autoSaveDelay": "Millisekunden Pause",
-    "autoSaveHint": "Gilt für Textdateien; Vault-Dateien werden nie automatisch gespeichert. Beim automatischen Speichern wird nicht aufgeräumt (Leerzeichen am Zeilenende), das passiert nur beim Speichern per Hand. Eine Datei, die auf der Platte geändert wurde, wird nicht überschrieben.",
+    "autoSaveDelay": "Verzögerung beim automatischen Speichern",
+    "autoSaveHint": "Gilt für Textdateien. Vault-Dateien werden nie automatisch gespeichert, und eine Datei, die auf der Platte geändert wurde, wird nicht überschrieben. Speichern per Hand (Strg/Cmd+S) geht immer.",
     "monitorLimits": "Grenzen der Warnungen",
     "limit": {
       "disk": "Festplatte voll ab",
@@ -239,7 +239,16 @@
     "unit": {
       "ms": "Millisekunden",
       "days": "Tage"
-    }
+    },
+    "autoSaveModeHint": {
+      "off": "Nichts wird von selbst gespeichert.",
+      "afterDelay": "Speichert, wenn eine Weile nicht getippt wurde (siehe Verzögerung).",
+      "onFocusChange": "Speichert, wenn eine andere Datei gewählt wird oder das Fenster den Fokus verliert.",
+      "onWindowChange": "Speichert nur, wenn das Fenster den Fokus verliert."
+    },
+    "autoSaveDelayHint": "Wie lange nach der letzten Eingabe gewartet wird. Wirkt nur bei „Nach einer Pause“.",
+    "autoSaveWhenNoErrors": "Nur speichern, wenn die Datei keine Fehler hat",
+    "autoSaveWhenNoErrorsHint": "Eine Datei mit Fehlern (Sprachserver, Prüfungen, Geheimnisse) wird nicht automatisch gespeichert, bis der letzte Fehler behoben ist. Warnungen zählen nicht."
   },
   "explorer": {
     "resize": "Breite des Dateiexplorers ändern",

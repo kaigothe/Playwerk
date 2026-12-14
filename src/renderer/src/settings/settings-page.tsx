@@ -70,12 +70,15 @@ function SettingRow({
   onChange,
   components,
   words,
+  dimmed,
 }: {
   def: SettingDef
   values: Record<string, unknown>
   onChange: Props['onChange']
   components: Props['components']
   words: string[]
+  /** Shown, but quieter: what it depends on is not switched on. */
+  dimmed: boolean
 }) {
   const t = useText()
   const id = `setting-input-${def.key}`
@@ -122,9 +125,10 @@ function SettingRow({
 
   return (
     <div
-      className="flex flex-col gap-1.5"
+      className={cn('flex flex-col gap-1.5', dimmed && 'opacity-55')}
       data-testid={`setting-${def.key}`}
       data-changed={changed || undefined}
+      data-dimmed={dimmed || undefined}
     >
       {def.type === 'boolean' ? (
         <div className="flex items-start gap-2 text-sm">
@@ -161,6 +165,14 @@ function SettingRow({
           )}
         </>
       )}
+      {def.type === 'enum' && def.optionDescriptionPrefix && (
+        <p
+          className="text-xs text-muted-foreground"
+          data-testid={`setting-option-description-${def.key}`}
+        >
+          {t(`${def.optionDescriptionPrefix}.${String(value)}`)}
+        </p>
+      )}
       {Extra && <Extra def={def} id={id} />}
     </div>
   )
@@ -193,18 +205,18 @@ export function SettingsPage({ defs, categories, values, onChange, components }:
   const words = queryWords(query)
   const searching = words.length > 0
 
+  /** Whether the setting this one depends on has the value that switches it on. */
+  const isOn = (def: SettingDef): boolean => {
+    if (!def.when) return true
+    // A setting that was never changed has its default.
+    const other = defs.find((entry) => entry.key === def.when?.key)
+    const fallback = other && hasDefault(other) ? other.default : undefined
+    return (values[def.when.key] ?? fallback) === def.when.equals
+  }
+
   const visible = useMemo(
-    () =>
-      defs.filter((def) => {
-        if (def.hidden) return false
-        if (def.when && values[def.when.key] !== def.when.equals) {
-          // A setting that depends on another is shown while that one has its default, too.
-          const other = defs.find((entry) => entry.key === def.when?.key)
-          const fallback = other && hasDefault(other) ? other.default : undefined
-          if ((values[def.when.key] ?? fallback) !== def.when.equals) return false
-        }
-        return true
-      }),
+    () => defs.filter((def) => !def.hidden && (isOn(def) || def.when?.otherwise === 'dim')),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- isOn only reads `defs` and `values`
     [defs, values],
   )
 
@@ -321,6 +333,7 @@ export function SettingsPage({ defs, categories, values, onChange, components }:
                     onChange={onChange}
                     components={components}
                     words={words}
+                    dimmed={!isOn(def)}
                   />
                 ))}
             </section>

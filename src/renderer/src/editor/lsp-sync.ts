@@ -14,6 +14,9 @@ function report(action: string, error: unknown): void {
   console.warn(`Language server: could not ${action}`, error)
 }
 
+/** When the last text of a file went to the server. */
+const sentAt = new Map<string, number>()
+
 const pending = new Map<string, { timer: ReturnType<typeof setTimeout>; send: () => void }>()
 
 export function documentOpened(path: string, text: string, version: number): void {
@@ -34,11 +37,29 @@ export function documentChanged(
     pending.delete(path)
     const current = read()
     if (!current) return
+    sentAt.set(path, Date.now())
     void unwrap(window.playwerk.lsp.changeDocument({ path, ...current })).catch((e: unknown) =>
       report('send a change', e),
     )
   }
   pending.set(path, { timer: setTimeout(send, CHANGE_DELAY_MS), send })
+}
+
+/**
+ * Whether the server has answered for the text as it is now: nothing waits to be sent, and it
+ * reported its findings (`answeredAt`, when the last report for the file came) after the last
+ * change went to it, or `maxWaitMs` have passed without an answer. Auto save that leaves out files
+ * with errors waits for this, so that it does not save in the moment before the server reports.
+ */
+export function serverHasCaughtUp(
+  path: string,
+  answeredAt: number | undefined,
+  maxWaitMs: number,
+): boolean {
+  if (pending.has(path)) return false
+  const sent = sentAt.get(path)
+  if (sent === undefined) return true
+  return (answeredAt !== undefined && answeredAt >= sent) || Date.now() - sent >= maxWaitMs
 }
 
 /** Sends a waiting change at once (before a hover or completion asks about the text). */

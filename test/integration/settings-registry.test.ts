@@ -43,6 +43,7 @@ describe('the settings registry', () => {
       trimTrailingWhitespace: true,
       autoSave: 'off',
       autoSaveDelayMs: 1000,
+      autoSaveWhenNoErrors: false,
       renderDocBlocks: true,
       recordingRetentionDays: 90,
       runHistoryDays: 90,
@@ -104,6 +105,12 @@ describe('the settings registry', () => {
           expect(has(texts, def.descriptionKey), `${language}: ${def.descriptionKey}`).toBe(true)
         if ('unitKey' in def && def.unitKey)
           expect(has(texts, def.unitKey), `${language}: ${def.unitKey}`).toBe(true)
+        if (def.type === 'enum' && def.optionDescriptionPrefix)
+          for (const option of def.options)
+            expect(
+              has(texts, `${def.optionDescriptionPrefix}.${option}`),
+              `${language}: ${def.optionDescriptionPrefix}.${option}`,
+            ).toBe(true)
         if (def.type === 'enum')
           for (const option of def.options)
             expect(

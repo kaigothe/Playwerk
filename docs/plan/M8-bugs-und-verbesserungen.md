@@ -156,7 +156,7 @@ Ort: Bereich Einstellungen (Arbeitsbereich)
 - Offen für Kai: Vergleich mit VS Code (manuell).
 
 ### M8-03 · Automatisch speichern wie in VS Code
-Art: Feature · Status: offen · Aufwand: S · Braucht: M8-02
+Art: Feature · Status: umgesetzt (ohne „Nur Dateien im Projekt“), manuelle Prüfung durch Kai offen · Aufwand: S · Braucht: M8-02
 Ort: Bereich Einstellungen, Kategorie Editor; Bereich Editor (Verhalten)
 
 **Gemeldet**
@@ -189,17 +189,24 @@ Ort: Bereich Einstellungen, Kategorie Editor; Bereich Editor (Verhalten)
 - Texte: `src/renderer/src/i18n/locales/de.json`, `en.json` (`settings.autoSave*`)
 
 **Unteraufgaben**
-- [ ] M8-03.1 Registry: Beschreibungen je Wert einer Auswahl (falls M8-02 sie noch nicht hat); Einträge `autoSave` und `autoSaveDelayMs` mit Texten und Suchbegriffen; „gedämpft statt ausgeblendet“ als Option der Bedingung.
-- [ ] M8-03.2 Einstellungen `autoSaveWhenNoErrors` und `autoSaveProjectFilesOnly` (nach der Prüfung oben) in der Registry.
-- [ ] M8-03.3 Editor: Autosave fragt vor dem Speichern beide Optionen ab; „hat Fehler“ als kleine, testbare Funktion je Tab.
+- [x] M8-03.1 Registry: Beschreibungen je Wert einer Auswahl (falls M8-02 sie noch nicht hat); Einträge `autoSave` und `autoSaveDelayMs` mit Texten und Suchbegriffen; „gedämpft statt ausgeblendet“ als Option der Bedingung.
+- [~] M8-03.2 `autoSaveWhenNoErrors` ist gebaut. `autoSaveProjectFilesOnly` ist **nicht gebaut** (siehe Umsetzung), Entscheidung bei Kai.
+- [x] M8-03.3 Editor: Autosave fragt vor dem Speichern beide Optionen ab; „hat Fehler“ als kleine, testbare Funktion je Tab.
 
 **Abnahme**
-- [ ] Unit-Test: Autosave speichert eine Datei mit Fehler nicht, wenn die Option an ist, und speichert sie, sobald der Fehler weg ist; mit Option aus wie bisher. Warnungen blockieren nie.
-- [ ] Unit-Test: (falls gebaut) Datei außerhalb des Projekts wird mit Option an nicht automatisch gespeichert.
-- [ ] Unit-Test: `Cmd/Ctrl+S` speichert trotz Fehler.
-- [ ] Komponententest: Jeder Modus zeigt seine Erklärung; die Verzögerung ist bei anderem Modus gedämpft, bei „Nach einer Pause“ normal.
-- [ ] E2E: „Nach einer Pause“ mit 500 ms, „Nur speichern, wenn keine Fehler“ an; YAML mit Syntaxfehler tippen → bleibt ungespeichert; Fehler beheben → wird gespeichert.
+- [x] Unit-Test: Autosave speichert eine Datei mit Fehler nicht, wenn die Option an ist, und speichert sie, sobald der Fehler weg ist; mit Option aus wie bisher. Warnungen blockieren nie.
+- [-] Unit-Test: (falls gebaut) entfällt, weil die Option nicht gebaut ist Datei außerhalb des Projekts wird mit Option an nicht automatisch gespeichert.
+- [x] Unit-Test: `Cmd/Ctrl+S` speichert trotz Fehler.
+- [x] Komponententest: Jeder Modus zeigt seine Erklärung; die Verzögerung ist bei anderem Modus gedämpft, bei „Nach einer Pause“ normal.
+- [x] E2E: „Nach einer Pause“ mit 500 ms, „Nur speichern, wenn keine Fehler“ an; YAML mit Syntaxfehler tippen → bleibt ungespeichert; Fehler beheben → wird gespeichert.
 - [ ] (manuell) Vergleich mit VS Code (Einstellungen, Suche nach „auto save“).
+
+**Umsetzung**
+- Registry: Auswahlwerte haben Erklärungen (`optionDescriptionPrefix`), die Erklärung des gewählten Modus steht unter der Liste; Bedingungen können mit `otherwise: 'dim'` gedämpft statt ausgeblendet werden (Verzögerung); neue Einstellung `autoSaveWhenNoErrors`; Sammelhinweis auf die Beschreibungen verteilt; Suchbegriffe `autosave`, `auto save`, `files.autoSave` …
+- Editor (`editor-store.ts`, `editor/file-errors.ts`): `pathHasErrors` zählt Fehler des Sprachservers, der Prüfungen (ansible-lint, Syntax) und Geheimnisse mit Schwere Fehler; Warnungen zählen nicht. Verschwindet der letzte Fehler, wird nach den Regeln des Modus wieder gespeichert (nach der nächsten Pause). Speichern per Hand ignoriert die Option.
+- **Zusatz, der in der Aufgabe nicht stand:** Der Sprachserver braucht nach einer Änderung rund 1,5 s, bis er einen Fehler meldet (gemessen). Ohne Abhilfe hätte „Nach einer Pause“ mit 500 ms die fehlerhafte Datei vor der Meldung geschrieben. Darum wartet Autosave bei eingeschalteter Option, bis der Server für den neuen Text etwas gemeldet hat (höchstens 5 s; ist der Server nicht bereit, wird nicht gewartet). Dazu `lsp-store` (`reportedAt`) und `lsp-sync` (`serverHasCaughtUp`).
+- **Nicht gebaut: „Nur Dateien im Projekt“ (`files.autoSaveWorkspaceFilesOnly`).** Geprüft: Der Editor öffnet nur Dateien innerhalb des Projektordners (`resolveInside` im Hauptprozess, Tabs führen Pfade relativ zum Projekt). Die Option wäre wirkungslos. Wie in der Aufgabe vorgesehen: **Frage an Kai, ob sie entfällt** (Vorschlag: ja).
+- Tests: `editor-store.test.ts` (Fehler, Warnungen, Warten auf den Server, Hand-Speichern), `settings-page.test.tsx` (Erklärungen, gedämpft, Suche nach „auto save“), `autosave.spec.ts` (Syntaxfehler bleibt ungespeichert, nach der Korrektur gespeichert).
 
 ### M8-04 · Im Bereich Einstellungen scrollt das ganze Fenster mit
 Art: Bug · Status: umgesetzt, manuelle Prüfung durch Kai offen · Aufwand: S · Braucht: –

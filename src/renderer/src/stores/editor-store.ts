@@ -2,17 +2,20 @@ import { create } from 'zustand'
 import { planTaskInsert } from '@shared/task-insert'
 import type { IpcErrorCode } from '@shared/ipc/contract'
 import { languageFor } from '@renderer/editor/languages'
+import { pathHasErrors } from '@renderer/editor/file-errors'
 import { applyMarkers } from '@renderer/editor/lsp-markers'
 import {
   documentChanged,
   documentClosed,
   documentOpened,
+  serverHasCaughtUp,
   documentSaved,
 } from '@renderer/editor/lsp-sync'
 import { getRuntime } from '@renderer/editor/runtime'
 import { IpcCallError, unwrap } from '@renderer/lib/ipc'
 import { useInventoryStore } from './inventory-store'
 import { useCheckStore } from './check-store'
+import { useLspStore } from './lsp-store'
 import { useDocsStore } from './docs-store'
 import { useSecretsStore } from './secrets-store'
 import { useSettingsStore } from './settings-store'
@@ -149,6 +152,9 @@ async function readForTab(path: string): Promise<Loaded> {
   }
 }
 
+/** The longest auto save waits for the language server to report on a changed file before it writes. */
+const LSP_MAX_WAIT_MS = 5000
+
 export const useEditorStore = create<EditorState>()((set, get) => {
   const patch = (id: string, changes: Partial<EditorTab>) =>
     set((state) => ({
@@ -187,6 +193,26 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     const tab = find(id)
     if (!tab || tab.status !== 'text' || tab.vaultId !== undefined) return
     if (!tab.dirty || tab.saving || tab.external !== 'none' || tab.error) return
+    // With "only when there are no errors" a file with an error stays as it is until it is fixed.
+    if (useSettingsStore.getState().settings?.autoSaveWhenNoErrors) {
+      if (pathHasErrors(tab.path)) return
+      // The server may not have reported an error for the text yet: wait for it, then look again.
+      const lsp = useLspStore.getState()
+      if (
+        lsp.status.state === 'ready' &&
+        !serverHasCaughtUp(tab.path, lsp.reportedAt[tab.path], LSP_MAX_WAIT_MS)
+      ) {
+        clearTimeout(autoTimers.get(id))
+        autoTimers.set(
+          id,
+          setTimeout(() => {
+            autoTimers.delete(id)
+            autoSave(id)
+          }, 200),
+        )
+        return
+      }
+    }
     void write(id, true, true)
   }
 
@@ -203,6 +229,28 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       }, delay),
     )
   }
+
+  // The last error of a file is fixed: save it again by the rules of the mode (after a pause: after
+  // the next pause), as the findings only change after the typing that fixed them.
+  const watchFindings = () => {
+    const recheck = () => {
+      if (!useSettingsStore.getState().settings?.autoSaveWhenNoErrors) return
+      for (const tab of get().tabs)
+        // A timer that is already running (the wait for the server) is left alone.
+        if (tab.dirty && !autoTimers.has(tab.id) && !pathHasErrors(tab.path))
+          scheduleAutoSave(tab.id)
+    }
+    useLspStore.subscribe((state, previous) => {
+      if (state.diagnostics !== previous.diagnostics) recheck()
+    })
+    useCheckStore.subscribe((state, previous) => {
+      if (state.findings !== previous.findings) recheck()
+    })
+    useSecretsStore.subscribe((state, previous) => {
+      if (state.findings !== previous.findings) recheck()
+    })
+  }
+  watchFindings()
 
   const loadInto = async (id: string, path: string): Promise<void> => {
     try {
