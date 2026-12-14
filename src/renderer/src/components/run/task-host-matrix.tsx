@@ -35,13 +35,40 @@ function worst(results: HostResult[]): Cell | undefined {
   return found
 }
 
+interface Row {
+  id: string
+  name: string
+  results: HostResult[]
+}
+
+/**
+ * One row per task. Ansible repeats a play (and so its tasks) for every batch of `serial`, and a
+ * play name can appear twice: the same task of the same play then lands in one row, not in a new
+ * one per batch. Tasks that share a name inside one run of a play stay apart (nth occurrence).
+ */
+function rowsOf(run: RunState): Row[] {
+  const rows = new Map<string, Row>()
+  for (const play of run.plays) {
+    const seen = new Map<string, number>()
+    for (const task of play.tasks) {
+      const nth = seen.get(task.name) ?? 0
+      seen.set(task.name, nth + 1)
+      const key = `${play.name}\u0000${task.isHandler ? 'h' : 't'}\u0000${task.name}\u0000${nth}`
+      const row = rows.get(key)
+      if (row) row.results.push(...task.results)
+      else rows.set(key, { id: task.id, name: task.name, results: [...task.results] })
+    }
+  }
+  return [...rows.values()]
+}
+
 /**
  * Task × host at a glance, as in the mockup: one row per task, one column per server, and the
  * count of each outcome above. A cell that has no result yet shows a dash.
  */
 export function TaskHostMatrix({ run }: { run: RunState }) {
   const { t } = useTranslation()
-  const tasks = run.plays.flatMap((play) => play.tasks)
+  const tasks = rowsOf(run)
   if (tasks.length === 0) return null
 
   const hosts: string[] = []
