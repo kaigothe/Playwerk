@@ -104,6 +104,11 @@ test('the columns of the Baukasten can be dragged; the widths stay after a resta
     let page = await app.firstWindow()
     await page.waitForLoadState('domcontentloaded')
     await openProject(page, root)
+    // A wide window, so that the columns have room whatever size the machine gives the first window.
+    await app.evaluate(({ BrowserWindow }) =>
+      BrowserWindow.getAllWindows()[0]!.setContentSize(1500, 900),
+    )
+    await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(1500)
     await page.getByTestId('nav-builder').click()
     await expect(page.getByTestId('builder-area')).toBeVisible()
     const widthOf = async (id: string) =>
@@ -137,6 +142,10 @@ test('the columns of the Baukasten can be dragged; the widths stay after a resta
     page = await app.firstWindow()
     await page.waitForLoadState('domcontentloaded')
     await openProject(page, root)
+    await app.evaluate(({ BrowserWindow }) =>
+      BrowserWindow.getAllWindows()[0]!.setContentSize(1500, 900),
+    )
+    await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(1500)
     await page.getByTestId('nav-builder').click()
     await expect.poll(() => widthOf('builder-palette-column')).toBe(316)
     expect(await widthOf('builder-properties-column')).toBe(328)
