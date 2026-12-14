@@ -85,6 +85,9 @@ function HostNode({ data }: NodeProps<Node<HostData>>) {
 }
 
 // React Flow types a node type by its data; ours differ per kind, so the map is typed loosely.
+/** The gap between the graph and the edge of the view, in pixels (a plain number means pixels in React Flow). */
+const FIT_PADDING = 48
+
 const nodeTypes = {
   source: SourceNode,
   variable: VariableNode,
@@ -249,7 +252,7 @@ export function GraphPanel({
               edges={flow.edges}
               nodeTypes={nodeTypes}
               fitView
-              fitViewOptions={{ padding: 0.15 }}
+              fitViewOptions={{ padding: FIT_PADDING }}
               minZoom={0.1}
               nodesDraggable={false}
               nodesConnectable={false}
