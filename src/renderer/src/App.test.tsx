@@ -154,6 +154,7 @@ describe('App', () => {
         renderDocBlocks: true,
         autoSave: 'off',
         autoSaveDelayMs: 1000,
+        autoSaveWhenNoErrors: false,
         runInTray: true,
         autostart: false,
         monitorAlerts: true,

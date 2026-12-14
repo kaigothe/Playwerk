@@ -171,7 +171,7 @@
     "renderDocs": "Show documentation (#|) rendered",
     "renderDocsHint": "The block appears as formatted text. Clicking into it, or moving the cursor in, shows the raw text for editing.",
     "trimTrailing": "Tidy up when saving: remove trailing spaces, end the file with a line break",
-    "trimTrailingHint": "Applies to YAML, INI and shell files. ansible-lint reports both as errors.",
+    "trimTrailingHint": "Applies to YAML, INI and shell files. ansible-lint reports both as errors. Auto save does not tidy up, only saving by hand does.",
     "ansiblePathHint": "Optional. The bin folder of a venv or pipx; Playwerk looks there first. Leave empty to use the normal search path only.",
     "save": "Save",
     "reset": "Reset",
@@ -196,8 +196,8 @@
       "onFocusChange": "When another file or the window is chosen",
       "onWindowChange": "When the window loses focus"
     },
-    "autoSaveDelay": "milliseconds pause",
-    "autoSaveHint": "Applies to text files; vault files are never saved automatically. Auto save does not tidy up (trailing spaces), that happens only when saving by hand. A file that changed on disk is not overwritten.",
+    "autoSaveDelay": "Delay for auto save",
+    "autoSaveHint": "Applies to text files. Vault files are never saved automatically, and a file that was changed on disk is not overwritten. Saving by hand (Ctrl/Cmd+S) always works.",
     "monitorLimits": "Alert limits",
     "limit": {
       "disk": "Disk full from",
@@ -239,7 +239,16 @@
     "unit": {
       "ms": "milliseconds",
       "days": "days"
-    }
+    },
+    "autoSaveModeHint": {
+      "off": "Nothing is saved by itself.",
+      "afterDelay": "Saves when nothing was typed for a while (see delay).",
+      "onFocusChange": "Saves when another file is chosen or the window loses focus.",
+      "onWindowChange": "Saves only when the window loses focus."
+    },
+    "autoSaveDelayHint": "How long to wait after the last keystroke. Only used with “After a pause”.",
+    "autoSaveWhenNoErrors": "Only save when the file has no errors",
+    "autoSaveWhenNoErrorsHint": "A file with errors (language server, checks, secrets) is not saved automatically until the last error is fixed. Warnings do not count."
   },
   "explorer": {
     "resize": "Resize the file explorer",

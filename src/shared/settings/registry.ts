@@ -59,7 +59,11 @@ interface Base {
   /** Not shown in the view (but still saved and changed through the same path). */
   hidden?: boolean
   /** Shown only while another setting has this value. */
-  when?: { key: string; equals: unknown }
+  /**
+   * Shown only while another setting has this value; otherwise hidden (the default) or, with
+   * `otherwise: 'dim'`, still shown but quieter (as VS Code does).
+   */
+  when?: { key: string; equals: unknown; otherwise?: 'hide' | 'dim' }
   testId?: string
   /** A component of the view that replaces the standard control (see `settings/custom.tsx`). */
   component?: string
@@ -77,6 +81,8 @@ interface EnumDef extends Base {
   default: string
   /** i18n prefix of the option labels: `<prefix>.<option>`. */
   optionKeyPrefix: string
+  /** i18n prefix of an explanation for every option: `<prefix>.<option>`, shown for the chosen one. */
+  optionDescriptionPrefix?: string
   /** Radio buttons (the default up to 4 options) or a drop-down list. */
   control?: 'radio' | 'select'
 }
@@ -193,7 +199,8 @@ export const settingDefs = defineSettings([
     category: 'editor',
     titleKey: 'settings.autoSave',
     descriptionKey: 'settings.autoSaveHint',
-    keywords: ['auto save', 'speichern', 'save', 'files.autoSave'],
+    keywords: ['autosave', 'auto save', 'speichern', 'save', 'files.autoSave'],
+    optionDescriptionPrefix: 'settings.autoSaveModeHint',
     options: autoSaveModes,
     default: 'off',
     optionKeyPrefix: 'settings.autoSaveMode',
@@ -205,14 +212,25 @@ export const settingDefs = defineSettings([
     type: 'number',
     category: 'editor',
     titleKey: 'settings.autoSaveDelay',
-    keywords: ['delay', 'verzögerung', 'pause'],
+    descriptionKey: 'settings.autoSaveDelayHint',
+    keywords: ['autosave', 'delay', 'verzögerung', 'pause', 'files.autoSaveDelay'],
     default: 1000,
     min: AUTO_SAVE_DELAY_MIN_MS,
     max: AUTO_SAVE_DELAY_MAX_MS,
     step: 100,
     unitKey: 'settings.unit.ms',
-    when: { key: 'autoSave', equals: 'afterDelay' },
+    when: { key: 'autoSave', equals: 'afterDelay', otherwise: 'dim' },
     testId: 'settings-autosave-delay',
+  },
+  {
+    key: 'autoSaveWhenNoErrors',
+    type: 'boolean',
+    category: 'editor',
+    titleKey: 'settings.autoSaveWhenNoErrors',
+    descriptionKey: 'settings.autoSaveWhenNoErrorsHint',
+    keywords: ['autosave', 'auto save', 'errors', 'fehler', 'files.autoSaveWhenNoErrors'],
+    default: false,
+    testId: 'settings-autosave-no-errors',
   },
   {
     key: 'renderDocBlocks',

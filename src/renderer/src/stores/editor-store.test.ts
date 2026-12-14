@@ -4,6 +4,7 @@ import type { EditorModels } from '@renderer/editor/models'
 import { setRuntimeProvider, type EditorRuntime } from '@renderer/editor/runtime'
 import { useEditorStore } from './editor-store'
 import { useCheckStore } from './check-store'
+import { useLspStore } from './lsp-store'
 import { useSettingsStore } from './settings-store'
 
 /** In-memory stand-in for the Monaco models. */
@@ -307,6 +308,7 @@ describe('saving', () => {
         renderDocBlocks: true,
         autoSave: 'off',
         autoSaveDelayMs: 1000,
+        autoSaveWhenNoErrors: false,
         runInTray: true,
         autostart: false,
         monitorAlerts: true,
@@ -689,7 +691,10 @@ describe('telling the language server', () => {
 })
 
 describe('auto save', () => {
-  const setMode = (autoSave: 'off' | 'afterDelay' | 'onFocusChange' | 'onWindowChange') =>
+  const setMode = (
+    autoSave: 'off' | 'afterDelay' | 'onFocusChange' | 'onWindowChange',
+    autoSaveWhenNoErrors = false,
+  ) =>
     useSettingsStore.setState({
       settings: {
         theme: 'dark',
@@ -698,6 +703,7 @@ describe('auto save', () => {
         renderDocBlocks: true,
         autoSave,
         autoSaveDelayMs: 1000,
+        autoSaveWhenNoErrors,
         runInTray: true,
         autostart: false,
         monitorAlerts: true,
@@ -727,6 +733,7 @@ describe('auto save', () => {
   afterEach(() => {
     vi.useRealTimers()
     useSettingsStore.setState({ settings: undefined })
+    useLspStore.setState({ diagnostics: {} })
   })
 
   async function openTwo() {
@@ -810,6 +817,96 @@ describe('auto save', () => {
     expect(write).toHaveBeenCalledOnce()
     expect(state().tabs.some((t) => t.id === b)).toBe(false)
     expect(state().closing).toBeUndefined()
+  })
+
+  describe('only when there are no errors (M8-03)', () => {
+    const diagnostic = (severity: 'error' | 'warning') => ({
+      line: 1,
+      column: 1,
+      endLine: 1,
+      endColumn: 2,
+      severity,
+      message: 'x',
+      source: 'test',
+    })
+    const report = (items: ReturnType<typeof diagnostic>[]) =>
+      useLspStore.setState({ diagnostics: items.length > 0 ? { 'a.yml': items } : {} })
+
+    it('leaves a file with an error alone, and saves it after the pause once the error is fixed', async () => {
+      setMode('afterDelay', true)
+      const write = written()
+      const { a } = await openTwo()
+      report([diagnostic('error')])
+      models.type(a, 'broken: [')
+      await vi.advanceTimersByTimeAsync(5000)
+      expect(write).not.toHaveBeenCalled()
+      expect(tabOf('a.yml').dirty).toBe(true)
+
+      models.type(a, 'fixed: 1')
+      report([])
+      await vi.advanceTimersByTimeAsync(500)
+      expect(write).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(write).toHaveBeenCalledOnce()
+      expect(write.mock.calls[0]![0]).toMatchObject({ path: 'a.yml', content: 'fixed: 1' })
+    })
+
+    it('is not stopped by warnings, and with the option off an error does not matter', async () => {
+      setMode('afterDelay', true)
+      const write = written()
+      const { a } = await openTwo()
+      report([diagnostic('warning')])
+      models.type(a, 'x: 1')
+      await vi.advanceTimersByTimeAsync(1100)
+      expect(write).toHaveBeenCalledOnce()
+
+      setMode('afterDelay', false)
+      report([diagnostic('error')])
+      models.type(a, 'x: 2')
+      await vi.advanceTimersByTimeAsync(1100)
+      expect(write).toHaveBeenCalledTimes(2)
+    })
+
+    it('waits for the language server to report on the new text before it writes, but not for ever', async () => {
+      setMode('afterDelay', true)
+      useLspStore.setState({ status: { state: 'ready' }, reportedAt: {} })
+      const write = written()
+      const { a } = await openTwo()
+      models.type(a, 'x: 1')
+      // The change goes to the server after 250 ms; nothing has come back by the end of the pause.
+      await vi.advanceTimersByTimeAsync(2500)
+      expect(write).not.toHaveBeenCalled()
+      // The report for the new text (no error) arrives: saved at once.
+      useLspStore.getState().apply({ type: 'diagnostics', path: 'a.yml', diagnostics: [] })
+      await vi.advanceTimersByTimeAsync(300)
+      expect(write).toHaveBeenCalledOnce()
+
+      // A server that never answers does not hold the file back for ever.
+      models.type(a, 'x: 2')
+      await vi.advanceTimersByTimeAsync(7000)
+      expect(write).toHaveBeenCalledTimes(2)
+      useLspStore.setState({ status: { state: 'stopped' }, reportedAt: {} })
+    })
+
+    it('counts a finding of the checks as an error, and saving by hand ignores all this', async () => {
+      setMode('afterDelay', true)
+      const write = written()
+      const { a } = await openTwo()
+      useCheckStore.setState({
+        findings: {
+          lint: [
+            { source: 'lint', path: 'a.yml', line: 1, severity: 'error', message: 'bad' },
+          ] as never,
+          syntax: [],
+        },
+      })
+      models.type(a, 'x: 1')
+      await vi.advanceTimersByTimeAsync(5000)
+      expect(write).not.toHaveBeenCalled()
+      await state().save(a)
+      expect(write).toHaveBeenCalledOnce()
+      useCheckStore.setState({ findings: { lint: [], syntax: [] } })
+    })
   })
 })
 

@@ -81,6 +81,7 @@ describe('SettingsStore', () => {
     const loaded = await new SettingsStore(file).load()
     expect(loaded).toEqual({
       ...old,
+      autoSaveWhenNoErrors: false,
       explorerWidth: 248,
       builderPaletteWidth: 256,
       builderPropertiesWidth: 288,
