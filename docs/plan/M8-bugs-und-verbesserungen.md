@@ -503,7 +503,7 @@ Ort: Bereich Baukasten › Eigenschaften (rechte Spalte), wenn ein Play gewählt
 - Tests: `form.test.ts`, `play-form.test.tsx`, `test/e2e/builder-play.spec.ts`. Das „Rückgängig im Editor“ ist nicht eigens im E2E des Plays geprüft; die gemeinsame Schreibstelle (`edit`) ist durch `builder-sync.spec.ts` abgedeckt.
 
 ### M8-10 · Scrollbars im Stil der App, unabhängig vom Betriebssystem
-Art: Feature · Status: offen · Aufwand: S · Braucht: –
+Art: Feature · Status: umgesetzt, manuelle Prüfung durch Kai offen · Aufwand: S · Braucht: –
 Ort: überall: Dateiexplorer, Arbeitsbereich (alle Bereiche), Seitenpanel, Dialoge, Menüs, Editorfläche, Terminal
 
 **Gemeldet**
@@ -531,8 +531,8 @@ Ort: überall: Dateiexplorer, Arbeitsbereich (alle Bereiche), Seitenpanel, Dialo
 - Mockups: `docs/mockups` (Farbwerte der Oberfläche, siehe auch [UI-mockup-angleichung.md](UI-mockup-angleichung.md))
 
 **Abnahme**
-- [ ] E2E: In einem langen Inhalt (z. B. Bereich Einstellungen bei kleinem Fenster, Dateiexplorer mit vielen Dateien) hat die Scrollbar die erwartete Breite und Griffarbe aus den Tokens (berechneter Stil des Pseudoelements bzw. Screenshot-Vergleich), in Hell und Dunkel.
-- [ ] Komponententest oder Unit-Test: Monaco- und xterm-Themes enthalten die Scrollbar-Farben, und diese stimmen mit den Tokens überein.
+- [x] E2E: In einem langen Inhalt (z. B. Bereich Einstellungen bei kleinem Fenster, Dateiexplorer mit vielen Dateien) hat die Scrollbar die erwartete Breite und Griffarbe aus den Tokens (berechneter Stil des Pseudoelements bzw. Screenshot-Vergleich), in Hell und Dunkel.
+- [x] Komponententest oder Unit-Test: Monaco- und xterm-Themes enthalten die Scrollbar-Farben, und diese stimmen mit den Tokens überein.
 - [ ] (manuell) Auf macOS mit der Systemeinstellung „Scrollbalken: immer“ **und** „beim Scrollen“, sowie unter Linux (und Windows, falls verfügbar): überall dasselbe Aussehen; Editorfläche, Terminal und Listen passen zueinander; in Hell und Dunkel.
 
 ### M8-11 · Graph mit Abstand zum Rand einpassen
@@ -547,6 +547,13 @@ Ort: Bereich Variablen, Reiter Graph
 
 - [x] E2E (`variables-graph.spec.ts`): Abstand zu allen vier Rändern mindestens 30 px, bei wenigen Variablen und bei 300 (vorher 0 px).
 - [ ] (manuell) Sieht der Abstand in der App richtig aus (auch mit geöffnetem Server-Panel)?
+
+**Umsetzung**
+- `globals.css`: Tokens `--scrollbar-size`, `--scrollbar-thumb`, `-hover`, `-active` in `:root` und `.dark`; Regeln über `::-webkit-scrollbar` und Verwandte (10 px, durchsichtige Spur, abgerundeter Griff mit 2 px Abstand, ohne Pfeilknöpfe, Ecke durchsichtig). Die Wahl gegen `scrollbar-color` steht in DECISIONS.md.
+- Editor und Terminal: `src/shared/scrollbar.ts` hält Breite und Farben; die Monaco-Themes (`editor/themes.ts`), die Größen der Editorfläche (`monaco-host.tsx`) und die xterm-Themes (`styles/terminal-theme.ts`, auch im Aufzeichnungs-Player) lesen sie dort. Die Git-Ansicht zeigt Unterschiede als HTML (kein Monaco), sie erbt die globalen Regeln.
+- Tests: `test/integration/scrollbar-tokens.test.ts` (Tokens in der CSS-Datei gleich den Konstanten, kein `scrollbar-color`), `styles/scrollbar.test.ts` (Monaco- und xterm-Themes), `test/e2e/scrollbars.spec.ts` (berechneter Stil des Pseudoelements in Hell und Dunkel, ohne Neuladen).
+- Abweichung: Die Tokens stehen in `globals.css` **und** als Konstante (Monaco und xterm können CSS-Variablen nicht für beide Themes gleichzeitig lesen); der Test hält beide gleich.
+- Screenshots (macOS, dunkel) zeigen schmale, abgerundete Griffe in den Einstellungen und im Editor.
 
 ## Nachträge
 

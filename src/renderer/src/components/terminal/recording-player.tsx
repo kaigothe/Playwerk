@@ -1,3 +1,4 @@
+import { TERMINAL_DARK } from '@renderer/styles/terminal-theme'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pause, Play, RotateCcw } from 'lucide-react'
@@ -94,7 +95,7 @@ export function RecordingPlayer({ id }: { id: number }) {
         disableStdin: true,
         fontFamily: '"JetBrains Mono", ui-monospace, Menlo, monospace',
         fontSize: 13,
-        theme: { background: '#0f1115', foreground: '#e6e6e6' },
+        theme: TERMINAL_DARK,
       })
       terminal.open(host.current)
       terminalRef.current = terminal

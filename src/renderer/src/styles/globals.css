@@ -45,6 +45,10 @@
   --warning: #b86a1c;
   --warning-soft: #fbefdc;
   --success: #1f8a58;
+  --scrollbar-size: 10px;
+  --scrollbar-thumb: #5b636e66;
+  --scrollbar-thumb-hover: #5b636e99;
+  --scrollbar-thumb-active: #5b636ebf;
 }
 
 .dark {
@@ -72,6 +76,9 @@
   --warning: #f0a35e;
   --warning-soft: #2a2418;
   --success: #4cc38a;
+  --scrollbar-thumb: #8b93a159;
+  --scrollbar-thumb-hover: #8b93a18c;
+  --scrollbar-thumb-active: #8b93a1b3;
 }
 
 @theme inline {
@@ -319,4 +326,44 @@
   color: var(--primary, #4aa3ff);
   text-decoration: underline;
   cursor: pointer;
+}
+
+/*
+ * Scrollbars in the style of the app, the same on every system (M8-10): narrow, a see-through
+ * track, a rounded handle with a little gap to the edge, no arrow buttons, always there when there
+ * is something to scroll. Not `scrollbar-color` or `scrollbar-width`: in Chromium they switch the
+ * rules below off. The editor and the terminal draw their own (see styles/scrollbar.ts).
+ */
+*::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  background-clip: content-box;
+  border: 2px solid transparent;
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+*::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-thumb-active);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
 }
