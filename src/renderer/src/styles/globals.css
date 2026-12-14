@@ -129,6 +129,12 @@
     @apply h-full;
   }
 
+  /* The app fills the window; only the content areas inside it scroll, never the window as a whole. */
+  html,
+  body {
+    @apply overflow-hidden;
+  }
+
   body {
     @apply bg-background font-sans text-foreground antialiased;
   }
