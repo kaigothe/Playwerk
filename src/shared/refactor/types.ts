@@ -64,3 +64,17 @@ export interface SourceFile {
   path: string
   text: string
 }
+
+/** A plan as the window gets it: with the id to apply it by. */
+export interface RenameReply extends RenamePlan {
+  id: string
+  /** The project has more files than are looked at. */
+  incomplete: boolean
+}
+
+/** What applying changed, and the id to take it back by. */
+export interface RenameDone {
+  id: string
+  files: number
+  places: number
+}
