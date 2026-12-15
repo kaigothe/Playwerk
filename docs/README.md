@@ -6,6 +6,7 @@
 - [Erste Schritte](user/getting-started.md): Projekt öffnen, Inventar, Variablen, Prüfen und Ausführen
 - [`.playwerk/project.json`](user/project-json.md): Referenz der Projektdatei
 - [Dokumentation im Code: `#|`](user/doc-comments.md): Markdown-Kommentare an Variablen
+- [Projektweit umbenennen](user/umbenennen.md): F2 für Variablen, Handler und Tags, mit Vorschau und Rückgängig
 
 ## Für Entwickler
 

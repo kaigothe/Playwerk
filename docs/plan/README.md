@@ -14,6 +14,7 @@ Dieser Plan zerlegt die Roadmap in Meilensteine und Aufgaben, die Claude Code na
 | M6 · v1.0 Git-Ansicht | [M6-v1.0-git-ansicht.md](M6-v1.0-git-ansicht.md) | 12 |
 | M7 · Vault-Ansicht (vor v1.0, Umfang offen) | [M7-vault-ansicht.md](M7-vault-ansicht.md) | 4 |
 | M8 · Bugs und Verbesserungen (umgesetzt, Prüfung offen) | [M8-bugs-und-verbesserungen.md](M8-bugs-und-verbesserungen.md) | 11 |
+| M9 · Projektweit umbenennen (M9-01 umgesetzt, Rest offen) | [M9-umbenennen.md](M9-umbenennen.md) | 4 |
 
 ## Aufbau einer Aufgabe
 

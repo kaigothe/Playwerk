@@ -1,5 +1,6 @@
 import { dedentLines } from '@shared/snippet'
 import { useSnippetStore } from '@renderer/stores/snippet-store'
+import { useRenameStore } from '@renderer/stores/rename-store'
 import { useEffect, useRef, useState } from 'react'
 import type { editor } from 'monaco-editor'
 import i18n from '@renderer/i18n'
@@ -49,8 +50,10 @@ export function MonacoHost({ tabId, path, onSave }: MonacoHostProps) {
   const viewStates = useRef(new Map<string, editor.ICodeEditorViewState | null>())
   const shownTab = useRef<string | undefined>(undefined)
   const saveRef = useRef(onSave)
+  const pathRef = useRef(path)
   useEffect(() => {
     saveRef.current = onSave
+    pathRef.current = path
   })
 
   const [runtime, setRuntime] = useState<EditorRuntime>()
@@ -183,6 +186,22 @@ export function MonacoHost({ tabId, path, onSave }: MonacoHostProps) {
         useSnippetStore.getState().openSave(dedentLines(lines))
       },
     })
+    // Rename a variable, handler or tag in the whole project (M9); F2, as in other editors.
+    const rename = instance.addAction({
+      id: 'playwerk.renameInProject',
+      label: i18n.t('refactor.action'),
+      keybindings: [monaco.KeyCode.F2],
+      contextMenuGroupId: '1_modification',
+      contextMenuOrder: 1.5,
+      run: (editor) => {
+        const model = editor.getModel()
+        const position = editor.getPosition()
+        if (!model || !position) return
+        useRenameStore
+          .getState()
+          .openAt(model.getValue(), position.lineNumber, position.column, pathRef.current)
+      },
+    })
     const subscription = instance.onDidChangeCursorPosition((event) => {
       const tab = shownTab.current ?? ''
       setCursor({ tabId: tab, line: event.position.lineNumber, column: event.position.column })
@@ -198,6 +217,7 @@ export function MonacoHost({ tabId, path, onSave }: MonacoHostProps) {
       docBlocks.dispose()
       subscription.dispose()
       saveSnippet.dispose()
+      rename.dispose()
       instance.dispose()
       editorRef.current = undefined
       shownTab.current = undefined

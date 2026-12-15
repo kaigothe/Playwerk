@@ -146,6 +146,12 @@ const playwerk: IpcClient & PlatformApi = {
     revealModel: () => Promise.resolve({ ok: true, value: undefined }),
     selfTest: () => Promise.resolve({ ok: true, value: { status: 'no-model' } }),
   },
+  refactor: {
+    plan: () => Promise.resolve({ ok: false, error: { code: 'not-found', message: 'not mocked' } }),
+    apply: () =>
+      Promise.resolve({ ok: false, error: { code: 'not-found', message: 'not mocked' } }),
+    undo: () => Promise.resolve({ ok: false, error: { code: 'not-found', message: 'not mocked' } }),
+  },
   snippets: {
     list: () => Promise.resolve({ ok: true, value: { snippets: [], problems: [] } }),
     save: () => Promise.resolve({ ok: false, error: { code: 'not-found', message: 'not mocked' } }),

@@ -65,6 +65,7 @@ import {
 import type { SystemSampleReply } from '../system-info'
 import type { DriftCheckResult, DriftState } from '../drift'
 import type { Snippet, SnippetList } from '../snippet'
+import { RENAME_KINDS, type RenameDone, type RenameReply } from '../refactor/types'
 import type { NotificationTarget } from '../notification'
 import type { AiModelStatus, AiSelfTest, AiWorkerStatus } from '../ai'
 import { patchShape, type SettingsPatch } from '../settings/registry'
@@ -753,6 +754,25 @@ export const ipcContract = {
     revealModel: procedure(z.undefined()).returns<void>(),
     /** Embeds a fixed sentence and says how it went (starts the process if needed). */
     selfTest: procedure(z.undefined()).returns<AiSelfTest>(),
+  },
+  refactor: {
+    /** What renaming a name across the project would change; nothing is written. */
+    plan: procedure(
+      z.object({
+        kind: z.enum(RENAME_KINDS),
+        from: z.string().min(1).max(200),
+        to: z.string().max(200),
+      }),
+    ).returns<RenameReply>(),
+    /** Renames at the places of a plan, except the hits named in `exclude`. */
+    apply: procedure(
+      z.object({
+        id: z.string().min(1).max(100),
+        exclude: z.array(z.string().max(4200)).max(200_000),
+      }),
+    ).returns<RenameDone>(),
+    /** Takes a renaming back, when the files were not changed since. */
+    undo: procedure(z.object({ id: z.string().min(1).max(100) })).returns<{ files: number }>(),
   },
   snippets: {
     /** The team snippets of the open project and the personal ones. */

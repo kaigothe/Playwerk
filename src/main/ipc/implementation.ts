@@ -71,6 +71,7 @@ import { SemanticIndex } from '../modules/semantic'
 import { BEKKO_A8M } from '../ai/model'
 import { ModelStore } from '../ai/store'
 import { SnippetError, SnippetService } from '../snippets/service'
+import { RefactorError, RefactorService } from '../refactor/service'
 import type { RunEvent } from '@shared/run'
 import { readGitCommit } from '../git/commit'
 import { LibraryInputError, LibraryService } from '../library/service'
@@ -394,6 +395,12 @@ const modelService = new ModelService({
     (await inventoryService.sources().catch(() => undefined))?.sources ?? [],
 })
 
+const refactorService = new RefactorService({
+  getRoot: async () => (await (await getProjects()).current())?.path,
+  inventorySources: async () =>
+    (await inventoryService.sources().catch(() => undefined))?.sources ?? [],
+})
+
 const cleanupService = new CleanupService({
   getRoot: async () => (await (await getProjects()).current())?.path,
   // With the vault open, the names inside encrypted files count as definitions.
@@ -509,6 +516,11 @@ async function filesCall<T>(call: () => Promise<T>): Promise<T> {
         error.reason === 'not-found' || error.reason === 'no-project'
           ? 'not-found'
           : 'invalid-input',
+        error.message,
+      )
+    if (error instanceof RefactorError)
+      throw new IpcFailure(
+        error.reason === 'no-project' || error.reason === 'unknown-plan' ? 'not-found' : 'conflict',
         error.message,
       )
     if (error instanceof ConfigWriteError) throw new IpcFailure('invalid-input', error.message)
@@ -744,6 +756,11 @@ export const ipcImplementation: IpcImplementation = {
         await shell.openPath(aiModels.dir)
       }),
     selfTest: () => filesCall(() => aiService.selfTest()),
+  },
+  refactor: {
+    plan: ({ kind, from, to }) => filesCall(() => refactorService.plan(kind, from, to)),
+    apply: ({ id, exclude }) => filesCall(() => refactorService.apply(id, exclude)),
+    undo: ({ id }) => filesCall(() => refactorService.undo(id)),
   },
   snippets: {
     list: () => filesCall(() => snippetService.list()),

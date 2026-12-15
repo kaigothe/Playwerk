@@ -1717,6 +1717,65 @@
       }
     }
   },
+  "refactor": {
+    "action": "In allen Dateien umbenennen …",
+    "title": "Projektweit umbenennen",
+    "hint": "Playwerk sucht die Definition und alle Stellen, die den Namen verwenden, und zeigt sie vor dem Ändern. Einzelne Stellen kannst du abwählen.",
+    "kind": "Was wird umbenannt?",
+    "kinds": {
+      "variable": "Variable",
+      "handler": "Handler (Name, listen, notify)",
+      "tag": "Tag"
+    },
+    "from": "Alter Name",
+    "to": "Neuer Name",
+    "preview": "Vorschau",
+    "planning": "Das Projekt wird durchsucht …",
+    "nothing": "Dazu wurde keine Stelle gefunden.",
+    "summary": "{{places}} von {{all}} Stellen in {{files}} Dateien werden geändert.",
+    "incomplete": "Das Projekt hat mehr Dateien, als durchsucht werden. Die Vorschau ist unvollständig.",
+    "file": "Alle Stellen in {{path}}",
+    "place": "{{path}}, Zeile {{line}}",
+    "role": {
+      "definition": "Definition",
+      "use": "Verwendung",
+      "register": "register",
+      "loop-var": "Schleife",
+      "handler": "Handler",
+      "notify": "notify",
+      "listen": "listen",
+      "tag": "Tag"
+    },
+    "problem": {
+      "empty": "Der neue Name fehlt.",
+      "same": "Der neue Name ist derselbe wie der alte.",
+      "invalid": "Dieser Name ist nicht erlaubt. Variablen: Buchstaben, Ziffern und _, nicht mit einer Ziffer am Anfang. Tags: Buchstaben, Ziffern, _ . und -.",
+      "reserved": "Dieser Name hat in Ansible oder Jinja eine feste Bedeutung."
+    },
+    "notices": "Bitte beachten (diese Stellen werden nicht geändert):",
+    "noticeMore": "… und {{count}} weitere Hinweise",
+    "notice": {
+      "dynamic": "{{path}}, Zeile {{line}}: Der Name steht in einem Text („{{detail}}“). Solche Stellen lassen sich nicht sicher finden. Bitte selbst prüfen.",
+      "unreadable": "{{path}} ist kein gültiges YAML und wurde nicht durchsucht.",
+      "encrypted": "{{path}} ist verschlüsselt. Was darin steht, ist nicht bekannt.",
+      "local": "{{path}}: Der Name wird dort mit {% for %} oder {% set %} selbst angelegt und bleibt unverändert.",
+      "templated": "{{path}}: Ein Name wird mit Jinja gebildet („{{detail}}“) und bleibt unverändert.",
+      "builtin": "„{{detail}}“ ist ein Name, den Ansible selbst verwendet. Nach dem Umbenennen versteht Ansible ihn nicht mehr.",
+      "special-tag": "„{{detail}}“ ist ein Tag mit besonderer Bedeutung in Ansible."
+    },
+    "conflict": {
+      "exists": "„{{name}}“ gibt es schon ({{count}} Definitionen in {{files}} Dateien). Beim Umbenennen werden beide zu einem. Trotzdem umbenennen.",
+      "used": "„{{name}}“ wird schon an {{count}} Stellen in {{files}} Dateien verwendet. Trotzdem umbenennen."
+    },
+    "unsaved": "Diese Dateien haben ungespeicherte Änderungen: {{files}}. Speichere sie zuerst.",
+    "saveAll": "Speichern und neu suchen",
+    "apply": "Umbenennen ({{count}})",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "undo": "Rückgängig",
+    "done": "„{{from}}“ wurde in {{places}} Stellen in {{files}} Dateien in „{{to}}“ umbenannt.",
+    "undone": "Die Änderungen sind rückgängig gemacht."
+  },
   "snippets": {
     "saveTitle": "Als Snippet speichern",
     "saveHint": "Platzhalter schreibst du als ${1:Vorgabe}; mit demselben Zeichen $1 steht dieselbe Eingabe an mehreren Stellen. Ein echtes $1 (z. B. in einem Shell-Befehl) schreibst du \\$1.",

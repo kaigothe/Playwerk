@@ -1717,6 +1717,65 @@
       }
     }
   },
+  "refactor": {
+    "action": "Rename in all files …",
+    "title": "Rename in the whole project",
+    "hint": "Playwerk looks for the definition and every place that uses the name, and shows them before anything changes. You can leave single places out.",
+    "kind": "What is renamed?",
+    "kinds": {
+      "variable": "Variable",
+      "handler": "Handler (name, listen, notify)",
+      "tag": "Tag"
+    },
+    "from": "Old name",
+    "to": "New name",
+    "preview": "Preview",
+    "planning": "Searching the project …",
+    "nothing": "No place was found for it.",
+    "summary": "{{places}} of {{all}} places in {{files}} files will change.",
+    "incomplete": "The project has more files than are searched. The preview is incomplete.",
+    "file": "All places in {{path}}",
+    "place": "{{path}}, line {{line}}",
+    "role": {
+      "definition": "Definition",
+      "use": "Use",
+      "register": "register",
+      "loop-var": "Loop",
+      "handler": "Handler",
+      "notify": "notify",
+      "listen": "listen",
+      "tag": "Tag"
+    },
+    "problem": {
+      "empty": "The new name is missing.",
+      "same": "The new name is the same as the old one.",
+      "invalid": "This name is not allowed. Variables: letters, digits and _, not starting with a digit. Tags: letters, digits, _ . and -.",
+      "reserved": "This name has a fixed meaning in Ansible or Jinja."
+    },
+    "notices": "Please note (these places are not changed):",
+    "noticeMore": "… and {{count}} more notes",
+    "notice": {
+      "dynamic": "{{path}}, line {{line}}: The name is in a text (\"{{detail}}\"). Such places cannot be found reliably. Please check them yourself.",
+      "unreadable": "{{path}} is not valid YAML and was not searched.",
+      "encrypted": "{{path}} is encrypted. What is in it is not known.",
+      "local": "{{path}}: The name is made up there with {% for %} or {% set %} and stays as it is.",
+      "templated": "{{path}}: A name is built with Jinja (\"{{detail}}\") and stays as it is.",
+      "builtin": "\"{{detail}}\" is a name Ansible uses itself. After renaming, Ansible no longer understands it.",
+      "special-tag": "\"{{detail}}\" is a tag with a special meaning in Ansible."
+    },
+    "conflict": {
+      "exists": "\"{{name}}\" exists already ({{count}} definitions in {{files}} files). Renaming merges the two. Rename anyway.",
+      "used": "\"{{name}}\" is already used in {{count}} places in {{files}} files. Rename anyway."
+    },
+    "unsaved": "These files have unsaved changes: {{files}}. Save them first.",
+    "saveAll": "Save and search again",
+    "apply": "Rename ({{count}})",
+    "cancel": "Cancel",
+    "close": "Close",
+    "undo": "Undo",
+    "done": "\"{{from}}\" was renamed to \"{{to}}\" in {{places}} places in {{files}} files.",
+    "undone": "The changes were undone."
+  },
   "snippets": {
     "saveTitle": "Save as snippet",
     "saveHint": "Write placeholders as ${1:default}; the same $1 stands for the same input in several places. A real $1 (in a shell command, say) is written \\$1.",
